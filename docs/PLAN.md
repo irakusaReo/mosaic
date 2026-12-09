@@ -1,111 +1,118 @@
 # Mosaic demo: implementation plan
 
-> **For agentic workers:** this is the roadmap. Before a row starts, write its detailed, test-first task plan in `docs/superpowers/plans/YYYY-MM-DD-pNN-<topic>.md` (superpowers:writing-plans), then execute it with superpowers:executing-plans or superpowers:subagent-driven-development. Steps use checkbox syntax there, not here.
+> **For agentic workers:** this is the roadmap. Rows, titles and scope come from `docs/BUILD-PROMPTS.md` (the prompt for each row is the task brief). Before a row starts, write its detailed, test-first task plan in `docs/superpowers/plans/YYYY-MM-DD-pNN-<topic>.md` (superpowers:writing-plans), then execute it.
 
 **Goal:** a working, deployed, end-to-end Mosaic demo on synthetic data for all 47 counties: DP releases (V1), an AI layer (V2) and a county digital twin (V3), as specified in `docs/`.
 
 **Architecture:** one-directional pipeline `geo → synth → releases (via dp, ledger, audit) → calibration / ai / twin → committed artefacts`, served read-only by FastAPI (plus scenario runs and Ask) to a React app. See `docs/01-ARCHITECTURE.md`.
 
-**Tech stack:** as fixed in `CLAUDE.md` §2 (Python 3.12 + uv, FastAPI, OpenDP, Mesa 3.x, statsmodels, rank-bm25, Ollama, React + Vite + TS, MapLibre). No changes without an ADR.
+**Tech stack:** as fixed in `CLAUDE.md` §2. No changes without an ADR.
 
-**Spec:** `CLAUDE.md`, `docs/00`–`11`, `docs/MOSAIC_BRIEF.md`, `docs/VERIFIED_FACTS.md`, `config/mosaic.yaml`. Open items: `docs/OPEN_QUESTIONS.md`.
-
-**Status:** draft, waiting for answers to `docs/OPEN_QUESTIONS.md`. Rows that an open question affects are marked with its number (Q#).
+**Spec:** `CLAUDE.md`, `docs/00`–`11`, `docs/MOSAIC_BRIEF.md`, `docs/VERIFIED_FACTS.md`, `config/mosaic.yaml`, `docs/BUILD-PROMPTS.md`. Decisions: `docs/OPEN_QUESTIONS.md` (resolved 9 Dec 2026).
 
 ## Global constraints
 
 - Synthetic data only; the "Synthetic demo data" banner is always visible (`CLAUDE.md` §1, 07).
-- Real-world facts only from `docs/VERIFIED_FACTS.md`, cited `[F-xx]`; otherwise `TODO(fact)` and ask.
+- Real-world facts only from `docs/VERIFIED_FACTS.md`, cited `[F-xx]`; otherwise `TODO(fact)` and ask. No Render timing or OpenFreeMap pricing claims in UI copy.
 - Every tunable number is read from `config/mosaic.yaml`; none hard-coded.
 - Every external library: read current docs, pin the version, smoke-test the exact call first (10 §C1).
-- `ai`, `twin`, `api`, `calibration` never import `mosaic.synth` or open `data/raw_synthetic`.
+- `ai`, `twin`, `api`, `calibration`, `geo`, `audit`, `releases` never import `mosaic.synth`; only `releases` reads `data/raw_synthetic` (as files).
 - Determinism: `numpy.random.default_rng(seed + stable_offset)` everywhere except OpenDP noise (not seedable; tests are distributional).
-- Release ID `MOS-{CODE}-{YYYYMMDD}-{6hex}`; Parquet for tables, GeoJSON for geometry, JSON for manifests.
+- Release ID `MOS-{CODE}-{YYYYMMDD}-{6hex}` with `YYYYMMDD` = `period_start`; files at `data/releases/{dataset}/{period_start}__{release_id}.parquet`.
+- mypy strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`.
 - `data/releases` + `data/artifacts` + `data/geo` < 60 MB.
-- UI copy in UK English; never "anonymous", "impossible to re-identify", "100% private", "marketplace" (10 §B).
+- UI copy in UK English; no Swahili labels; never "anonymous", "impossible to re-identify", "100% private", "marketplace" (10 §B).
 - Definition of done per row: tests first, `make verify` green with output pasted, docs updated, 08 boxes ticked.
+
+## Milestones and branches
+
+Commit after each row. One branch per milestone, with a PR into `main` when the milestone is green.
+
+| Milestone | Rows | Scope | Branch |
+|---|---|---|---|
+| M1 | P01–P08 | Data and privacy | `claude/project-thread-dbepad` |
+| M2 | P09–P11 | API and V1 UI | new branch from `main` after M1 merges |
+| M3 | P12–P15 | AI layer | new branch from `main` after M2 merges |
+| M4 | P16–P18 | Twin | new branch from `main` after M3 merges |
+| M5 | P19–P21 | Ship | new branch from `main` after M4 merges |
 
 ## Progress table
 
-Status values: `todo`, `in progress`, `blocked (Q#)`, `done`. Evidence is a commit SHA plus the pasted command output (or a link to it).
+Status values: `todo`, `in progress`, `blocked`, `done`. Evidence is a commit SHA plus the pasted command output (or a link to it).
 
-| Row | Title | Spec sections | Verification gate (from 08) | Status | Evidence |
+| Row | Title | Spec sections | Verification gate (from 08, plus the BUILD-PROMPTS acceptance) | Status | Evidence |
 |---|---|---|---|---|---|
-| P01 | Repo scaffold: `pyproject.toml` (uv; `pipeline`, `dev` extras), `Makefile` targets, `.gitignore`, `.importlinter`, ruff/mypy config, pre-commit, `mosaic/config.py` (Pydantic), seed test, boundary test | CLAUDE.md §2–4, §6; 01 (modules, runtime footprint); ADR-0006; SOURCES.md | Gate 0: ruff, mypy strict scope, import-linter contracts, `test_boundaries.py`; `tests/test_seed.py` sums to 47,564,296 [F-05] | blocked (Q1, Q2, Q3) | |
-| P02 | Library verification: read docs, pin versions, smoke tests for OpenDP, Mesa 3.x, statsmodels ETS, rank-bm25, cryptography Ed25519, Ollama `/api/chat`; ADR note on any API drift | 10 §C1; 02 §3; 05 §2; 04 §4.3; ADR-0002 | Gate 2 (first box): OpenDP `map(d_in) ≤ ε` for each dataset at the installed version | todo | |
-| P03 | Geo build (`make geo`): download pinned geoBoundaries, name reconciliation, ADM2→ADM1, areas, population prior, merge rule, `release_units` | 03 §1; 02 §1; config `geo`, `dp.min_expected_sims_per_unit` | Gate 1: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned; no release unit below threshold; geo ≤ 8 MB | todo | |
-| P04 | Synthetic world (`make synth`): sites, SIMs, 104 weeks of location, events, M-PESA, network | 03 §2–4; config `synth` | Gate 1: two runs give equal SHA-256s; SIM total printed; all 4 events present in truth; < 5 min and < 2 GB RAM | todo | |
-| P05 | DP core (`mosaic.dp`): OpenDP chains for counts and sums, post-processing, error bounds, pure budget ledger (milli-ε) | 02 §2–5; ADR-0002 | Gate 2: map ≤ ε per dataset; empirical std ≈ √2·scale within 5% over 2,000 draws; `BudgetExceeded` at cap | todo | |
-| P06 | Audit log (`mosaic.audit`): canonical JSON, SHA-256 chain, Ed25519 signing, verify, dev key handling | 02 §8; ADR-0003 | Gate 2: chain verifies; tampering with any byte fails at that seq | todo | |
-| P07 | Release builder (`make releases`): PRS, ODM, MPX, NET; manifests; Parquet + CSV; ledger; audit events; `--rebuild` | 02 §2, §4–7; PRD R1, R5 | Gate 2: full rebuild spends exactly the 2025 caps; second run without `--rebuild` raises `BudgetExceeded`; every file SHA-256 matches its manifest; R1 counts (≥104 PRS, ≥24 ODM, ≥104 NET) | blocked (Q4, Q5, Q9) | |
-| P08 | Privacy verification: leak scanner, small-cell check, attack simulation, `docs/privacy-redteam.md`, `make verify` skeleton | 02 §9; 10 §A | Gate 2: leak scanner clean on releases and artefacts; red-team report with membership-inference AUC | todo | |
-| P09 | Calibration (`mosaic.calibration`, `mosaic.ai.calibrate_ml`): SIM → population, ridge LOO across 47 counties, honesty note | 04 §3; PRD A3 | Gate 3: LOO R² reported with the honesty note | todo | |
-| P10 | Forecasts and backtests (`mosaic.ai.forecast`): seasonal-naive, damped ETS, per-unit selection, scorecard | 04 §1; PRD A1 | Gate 3: ≥ 60% of units beat seasonal-naive on MASE, or the result is reported honestly | blocked (Q7) | |
-| P11 | Alerts and evaluation (`mosaic.ai.alerts`): robust z, grouping, typing rules, `alerts_eval.json` | 04 §2; PRD A2 | Gate 3: recall 4/4 on injected events; ≤ 3 false alerts per 10 weeks | todo | |
-| P12 | Twin calibration (`make twin`): 47 county JSONs (cohorts, units, kernels, release_ids) | 05 §1; ADR-0005 | Gate 4: all 47 calibrations exist and load; each ≤ 120 KB | blocked (Q8) | |
-| P13 | Twin model, scenarios, guardrails, back-test, performance (`mosaic.twin`) | 05 §2–6; PRD T1–T6 | Gate 4: per-scenario validation, prohibited → 422, small population suppressed, determinism by seed; back-test written (ρ ≥ 0.6, coverage ≥ 70%, or shortfall stated); ≤ 3 s and ≤ 150 MB per scenario; `docs/perf.md` | todo | |
-| P14 | Ask Mosaic core: corpus and BM25 index, policy layer, extractive answerer, grounding validator, 30-item eval set | 04 §4.1–4.4 (extractive); PRD A4 | Gate 3: eval ≥ 27/30 extractive; validator rejects a hallucinated number and a wrong citation | blocked (Q6, Q10) | |
-| P15 | Ask Mosaic Ollama provider: JSON-schema chat, retry then fallback, 2 s reachability check | 04 §4.3; ADR-0004 | Gate 3: eval ≥ 27/30 in Ollama mode (local, `-m ollama`) | blocked (Q13) | |
-| P16 | API (`mosaic.api`): every route in 06, `meta` + header, problem+json, CORS, rate limits, 16 KB cap, access audit, synthetic trips | 06; 04 §5; PRD A5; 02 §9.4 | Gate 5: contract test per route; OpenAPI snapshot test | todo | |
-| P17 | Frontend foundation: Vite + TS strict, tokens, banner, router, `<Figure>` + lint rule, generated API types, waking state, Overview, About | 07 (design, IA rows `/`, `/about`, data and state) | Gate 0: ESLint, tsc strict, Vitest | blocked (Q11) | |
-| P18 | Frontend V1 screens: Map, Flows, Catalogue, Trust, Economic, Report | 07 IA; PRD R1–R6 | Gate 0 (frontend) plus Vitest for each screen's data mapping | todo | |
-| P19 | Frontend V2/V3 screens: Forecasts and alerts, Ask Mosaic, Twin Studio | 07 IA; PRD A1–A5, T1–T6 | Gate 0 (frontend) plus Vitest | todo | |
-| P20 | End-to-end and quality: Playwright golden path, axe, Lighthouse, full `make verify`, size check | 07 golden path; 08 Gates 0–5 | Gate 5: golden path passes in Chromium; no serious axe violations; Lighthouse mobile Perf ≥ 80, A11y ≥ 95; artefacts < 60 MB | todo | |
-| P21 | Deployment and demo readiness: `render.yaml`, `vercel.json`, deploy, production golden path, secrets check, demo rehearsal | 09; 11; PRD demo-day constraints | Gate 6: Render `/api/v1/health` 200 with `llm_mode: extractive`, cold start measured; golden path on production URLs; repo ≤ 60 MB; no secrets in git | blocked (Q16) | |
+| P00 | Orient, confirm understanding, and plan | all docs | PLAN.md and OPEN_QUESTIONS.md exist; questions answered | done | 56f0ce8; this commit |
+| P01 | scaffold | CLAUDE.md §2, §3, §6; 01; ADR-0006 | Gate 0 (Python): ruff, mypy strict scope, import-linter contracts, `test_boundaries.py`; `test_seed.py` (47 rows, codes 1..47, sum 47,564,296 [F-05]); `uv sync --extra pipeline`; `make test` green | done | `chore: scaffold, config and guard tests (CLAUDE§2-6)`; `uv sync --extra pipeline` exit 0; `make test`: ruff OK, mypy OK, import-linter 3 kept / 0 broken, pytest 16 passed; `make verify` OK. Full output: `docs/evidence/P01.txt` |
+| P02 | geo | 03 §1; 02 §1 | Gate 1: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned; no release unit below `min_expected_sims_per_unit`; outputs ≤ 8 MB | done | `feat(geo): boundaries, census join, release units (03§1, 02§1)`; both URLs HTTP 200; 290 ADM2, 289 release units (1 ADM2 folded, 0 `M-` units), 591,565 km²; outputs 2.3 MB; two runs byte-identical; `make test` 49 passed. Full output: `docs/evidence/P02.txt` |
+| P03 | synth population | 03 §2.1–2.2 | Gate 1: determinism (equal SHA-256s); SIM total printed and within ±5% of expectation; site total exact; sites inside ADM2 | done | `feat(synth): sites and SIM population (03§2.1-2.2)`; 7,540 sites exact; 91,750 SIMs vs 91,872.9 expected (−0.13%); determinism test equal SHA-256s; build 0.26 s; `make test` 65 passed. Full output: `docs/evidence/P03.txt` |
+| P04 | synth dynamics | 03 §2.3–2.5, §3–4 | Gate 1: determinism; all 4 events present in truth; < 5 min, < 2 GB RAM | done | `feat(synth): weekly dynamics, events, mpesa, network (03§2.3-4)`; SYNTHETIC event effects from truth: drought Turkana rural −13.5%, flood Tana River −6.6%, surge Nairobi +4.7%, outage Nakuru availability 0.65× baseline; build 3.8 s, peak RSS 427 MiB; determinism test equal SHA-256s; `make test` 78 passed. Full output: `docs/evidence/P04.txt` |
+| P05 | DP core | 02 §2–5; ADR-0002; new ADR-0007 (OpenDP API) | Gate 2: `map(d_in=contributions) ≤ ε` for every dataset; empirical std ≈ √2·scale within 5% over 2,000 draws; ledger boundary and no float drift | done | `feat(dp): OpenDP mechanisms, bounding, ledger (02§3-5)`; ADR-0007 written from docs.opendp.org v0.16.0 and a local probe; privacy maps asserted at construction; `make test` 101 passed; manual privacy review `docs/evidence/P05-privacy-review.md` (2 fixed, 1 open for P06). Full output: `docs/evidence/P05.txt` |
+| P06 | release engine | 02 §1, §2, §4, §6, §7 | Gate 2: 2025 rebuild spends exactly the caps (PRS 13.0, ODM 6.0, MPX 13.0); second run without `--rebuild` raises `BudgetExceeded`; manifest SHA-256 = file SHA-256; counts PRS 104, ODM 24, MPX 100, NET 104 (NET ledger ε = 0); `data/releases` ≤ 30 MB | done | `feat(releases): DP catalogue and manifests (02§1,2,4,6,7)` + catalogue rebuilt at that SHA; 104/24/100/104 releases; 2025 ledger 13.0/6.0/13.0; second run refused with nothing written; 9.3 MB; `make verify` green (121 passed, budget check wired). Full output: `docs/evidence/P06.txt` |
+| P07 | audit log | 02 §8; ADR-0003 | Gate 2: chain verifies; tampering with any byte fails at that seq; reordering and wrong key detected; runtime chaining continues from committed head | done | `feat(audit): signed hash-chained log (02§8)` + catalogue regenerated with 332 signed release events; `mosaic audit verify` ok, checked 332; `make verify` green (134 passed). Full output: `docs/evidence/P07.txt` |
+| P08 | red-team/leak scan | 02 §9; 10 §A | Gate 2: leak scanner clean on releases and artefacts; red-team report with membership-inference AUC; `make verify` wired (leak scan, audit verify, budget check) | done | `test(privacy): red-team report and leak scanner (02§9)`; leak scan 998 files / 0 findings; single-release MIA AUC 0.562 (95% CI 0.554 to 0.569, bound 0.562); 1-year composed AUC 0.83; small cells pass; API checklist pending P09; privacy review F1/F2 fixed; `make verify` green (155 passed). Evidence: `docs/evidence/P08.txt`, `docs/privacy-redteam.md` |
+| P09 | API V1 | 06 (V1 routes) | Gate 5 (API part): contract test per V1 route; OpenAPI snapshot; mpesa 403 without preview; RSS < 300 MB recorded in `docs/perf.md` | todo | |
+| P10 | frontend foundation | 07 design direction, IA (stubs), data and state | Gate 0 (frontend): ESLint, tsc strict, Vitest; palettes validated with the dataviz validator | todo | |
+| P11 | frontend V1 | 07 IA (Overview, Map, Flows, Catalogue, Trust, Economic, Report, About); PRD R1–R6 | Gate 0 (frontend) + Vitest component tests; Playwright smoke per route with no console errors; `/fact-check` on copy | todo | |
+| P12 | calibration+forecasts | 04 §1, §3; PRD A1, A3 | Gate 3: ≥ 60% of units beat seasonal-naive on MASE or reported honestly; LOO R² with the honesty note | todo | |
+| P13 | alerts | 04 §2, §5; PRD A2, A5 | Gate 3: recall 4/4 on injected events; ≤ 3 false alerts per 10 weeks | todo | |
+| P14 | Ask Mosaic | 04 §4; PRD A4; ADR-0004 | Gate 3: eval ≥ 27/30 extractive and ≥ 27/30 Ollama (`llama3.2:3b`); validator rejects a fabricated number, a wrong citation, and a citation outside the retrieved docs | todo | |
+| P15 | frontend V2 | 07 `/forecasts`, `/ask` | Gate 0 (frontend) + Vitest; Playwright test of both golden-path Ask questions in extractive mode | todo | |
+| P16 | twin calibration+model | 05 §1–2; ADR-0005; new ADR-0008 (Mesa API) | Gate 4: all 47 calibrations exist and load, ≤ 120 KB each; weights sum to county estimate within 0.5%; determinism by seed | todo | |
+| P17 | twin scenarios/backtest | 05 §3–6; PRD T2–T6 | Gate 4: per-scenario validation, prohibited → 422, small population suppressed; back-test (ρ ≥ 0.6, coverage ≥ 70%, or shortfall stated); ≤ 3 s and ≤ 150 MB per scenario | todo | |
+| P18 | Twin Studio | 07 `/twin`; PRD T1–T6 | Playwright golden-path twin flow (Turkana, 3 pins, compare conditions) | todo | |
+| P19 | E2E/QA | 07 golden path; 08 Gates 0–5 | Gate 5: golden path in Chromium; no serious axe violations; Lighthouse mobile Perf ≥ 80, A11y ≥ 95; clean-clone `make all`; every 08 box ticked or explained | todo | |
+| P20 | deploy | 09 | Gate 6: Render `/api/v1/health` 200 with `llm_mode: extractive`; cold start measured; golden path on production URLs; no secrets in git | todo | |
+| P21 | polish/handover | 11; README | Final `make verify && make e2e`; every row done with evidence; tag `v1.0.0-demo` | todo | |
 
 ## Dependency order
 
+Rows run in numeric order (BUILD-PROMPTS: one at a time). The hard dependencies are:
+
 | Row | Needs |
 |---|---|
-| P01 | none |
+| P01 | P00 |
 | P02 | P01 |
 | P03 | P02 |
 | P04 | P03 |
-| P05 | P02 |
-| P06 | P01 |
-| P07 | P04, P05, P06 |
-| P08 | P07 |
-| P09 | P07 |
-| P10 | P07 |
-| P11 | P09, P10 |
-| P12 | P09, P11 |
+| P05 | P01 |
+| P06 | P04, P05 |
+| P07 | P06 (release events are appended by the engine) |
+| P08 | P06, P07 |
+| P09 | P06, P07 |
+| P10 | P09 (OpenAPI) |
+| P11 | P10 |
+| P12 | P06 |
 | P13 | P12 |
-| P14 | P10, P11, P13 |
-| P15 | P14 |
-| P16 | P07 (V1 routes); P09–P15 (AI and twin routes) |
-| P17 | P16 (OpenAPI with V1 routes) |
-| P18 | P17 |
-| P19 | P18, P16 complete |
+| P14 | P12, P13 (and re-index after P17 for the twin back-test summary, 04 §4.1) |
+| P15 | P11, P14 |
+| P16 | P12 (calibration), P13 (drought transfer) |
+| P17 | P16 |
+| P18 | P15, P17 |
+| P19 | P18 |
 | P20 | P19 |
 | P21 | P20 |
-
-- Critical path: P01 → P02 → P03 → P04 → P07 → P10 → P11 → P12 → P13 → P14 → P16 → P17 → P19 → P20 → P21.
-- P05 and P06 can run alongside P03–P04. P08 and P09 can run alongside P10.
-- P11 needs P09 (alerts use the calibrated population threshold). P12 needs P09 (population) and P11 (drought transfer, Q8).
-- P14 is built after P13 because the Ask corpus includes the twin back-test summary (04 §4.1).
-- P16 can start on the V1 routes as soon as P07 lands; its AI and twin routes follow P09–P15.
-- P17 can start against the P16 OpenAPI file once the V1 routes exist.
 
 ## Risks
 
 | # | Risk | Effect | Mitigation |
 |---|---|---|---|
-| R1 | OpenDP API differs from the 0.16.0 snippet in 02 §3 | P05 blocked or wrong privacy map | P02 re-verifies at the installed version; keep the `map ≤ ε` assertion; ADR note |
-| R2 | Pinned geoBoundaries URLs use a short commit SHA and the files may be Git LFS pointers rather than GeoJSON | `make geo` fails | P03 checks content type and SHA-256 after download; on failure, stop and report (03 §1.1), do not substitute |
-| R3 | Alert recall 4/4 with ≤ 3 false alerts per 10 weeks may conflict: Laplace scale 4 is large for small units, and the Nairobi surge is one week | Gate 3 missed | Tune only on config-public thresholds, never on truth; report honestly if missed |
-| R4 | Twin back-test targets (ρ ≥ 0.6, coverage ≥ 70%) are not guaranteed | Gate 4 shortfall | Report the shortfall (05 §5); no tuning on the test window |
-| R5 | Render free memory (512 MB) with pandas + pyarrow + mesa + FastAPI | API crashes on scenario runs | Metadata-only start-up, LRU caches (≤ 150 MB), measure with tracemalloc in P13/P16 |
-| R6 | This laptop has 11 GB RAM with about 3 GB free while other apps run | Synth (≤ 2 GB) and Ollama together may swap | Run synth and Ollama separately; close other apps for P04 and P15 |
-| R7 | `llama3.2:3b` may not follow the JSON schema or the grounding rules reliably | Ollama eval < 27/30 | Validator, retry once, extractive fallback; model is a config value (Q13) |
-| R8 | DP releases are not bit-reproducible, so the Ask eval and the golden path cannot assert exact numbers | Flaky tests | Release-relative assertions (Q10); seed-independent golden-path checks (release ID shown, CI shown) |
-| R9 | Real-world claims creep into UI copy (Render timings, regulators) | Breaks the facts rule | Q11; copy review against VERIFIED_FACTS in P17–P19 |
-| R10 | Size budget (< 60 MB) with CSV duplicates of every release | Gate 6 fails | Size check in `make verify` from P07 onwards |
-| R11 | Demo-day cold start of the Render API (PRD) | Slow first screen | Waking state in P17; open the site early per 09 |
+| R1 | OpenDP API differs from the 0.16.0 snippet in 02 §3 | P05 blocked or wrong privacy map | Docs-first ADR-0007; keep the `map ≤ ε` assertion |
+| R2 | Pinned geoBoundaries URLs use a short commit SHA, and the files may be Git LFS pointers rather than GeoJSON | `make geo` fails | P02 checks content and SHA-256 after download; on failure, stop and report the HTTP status (03 §1.1) |
+| R3 | Alert recall 4/4 with ≤ 3 false alerts per 10 weeks may conflict: Laplace scale 4 is large for small units, and the Nairobi surge lasts one week | Gate 3 missed | Tune only on backtest folds and public config; report honestly |
+| R4 | Twin back-test targets are not guaranteed | Gate 4 shortfall | Report the shortfall with a hypothesis (05 §5) |
+| R5 | Render free memory (512 MB) with pandas, pyarrow, mesa and FastAPI | API crashes on scenario runs | Metadata-only start-up, LRU caches, RSS measured in P09 and P17 |
+| R6 | This laptop has 11 GB RAM with about 3 GB free while other apps run | Synth (≤ 2 GB) and Ollama together may swap | Run them separately; close other apps for P04 and P14 |
+| R7 | `llama3.2:3b` may not follow the JSON schema or grounding rules reliably | Ollama eval < 27/30 | Validator, retry once, extractive fallback; model is a config value |
+| R8 | DP releases are not bit-reproducible | Flaky Ask eval and golden path | Release-relative expectations (Q10); golden path asserts release ID and CI shown, not exact values |
+| R9 | Real-world claims creep into UI copy | Breaks the facts rule | `/fact-check` in P11, P15, P18 and U3 audits |
+| R10 | Size budget with CSV duplicates of every release | Gate 6 fails | Size checks in `make verify` from P06 |
+| R11 | Slash commands `/verify`, `/privacy-review`, `/fact-check`, `/resume` are named in BUILD-PROMPTS but `.claude/commands/` is not in the repo | Those steps can't run as written | Add the folder from the pack before P05 (first use) |
 
 ## Review focus (failure modes no gate names)
 
-1. A week or month outside the 104-week window passed to `/presence`, `/od`, `/network` → 404 problem+json, never a 500 (P16).
-2. An Ask question with numbers or IDs embedded (e.g. a phone-number-like string, a fake release ID) → policy refusal or ungrounded rejection, never echoed as a figure (P14).
-3. A twin request with a point on a county border or outside the county → 422 with the reason (P13).
-4. Re-running any `make` target after a partial failure → clean error or idempotent rebuild, never a half-written ledger or audit chain (P07, P06).
-5. API reachable but artefacts missing for one county → `/twin/{code}` says "not calibrated", the UI does not crash (P16, P19).
+1. A week or month outside the 104-week window passed to `/presence`, `/od`, `/network` → 404 problem+json, never a 500 (P09).
+2. An Ask question with embedded numbers or IDs (a phone-number-like string, a fake release ID) → policy refusal or ungrounded rejection, never echoed as a figure (P14).
+3. A twin request with a point on a county border or outside the county → 422 with the reason (P17).
+4. Re-running a `make` target after a partial failure → a clean error or an idempotent rebuild, never a half-written ledger or audit chain (P06, P07).
+5. API reachable but artefacts missing for one county → `/twin/{code}` says "not calibrated", and the UI does not crash (P16, P18).

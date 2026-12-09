@@ -1,0 +1,23 @@
+{
+ "adm1": {
+  "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1_simplified.geojson",
+  "sha256": "4d9e1b8a6d305ee2b2bbeeeb4dd6ec3cc52e44884f0f6065d14d255810f9eae4",
+  "bytes": 861584,
+  "licence": "CC BY 4.0 (geoBoundaries gbOpen) [F-17]"
+ },
+ "adm2": {
+  "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/KEN/ADM2/geoBoundaries-KEN-ADM2_simplified.geojson",
+  "sha256": "1330f031cf0fd00c7a0ef29ab09d0544da12482094a85d60165a1534e45d84ad",
+  "bytes": 2038927,
+  "licence": "CC BY 4.0 (geoBoundaries gbOpen) [F-17]"
+ },
+ "census": {
+  "path": "data/seed/kenya_counties_2019.csv",
+  "sha256": "13e7d80d3651c84528b58bc3c43b85106f2527946e6419f0a2815dd7e817102b",
+  "note": "KNBS 2019 census county totals [F-05]; see data/seed/SOURCES.md"
+ },
+ "aliases": {
+  "tharaka": "tharaka nithi"
+ },
+ "prior_note": "ADM2 population prior is a public model (area**0.35 within county; equal weights for Nairobi and Mombasa), not census data (03 \u00a71.6)."
+}

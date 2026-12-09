@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="system-ui, sans-serif" font-size="12">
+<rect width="760" height="420" fill="#ffffff"/>
+<text x="56" y="20" fill="#191919" font-size="14" font-weight="600">Released count minus the attacker’s known count (SYNTHETIC)</text>
+<rect x="56" y="39" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="74" y="48" fill="#666666">Target in (D)</text>
+<rect x="189.60000000000002" y="39" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="207.60000000000002" y="48" fill="#666666">Target out (D′)</text>
+<line x1="337.6" y1="44" x2="351.6" y2="44" stroke="#191919" stroke-width="2"/>
+<text x="355.6" y="48" fill="#666666">Theory, out</text>
+<line x1="456.8" y1="44" x2="470.8" y2="44" stroke="#191919" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="474.8" y="48" fill="#666666">Theory, in</text>
+<line x1="56" x2="744" y1="372.0" y2="372.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="376.0" fill="#666666" text-anchor="end">0.00</text>
+<line x1="56" x2="744" y1="329.1" y2="329.1" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="333.1" fill="#666666" text-anchor="end">0.02</text>
+<line x1="56" x2="744" y1="286.3" y2="286.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="290.3" fill="#666666" text-anchor="end">0.04</text>
+<line x1="56" x2="744" y1="243.4" y2="243.4" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="247.4" fill="#666666" text-anchor="end">0.06</text>
+<line x1="56" x2="744" y1="200.6" y2="200.6" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="204.6" fill="#666666" text-anchor="end">0.08</text>
+<line x1="56" x2="744" y1="157.7" y2="157.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="161.7" fill="#666666" text-anchor="end">0.10</text>
+<line x1="56" x2="744" y1="114.9" y2="114.9" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="118.9" fill="#666666" text-anchor="end">0.12</text>
+<line x1="56" x2="744" y1="72.0" y2="72.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50" y="76.0" fill="#666666" text-anchor="end">0.14</text>
+<rect x="57.0" y="368.6" width="9.1" height="3.4" rx="1.7" fill="#257de0"><title>-15, target in: 0.0016</title></rect>
+<rect x="67.1" y="362.8" width="9.1" height="9.2" rx="2.0" fill="#f47230"><title>-15, target out: 0.0043</title></rect>
+<text x="67.1" y="388" fill="#666666" text-anchor="middle">-15</text>
+<rect x="79.2" y="367.5" width="9.1" height="4.5" rx="2.0" fill="#257de0"><title>-14, target in: 0.0021</title></rect>
+<rect x="89.3" y="363.4" width="9.1" height="8.6" rx="2.0" fill="#f47230"><title>-14, target out: 0.0040</title></rect>
+<rect x="101.4" y="362.1" width="9.1" height="9.9" rx="2.0" fill="#257de0"><title>-13, target in: 0.0046</title></rect>
+<rect x="111.5" y="359.8" width="9.1" height="12.2" rx="2.0" fill="#f47230"><title>-13, target out: 0.0057</title></rect>
+<rect x="123.6" y="362.4" width="9.1" height="9.6" rx="2.0" fill="#257de0"><title>-12, target in: 0.0045</title></rect>
+<rect x="133.7" y="358.5" width="9.1" height="13.5" rx="2.0" fill="#f47230"><title>-12, target out: 0.0063</title></rect>
+<rect x="145.8" y="358.5" width="9.1" height="13.5" rx="2.0" fill="#257de0"><title>-11, target in: 0.0063</title></rect>
+<rect x="155.9" y="353.4" width="9.1" height="18.6" rx="2.0" fill="#f47230"><title>-11, target out: 0.0087</title></rect>
+<rect x="168.0" y="354.6" width="9.1" height="17.4" rx="2.0" fill="#257de0"><title>-10, target in: 0.0081</title></rect>
+<rect x="178.1" y="350.8" width="9.1" height="21.2" rx="2.0" fill="#f47230"><title>-10, target out: 0.0099</title></rect>
+<text x="178.1" y="388" fill="#666666" text-anchor="middle">-10</text>
+<rect x="190.2" y="348.4" width="9.1" height="23.6" rx="2.0" fill="#257de0"><title>-9, target in: 0.0110</title></rect>
+<rect x="200.3" y="343.9" width="9.1" height="28.1" rx="2.0" fill="#f47230"><title>-9, target out: 0.0131</title></rect>
+<rect x="212.4" y="344.6" width="9.1" height="27.4" rx="2.0" fill="#257de0"><title>-8, target in: 0.0128</title></rect>
+<rect x="222.5" y="329.8" width="9.1" height="42.2" rx="2.0" fill="#f47230"><title>-8, target out: 0.0197</title></rect>
+<rect x="234.5" y="336.0" width="9.1" height="36.0" rx="2.0" fill="#257de0"><title>-7, target in: 0.0168</title></rect>
+<rect x="244.6" y="325.5" width="9.1" height="46.5" rx="2.0" fill="#f47230"><title>-7, target out: 0.0217</title></rect>
+<rect x="256.7" y="317.4" width="9.1" height="54.6" rx="2.0" fill="#257de0"><title>-6, target in: 0.0255</title></rect>
+<rect x="266.8" y="313.5" width="9.1" height="58.5" rx="2.0" fill="#f47230"><title>-6, target out: 0.0273</title></rect>
+<rect x="278.9" y="302.4" width="9.1" height="69.6" rx="2.0" fill="#257de0"><title>-5, target in: 0.0325</title></rect>
+<rect x="289.0" y="292.1" width="9.1" height="79.9" rx="2.0" fill="#f47230"><title>-5, target out: 0.0373</title></rect>
+<text x="289.0" y="388" fill="#666666" text-anchor="middle">-5</text>
+<rect x="301.1" y="292.5" width="9.1" height="79.5" rx="2.0" fill="#257de0"><title>-4, target in: 0.0371</title></rect>
+<rect x="311.2" y="273.9" width="9.1" height="98.1" rx="2.0" fill="#f47230"><title>-4, target out: 0.0458</title></rect>
+<rect x="323.3" y="273.4" width="9.1" height="98.6" rx="2.0" fill="#257de0"><title>-3, target in: 0.0460</title></rect>
+<rect x="333.4" y="244.5" width="9.1" height="127.5" rx="2.0" fill="#f47230"><title>-3, target out: 0.0595</title></rect>
+<rect x="345.5" y="246.4" width="9.1" height="125.6" rx="2.0" fill="#257de0"><title>-2, target in: 0.0586</title></rect>
+<rect x="355.6" y="212.1" width="9.1" height="159.9" rx="2.0" fill="#f47230"><title>-2, target out: 0.0746</title></rect>
+<rect x="367.7" y="207.4" width="9.1" height="164.6" rx="2.0" fill="#257de0"><title>-1, target in: 0.0768</title></rect>
+<rect x="377.8" y="162.6" width="9.1" height="209.4" rx="2.0" fill="#f47230"><title>-1, target out: 0.0977</title></rect>
+<rect x="389.9" y="172.1" width="9.1" height="199.9" rx="2.0" fill="#257de0"><title>+0, target in: 0.0933</title></rect>
+<rect x="400.0" y="108.9" width="9.1" height="263.1" rx="2.0" fill="#f47230"><title>+0, target out: 0.1228</title></rect>
+<text x="400.0" y="388" fill="#666666" text-anchor="middle">+0</text>
+<rect x="412.1" y="110.4" width="9.1" height="261.6" rx="2.0" fill="#257de0"><title>+1, target in: 0.1221</title></rect>
+<rect x="422.2" y="166.3" width="9.1" height="205.7" rx="2.0" fill="#f47230"><title>+1, target out: 0.0960</title></rect>
+<rect x="434.3" y="173.8" width="9.1" height="198.2" rx="2.0" fill="#257de0"><title>+2, target in: 0.0925</title></rect>
+<rect x="444.4" y="204.6" width="9.1" height="167.4" rx="2.0" fill="#f47230"><title>+2, target out: 0.0781</title></rect>
+<rect x="456.5" y="211.5" width="9.1" height="160.5" rx="2.0" fill="#257de0"><title>+3, target in: 0.0749</title></rect>
+<rect x="466.6" y="249.0" width="9.1" height="123.0" rx="2.0" fill="#f47230"><title>+3, target out: 0.0574</title></rect>
+<rect x="478.7" y="246.6" width="9.1" height="125.4" rx="2.0" fill="#257de0"><title>+4, target in: 0.0585</title></rect>
+<rect x="488.8" y="280.7" width="9.1" height="91.3" rx="2.0" fill="#f47230"><title>+4, target out: 0.0426</title></rect>
+<rect x="500.9" y="278.4" width="9.1" height="93.6" rx="2.0" fill="#257de0"><title>+5, target in: 0.0437</title></rect>
+<rect x="511.0" y="303.0" width="9.1" height="69.0" rx="2.0" fill="#f47230"><title>+5, target out: 0.0322</title></rect>
+<text x="511.0" y="388" fill="#666666" text-anchor="middle">+5</text>
+<rect x="523.1" y="300.2" width="9.1" height="71.8" rx="2.0" fill="#257de0"><title>+6, target in: 0.0335</title></rect>
+<rect x="533.2" y="319.3" width="9.1" height="52.7" rx="2.0" fill="#f47230"><title>+6, target out: 0.0246</title></rect>
+<rect x="545.3" y="303.2" width="9.1" height="68.8" rx="2.0" fill="#257de0"><title>+7, target in: 0.0321</title></rect>
+<rect x="555.4" y="324.9" width="9.1" height="47.1" rx="2.0" fill="#f47230"><title>+7, target out: 0.0220</title></rect>
+<rect x="567.5" y="319.5" width="9.1" height="52.5" rx="2.0" fill="#257de0"><title>+8, target in: 0.0245</title></rect>
+<rect x="577.5" y="335.6" width="9.1" height="36.4" rx="2.0" fill="#f47230"><title>+8, target out: 0.0170</title></rect>
+<rect x="589.6" y="341.8" width="9.1" height="30.2" rx="2.0" fill="#257de0"><title>+9, target in: 0.0141</title></rect>
+<rect x="599.7" y="342.0" width="9.1" height="30.0" rx="2.0" fill="#f47230"><title>+9, target out: 0.0140</title></rect>
+<rect x="611.8" y="348.0" width="9.1" height="24.0" rx="2.0" fill="#257de0"><title>+10, target in: 0.0112</title></rect>
+<rect x="621.9" y="348.4" width="9.1" height="23.6" rx="2.0" fill="#f47230"><title>+10, target out: 0.0110</title></rect>
+<text x="621.9" y="388" fill="#666666" text-anchor="middle">+10</text>
+<rect x="634.0" y="350.4" width="9.1" height="21.6" rx="2.0" fill="#257de0"><title>+11, target in: 0.0101</title></rect>
+<rect x="644.1" y="354.9" width="9.1" height="17.1" rx="2.0" fill="#f47230"><title>+11, target out: 0.0080</title></rect>
+<rect x="656.2" y="352.9" width="9.1" height="19.1" rx="2.0" fill="#257de0"><title>+12, target in: 0.0089</title></rect>
+<rect x="666.3" y="358.5" width="9.1" height="13.5" rx="2.0" fill="#f47230"><title>+12, target out: 0.0063</title></rect>
+<rect x="678.4" y="356.8" width="9.1" height="15.2" rx="2.0" fill="#257de0"><title>+13, target in: 0.0071</title></rect>
+<rect x="688.5" y="362.4" width="9.1" height="9.6" rx="2.0" fill="#f47230"><title>+13, target out: 0.0045</title></rect>
+<rect x="700.6" y="364.7" width="9.1" height="7.3" rx="2.0" fill="#257de0"><title>+14, target in: 0.0034</title></rect>
+<rect x="710.7" y="363.0" width="9.1" height="9.0" rx="2.0" fill="#f47230"><title>+14, target out: 0.0042</title></rect>
+<rect x="722.8" y="363.6" width="9.1" height="8.4" rx="2.0" fill="#257de0"><title>+15, target in: 0.0039</title></rect>
+<rect x="732.9" y="366.6" width="9.1" height="5.4" rx="2.0" fill="#f47230"><title>+15, target out: 0.0025</title></rect>
+<text x="732.9" y="388" fill="#666666" text-anchor="middle">+15</text>
+<polyline points="67.1,365.7 89.3,364.0 111.5,361.7 133.7,358.7 155.9,355.0 178.1,350.1 200.3,343.9 222.5,335.9 244.6,325.7 266.8,312.5 289.0,295.7 311.2,274.0 333.4,246.1 355.6,210.4 377.8,164.5 400.0,105.5 422.2,164.5 444.4,210.4 466.6,246.1 488.8,274.0 511.0,295.7 533.2,312.5 555.4,325.7 577.5,335.9 599.7,343.9 621.9,350.1 644.1,355.0 666.3,358.7 688.5,361.7 710.7,364.0 732.9,365.7" fill="none" stroke="#191919" stroke-width="2"/>
+<polyline points="67.1,367.1 89.3,365.7 111.5,364.0 133.7,361.7 155.9,358.7 178.1,355.0 200.3,350.1 222.5,343.9 244.6,335.9 266.8,325.7 289.0,312.5 311.2,295.7 333.4,274.0 355.6,246.1 377.8,210.4 400.0,164.5 422.2,105.5 444.4,164.5 466.6,210.4 488.8,246.1 511.0,274.0 533.2,295.7 555.4,312.5 577.5,325.7 599.7,335.9 621.9,343.9 644.1,350.1 666.3,355.0 688.5,358.7 710.7,361.7 732.9,364.0" fill="none" stroke="#191919" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="56" x2="744" y1="372.0" y2="372.0" stroke="#666666"/>
+<text x="400.0" y="412" fill="#666666" text-anchor="middle">difference (count)</text>
+<text x="14" y="222.0" fill="#666666" text-anchor="middle" transform="rotate(-90 14 222.0)">share of trials</text>
+</svg>

@@ -24,3 +24,25 @@ forbidden_modules =
     mosaic.twin
     mosaic.api
     mosaic.geo
+    mosaic.calibration
+    mosaic.audit
+    mosaic.cli
+
+[importlinter:contract:raw-readers-not-generator]
+name = Geo, audit and releases must never import the synthetic raw generator (releases reads raw files only)
+type = forbidden
+source_modules =
+    mosaic.geo
+    mosaic.audit
+    mosaic.releases
+forbidden_modules =
+    mosaic.synth
+
+[importlinter:contract:api-serves-files-only]
+name = API serves pre-computed files only: no DP engine, no release engine (no fresh noise per request, 02 §9.4)
+type = forbidden
+source_modules =
+    mosaic.api
+forbidden_modules =
+    mosaic.dp
+    mosaic.releases

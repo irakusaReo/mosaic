@@ -17,9 +17,11 @@ All randomness: `rng = np.random.default_rng(cfg.seed + OFFSET[step])` with fixe
 ### 2.1 Sites
 - Allocate `sites_total` across ADM2 ∝ `prior_pop**0.7 × area**0.3`, minimum 1 per ADM2 (largest-remainder rounding, total exact).
 - Place each site uniformly at random inside its ADM2 polygon (rejection sampling in projected CRS). Capacity class is drawn from {small, medium, large} with probabilities by urban flag.
+Allocation exponents and capacity-class probabilities: `config.synth.site_alloc_*`, `config.synth.site_capacity_probs` (ASSUMPTION).
 ### 2.2 SIMs
 - `n_sims(adm2) ~ Poisson(prior_pop × safaricom_sim_share × access(urban) / scale)`. Expect about 95k SIMs nationally; print the number.
-- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site`, `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
+- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site` (uniform among the home ADM2's sites), `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
+Attribute probabilities and the propensity Gamma shape: `config.synth.pastoral_prob_rural_pastoral_adm2`, `mpesa_user_prob`, `mobility_propensity_gamma_shape` (ASSUMPTION; mean fixed at 1).
 ### 2.3 Weekly location (104 weeks from `history_start_monday`)
 For each week, compute each SIM's **modal night unit** (vectorised):
 - **Baseline:** home, except with probability `inter_county_weekly_move_prob × mobility_propensity`, in which case the SIM is away at a destination drawn from a gravity model over ADM2 centroids (mass = prior_pop; decay exponent = `gravity_distance_decay`; 70% within county).
@@ -29,10 +31,19 @@ For each week, compute each SIM's **modal night unit** (vectorised):
   - *flood*: `displaced_share` move to the nearest non-affected ADM2 within 50 km (or the nearest available).
   - *surge*: `inflow_share` of SIMs from counties adjacent to Nairobi are present in Nairobi's highest-prior ADM2 that week.
   - *outage*: in the listed county that week, 20% of SIMs are **unobserved** (dropped from presence), and site availability falls by `availability_drop`.
+Implementation notes (P04; constants in `config.synth.dynamics`):
+- Event draws are fixed per SIM, so the same SIMs stay displaced across weeks. Drought intensity in event week k is `min((k+1)/3, 1)`, then `1 − (j+1)/4` in return week j. "Rural SIMs" = SIMs whose home ADM2 is not urban. The adjacent-county destination is the top-prior ADM2 of one adjacent county, picked uniformly per SIM.
+- Pastoral seasonal movers are a fixed `pastoral_seasonal_amplitude` share of pastoral SIMs; "nearest" is by centroid distance in EPSG:6933.
+- Flood destination: the nearest ADM2 outside the flooded counties. This is within 50 km where one exists, otherwise the nearest available.
+- Order of overrides within a week: baseline → pastoral → drought → flood → surge → outage (unobserved).
+- Away SIMs are placed at a uniformly chosen site of their destination ADM2, for network load. Unobserved SIMs still count towards load.
+- `weekly_moves_truth`: `week:int16, sim_idx:int32, from_county:int16, to_county:int16`, one row per week-to-week county change between observed weeks.
+- `mpesa_weekly_truth`: `week:int16, sim_idx:int32, county_code:int16 (home), txn:int32` (unclipped; MPX clips to 20).
+- `network_sites_weekly`: `week, site_id, adm2_id, county_code, capacity_class, present_sims, availability_pct, peak_load, throughput_mbps`. Capacities and base throughputs are ASSUMPTION values in `config.synth.network`.
 ### 2.4 M-PESA weekly (synthetic)
 `txn ~ round(LogNormal(mean_log, sigma_log))` for `mpesa_user` SIMs; December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
 ### 2.5 Network weekly (synthetic, non-personal)
-Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply.
+Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply. The network release aggregates site KPIs to **release units** (02 §1), so the map, the network layers and the twin's `network_capacity` scenario share one unit set.
 
 ## 3. Outputs (`data/raw_synthetic/`, gitignored)
 `sites.parquet`, `sims.parquet`, `weekly_presence_truth.parquet (week:int16, sim_idx:int32, unit_id:int16 or null if unobserved)`, `weekly_moves_truth.parquet`, `mpesa_weekly_truth.parquet`, `network_sites_weekly.parquet`, `SYNTH_MANIFEST.json` (seed, config sha, row counts, file sha256).

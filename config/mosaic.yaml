@@ -1,6 +1,6 @@
 # Mosaic demo — single source of truth for every tunable number.
 # Code MUST read values from here (via mosaic.config). Never hard-code them elsewhere.
-# Values tagged [F-xx] come from project-knowledge/VERIFIED_FACTS.md.
+# Values tagged [F-xx] come from docs/VERIFIED_FACTS.md.
 # Values tagged ASSUMPTION are synthetic-world choices for the demo, not facts.
 
 seed: 20261209
@@ -26,12 +26,37 @@ synth:
   gravity_distance_decay: 1.6           # ASSUMPTION
   pastoral_counties: [Turkana, Marsabit, Wajir, Mandera, Garissa, Samburu, Isiolo, "Tana River", "West Pokot", Baringo]
   pastoral_seasonal_amplitude: 0.10     # ASSUMPTION share of pastoral SIMs moving seasonally
+  # Synthetic population (03 §2.1-2.2). Values fixed in the spec text are copied here; the rest are ASSUMPTION.
+  site_alloc_pop_exponent: 0.7          # 03 §2.1: sites per ADM2 ∝ prior_pop**0.7 × area**0.3
+  site_alloc_area_exponent: 0.3         # 03 §2.1
+  site_capacity_probs:                  # ASSUMPTION (03 §2.1 names the classes, not the probabilities)
+    urban: {small: 0.2, medium: 0.5, large: 0.3}
+    rural: {small: 0.6, medium: 0.3, large: 0.1}
+  pastoral_prob_rural_pastoral_adm2: 0.5   # 03 §2.2: Bernoulli for SIMs homed in rural ADM2s of pastoral counties
+  mpesa_user_prob: 0.85                    # 03 §2.2
+  mobility_propensity_gamma_shape: 2.0     # ASSUMPTION (03 §2.2 fixes the mean at 1; scale = 1/shape)
   events:                               # injected so AI/twin have something real to detect & back-test
     - {type: drought,  counties: [Turkana, Marsabit, Wajir, Mandera], start_week: "2025-07-21", weeks: 10, displaced_share: 0.12}
     - {type: flood,    counties: ["Tana River"], start_week: "2026-04-27", weeks: 3, displaced_share: 0.08}
     - {type: surge,    counties: [Nairobi], start_week: "2026-09-28", weeks: 1, inflow_share: 0.05}
     - {type: outage,   counties: [Nakuru], start_week: "2026-10-26", weeks: 1, availability_drop: 0.35}
   mpesa_weekly_txn_lognormal: {mean_log: 2.2, sigma_log: 0.9}   # ASSUMPTION
+  dynamics:                             # 03 §2.3 weekly location
+    gravity_within_county_share: 0.70   # 03 §2.3 "70% within county"
+    dry_season_months: [1, 2, 3, 7, 8, 9, 10]   # 03 §2.3 Jan-Mar and Jul-Oct
+    drought_ramp_weeks: 3               # 03 §2.3
+    drought_return_weeks: 4             # 03 §2.3
+    drought_hub_share: 0.60             # 03 §2.3: 60% to the county's highest-prior ADM2, 40% to adjacent counties
+    flood_radius_km: 50                 # 03 §2.3
+    outage_unobserved_share: 0.20       # 03 §2.3
+  mpesa:                                # 03 §2.4
+    december_multiplier: 1.25
+    drought_multiplier: 0.85
+  network:                              # 03 §2.5
+    availability_beta: {a: 400, b: 2}   # 03 §2.5
+    load_throughput_penalty: 0.5        # 03 §2.5: throughput = base × (1 − 0.5 × min(peak_load, 1))
+    capacity_subscribers: {small: 4000, medium: 8000, large: 16000}  # ASSUMPTION (03 §2.5 gives no values); median peak_load ≈ 0.45
+    base_throughput_mbps: {small: 40, medium: 80, large: 150}         # ASSUMPTION (03 §2.5 gives no values)
 
 dp:
   library: opendp                 # verify current API in docs before use (v0.16 at time of writing)
@@ -44,6 +69,11 @@ dp:
   min_expected_sims_per_unit: 100   # PUBLIC-data merge rule (census-based expectation), applied BEFORE noise
   display_threshold: 20             # noisy values below this displayed as "<20" (post-processing)
   ci_alpha: 0.05                    # 95% Laplace bound = scale * ln(1/alpha)
+  redteam:                          # 02 §9 checks (ASSUMPTION: test-harness sizes, not privacy parameters)
+    leakscan_min_sim_overlap: 1000  # int column sharing >= this many distinct sim_idx values is a leak
+    differencing_trials: 10000      # OpenDP releases per neighbouring dataset (D and D')
+    bootstrap_resamples: 1000       # for the AUC 95% interval
+    composed_weeks: 52              # one year of weekly presence releases for the composed attack
 
 network:                            # non-personal, no DP, aggregated to ADM2
   kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]

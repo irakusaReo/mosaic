@@ -1,0 +1,84 @@
+{
+ "synthetic": true,
+ "differencing": {
+  "release_dataset": "presence_weekly",
+  "week_index": 35,
+  "county": "Turkana",
+  "unit_id": "U-125",
+  "categories": 6,
+  "toy_records": 1585,
+  "epsilon_per_release": 0.25,
+  "noise_scale": 4.0,
+  "trials_per_dataset": 10000,
+  "empirical_std_out": 5.705,
+  "theoretical_std": 5.642,
+  "empirical_mean_in": 0.924,
+  "empirical_mean_out": -0.099,
+  "total_variation_vs_theory": 0.0189,
+  "pooled_noise_draws": 120000,
+  "pooled_std": 5.635,
+  "pooled_total_variation_vs_theory": 0.0068,
+  "max_abs_log_ratio_in_vs_out": 0.3172,
+  "theoretical_max_abs_log_ratio": 0.25,
+  "max_abs_z_vs_theory": 1.66,
+  "bins_used_for_ratio": 11
+ },
+ "membership_inference": {
+  "single_release": {
+   "auc": 0.5618,
+   "ci95_low": 0.5539,
+   "ci95_high": 0.5694,
+   "advantage": 0.1227,
+   "exact_optimal_auc_this_mechanism": 0.5622,
+   "dp_bound": {
+    "epsilon": 0.25,
+    "max_auc": 0.5622,
+    "max_advantage": 0.1244,
+    "loose_advantage_bound_e_eps_minus_1": 0.284
+   }
+  },
+  "single_release_pooled": {
+   "auc": 0.5645,
+   "ci95_low": 0.5609,
+   "ci95_high": 0.5671,
+   "advantage": 0.1261,
+   "samples_per_class": 60000,
+   "note": "every category's noise from the same releases, target shift +1"
+  },
+  "one_year_composed": {
+   "auc": 0.8324,
+   "ci95_low": 0.8153,
+   "ci95_high": 0.8478,
+   "advantage": 0.516,
+   "weeks": 52,
+   "samples_per_class": 1153,
+   "dp_bound": {
+    "epsilon": 13.0,
+    "max_auc": 1.0,
+    "max_advantage": 1.0,
+    "loose_advantage_bound_e_eps_minus_1": 442412.392
+   }
+  },
+  "attacker": "all-but-one knowledge; score = released count - known count of the others"
+ },
+ "small_cells": {
+  "threshold_expected_sims": 100,
+  "published_units": 289,
+  "min_expected_sims": 105.5,
+  "units_below_threshold": [],
+  "unknown_units": [],
+  "presence_cells": 30056,
+  "cells_displayed_below_threshold": 0,
+  "pass": true
+ },
+ "api_surface": {
+  "status": "pending: API not built yet (re-run after P09)",
+  "checks": [
+   "no endpoint accepts epsilon, seed, noise, scale, refresh, rerun or a free-form query",
+   "every data endpoint reads a committed release or artefact file; nothing calls mosaic.dp",
+   "the same request returns byte-identical values (no fresh noise per call)",
+   "restricted M-PESA releases are not served without the restricted flag being honoured",
+   "twin scenarios read DP-derived artefacts only (no raw path reachable)"
+  ]
+ }
+}

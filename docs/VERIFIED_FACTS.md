@@ -3,7 +3,7 @@
 **Rule:** any real-world number, date, name or legal reference that appears in code comments, UI copy, docs, seed data or an "Ask Mosaic" answer must come from this file, with its ID (e.g. `[F-03]`). If a fact is not here, do not state it. Write `TODO(fact)` and ask the human.
 Everything else in the demo is **synthetic** and must be labelled "Synthetic demo data".
 
-Last verified: 9 Dec 2026 (Firecrawl). Source links are in `01-FACT-CHECK.md`.
+Last verified: 9 Dec 2026 (Firecrawl). Source links are in `docs/01-FACT-CHECK.md`.
 
 | ID | Fact | Source |
 |---|---|---|

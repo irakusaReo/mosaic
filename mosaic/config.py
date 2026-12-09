@@ -1,0 +1,204 @@
+"""Load and validate config/mosaic.yaml (the single source of tunable numbers).
+
+Every model forbids unknown keys, so a typo in the YAML fails loudly instead of
+silently falling back to a default.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CONFIG_PATH = REPO_ROOT / "config" / "mosaic.yaml"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class GeoConfig(_Strict):
+    adm1_url: str
+    adm2_url: str
+    counties_csv: str
+    expected_county_count: int
+    expected_population_total: int
+    urban_density_per_km2: float
+
+
+class SynthEvent(_Strict):
+    type: Literal["drought", "flood", "surge", "outage"]
+    counties: list[str]
+    start_week: dt.date
+    weeks: int
+    displaced_share: float | None = None
+    inflow_share: float | None = None
+    availability_drop: float | None = None
+
+
+class LogNormalParams(_Strict):
+    mean_log: float
+    sigma_log: float
+
+
+class CapacityProbs(_Strict):
+    small: float
+    medium: float
+    large: float
+
+    @model_validator(mode="after")
+    def _sums_to_one(self) -> CapacityProbs:
+        if abs(self.small + self.medium + self.large - 1.0) > 1e-9:
+            raise ValueError("site capacity probabilities must sum to 1")
+        return self
+
+
+class SiteCapacityProbs(_Strict):
+    urban: CapacityProbs
+    rural: CapacityProbs
+
+
+class DynamicsConfig(_Strict):
+    gravity_within_county_share: float
+    dry_season_months: list[int]
+    drought_ramp_weeks: int
+    drought_return_weeks: int
+    drought_hub_share: float
+    flood_radius_km: float
+    outage_unobserved_share: float
+
+
+class MpesaSimConfig(_Strict):
+    december_multiplier: float
+    drought_multiplier: float
+
+
+class BetaParams(_Strict):
+    a: float
+    b: float
+
+
+class ByCapacity(_Strict):
+    small: float
+    medium: float
+    large: float
+
+
+class NetworkSimConfig(_Strict):
+    availability_beta: BetaParams
+    load_throughput_penalty: float
+    capacity_subscribers: ByCapacity
+    base_throughput_mbps: ByCapacity
+
+
+class SynthConfig(_Strict):
+    scale: int
+    safaricom_sim_share: float
+    phone_access_urban: float
+    phone_access_rural: float
+    sites_total: int
+    history_start_monday: dt.date
+    history_weeks: int
+    inter_county_weekly_move_prob: float
+    gravity_distance_decay: float
+    pastoral_counties: list[str]
+    pastoral_seasonal_amplitude: float
+    site_alloc_pop_exponent: float
+    site_alloc_area_exponent: float
+    site_capacity_probs: SiteCapacityProbs
+    pastoral_prob_rural_pastoral_adm2: float
+    mpesa_user_prob: float
+    mobility_propensity_gamma_shape: float
+    events: list[SynthEvent]
+    mpesa_weekly_txn_lognormal: LogNormalParams
+    dynamics: DynamicsConfig
+    mpesa: MpesaSimConfig
+    network: NetworkSimConfig
+
+
+class DPDataset(_Strict):
+    epsilon: float
+    contributions: int
+    annual_cap: float
+    unit: Literal["adm2_merged", "adm1"]
+    cadence: Literal["weekly", "monthly"]
+    restricted: bool = False
+    lag_weeks: int = 0
+
+
+class RedTeamConfig(_Strict):
+    leakscan_min_sim_overlap: int = Field(ge=1)
+    differencing_trials: int = Field(ge=100)
+    bootstrap_resamples: int = Field(ge=100)
+    composed_weeks: int = Field(ge=1)
+
+
+class DPConfig(_Strict):
+    library: str
+    privacy_unit: str
+    composition: Literal["basic"]
+    datasets: dict[str, DPDataset]
+    min_expected_sims_per_unit: int
+    display_threshold: int
+    ci_alpha: float
+    redteam: RedTeamConfig
+
+
+class NetworkConfig(_Strict):
+    kpis: list[str]
+
+
+class AskConfig(_Strict):
+    provider_default: Literal["ollama", "extractive"]
+    ollama_base_url: str
+    ollama_chat_model: str
+    top_k: int
+    number_tolerance_rel: float
+
+
+class AIConfig(_Strict):
+    forecast_horizon_weeks: int
+    backtest_folds: int
+    anomaly_robust_z: float
+    anomaly_min_population: int
+    ask: AskConfig
+
+
+class TwinConfig(_Strict):
+    agents_per_county_min: int
+    agents_per_county_max: int
+    replications: int
+    horizon_weeks: int
+    max_scenario_seconds_local: float
+    max_scenario_seconds_render: float
+    facility_radius_km_default: float
+    min_population_for_any_output: int
+    prohibited_scenario_types: list[str]
+
+
+class MosaicConfig(_Strict):
+    seed: int
+    geo: GeoConfig
+    synth: SynthConfig
+    dp: DPConfig
+    network: NetworkConfig
+    ai: AIConfig
+    twin: TwinConfig
+
+
+def load_config(path: Path) -> MosaicConfig:
+    """Parse and validate a config file. Raises pydantic.ValidationError on any mismatch."""
+    with path.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    return MosaicConfig.model_validate(data)
+
+
+@lru_cache(maxsize=1)
+def get_config() -> MosaicConfig:
+    """The repo's config/mosaic.yaml, loaded once."""
+    return load_config(DEFAULT_CONFIG_PATH)

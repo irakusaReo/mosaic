@@ -3,24 +3,24 @@
 `make verify` must be green before any task is reported done. Paste its output.
 
 ## Gate 0: static
-- [ ] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
-- [ ] import-linter contracts: `mosaic.ai|twin|api|calibration` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
-- [ ] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
+- [x] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
+- [x] import-linter contracts: `mosaic.ai|twin|api|calibration|geo|audit|releases` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
+- [x] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
 - [ ] ESLint + tsc (strict) + Vitest in `frontend/`
 
 ## Gate 1: data correctness
-- [ ] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
-- [ ] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
-- [ ] release units: no unit below `min_expected_sims_per_unit` (public expectation)
+- [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
+- [x] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
+- [x] release units: no unit below `min_expected_sims_per_unit` (public expectation)
 
 ## Gate 2: privacy
-- [ ] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
-- [ ] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
-- [ ] budget: the full rebuild spends exactly the caps listed in 02 §2 for 2025; a second run without `--rebuild` raises `BudgetExceeded`
-- [ ] leak scanner: no column named or resembling `sim`, `msisdn`, `imsi`, `lat`/`lon` finer than the unit centroid, or day-level timestamps in `data/releases` and `data/artifacts`
-- [ ] manifests: every release file's SHA-256 matches its manifest
-- [ ] audit: the chain verifies; tampering with any byte in a test copy causes verification to fail at that seq
-- [ ] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
+- [x] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
+- [x] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
+- [x] budget: the full rebuild spends exactly the caps listed in 02 §2 for 2025; a second run without `--rebuild` raises `BudgetExceeded`
+- [x] leak scanner: no column named or resembling `sim`, `msisdn`, `imsi`, `lat`/`lon` finer than the unit centroid, or day-level timestamps in `data/releases` and `data/artifacts`
+- [x] manifests: every release file's SHA-256 matches its manifest
+- [x] audit: the chain verifies; tampering with any byte in a test copy causes verification to fail at that seq
+- [x] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
 
 ## Gate 3: AI
 - [ ] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds)

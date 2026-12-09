@@ -5,11 +5,11 @@
 ## 1. County twin calibration (`make twin`, pipeline-time, all 47 counties)
 For each county `c`:
 1. **Baseline distribution:** the mean of `value` over the last 12 presence releases per release unit in `c` → shares `s_u`.
-2. **Drought distribution:** the mean over presence releases inside the injected drought window if `c` was affected. Otherwise, derive it from the alerts/forecast residuals: for pastoral counties, apply the observed pattern from the affected counties scaled by the pastoral share (documented as a transfer assumption). For non-pastoral counties, drought = baseline.
+2. **Drought distribution:** the mean over presence releases inside the injected drought window if `c` was affected. Otherwise, derive it from the alerts/forecast residuals: for pastoral counties, apply the observed pattern from the affected counties scaled by the **pastoral share**, defined as the share of the county's prior population living in rural release units (public, from `data/geo`). This is a **transfer assumption**: document it and flag it in the county's calibration JSON. For non-pastoral counties, drought = baseline.
 3. **Population:** `P_c` = the calibrated county population estimate (04 §3).
 4. **Agents:** `N_c = clamp(round(P_c / 2000), agents_per_county_min, agents_per_county_max)`. Each agent represents a cohort of weight `P_c / N_c`. Agent home unit ~ Multinomial(s_u). Agent coordinates are uniform within the unit polygon (seeded). Store **only** the cohort table: `unit_id, x, y, weight`.
 5. **Mobility kernel:** an intra-county unit-to-unit transition matrix from a gravity model on unit centroids (decay from config), rescaled so the outflow share matches the county's DP OD outflow rate (sum of outflows / P_c); inter-county destinations ∝ that county's row in the latest OD release.
-6. Write `data/artifacts/twin/{county_code}.json` (≤ 120 KB each): cohorts, units, kernels, release_ids, calibration timestamp, back-test reference.
+6. Write `data/artifacts/twin/{county_code}.json` (≤ 120 KB each): cohorts, units, kernels, release_ids, calibration timestamp, back-test reference, and the drought-distribution method (`observed`, `transfer_assumption` with its pastoral share, or `baseline`).
 
 ## 2. Model (`mosaic.twin.model`, Mesa 3.x; read the docs before coding)
 - `CohortAgent(mesa.Agent)`: attributes `unit_id, x, y, weight, displaced:boolean`; `step()` samples its next unit from the kernel row under the current scenario modifiers (vectorised helpers are allowed; keep Mesa agents as the unit of state).

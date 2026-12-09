@@ -13,20 +13,20 @@ Use the design skills before building: `ui-ux-pro-max:ui-ux-pro-max` (or `anthro
 | Route | Screen | Key components |
 |---|---|---|
 | `/` | **Overview**: three product tiles (Network, Mobility, Economic, restricted), latest alerts, the "How privacy works" explainer (4-step diagram) | Tile, AlertList, PrivacySteps |
-| `/map` | **Map explorer**: layer switch (Presence, Change vs last week, Network availability, Peak load), week slider (104 weeks), unit tooltip (value, ±CI95, release ID, merged flag), legend | MapLibre map (style: OpenFreeMap, free with no key. `https://tiles.openfreemap.org/styles/liberty` is confirmed; check openfreemap.org for a muted "positron" style and use it if listed. Fall back to a blank style if loading fails. Show OSM/OpenFreeMap attribution), WeekSlider, Legend |
+| `/map` | **Map explorer**: layer switch (Presence, Change vs last week, Network availability, Peak load), week slider (104 weeks), unit tooltip (value, ±CI95, release ID, merged flag), legend | MapLibre map (style: OpenFreeMap; the UI shows only the required attribution and makes no claim about cost or keys. `https://tiles.openfreemap.org/styles/liberty` is confirmed; check openfreemap.org for a muted "positron" style and use it if listed. Fall back to a blank style if loading fails. Show OSM/OpenFreeMap attribution), WeekSlider, Legend |
 | `/flows` | **OD flows**: month picker, top-50 arcs on the map, 47×47 matrix heatmap with "<20" cells | ArcLayer (MapLibre line layers), MatrixHeatmap |
 | `/catalogue` | **Catalogue**: filterable table of releases → detail drawer (manifest, preview, downloads, error bound explanation) | DataTable, ManifestCard |
 | `/trust` | **Trust and audit**: budget gauges per dataset/year (spent vs cap), audit log table, "Verify chain" button with result, DPIA summary placeholder, licence and prohibited uses, red-team summary | BudgetGauge, AuditTable, VerifyButton |
 | `/forecasts` | **Forecasts and alerts**: unit picker → series chart (observed, forecast, 80% band), scorecard; alert feed with map highlight | SeriesChart, Scorecard, AlertFeed |
 | `/ask` | **Ask Mosaic**: chat with suggested questions; each answer shows citations as chips linking to `/catalogue?id=`, a grounded badge, mode (Ollama/extractive) and refusal styling | ChatPanel, CitationChip |
 | `/twin` | **Twin Studio**: county select (47) → county map; scenario tabs (Clinic placement, Displacement, Event surge, Road change, Network capacity); forms; results with bands; "Scenario, not prediction" label; back-test card | TwinMap (click to drop ≤3 pins), ScenarioForm, ResultBands |
-| `/economic` | **Economic Signals (restricted)**: lock state + preview toggle with a strong label | RestrictedPanel |
+| `/economic` | **Economic Signals (restricted)**: lock state reading "Restricted in this demo: a real launch would require consultation with CBK and KNBS." + preview toggle with a strong label | RestrictedPanel |
 | `/report` | **Kenya Mobility and Connectivity Report (synthetic edition)**: printable | ReportLayout |
 | `/about` | Method, verified facts (from `/meta/facts`), limitations, credits (geoBoundaries CC BY 4.0, OpenStreetMap/OpenFreeMap attribution) | |
 
 ## Data and state
 - TanStack Query for all API calls; types from `openapi-typescript` (`npm run gen:api`).
-- `VITE_API_BASE_URL` env. Show a friendly "Waking the demo server (about a minute on the free tier)…" state when `/health` takes more than 3 s.
+- `VITE_API_BASE_URL` env. Show a friendly "Waking the demo server…" state (no duration or hosting claims in UI copy) when `/health` takes more than 3 s.
 - Every number rendered via `<Figure value source={releaseId|'synthetic'} ci?>`, which shows a tooltip with its source. **Lint rule (custom ESLint or test):** no raw numbers rendered outside `<Figure>` in data views.
 
 ## Golden demo path (must be flawless; covered by Playwright)

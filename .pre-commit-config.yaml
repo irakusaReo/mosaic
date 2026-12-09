@@ -1,0 +1,25 @@
+# Local hooks run the project's own pinned tools (uv.lock), so no hook revisions are guessed.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: import-linter
+        name: import-linter contracts
+        entry: uv run lint-imports --no-cache .importlinter
+        language: system
+        pass_filenames: false
+        files: ^(mosaic/|\.importlinter$)
+      - id: no-raw-synthetic-in-git
+        name: data/raw_synthetic must never be committed
+        entry: data/raw_synthetic/ is gitignored and must never be committed
+        language: fail
+        files: ^data/raw_synthetic/

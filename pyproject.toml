@@ -1,0 +1,97 @@
+[project]
+name = "mosaic"
+version = "0.1.0"
+description = "Mosaic: privacy-safe population and network insights demo (synthetic data only)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "cryptography==51.0.1",
+    "fastapi==0.166.0",
+    "httpx==0.29.0",
+    "mesa==3.5.4",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "pyarrow==26.0.1",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.4",
+    "rank-bm25==0.2.2",
+    "uvicorn[standard]==0.56.0",
+]
+
+[project.scripts]
+mosaic = "mosaic.cli:main"
+
+[project.optional-dependencies]
+pipeline = [
+    "geopandas==1.2.1",
+    "opendp==0.16.0",
+    "pyproj==3.8.0",
+    "scikit-learn==1.9.1",
+    "shapely==2.2.0",
+    "statsmodels==0.15.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mosaic"]
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.170.35",
+    "import-linter==2.17",
+    "mypy==2.4.1",
+    "pandas-stubs==3.1.2.261202",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-benchmark==5.3.1",
+    "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261206",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "ollama: needs a running local Ollama server (skipped in CI)",
+    "ask: Ask Mosaic evaluation",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend", "*.md"]  # ruff would reformat code blocks inside the spec docs
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["mosaic", "tests", "scripts"]
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+# Libraries that ship without type stubs (geospatial is pipeline-only; pyarrow has no py.typed).
+[[tool.mypy.overrides]]
+module = ["geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*", "pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
+
+# Strict on the privacy-critical modules (CLAUDE.md §2, 08 Gate 0).
+# `strict = true` in an override leaked to every module under mypy 2.4.1 (probe, 9 Dec 2026),
+# so the flags `mypy --help` lists for --strict are set explicitly, per module.
+[[tool.mypy.overrides]]
+module = ["mosaic.dp", "mosaic.dp.*", "mosaic.audit", "mosaic.audit.*", "mosaic.ai.ask", "mosaic.ai.ask.*"]
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+extra_checks = true

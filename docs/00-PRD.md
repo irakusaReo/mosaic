@@ -21,7 +21,7 @@ In a 7-minute Hack World Cup demo, show that Mosaic can turn network-derived sig
 - **R3** As Otieno, I can view monthly county-to-county flows (top flows as arcs, plus a matrix view).
 - **R4** As a board member, I can see each dataset's budget spent against its cap per year, and verify the audit hash-chain and signatures in one click.
   *AC:* "Verify chain" returns OK; tampering with one line in a test copy makes verification fail (covered by a test).
-- **R5** The M-PESA Economic Signals dataset is shown as **Restricted (pending CBK/KNBS review)**. A "demo preview" toggle reveals a 4-week-lagged synthetic index with a prominent label.
+- **R5** The M-PESA Economic Signals dataset is shown as **"Restricted in this demo: a real launch would require consultation with CBK and KNBS."** A "demo preview" toggle reveals a 4-week-lagged synthetic index with a prominent label.
 - **R6** A public "Kenya Mobility and Connectivity Report" page (synthetic edition) summarises national trends and is printable.
 
 ### V2: AI layer

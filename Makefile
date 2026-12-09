@@ -19,9 +19,8 @@ setup:
 geo:
 	$(UV) mosaic geo build
 
-# P03 builds the population stage; P04 adds weekly dynamics.
 synth:
-	$(UV) mosaic synth build --stage population
+	$(UV) mosaic synth build --stage all
 
 releases:
 	@echo "not implemented (P06)"; exit 1

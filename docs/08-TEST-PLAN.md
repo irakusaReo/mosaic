@@ -10,7 +10,7 @@
 
 ## Gate 1: data correctness
 - [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
-- [ ] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
+- [x] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
 - [x] release units: no unit below `min_expected_sims_per_unit` (public expectation)
 
 ## Gate 2: privacy

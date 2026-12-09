@@ -31,6 +31,15 @@ For each week, compute each SIM's **modal night unit** (vectorised):
   - *flood*: `displaced_share` move to the nearest non-affected ADM2 within 50 km (or the nearest available).
   - *surge*: `inflow_share` of SIMs from counties adjacent to Nairobi are present in Nairobi's highest-prior ADM2 that week.
   - *outage*: in the listed county that week, 20% of SIMs are **unobserved** (dropped from presence), and site availability falls by `availability_drop`.
+Implementation notes (P04; constants in `config.synth.dynamics`):
+- Event draws are fixed per SIM, so the same SIMs stay displaced across weeks. Drought intensity in event week k is `min((k+1)/3, 1)`, then `1 − (j+1)/4` in return week j. "Rural SIMs" = SIMs whose home ADM2 is not urban. The adjacent-county destination is the top-prior ADM2 of one adjacent county, picked uniformly per SIM.
+- Pastoral seasonal movers are a fixed `pastoral_seasonal_amplitude` share of pastoral SIMs; "nearest" is by centroid distance in EPSG:6933.
+- Flood destination: the nearest ADM2 outside the flooded counties. This is within 50 km where one exists, otherwise the nearest available.
+- Order of overrides within a week: baseline → pastoral → drought → flood → surge → outage (unobserved).
+- Away SIMs are placed at a uniformly chosen site of their destination ADM2, for network load. Unobserved SIMs still count towards load.
+- `weekly_moves_truth`: `week:int16, sim_idx:int32, from_county:int16, to_county:int16`, one row per week-to-week county change between observed weeks.
+- `mpesa_weekly_truth`: `week:int16, sim_idx:int32, county_code:int16 (home), txn:int32` (unclipped; MPX clips to 20).
+- `network_sites_weekly`: `week, site_id, adm2_id, county_code, capacity_class, present_sims, availability_pct, peak_load, throughput_mbps`. Capacities and base throughputs are ASSUMPTION values in `config.synth.network`.
 ### 2.4 M-PESA weekly (synthetic)
 `txn ~ round(LogNormal(mean_log, sigma_log))` for `mpesa_user` SIMs; December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
 ### 2.5 Network weekly (synthetic, non-personal)

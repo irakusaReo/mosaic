@@ -19,6 +19,17 @@ OFFSET: dict[str, int] = {
     "sim_pastoral": 203,
     "sim_mpesa_user": 204,
     "sim_mobility_propensity": 205,
+    # stage: dynamics (03 §2.3-2.5)
+    "pastoral_seasonal": 301,
+    "event_drought": 311,
+    "event_flood": 312,
+    "event_surge": 313,
+    "week_away": 321,
+    "week_destination": 322,
+    "week_present_site": 323,
+    "week_outage": 324,
+    "mpesa_txn": 401,
+    "site_availability": 501,
 }
 
 

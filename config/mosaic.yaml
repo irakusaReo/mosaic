@@ -41,6 +41,22 @@ synth:
     - {type: surge,    counties: [Nairobi], start_week: "2026-09-28", weeks: 1, inflow_share: 0.05}
     - {type: outage,   counties: [Nakuru], start_week: "2026-10-26", weeks: 1, availability_drop: 0.35}
   mpesa_weekly_txn_lognormal: {mean_log: 2.2, sigma_log: 0.9}   # ASSUMPTION
+  dynamics:                             # 03 §2.3 weekly location
+    gravity_within_county_share: 0.70   # 03 §2.3 "70% within county"
+    dry_season_months: [1, 2, 3, 7, 8, 9, 10]   # 03 §2.3 Jan-Mar and Jul-Oct
+    drought_ramp_weeks: 3               # 03 §2.3
+    drought_return_weeks: 4             # 03 §2.3
+    drought_hub_share: 0.60             # 03 §2.3: 60% to the county's highest-prior ADM2, 40% to adjacent counties
+    flood_radius_km: 50                 # 03 §2.3
+    outage_unobserved_share: 0.20       # 03 §2.3
+  mpesa:                                # 03 §2.4
+    december_multiplier: 1.25
+    drought_multiplier: 0.85
+  network:                              # 03 §2.5
+    availability_beta: {a: 400, b: 2}   # 03 §2.5
+    load_throughput_penalty: 0.5        # 03 §2.5: throughput = base × (1 − 0.5 × min(peak_load, 1))
+    capacity_subscribers: {small: 4000, medium: 8000, large: 16000}  # ASSUMPTION (03 §2.5 gives no values); median peak_load ≈ 0.45
+    base_throughput_mbps: {small: 40, medium: 80, large: 150}         # ASSUMPTION (03 §2.5 gives no values)
 
 dp:
   library: opendp                 # verify current API in docs before use (v0.16 at time of writing)

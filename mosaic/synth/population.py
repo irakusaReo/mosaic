@@ -14,6 +14,7 @@ from typing import Any
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 import shapely
 
 from mosaic.config import DEFAULT_CONFIG_PATH, REPO_ROOT, MosaicConfig, get_config
@@ -147,6 +148,26 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_manifest(
+    cfg: MosaicConfig, out_dir: Path, geo_dir: Path, names: list[str], stage: str
+) -> dict[str, Any]:
+    """SYNTH_MANIFEST.json: seed, config and geo hashes, row counts and file SHA-256s."""
+    manifest = {
+        "stage": stage,
+        "synthetic": True,
+        "seed": cfg.seed,
+        "history_start_monday": cfg.synth.history_start_monday.isoformat(),
+        "history_weeks": cfg.synth.history_weeks,
+        "config_sha256": _sha256(DEFAULT_CONFIG_PATH),
+        "geo_units_sha256": _sha256(geo_dir / "units.parquet"),
+        "row_counts": {n: pq.read_metadata(out_dir / n).num_rows for n in names},
+        "files": {n: _sha256(out_dir / n) for n in names},
+    }
+    text = json.dumps(manifest, indent=1)
+    (out_dir / "SYNTH_MANIFEST.json").write_text(text, encoding="utf-8")
+    return manifest
+
+
 def build_population(
     cfg: MosaicConfig | None = None, out_dir: Path = RAW_DIR, geo_dir: Path = GEO_DIR
 ) -> dict[str, Any]:
@@ -167,16 +188,7 @@ def build_population(
     for name, df in files.items():
         df.to_parquet(out_dir / name, index=False)
 
-    manifest = {
-        "stage": "population",
-        "synthetic": True,
-        "seed": cfg.seed,
-        "config_sha256": _sha256(DEFAULT_CONFIG_PATH),
-        "geo_units_sha256": _sha256(geo_dir / "units.parquet"),
-        "row_counts": {name: len(df) for name, df in files.items()},
-        "files": {name: _sha256(out_dir / name) for name in files},
-    }
-    (out_dir / "SYNTH_MANIFEST.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    write_manifest(cfg, out_dir, geo_dir, list(files), stage="population")
 
     access = np.where(units["urban"], cfg.synth.phone_access_urban, cfg.synth.phone_access_rural)
     expected = units["prior_pop"] * cfg.synth.safaricom_sim_share * access / cfg.synth.scale

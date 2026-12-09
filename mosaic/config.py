@@ -63,6 +63,39 @@ class SiteCapacityProbs(_Strict):
     rural: CapacityProbs
 
 
+class DynamicsConfig(_Strict):
+    gravity_within_county_share: float
+    dry_season_months: list[int]
+    drought_ramp_weeks: int
+    drought_return_weeks: int
+    drought_hub_share: float
+    flood_radius_km: float
+    outage_unobserved_share: float
+
+
+class MpesaSimConfig(_Strict):
+    december_multiplier: float
+    drought_multiplier: float
+
+
+class BetaParams(_Strict):
+    a: float
+    b: float
+
+
+class ByCapacity(_Strict):
+    small: float
+    medium: float
+    large: float
+
+
+class NetworkSimConfig(_Strict):
+    availability_beta: BetaParams
+    load_throughput_penalty: float
+    capacity_subscribers: ByCapacity
+    base_throughput_mbps: ByCapacity
+
+
 class SynthConfig(_Strict):
     scale: int
     safaricom_sim_share: float
@@ -83,6 +116,9 @@ class SynthConfig(_Strict):
     mobility_propensity_gamma_shape: float
     events: list[SynthEvent]
     mpesa_weekly_txn_lognormal: LogNormalParams
+    dynamics: DynamicsConfig
+    mpesa: MpesaSimConfig
+    network: NetworkSimConfig
 
 
 class DPDataset(_Strict):

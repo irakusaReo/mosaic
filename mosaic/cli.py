@@ -29,9 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     synth_build = synth_sub.add_parser("build", help="build the synthetic world")
     synth_build.add_argument(
         "--stage",
-        choices=["population"],
-        default="population",
-        help="population = sites and SIMs (03 §2.1-2.2); dynamics arrive in P04",
+        choices=["population", "all"],
+        default="all",
+        help="population = sites and SIMs (03 §2.1-2.2); all = plus weekly dynamics (03 §2.3-4)",
     )
     return parser
 
@@ -58,14 +58,18 @@ def _geo_build() -> int:
 
 
 def _synth_build(stage: str) -> int:
+    import resource
     import time
 
-    from mosaic.synth.population import build_population  # pipeline extra
+    from mosaic.synth.build import build_all  # pipeline extra
+    from mosaic.synth.population import build_population
 
     start = time.perf_counter()
-    summary = build_population()
+    summary = build_population() if stage == "population" else build_all()
     summary["stage"] = stage
     summary["runtime_s"] = round(time.perf_counter() - start, 2)
+    peak_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # Linux reports KiB
+    summary["peak_rss_mib"] = round(peak_kib / 1024, 1)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

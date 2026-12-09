@@ -68,5 +68,6 @@ budget-check:
 	$(UV) python -m mosaic.releases.check
 
 verify: test size-check budget-check
-	@echo "verify: leak scan (P08), audit verify (P07) not wired yet"
+	$(UV) mosaic audit verify
+	@echo "verify: leak scan (P08) not wired yet"
 	@echo "verify: OK"

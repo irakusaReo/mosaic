@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+from mosaic.audit import AuditLog, load_signing_key
 from mosaic.config import DEFAULT_CONFIG_PATH, REPO_ROOT, MosaicConfig, get_config
 from mosaic.dp import (
     BudgetLedger,
@@ -37,6 +38,7 @@ RAW_DIR = REPO_ROOT / "data" / "raw_synthetic"
 GEO_DIR = REPO_ROOT / "data" / "geo"
 RELEASES_DIR = REPO_ROOT / "data" / "releases"
 LEDGER_NAME = "budget_ledger.json"
+AUDIT_LOG_NAME = "audit.log.jsonl"
 DATASET_CODES = {
     "presence_weekly": "PRS",
     "od_monthly": "ODM",
@@ -187,6 +189,7 @@ def _county_set_sha(units: pd.DataFrame) -> str:
 class Writer:
     root: Path
     common: dict[str, Any]
+    audit: AuditLog | None = None
 
     def write(self, p: Planned, df: pd.DataFrame, fields: dict[str, Any]) -> dict[str, Any]:
         folder = self.root / p.dataset
@@ -210,6 +213,8 @@ class Writer:
         (folder / f"{p.release_id}.manifest.json").write_text(
             json.dumps(manifest, indent=1), encoding="utf-8"
         )
+        if self.audit is not None:  # one signed `release` event per release (02 §8)
+            self.audit.append("release", p.release_id, manifest, ts=manifest["created_at"])
         return manifest
 
 
@@ -405,6 +410,7 @@ def build_releases(
         for name in DATASET_CODES:
             shutil.rmtree(releases_dir / name, ignore_errors=True)
         ledger_path.unlink(missing_ok=True)
+        (releases_dir / AUDIT_LOG_NAME).unlink(missing_ok=True)
     ledger = (
         BudgetLedger.from_json(ledger_path.read_text(encoding="utf-8"), expected_caps=caps)
         if ledger_path.exists()
@@ -426,8 +432,11 @@ def build_releases(
     unit_sha = _sha(geo_dir / "release_units.parquet")
     county_sha = _county_set_sha(units)
     codes = sorted(int(c) for c in units["county_code"].unique())
+    audit = AuditLog(releases_dir / AUDIT_LOG_NAME, load_signing_key())
     writer = Writer(
-        releases_dir, {"code_version": _git_sha(), "config_sha256": _sha(DEFAULT_CONFIG_PATH)}
+        releases_dir,
+        {"code_version": _git_sha(), "config_sha256": _sha(DEFAULT_CONFIG_PATH)},
+        audit,
     )
     by: dict[str, list[Planned]] = {n: [p for p in items if p.dataset == n] for n in DATASET_CODES}
     truth: dict[int, pd.Series] = {}

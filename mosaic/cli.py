@@ -41,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="wipe the release folders and the ledger first (otherwise the ledger is charged)",
     )
+    audit = sub.add_parser("audit", help="signed hash-chained audit log (02 §8)")
+    audit_sub = audit.add_subparsers(dest="action", metavar="<action>", required=True)
+    keygen = audit_sub.add_parser("keygen", help="new Ed25519 key pair; prints the private key")
+    keygen.add_argument("--force", action="store_true", help="replace an existing key")
+    audit_sub.add_parser("verify", help="verify the committed log, then the runtime log")
     return parser
 
 
@@ -56,6 +61,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _synth_build(args.stage)
     if args.command == "releases":
         return _releases_build(args.rebuild)
+    if args.command == "audit":
+        return _audit(args.action, getattr(args, "force", False))
     return 0
 
 
@@ -99,6 +106,26 @@ def _releases_build(rebuild: bool) -> int:
     summary["runtime_s"] = round(time.perf_counter() - start, 2)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
+
+
+def _audit(action: str, force: bool) -> int:
+    from mosaic import audit
+
+    if action == "keygen":
+        try:
+            b64 = audit.keygen(force=force)
+        except audit.KeyExistsError as exc:
+            print(exc)
+            return 1
+        print(f"wrote .keys/audit_ed25519 (gitignored) and {audit.PUBLIC_KEY_PATH.name}")
+        print(f"{audit.KEY_ENV}={b64}")
+        print("Keep this secret: paste it into Render's environment, never into git or chat.")
+        return 0
+    paths = [audit.COMMITTED_LOG] + ([audit.RUNTIME_LOG] if audit.RUNTIME_LOG.exists() else [])
+    result = audit.verify(paths, audit.load_public_key())
+    result["files"] = [str(p.relative_to(audit.COMMITTED_LOG.parents[2])) for p in paths]
+    print(json.dumps(result, indent=1))
+    return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":

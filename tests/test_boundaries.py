@@ -1,5 +1,6 @@
 """Privacy boundaries (CLAUDE.md §4, 08 Gate 0)."""
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -47,3 +48,23 @@ def test_import_linter_contracts_hold() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# Scripts outside the package: only the red-team "oracle" may read the raw world (02 §9).
+SCRIPTS_ALLOWED = {"redteam.py"}
+
+
+def test_only_redteam_script_reads_raw() -> None:
+    scripts = ROOT / "scripts"
+    hits = [
+        p.name
+        for p in sorted(scripts.rglob("*.py"))
+        if p.name not in SCRIPTS_ALLOWED and FORBIDDEN in p.read_text(encoding="utf-8")
+    ]
+    assert hits == []
+
+
+def test_redteam_script_is_not_imported_by_the_package() -> None:
+    imports = re.compile(r"^\s*(from|import)\s+(scripts|redteam)\b", re.M)
+    hits = [p.relative_to(PACKAGE) for p in PACKAGE.rglob("*.py") if imports.search(p.read_text())]
+    assert hits == []

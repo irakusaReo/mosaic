@@ -1,0 +1,162 @@
+$ uv run python scripts/redteam.py   (SYNTHETIC)
+{
+ "synthetic": true,
+ "differencing": {
+  "release_dataset": "presence_weekly",
+  "week_index": 35,
+  "county": "Turkana",
+  "unit_id": "U-125",
+  "categories": 6,
+  "toy_records": 1585,
+  "epsilon_per_release": 0.25,
+  "noise_scale": 4.0,
+  "trials_per_dataset": 10000,
+  "empirical_std_out": 5.705,
+  "theoretical_std": 5.642,
+  "empirical_mean_in": 0.924,
+  "empirical_mean_out": -0.099,
+  "total_variation_vs_theory": 0.0189,
+  "pooled_noise_draws": 120000,
+  "pooled_std": 5.635,
+  "pooled_total_variation_vs_theory": 0.0068,
+  "max_abs_log_ratio_in_vs_out": 0.3172,
+  "theoretical_max_abs_log_ratio": 0.25,
+  "max_abs_z_vs_theory": 1.66,
+  "bins_used_for_ratio": 11
+ },
+ "membership_inference": {
+  "single_release": {
+   "auc": 0.5618,
+   "ci95_low": 0.5539,
+   "ci95_high": 0.5694,
+   "advantage": 0.1227,
+   "exact_optimal_auc_this_mechanism": 0.5622,
+   "dp_bound": {
+    "epsilon": 0.25,
+    "max_auc": 0.5622,
+    "max_advantage": 0.1244,
+    "loose_advantage_bound_e_eps_minus_1": 0.284
+   }
+  },
+  "single_release_pooled": {
+   "auc": 0.5645,
+   "ci95_low": 0.5609,
+   "ci95_high": 0.5671,
+   "advantage": 0.1261,
+   "samples_per_class": 60000,
+   "note": "every category's noise from the same releases, target shift +1"
+  },
+  "one_year_composed": {
+   "auc": 0.8324,
+   "ci95_low": 0.8153,
+   "ci95_high": 0.8478,
+   "advantage": 0.516,
+   "weeks": 52,
+   "samples_per_class": 1153,
+   "dp_bound": {
+    "epsilon": 13.0,
+    "max_auc": 1.0,
+    "max_advantage": 1.0,
+    "loose_advantage_bound_e_eps_minus_1": 442412.392
+   }
+  },
+  "attacker": "all-but-one knowledge; score = released count - known count of the others"
+ },
+ "small_cells": {
+  "threshold_expected_sims": 100,
+  "published_units": 289,
+  "min_expected_sims": 105.5,
+  "units_below_threshold": [],
+  "unknown_units": [],
+  "presence_cells": 30056,
+  "cells_displayed_below_threshold": 0,
+  "pass": true
+ },
+ "api_surface": {
+  "status": "pending: API not built yet (re-run after P09)",
+  "checks": [
+   "no endpoint accepts epsilon, seed, noise, scale, refresh, rerun or a free-form query",
+   "every data endpoint reads a committed release or artefact file; nothing calls mosaic.dp",
+   "the same request returns byte-identical values (no fresh noise per call)",
+   "restricted M-PESA releases are not served without the restricted flag being honoured",
+   "twin scenarios read DP-derived artefacts only (no raw path reachable)"
+  ]
+ }
+}
+
+$ make verify
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+52 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 52 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 31 files, 40 dependencies.
+-----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+API serves pre-computed files only: no DP engine, no release engine (no fresh 
+noise per request, 02 §9.4) KEPT
+
+Contracts: 4 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 155 items
+
+tests/audit/test_audit.py .............                                  [  8%]
+tests/dp/test_dp.py .......................                              [ 23%]
+tests/geo/test_names.py ............                                     [ 30%]
+tests/geo/test_outputs.py .............                                  [ 39%]
+tests/geo/test_prior_and_units.py ........                               [ 44%]
+tests/releases/test_releases.py ....................                     [ 57%]
+tests/synth/test_dynamics.py .............                               [ 65%]
+tests/synth/test_population.py ................                          [ 76%]
+tests/test_boundaries.py .....                                           [ 79%]
+tests/test_cli.py ..                                                     [ 80%]
+tests/test_config.py ........                                            [ 85%]
+tests/test_leakscan.py ...................                               [ 98%]
+tests/test_seed.py ...                                                   [100%]
+
+============================= 155 passed in 35.92s =============================
+vitest: frontend/ not created yet (P10), skipped
+artefact size: 11 MB of 60 MB
+uv run python -m mosaic.releases.check
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+{
+ "ok": true,
+ "checked": 332,
+ "first_bad_seq": null,
+ "files": [
+  "data/releases/audit.log.jsonl"
+ ]
+}
+uv run python -m mosaic.releases.leakscan
+leak scan: {"files_scanned": 998, "by_suffix": {".csv": 332, ".json": 333, ".jsonl": 1, ".parquet": 332}, "sim_id_check": true, "int_columns_checked": 1528, "findings_by_kind": {}, "findings": 0}
+verify: OK

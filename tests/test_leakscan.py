@@ -1,0 +1,108 @@
+"""Leak scanner (02 §9.3, 08 Gate 2): releases and artefacts carry no SIM-level data."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from mosaic.config import REPO_ROOT
+from mosaic.releases.leakscan import SCAN_ROOTS, scan
+
+
+def _kinds(report: dict[str, object]) -> set[str]:
+    findings = report["findings"]
+    assert isinstance(findings, list)
+    return {f["kind"] for f in findings}
+
+
+def test_committed_outputs_are_clean() -> None:
+    report = scan([REPO_ROOT / r for r in SCAN_ROOTS])
+    print(json.dumps({k: v for k, v in report.items() if k != "findings"}, indent=1))
+    assert report["files_scanned"] > 0
+    assert report["findings"] == []
+
+
+def test_committed_outputs_share_no_sim_ids(sim_idx_values: np.ndarray) -> None:
+    report = scan([REPO_ROOT / r for r in SCAN_ROOTS], sim_ids=sim_idx_values)
+    assert report["findings"] == []
+    assert report["int_columns_checked"] > 0
+
+
+# --- canaries: each kind of leak must be caught --------------------------------------------
+
+
+@pytest.mark.parametrize("column", ["sim_idx", "SIM", "home_sims", "msisdn", "imsi", "imei"])
+def test_forbidden_column_names(tmp_path: Path, column: str) -> None:
+    pd.DataFrame({column: [1.0, 2.0]}).to_parquet(tmp_path / "a.parquet")
+    assert "forbidden_name" in _kinds(scan([tmp_path]))
+
+
+def test_allowed_names_pass(tmp_path: Path) -> None:
+    pd.DataFrame(
+        {"synthetic": [True], "noisy_sum": [1.0], "unit_id": ["U-001"], "sites": [3]}
+    ).to_parquet(tmp_path / "a.parquet")
+    assert scan([tmp_path])["findings"] == []
+
+
+def test_forbidden_key_in_json_and_csv(tmp_path: Path) -> None:
+    (tmp_path / "m.json").write_text(json.dumps({"rows": 3, "extra": {"msisdn": "x"}}))
+    (tmp_path / "e.jsonl").write_text('{"ok": 1}\n{"imsi": 2}\n')
+    pd.DataFrame({"Sim": [1.0]}).to_csv(tmp_path / "c.csv", index=False)
+    report = scan([tmp_path])
+    assert {f["file"].rsplit("/", 1)[-1] for f in report["findings"]} == {
+        "m.json",
+        "e.jsonl",
+        "c.csv",
+    }
+
+
+def test_day_level_timestamps(tmp_path: Path) -> None:
+    pd.DataFrame({"when": pd.to_datetime(["2025-01-07"])}).to_parquet(tmp_path / "a.parquet")
+    pd.DataFrame({"note": ["seen 2025-01-08"]}).to_parquet(tmp_path / "b.parquet")
+    (tmp_path / "m.json").write_text(json.dumps({"period_start": "2025-01-07"}))  # a Tuesday
+    report = scan([tmp_path])
+    assert {f["file"].rsplit("/", 1)[-1] for f in report["findings"]} == {
+        "a.parquet",
+        "b.parquet",
+        "m.json",
+    }
+    assert _kinds(report) == {"day_timestamp"}
+
+
+def test_week_and_month_periods_pass(tmp_path: Path) -> None:
+    (tmp_path / "m.json").write_text(
+        json.dumps(
+            {
+                "period_start": "2025-01-06",
+                "period_end": "2025-01-12",
+                "created_at": "2026-12-09T20:05:52+00:00",
+                "month": {"period_start": "2025-02-01", "period_end": "2025-02-28"},
+            }
+        )
+    )
+    assert scan([tmp_path])["findings"] == []
+
+
+@pytest.mark.parametrize("column", ["lat", "longitude", "lng", "x_m", "y_m"])
+def test_sub_unit_coordinates(tmp_path: Path, column: str) -> None:
+    pd.DataFrame({column: [36.81234, -1.28765]}).to_parquet(tmp_path / "a.parquet")
+    assert _kinds(scan([tmp_path])) == {"coordinates"}
+
+
+def test_unit_centroid_coordinates_pass(tmp_path: Path) -> None:
+    units = pd.read_parquet(REPO_ROOT / "data" / "geo" / "units.parquet")
+    pd.DataFrame({"lon": units["lon"].round(5), "lat": units["lat"].round(5)}).to_parquet(
+        tmp_path / "a.parquet"
+    )
+    assert scan([tmp_path])["findings"] == []
+
+
+def test_sim_id_overlap(tmp_path: Path) -> None:
+    ids = np.arange(50_000)
+    pd.DataFrame({"row_ref": np.arange(10_000, 12_000)}).to_parquet(tmp_path / "a.parquet")
+    pd.DataFrame({"value": np.arange(0, 300)}).to_parquet(tmp_path / "b.parquet")  # small counts
+    report = scan([tmp_path], sim_ids=ids)
+    assert [f["file"].rsplit("/", 1)[-1] for f in report["findings"]] == ["a.parquet"]
+    assert _kinds(report) == {"sim_id_overlap"}

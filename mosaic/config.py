@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "config" / "mosaic.yaml"
@@ -131,6 +131,13 @@ class DPDataset(_Strict):
     lag_weeks: int = 0
 
 
+class RedTeamConfig(_Strict):
+    leakscan_min_sim_overlap: int = Field(ge=1)
+    differencing_trials: int = Field(ge=100)
+    bootstrap_resamples: int = Field(ge=100)
+    composed_weeks: int = Field(ge=1)
+
+
 class DPConfig(_Strict):
     library: str
     privacy_unit: str
@@ -139,6 +146,7 @@ class DPConfig(_Strict):
     min_expected_sims_per_unit: int
     display_threshold: int
     ci_alpha: float
+    redteam: RedTeamConfig
 
 
 class NetworkConfig(_Strict):

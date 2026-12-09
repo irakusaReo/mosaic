@@ -69,6 +69,11 @@ dp:
   min_expected_sims_per_unit: 100   # PUBLIC-data merge rule (census-based expectation), applied BEFORE noise
   display_threshold: 20             # noisy values below this displayed as "<20" (post-processing)
   ci_alpha: 0.05                    # 95% Laplace bound = scale * ln(1/alpha)
+  redteam:                          # 02 §9 checks (ASSUMPTION: test-harness sizes, not privacy parameters)
+    leakscan_min_sim_overlap: 1000  # int column sharing >= this many distinct sim_idx values is a leak
+    differencing_trials: 10000      # OpenDP releases per neighbouring dataset (D and D')
+    bootstrap_resamples: 1000       # for the AUC 95% interval
+    composed_weeks: 52              # one year of weekly presence releases for the composed attack
 
 network:                            # non-personal, no DP, aggregated to ADM2
   kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]

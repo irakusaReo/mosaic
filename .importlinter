@@ -37,3 +37,12 @@ source_modules =
     mosaic.releases
 forbidden_modules =
     mosaic.synth
+
+[importlinter:contract:api-serves-files-only]
+name = API serves pre-computed files only: no DP engine, no release engine (no fresh noise per request, 02 §9.4)
+type = forbidden
+source_modules =
+    mosaic.api
+forbidden_modules =
+    mosaic.dp
+    mosaic.releases

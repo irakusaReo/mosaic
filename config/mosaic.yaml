@@ -26,6 +26,15 @@ synth:
   gravity_distance_decay: 1.6           # ASSUMPTION
   pastoral_counties: [Turkana, Marsabit, Wajir, Mandera, Garissa, Samburu, Isiolo, "Tana River", "West Pokot", Baringo]
   pastoral_seasonal_amplitude: 0.10     # ASSUMPTION share of pastoral SIMs moving seasonally
+  # Synthetic population (03 §2.1-2.2). Values fixed in the spec text are copied here; the rest are ASSUMPTION.
+  site_alloc_pop_exponent: 0.7          # 03 §2.1: sites per ADM2 ∝ prior_pop**0.7 × area**0.3
+  site_alloc_area_exponent: 0.3         # 03 §2.1
+  site_capacity_probs:                  # ASSUMPTION (03 §2.1 names the classes, not the probabilities)
+    urban: {small: 0.2, medium: 0.5, large: 0.3}
+    rural: {small: 0.6, medium: 0.3, large: 0.1}
+  pastoral_prob_rural_pastoral_adm2: 0.5   # 03 §2.2: Bernoulli for SIMs homed in rural ADM2s of pastoral counties
+  mpesa_user_prob: 0.85                    # 03 §2.2
+  mobility_propensity_gamma_shape: 2.0     # ASSUMPTION (03 §2.2 fixes the mean at 1; scale = 1/shape)
   events:                               # injected so AI/twin have something real to detect & back-test
     - {type: drought,  counties: [Turkana, Marsabit, Wajir, Mandera], start_week: "2025-07-21", weeks: 10, displaced_share: 0.12}
     - {type: flood,    counties: ["Tana River"], start_week: "2026-04-27", weeks: 3, displaced_share: 0.08}

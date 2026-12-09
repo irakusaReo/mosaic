@@ -22,6 +22,17 @@ def build_parser() -> argparse.ArgumentParser:
     geo = sub.add_parser("geo", help="boundaries, census join and release units (03 §1)")
     geo_sub = geo.add_subparsers(dest="action", metavar="<action>", required=True)
     geo_sub.add_parser("build", help="download pinned boundaries and build data/geo")
+    synth = sub.add_parser(
+        "synth", help="synthetic world (03 §2); writes only the gitignored raw folder"
+    )
+    synth_sub = synth.add_subparsers(dest="action", metavar="<action>", required=True)
+    synth_build = synth_sub.add_parser("build", help="build the synthetic world")
+    synth_build.add_argument(
+        "--stage",
+        choices=["population"],
+        default="population",
+        help="population = sites and SIMs (03 §2.1-2.2); dynamics arrive in P04",
+    )
     return parser
 
 
@@ -33,6 +44,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     if args.command == "geo":
         return _geo_build()
+    if args.command == "synth":
+        return _synth_build(args.stage)
     return 0
 
 
@@ -40,6 +53,19 @@ def _geo_build() -> int:
     from mosaic.geo.build import build  # pipeline extra; imported only when used
 
     summary = build()
+    print(json.dumps(summary, indent=1, ensure_ascii=False))
+    return 0
+
+
+def _synth_build(stage: str) -> int:
+    import time
+
+    from mosaic.synth.population import build_population  # pipeline extra
+
+    start = time.perf_counter()
+    summary = build_population()
+    summary["stage"] = stage
+    summary["runtime_s"] = round(time.perf_counter() - start, 2)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

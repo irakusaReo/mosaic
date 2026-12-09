@@ -1,0 +1,97 @@
+$ /usr/bin/time -v uv run mosaic synth build --stage population   (SYNTHETIC data)
+{
+ "synthetic": true,
+ "sims": 91750,
+ "sims_expected": 91872.9,
+ "sites": 7540,
+ "largest_counties_by_sims": {
+  "Nairobi": 11128,
+  "Kiambu": 5133,
+  "Nakuru": 3922,
+  "Kakamega": 3352,
+  "Mombasa": 3131
+ },
+ "smallest_counties_by_sims": {
+  "Taita-Taveta": 614,
+  "Samburu": 588,
+  "Tana River": 586,
+  "Isiolo": 476,
+  "Lamu": 297
+ },
+ "out_dir": "/home/andre-owano/Projects/mosaic/data/raw_synthetic",
+ "stage": "population",
+ "runtime_s": 0.26
+}
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.21
+	Maximum resident set size (kbytes): 232544
+
+$ cat data/raw_synthetic/SYNTH_MANIFEST.json
+{
+ "stage": "population",
+ "synthetic": true,
+ "seed": 20261209,
+ "config_sha256": "ba4fea2a88ba1b6b1d2e3ee6015f92b72df5ce0858c192aed4a3a79ac9a5ba23",
+ "geo_units_sha256": "b1b3388b7c6b70db927659c95cfc9f578bd39b2307a0256411aeef73c0cd667a",
+ "row_counts": {
+  "sites.parquet": 7540,
+  "sims.parquet": 91750
+ },
+ "files": {
+  "sites.parquet": "366f5e8f9c18900176e05de386965c70081c8449d142d6de7a21c021098c2ae5",
+  "sims.parquet": "f398e1bcffa3301c4a14d0e587fc7072d4eb324fe6246f125e17d62e0c56fc4e"
+ }
+}
+$ make test
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+31 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'mosaic.dp.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 31 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 20 files, 13 dependencies.
+-----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+
+Contracts: 3 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 65 items
+
+tests/geo/test_names.py ............                                     [ 18%]
+tests/geo/test_outputs.py .............                                  [ 38%]
+tests/geo/test_prior_and_units.py ........                               [ 50%]
+tests/synth/test_population.py ................                          [ 75%]
+tests/test_boundaries.py ...                                             [ 80%]
+tests/test_cli.py ..                                                     [ 83%]
+tests/test_config.py ........                                            [ 95%]
+tests/test_seed.py ...                                                   [100%]
+
+============================== 65 passed in 4.83s ==============================
+vitest: frontend/ not created yet (P10), skipped

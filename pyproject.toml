@@ -75,9 +75,9 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 check_untyped_defs = true
 
-# Pipeline-only geospatial libraries ship without type stubs.
+# Libraries that ship without type stubs (geospatial is pipeline-only; pyarrow has no py.typed).
 [[tool.mypy.overrides]]
-module = ["geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*"]
+module = ["geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*", "pyarrow", "pyarrow.*"]
 ignore_missing_imports = true
 
 # Strict on the privacy-critical modules (CLAUDE.md §2, 08 Gate 0).

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "config" / "mosaic.yaml"
@@ -46,6 +46,23 @@ class LogNormalParams(_Strict):
     sigma_log: float
 
 
+class CapacityProbs(_Strict):
+    small: float
+    medium: float
+    large: float
+
+    @model_validator(mode="after")
+    def _sums_to_one(self) -> CapacityProbs:
+        if abs(self.small + self.medium + self.large - 1.0) > 1e-9:
+            raise ValueError("site capacity probabilities must sum to 1")
+        return self
+
+
+class SiteCapacityProbs(_Strict):
+    urban: CapacityProbs
+    rural: CapacityProbs
+
+
 class SynthConfig(_Strict):
     scale: int
     safaricom_sim_share: float
@@ -58,6 +75,12 @@ class SynthConfig(_Strict):
     gravity_distance_decay: float
     pastoral_counties: list[str]
     pastoral_seasonal_amplitude: float
+    site_alloc_pop_exponent: float
+    site_alloc_area_exponent: float
+    site_capacity_probs: SiteCapacityProbs
+    pastoral_prob_rural_pastoral_adm2: float
+    mpesa_user_prob: float
+    mobility_propensity_gamma_shape: float
     events: list[SynthEvent]
     mpesa_weekly_txn_lognormal: LogNormalParams
 

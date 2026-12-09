@@ -17,9 +17,11 @@ All randomness: `rng = np.random.default_rng(cfg.seed + OFFSET[step])` with fixe
 ### 2.1 Sites
 - Allocate `sites_total` across ADM2 ∝ `prior_pop**0.7 × area**0.3`, minimum 1 per ADM2 (largest-remainder rounding, total exact).
 - Place each site uniformly at random inside its ADM2 polygon (rejection sampling in projected CRS). Capacity class is drawn from {small, medium, large} with probabilities by urban flag.
+Allocation exponents and capacity-class probabilities: `config.synth.site_alloc_*`, `config.synth.site_capacity_probs` (ASSUMPTION).
 ### 2.2 SIMs
 - `n_sims(adm2) ~ Poisson(prior_pop × safaricom_sim_share × access(urban) / scale)`. Expect about 95k SIMs nationally; print the number.
-- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site`, `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
+- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site` (uniform among the home ADM2's sites), `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
+Attribute probabilities and the propensity Gamma shape: `config.synth.pastoral_prob_rural_pastoral_adm2`, `mpesa_user_prob`, `mobility_propensity_gamma_shape` (ASSUMPTION; mean fixed at 1).
 ### 2.3 Weekly location (104 weeks from `history_start_monday`)
 For each week, compute each SIM's **modal night unit** (vectorised):
 - **Baseline:** home, except with probability `inter_county_weekly_move_prob × mobility_propensity`, in which case the SIM is away at a destination drawn from a gravity model over ADM2 centroids (mass = prior_pop; decay exponent = `gravity_distance_decay`; 70% within county).

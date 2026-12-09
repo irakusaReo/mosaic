@@ -1,0 +1,43 @@
+# 03 — Geo and synthetic-world specification
+
+Everything here is **synthetic** except the inputs marked [F-xx]. All numbers come from `config/mosaic.yaml`.
+
+## 1. Geo build (`mosaic.geo`, `make geo`)
+1. Download `geo.adm1_url` and `geo.adm2_url` (pinned geoBoundaries commit, CC BY 4.0) into `data/geo/source/`. Record their SHA-256 in `data/geo/SOURCES.json`. If a URL fails, **stop and report**; do not substitute another source silently.
+2. **Name reconciliation with `data/seed/kenya_counties_2019.csv`:** normalise names (casefold; strip; unify `–`/`-`/space; drop `'`; drop the suffix "county"). Apply an explicit alias map in `mosaic/geo/aliases.py`, for example `{"taita taveta":"taita-taveta","elgeyo marakwet":"elgeyo-marakwet","tharaka nithi":"tharaka-nithi","muranga":"murang'a","trans nzoia":"trans-nzoia","homabay":"homa bay","nairobi city":"nairobi"}`. Inspect the actual names first and add only aliases you actually observe. **Assert exactly 47 matched counties**; on failure print the unmatched names on both sides.
+3. Assign each ADM2 to its ADM1 by representative point-in-polygon. Assert every ADM2 has exactly one county, and print the ADM2 count; do not assume it.
+4. Compute areas in an equal-area CRS (EPSG:6933). Print the national total and assert it lies in **[560,000, 600,000] km²**.
+5. Assert that the county populations sum to `expected_population_total` (47,564,296) [F-05].
+6. **ADM2 population prior (public model, ASSUMPTION):** within each county, `w = area_km2 ** 0.35`; for Nairobi and Mombasa use `w = 1`; `prior_pop = county_pop × w / Σw`. Then `density_prior = prior_pop / area` and `urban = density_prior ≥ urban_density_per_km2`. Document in the UI that this is a model, not census data.
+7. Build `release_units` with the merge rule from 02-DP-SPEC §1.
+8. Outputs: `data/geo/adm1.geojson`, `adm2.geojson` (simplified, coordinates rounded to 5 dp), `units.parquet` (adm2 attributes), `release_units.parquet`, `release_units.geojson`, `county_adjacency.json` (touching polygons), `SOURCES.json`. Size: ≤ 8 MB total.
+
+## 2. Synthetic world (`mosaic.synth`, `make synth`) — deterministic, seeded
+All randomness: `rng = np.random.default_rng(cfg.seed + OFFSET[step])` with fixed offsets per step.
+### 2.1 Sites
+- Allocate `sites_total` across ADM2 ∝ `prior_pop**0.7 × area**0.3`, minimum 1 per ADM2 (largest-remainder rounding, total exact).
+- Place each site uniformly at random inside its ADM2 polygon (rejection sampling in projected CRS). Capacity class is drawn from {small, medium, large} with probabilities by urban flag.
+### 2.2 SIMs
+- `n_sims(adm2) ~ Poisson(prior_pop × safaricom_sim_share × access(urban) / scale)`. Expect about 95k SIMs nationally; print the number.
+- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site`, `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
+### 2.3 Weekly location (104 weeks from `history_start_monday`)
+For each week, compute each SIM's **modal night unit** (vectorised):
+- **Baseline:** home, except with probability `inter_county_weekly_move_prob × mobility_propensity`, in which case the SIM is away at a destination drawn from a gravity model over ADM2 centroids (mass = prior_pop; decay exponent = `gravity_distance_decay`; 70% within county).
+- **Pastoral seasonality (ASSUMPTION):** in dry seasons (weeks starting in Jan–Mar and Jul–Oct), `pastoral_seasonal_amplitude` of pastoral SIMs shift to the nearest other ADM2 in the same or an adjacent county.
+- **Events** (from config):
+  - *drought*: `displaced_share` of rural SIMs in the listed counties move over a 3-week ramp; 60% go to the county's highest-prior ADM2 and 40% to the top-prior ADM2 of adjacent counties. They return over 4 weeks after the event.
+  - *flood*: `displaced_share` move to the nearest non-affected ADM2 within 50 km (or the nearest available).
+  - *surge*: `inflow_share` of SIMs from counties adjacent to Nairobi are present in Nairobi's highest-prior ADM2 that week.
+  - *outage*: in the listed county that week, 20% of SIMs are **unobserved** (dropped from presence), and site availability falls by `availability_drop`.
+### 2.4 M-PESA weekly (synthetic)
+`txn ~ round(LogNormal(mean_log, sigma_log))` for `mpesa_user` SIMs; December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
+### 2.5 Network weekly (synthetic, non-personal)
+Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply.
+
+## 3. Outputs (`data/raw_synthetic/`, gitignored)
+`sites.parquet`, `sims.parquet`, `weekly_presence_truth.parquet (week:int16, sim_idx:int32, unit_id:int16 or null if unobserved)`, `weekly_moves_truth.parquet`, `mpesa_weekly_truth.parquet`, `network_sites_weekly.parquet`, `SYNTH_MANIFEST.json` (seed, config sha, row counts, file sha256).
+
+## 4. Acceptance
+- Two runs with the same seed give identical file SHA-256s (test).
+- Generation takes under 5 minutes on a laptop; peak RAM is under 2 GB.
+- County SIM totals / (share × access / scale) correlate with the census at r > 0.99 by construction. Report it, but label it "construction check, not validation".

@@ -1,0 +1,45 @@
+# 08 — Test plan and quality gates
+
+`make verify` must be green before any task is reported done. Paste its output.
+
+## Gate 0: static
+- [ ] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
+- [ ] import-linter contracts: `mosaic.ai|twin|api|calibration` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
+- [ ] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
+- [ ] ESLint + tsc (strict) + Vitest in `frontend/`
+
+## Gate 1: data correctness
+- [ ] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
+- [ ] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
+- [ ] release units: no unit below `min_expected_sims_per_unit` (public expectation)
+
+## Gate 2: privacy
+- [ ] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
+- [ ] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
+- [ ] budget: the full rebuild spends exactly the caps listed in 02 §2 for 2025; a second run without `--rebuild` raises `BudgetExceeded`
+- [ ] leak scanner: no column named or resembling `sim`, `msisdn`, `imsi`, `lat`/`lon` finer than the unit centroid, or day-level timestamps in `data/releases` and `data/artifacts`
+- [ ] manifests: every release file's SHA-256 matches its manifest
+- [ ] audit: the chain verifies; tampering with any byte in a test copy causes verification to fail at that seq
+- [ ] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
+
+## Gate 3: AI
+- [ ] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds)
+- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks
+- [ ] calibration: LOO R² reported with the honesty note
+- [ ] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected)
+
+## Gate 4: twin
+- [ ] all 47 county calibrations exist and load
+- [ ] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed
+- [ ] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated
+- [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)
+
+## Gate 5: API and UI
+- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations
+- [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
+
+## Gate 6: deployment
+- [ ] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured
+- [ ] Vercel: the golden path runs against production URLs (Playwright with `BASE_URL`)
+- [ ] repo artefact size ≤ 60 MB; no secrets in git (`gitleaks` or `git grep` checks)

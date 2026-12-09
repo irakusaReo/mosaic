@@ -1,0 +1,40 @@
+# 05 — Population digital twin (V3) specification
+
+**Principle:** the twin models *populations, not people*. Its inputs are DP releases (presence, OD), the public census and geo data, and AI calibration artefacts only. No agent corresponds to a real or synthetic SIM.
+
+## 1. County twin calibration (`make twin`, pipeline-time, all 47 counties)
+For each county `c`:
+1. **Baseline distribution:** the mean of `value` over the last 12 presence releases per release unit in `c` → shares `s_u`.
+2. **Drought distribution:** the mean over presence releases inside the injected drought window if `c` was affected. Otherwise, derive it from the alerts/forecast residuals: for pastoral counties, apply the observed pattern from the affected counties scaled by the pastoral share (documented as a transfer assumption). For non-pastoral counties, drought = baseline.
+3. **Population:** `P_c` = the calibrated county population estimate (04 §3).
+4. **Agents:** `N_c = clamp(round(P_c / 2000), agents_per_county_min, agents_per_county_max)`. Each agent represents a cohort of weight `P_c / N_c`. Agent home unit ~ Multinomial(s_u). Agent coordinates are uniform within the unit polygon (seeded). Store **only** the cohort table: `unit_id, x, y, weight`.
+5. **Mobility kernel:** an intra-county unit-to-unit transition matrix from a gravity model on unit centroids (decay from config), rescaled so the outflow share matches the county's DP OD outflow rate (sum of outflows / P_c); inter-county destinations ∝ that county's row in the latest OD release.
+6. Write `data/artifacts/twin/{county_code}.json` (≤ 120 KB each): cohorts, units, kernels, release_ids, calibration timestamp, back-test reference.
+
+## 2. Model (`mosaic.twin.model`, Mesa 3.x; read the docs before coding)
+- `CohortAgent(mesa.Agent)`: attributes `unit_id, x, y, weight, displaced:boolean`; `step()` samples its next unit from the kernel row under the current scenario modifiers (vectorised helpers are allowed; keep Mesa agents as the unit of state).
+- `CountyTwin(mesa.Model)`: builds agents from the calibration JSON; `step()` = `self.agents.shuffle_do("step")`; a `DataCollector` gathers per-unit weighted population each step.
+- Replications: `replications` runs with seeds `base_seed + r`. Report the median and 5th/95th percentiles.
+- Horizon: `horizon_weeks` steps (1 step = 1 week).
+
+## 3. Scenario library (`mosaic.twin.scenarios`)
+| Type | Inputs | Mechanics | Output |
+|---|---|---|---|
+| `facility_placement` | county, ≤3 points (lat/lon inside county), radius_km (1–50), condition normal or drought | uses the cohort positions for the condition (drought = cohorts re-sampled with drought shares); haversine distance | population within radius per site (median, p5, p95), marginal gain if sites are combined, best site |
+| `displacement` | county, affected units, severity 0.05–0.5, type drought or flood | at t0, `severity` of cohort weight in affected units becomes `displaced`; displaced cohorts move via the kernel with affected destinations blocked; run horizon | outflows by destination unit or county per week, with bands |
+| `event_surge` | county, unit, inflow (people, ≤ 20% of unit pop), weeks 1–2 | adds temporary cohorts from adjacent counties ∝ OD | peak population per unit, with bands |
+| `road_change` | county, unit A, unit B, friction reduction 10–60% | multiplies the gravity kernel between A and B; re-normalises | change in flows A↔B and in unit populations after 8 weeks |
+| `network_capacity` | county, growth % (0–50) | combines twin unit populations with the network release (peak_load) to project load | units where projected peak_load > 0.85, ranked |
+
+## 4. Guardrails (enforced in code, tested)
+- A request type in `prohibited_scenario_types`, or anything not in the library → `422` with the reason.
+- A unit- or site-level output with a weighted population < `min_population_for_any_output` → suppressed ("below minimum population").
+- Inputs are validated: points must lie inside the county, numeric ranges as above, and coordinates rounded to 3 dp in logs.
+- Every run → audit event `scenario` with its parameters' hash, county, type and duration.
+- Every response includes `label: "Scenario, not prediction"`, `release_ids`, `calibrated_at`, and `assumptions[]`.
+
+## 5. Back-test (`mosaic.twin.backtest`)
+For the drought counties, calibrate using only releases **before** `2025-07-21`. Run the `displacement` scenario (type drought, severity 0.12, affected = all rural units) over the drought window. Compare the simulated unit shares with the DP releases observed during the window: report the Spearman ρ of unit changes and the % of units whose observed value lies inside the p5–p95 band. Write `backtest.json`. **Target: ρ ≥ 0.6 and coverage ≥ 70%.** If missed, report it honestly; do not tune on the test window.
+
+## 6. Performance
+A single scenario takes ≤ `max_scenario_seconds_local` (3 s) on a laptop and ≤ 15 s on Render free, with memory under 150 MB. Cache calibration JSON in an LRU (≤ 10 counties). Measure and record the timings in `docs/perf.md`.

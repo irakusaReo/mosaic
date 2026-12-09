@@ -1,0 +1,72 @@
+# Mosaic demo — single source of truth for every tunable number.
+# Code MUST read values from here (via mosaic.config). Never hard-code them elsewhere.
+# Values tagged [F-xx] come from project-knowledge/VERIFIED_FACTS.md.
+# Values tagged ASSUMPTION are synthetic-world choices for the demo, not facts.
+
+seed: 20261209
+
+geo:
+  # geoBoundaries gbOpen, pinned commit (CC BY 4.0) [F-17]
+  adm1_url: "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/KEN/ADM1/geoBoundaries-KEN-ADM1_simplified.geojson"
+  adm2_url: "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/KEN/ADM2/geoBoundaries-KEN-ADM2_simplified.geojson"
+  counties_csv: "data/seed/kenya_counties_2019.csv"   # [F-05]
+  expected_county_count: 47
+  expected_population_total: 47564296                # [F-05]
+  urban_density_per_km2: 1000                         # ASSUMPTION: ADM2 above this = urban
+
+synth:
+  scale: 250                     # ASSUMPTION: 1 synthetic SIM represents 250 real subscriptions
+  safaricom_sim_share: 0.698     # [F-03] June 2026
+  phone_access_urban: 0.90       # ASSUMPTION
+  phone_access_rural: 0.65       # ASSUMPTION
+  sites_total: 7540              # [F-02] used only to size the synthetic site layer
+  history_start_monday: "2024-12-02"
+  history_weeks: 104             # 2024-12-02 .. 2026-11-23 (inclusive week starts)
+  inter_county_weekly_move_prob: 0.04   # ASSUMPTION baseline
+  gravity_distance_decay: 1.6           # ASSUMPTION
+  pastoral_counties: [Turkana, Marsabit, Wajir, Mandera, Garissa, Samburu, Isiolo, "Tana River", "West Pokot", Baringo]
+  pastoral_seasonal_amplitude: 0.10     # ASSUMPTION share of pastoral SIMs moving seasonally
+  events:                               # injected so AI/twin have something real to detect & back-test
+    - {type: drought,  counties: [Turkana, Marsabit, Wajir, Mandera], start_week: "2025-07-21", weeks: 10, displaced_share: 0.12}
+    - {type: flood,    counties: ["Tana River"], start_week: "2026-04-27", weeks: 3, displaced_share: 0.08}
+    - {type: surge,    counties: [Nairobi], start_week: "2026-09-28", weeks: 1, inflow_share: 0.05}
+    - {type: outage,   counties: [Nakuru], start_week: "2026-10-26", weeks: 1, availability_drop: 0.35}
+  mpesa_weekly_txn_lognormal: {mean_log: 2.2, sigma_log: 0.9}   # ASSUMPTION
+
+dp:
+  library: opendp                 # verify current API in docs before use (v0.16 at time of writing)
+  privacy_unit: "one synthetic SIM"
+  composition: basic              # pure-epsilon, summed per calendar year per dataset
+  datasets:
+    presence_weekly:   {epsilon: 0.25, contributions: 1,  annual_cap: 13.0, unit: adm2_merged, cadence: weekly}
+    od_monthly:        {epsilon: 0.5,  contributions: 4,  annual_cap: 6.0,  unit: adm1,        cadence: monthly}
+    mpesa_index_weekly: {epsilon: 0.25, contributions: 20, annual_cap: 13.0, unit: adm1,        cadence: weekly, restricted: true, lag_weeks: 4}
+  min_expected_sims_per_unit: 100   # PUBLIC-data merge rule (census-based expectation), applied BEFORE noise
+  display_threshold: 20             # noisy values below this displayed as "<20" (post-processing)
+  ci_alpha: 0.05                    # 95% Laplace bound = scale * ln(1/alpha)
+
+network:                            # non-personal, no DP, aggregated to ADM2
+  kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]
+
+ai:
+  forecast_horizon_weeks: 8
+  backtest_folds: 6
+  anomaly_robust_z: 3.5
+  anomaly_min_population: 5000      # alerts suppressed below this calibrated population
+  ask:
+    provider_default: ollama        # ollama | extractive
+    ollama_base_url: "http://localhost:11434"
+    ollama_chat_model: "llama3.2:3b"   # verify `ollama list`; change here only
+    top_k: 8
+    number_tolerance_rel: 0.005
+
+twin:
+  agents_per_county_min: 300
+  agents_per_county_max: 1200
+  replications: 10
+  horizon_weeks: 8
+  max_scenario_seconds_local: 3
+  max_scenario_seconds_render: 15
+  facility_radius_km_default: 5
+  min_population_for_any_output: 5000
+  prohibited_scenario_types: [law_enforcement, protest_monitoring, individual_tracking, crowd_control]

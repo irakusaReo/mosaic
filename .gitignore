@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.keys/
+data/raw_synthetic/
+data/runtime/
+data/geo/source/
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+frontend/dist/
+playwright-report/
+test-results/
+.DS_Store

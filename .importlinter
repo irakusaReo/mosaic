@@ -1,0 +1,26 @@
+[importlinter]
+root_package = mosaic
+
+[importlinter:contract:no-raw-in-derived-layers]
+name = AI, twin, API and calibration must never import the synthetic raw generator
+type = forbidden
+source_modules =
+    mosaic.ai
+    mosaic.twin
+    mosaic.api
+    mosaic.calibration
+forbidden_modules =
+    mosaic.synth
+
+[importlinter:contract:dp-is-pure]
+name = DP core depends only on config
+type = forbidden
+source_modules =
+    mosaic.dp
+forbidden_modules =
+    mosaic.synth
+    mosaic.releases
+    mosaic.ai
+    mosaic.twin
+    mosaic.api
+    mosaic.geo

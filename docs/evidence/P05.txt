@@ -1,0 +1,61 @@
+$ make test
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+39 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 39 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 25 files, 25 dependencies.
+-----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+
+Contracts: 3 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 101 items
+
+tests/dp/test_dp.py .......................                              [ 22%]
+tests/geo/test_names.py ............                                     [ 34%]
+tests/geo/test_outputs.py .............                                  [ 47%]
+tests/geo/test_prior_and_units.py ........                               [ 55%]
+tests/synth/test_dynamics.py .............                               [ 68%]
+tests/synth/test_population.py ................                          [ 84%]
+tests/test_boundaries.py ...                                             [ 87%]
+tests/test_cli.py ..                                                     [ 89%]
+tests/test_config.py ........                                            [ 97%]
+tests/test_seed.py ...                                                   [100%]
+
+============================= 101 passed in 36.63s =============================
+vitest: frontend/ not created yet (P10), skipped
+
+$ uv run pytest -q -s tests/dp   (noise checks)
+....count noise std 5.657 vs sqrt(2)*scale 5.657
+.sum noise std 114.01 vs sqrt(2)*scale 113.14
+23 passed in 11.91s

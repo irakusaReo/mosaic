@@ -14,8 +14,8 @@
 - [x] release units: no unit below `min_expected_sims_per_unit` (public expectation)
 
 ## Gate 2: privacy
-- [ ] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
-- [ ] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
+- [x] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
+- [x] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
 - [ ] budget: the full rebuild spends exactly the caps listed in 02 §2 for 2025; a second run without `--rebuild` raises `BudgetExceeded`
 - [ ] leak scanner: no column named or resembling `sim`, `msisdn`, `imsi`, `lat`/`lon` finer than the unit centroid, or day-level timestamps in `data/releases` and `data/artifacts`
 - [ ] manifests: every release file's SHA-256 matches its manifest

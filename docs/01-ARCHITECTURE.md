@@ -45,7 +45,7 @@
 | `mosaic.twin` | Agent generation from releases, Mesa model, scenarios, back-test | releases, artifacts, geo | raw_synthetic |
 | `mosaic.api` | FastAPI routes; serve files; run scenarios; Ask endpoint; audit access | releases, artifacts, geo | raw_synthetic |
 
-Enforcement lives in `.importlinter` (forbidden-import contracts) and `tests/test_boundaries.py`, which uses static grep for the string `raw_synthetic` outside the allowed modules.
+`mosaic.geo`, `mosaic.audit` and `mosaic.releases` are also forbidden from importing `mosaic.synth`; `mosaic.releases` reads the raw files, never the module. Enforcement lives in `.importlinter` (forbidden-import contracts) and `tests/test_boundaries.py`, which uses static grep for the string `raw_synthetic` outside the allowed modules.
 
 ## Runtime footprint (Render free: 512 MB RAM, fractional CPU)
 - The API loads only metadata at startup and memory-maps Parquet on demand (LRU cache, ≤ 150 MB).

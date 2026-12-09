@@ -5,7 +5,7 @@
 2. Publish-once releases; no open query API; no endpoint that re-draws noise.
 3. Minimum populations: merge before noise, suppress display below 20, alerts ≥ 5,000 people, twin outputs ≥ 5,000 people.
 4. Prohibited uses (licence text and enforced checks): law enforcement, protest or crowd monitoring, crowd control, individual tracking or singling out, re-identification attempts, onward sale of releases.
-5. M-PESA Economic Signals are restricted pending CBK/KNBS review; the preview is lagged 4 weeks and labelled.
+5. M-PESA Economic Signals are restricted in this demo ("a real launch would require consultation with CBK and KNBS"); the preview is lagged 4 weeks and labelled.
 6. Every release, access, Ask question (hashed) and scenario run is audit-logged; the chain is verifiable in the UI.
 7. AI and twin consume DP outputs only (import-linter). The twin models cohorts, never individuals.
 8. Every twin output is labelled "Scenario, not prediction" with uncertainty bands and a link to the back-test.
@@ -15,6 +15,7 @@
 - Never say or imply that real Safaricom or M-PESA data is used.
 - Never say "Mosaic sells your data" or "marketplace"; say "insight releases".
 - Facts only from VERIFIED_FACTS with their IDs.
+- No claims about hosting timings or limits (Render) or third-party pricing (OpenFreeMap) in UI copy; those stay as engineering constraints in docs.
 
 ## C. Engineering anti-hallucination protocol (for Claude Code)
 1. **Docs-first for every external API.** Before first use of a library, read its current docs (Firecrawl `read-docs`), pin the version, and write a 5-line smoke test of the exact call.

@@ -13,7 +13,9 @@ All numbers come from `config/mosaic.yaml → dp`. **Privacy unit:** one synthet
 | `presence_weekly` (PRS) | each SIM's modal night unit for the week | 1 unit per SIM per week | 1 | 0.25 | weekly | 13.0 |
 | `od_monthly` (ODM) | week-to-week county changes per SIM in the month | first 4 moves per SIM per month | 4 | 0.5 | monthly | 6.0 |
 | `mpesa_index_weekly` (MPX) | SIM weekly txn count, clipped to 20, summed by home county | clip 20 | 20 | 0.25 | weekly (4-week lag) | 13.0 |
-| `network_weekly` (NET) | site KPIs averaged by ADM2 | n/a (non-personal) | n/a | n/a | weekly | n/a |
+| `network_weekly` (NET) | site KPIs averaged by release unit (the same merged unit set as presence) | n/a (non-personal) | n/a | 0 (ledger entry, never counts towards a cap) | weekly | n/a |
+
+`mpesa_index_weekly` has a 4-week lag: the last 4 history weeks are never released, so there are **100** MPX releases, and the preview ends 4 weeks before the latest presence week.
 
 Annual totals per SIM, stated plainly in the UI: presence 13, OD 6, M-PESA 13 → **32 ε per year under basic composition**. Say "demo setting; production values via DPIA".
 
@@ -46,6 +48,7 @@ Seeding: OpenDP uses a cryptographic RNG and is **not seedable**, so releases ar
 {"version":1,"datasets":{"presence_weekly":{"cap":13.0,"by_year":{"2025":{"spent":13.0,"releases":52}}}},"entries":[{"release_id":"…","dataset":"…","period_start":"…","epsilon":0.25,"year":2025}]}
 ```
 - The year is that of `period_start`. Before each release: `spent + ε ≤ cap + 1e-9`, else raise `BudgetExceeded`. Use `fractions.Fraction` or integer milli-ε to avoid float drift.
+- Network releases (no DP) are recorded with `epsilon: 0`; they never count towards a cap but still get a ledger entry and an audit event.
 - The ledger is append-only. Re-running `make releases` from scratch rebuilds it; running it twice without `--rebuild` must fail on budget (this is a test).
 
 ## 6. Manifest (`{release_id}.manifest.json`)
@@ -56,7 +59,7 @@ Fields: `release_id, dataset, period_start, period_end, unit_set_sha256, privacy
 - presence: `unit_id, unit_name, county_code, value, noisy_value, display_value, ci95_halfwidth, merged:boolean`
 - od: `origin_code, dest_code, value, noisy_value, display_value, ci95_halfwidth`
 - mpesa: `county_code, index_value, noisy_sum, ci95_halfwidth, lag_weeks`
-- network: `unit_id, availability_pct, avg_throughput_mbps, peak_load_pct, sites`
+- network (release units): `unit_id, availability_pct, avg_throughput_mbps, peak_load_pct, sites`
 
 ## 8. Audit log (`data/releases/audit.log.jsonl`)
 Each line: `{seq, ts, event: release|access|scenario|ask|verify, subject, payload_sha256, prev_hash, hash, sig}`, where `hash = sha256(canonical_json(record without hash,sig) + prev_hash)` and `sig = Ed25519(hash)`.

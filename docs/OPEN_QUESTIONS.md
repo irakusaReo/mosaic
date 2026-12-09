@@ -1,6 +1,6 @@
 # Open questions
 
-Status: **waiting for Andre's answers before P01.** Raised 9 Dec 2026 after reading `CLAUDE.md`, every file in `docs/`, `config/mosaic.yaml`, `data/seed/SOURCES.md` and the uploaded project files.
+Status: **resolved 9 Dec 2026, except Q16 (open).** Answers are recorded under "Resolved" below; the affected docs were updated in the commit "docs: resolve P00 open questions". Raised 9 Dec 2026 after reading `CLAUDE.md`, every file in `docs/`, `config/mosaic.yaml`, `data/seed/SOURCES.md` and the uploaded project files.
 Each item says where the conflict or gap is, what it would change, and what I propose. Nothing here has been resolved by guessing; the proposals are only applied once you confirm.
 
 ## Part A: my understanding (for you to correct)
@@ -46,5 +46,27 @@ Each item says where the conflict or gap is, what it would change, and what I pr
 - **C6 Frontend design skill.** 07 names `anthropic-skills:frontend-design`, which is not installed; I'll use `ui-ux-pro-max` plus `dataviz`.
 - **C7 Ticking 08.** Gate checkboxes in `docs/08-TEST-PLAN.md` are ticked in the same commit that pastes the evidence into `docs/PLAN.md`.
 
-## Resolved
-_None yet._
+## Resolved (Andre, 9 Dec 2026)
+
+1. **P01–P21** come from `docs/BUILD-PROMPTS.md`, with its titles exactly. `docs/PLAN.md` now uses them. `PROJECT_INSTRUCTIONS.md` is the Claude project's custom-instructions text and is not meant to be in the repo.
+2. `.importlinter`, `.gitignore` and `.env.example` come from the pack. Contracts extended: `mosaic.geo`, `mosaic.audit` and `mosaic.releases` may not import `mosaic.synth`; releases reads raw files only. Updated: `.importlinter`, CLAUDE.md §4, 01, 08 Gate 0. (Note: `.claude/commands/` was not in the commit; see Open.)
+3. mypy strict on `mosaic/dp`, `mosaic/audit` and `mosaic/ai/ask`. Updated: CLAUDE.md §2.
+4. 02 §7 wins: `data/releases/{dataset}/{period_start}__{release_id}.parquet`; `YYYYMMDD` in the release ID is `period_start`. Updated: CLAUDE.md §7.
+5. Network releases get a ledger entry with ε = 0 that never counts towards a cap, plus the usual audit event, and use release units (merged). Updated: CLAUDE.md §4, 02 §2, §5, §7, 03 §2.5.
+6. Each per-county corpus doc gets the county sum of unit values ("post-processed sum of DP unit values", combined bound `1.96·sqrt(2n)·b`, "approx.") and the calibrated people estimate; the calibration artefact joins the corpus; "people" answers cite it and say it is a model estimate from synthetic data. Updated: 04 §4.1.
+7. Option (a): non-seasonal damped ETS everywhere; seasonality only via the seasonal-naive baseline. Updated: 04 §1.
+8. Pastoral share = share of the county's prior population living in rural release units (public, `data/geo`); a transfer assumption, flagged in each twin calibration JSON. Updated: 05 §1.2, §1.6.
+9. The last 4 history weeks are never released (100 MPX releases); the preview ends 4 weeks before the latest presence week. Updated: 02 §2.
+10. Release-relative eval expectations (correct `release_id`, number within 0.5% of the committed release, or the correct refusal); 12/6/4/8 split; both golden-path questions included. Updated: 04 §4.4.
+11. Option (b): no Render timing or limit claims in UI copy ("Waking the demo server…"); Render limits stay in docs as engineering constraints. M-PESA lock text: "Restricted in this demo: a real launch would require consultation with CBK and KNBS." OpenFreeMap: attribution only, no "free/no key" claim. Updated: 07, 00-PRD R5, MOSAIC_BRIEF, 10 §A5 and §B.
+12. `01-FACT-CHECK.md` committed as `docs/01-FACT-CHECK.md`; VERIFIED_FACTS, MOSAIC_BRIEF and the config comment now point at `docs/`. The only other `project-knowledge/` path was inside the fact-check (§D), now fixed. `docs/BUILD-PROMPTS.md` setup step 2 still names `project-knowledge/*`, but that describes the pack's folder, not a repo path, so it was left as is.
+13. `ollama list` shows `llama3.2:3b` (2.0 GB). No further download.
+14. Commit after each row; one branch per milestone with a PR into `main` when green: M1 = P01–P08, M2 = P09–P11, M3 = P12–P15, M4 = P16–P18, M5 = P19–P21. M1 runs on `claude/project-thread-dbepad`. Deployment is P20.
+15. No Swahili labels. No Swahili clause exists in the repo docs (the only mention is the VERIFIED_FACTS "not a fact" line about the name's meaning, which stays). The clause lives only in the project instructions.
+16. **Open:** the answer arrived as an unfilled template (two options). Needed before P20.
+
+Calls C1–C7 above stand (no objection raised).
+
+## Open
+- Q16: are Render and Vercel accounts set up and linked to `irakusaReo/mosaic`?
+- `.claude/commands/` (`/verify`, `/privacy-review`, `/fact-check`, `/resume`) is referenced by BUILD-PROMPTS but is not in the repo; first needed in P05.

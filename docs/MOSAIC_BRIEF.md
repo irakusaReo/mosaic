@@ -1,6 +1,6 @@
 # Mosaic: canonical product brief (demo edition)
 
-> This brief supersedes both earlier .docx versions. Source of truth: the revised JSX (EXT-W3-09, 9 Dec 2026), with the corrections from `01-FACT-CHECK.md` applied.
+> This brief supersedes both earlier .docx versions. Source of truth: the revised JSX (EXT-W3-09, 9 Dec 2026), with the corrections from `docs/01-FACT-CHECK.md` applied.
 
 ## One-liner
 Mosaic is a privacy-safe population and network insights product. It turns network-derived signals into **differentially private, publish-once releases**, then adds an **AI layer (V2)** that forecasts, alerts and answers questions, and a **population digital twin (V3)** that tests scenarios. Neither layer ever touches raw customer records.
@@ -12,7 +12,7 @@ Mosaic is a privacy-safe population and network insights product. It turns netwo
 ## Three products (launched in order of regulatory risk)
 1. **Network Intelligence:** coverage, capacity and quality by area. Not personal data, so no DP is needed, but it is aggregated by sub-county.
 2. **Mobility Insights:** weekly presence by sub-county (merged upward where populations are small) and monthly county-to-county origin–destination (OD) flows, all with DP.
-3. **Economic Activity Signals:** a weekly county M-PESA activity index, **gated**. The demo shows it as "Restricted, pending CBK/KNBS review". A toggle shows a lagged synthetic version, clearly labelled.
+3. **Economic Activity Signals:** a weekly county M-PESA activity index, **gated**. The demo shows it as "Restricted in this demo: a real launch would require consultation with CBK and KNBS." A toggle shows a lagged synthetic version, clearly labelled.
 
 ## Privacy model: "publish once, license many"
 - A fixed catalogue of tables. Each release is computed **once** with central DP under a documented per-dataset budget, then the identical output is served to every user [F-12].

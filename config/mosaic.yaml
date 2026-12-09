@@ -1,6 +1,6 @@
 # Mosaic demo — single source of truth for every tunable number.
 # Code MUST read values from here (via mosaic.config). Never hard-code them elsewhere.
-# Values tagged [F-xx] come from project-knowledge/VERIFIED_FACTS.md.
+# Values tagged [F-xx] come from docs/VERIFIED_FACTS.md.
 # Values tagged ASSUMPTION are synthetic-world choices for the demo, not facts.
 
 seed: 20261209

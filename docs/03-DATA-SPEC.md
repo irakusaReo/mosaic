@@ -32,7 +32,7 @@ For each week, compute each SIM's **modal night unit** (vectorised):
 ### 2.4 M-PESA weekly (synthetic)
 `txn ~ round(LogNormal(mean_log, sigma_log))` for `mpesa_user` SIMs; December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
 ### 2.5 Network weekly (synthetic, non-personal)
-Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply.
+Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply. The network release aggregates site KPIs to **release units** (02 §1), so the map, the network layers and the twin's `network_capacity` scenario share one unit set.
 
 ## 3. Outputs (`data/raw_synthetic/`, gitignored)
 `sites.parquet`, `sims.parquet`, `weekly_presence_truth.parquet (week:int16, sim_idx:int32, unit_id:int16 or null if unobserved)`, `weekly_moves_truth.parquet`, `mpesa_weekly_truth.parquet`, `network_sites_weekly.parquet`, `SYNTH_MANIFEST.json` (seed, config sha, row counts, file sha256).

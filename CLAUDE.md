@@ -15,7 +15,7 @@ Full brief: `docs/MOSAIC_BRIEF.md`.
 - DP: **OpenDP** (read the current docs before use). ABM: **Mesa 3.x** (no schedulers; use AgentSet). Forecasting: statsmodels (pipeline-only).
 - Retrieval: `rank-bm25`. LLM: **Ollama** locally (`config.ai.ask`); **extractive** fallback with no LLM. Signing: `cryptography` (Ed25519).
 - Frontend: **React + Vite + TypeScript**, MapLibre GL JS, Recharts, TanStack Query, React Router; types generated from OpenAPI (`openapi-typescript`).
-- Tests: pytest (+ hypothesis), import-linter, ruff, mypy (strict on `mosaic/dp` and `mosaic/audit`), Vitest, Playwright.
+- Tests: pytest (+ hypothesis), import-linter, ruff, mypy (strict on `mosaic/dp`, `mosaic/audit` and `mosaic/ai/ask`), Vitest, Playwright.
 - Deploy: API on **Render free** (512 MB, spins down after 15 minutes idle), web on **Vercel**. Releases and artefacts are committed, so the API reads files only.
 
 ## 3. Repo layout
@@ -35,9 +35,9 @@ docs/                       # specs, ADRs, demo script
 
 ## 4. Privacy boundaries (enforced, never relaxed)
 - `mosaic.synth` is the only code that may write `data/raw_synthetic/`. Only `mosaic.releases` may read it, and only through `mosaic.dp`.
-- `mosaic.ai`, `mosaic.twin`, `mosaic.api`, `mosaic.calibration` **must not import `mosaic.synth`** or open `data/raw_synthetic`. Enforced by `.importlinter` and `tests/test_boundaries.py`.
+- `mosaic.ai`, `mosaic.twin`, `mosaic.api`, `mosaic.calibration` **must not import `mosaic.synth`** or open `data/raw_synthetic`. `mosaic.geo`, `mosaic.audit` and `mosaic.releases` must not import `mosaic.synth` either (`mosaic.releases` reads the raw *files*, never the module). Enforced by `.importlinter` and `tests/test_boundaries.py`.
 - No endpoint accepts free-form queries over data. The API serves pre-computed releases and artefacts, and runs twin scenarios on DP-derived inputs.
-- Every release goes through the budget ledger. A release that would exceed `annual_cap` must fail loudly.
+- Every release goes through the budget ledger. A release that would exceed `annual_cap` must fail loudly. Non-DP network releases get a ledger entry with ε = 0 that never counts towards a cap.
 - No synthetic SIM IDs may ever appear in `data/releases` or `data/artifacts` (the leak scanner test enforces this).
 
 ## 5. Anti-hallucination rules
@@ -67,8 +67,8 @@ docs/                       # specs, ADRs, demo script
 ## 7. Conventions
 - Small commits, conventional messages (`feat(dp): …`). TDD for `dp`, `releases`, `audit`, `ai/ask`, `twin/scenarios`.
 - Deterministic: every random draw uses `numpy.random.default_rng(seed + stable_offset)`.
-- Files: Parquet for tables, GeoJSON for geometry, JSON for manifests. Names: `{dataset}__{period}__{release_id}.parquet`.
-- Release ID format: `MOS-{DATASET_CODE}-{YYYYMMDD}-{6hex}`, e.g. `MOS-PRS-20261123-a1b2c3`.
+- Files: Parquet for tables, GeoJSON for geometry, JSON for manifests. Release files: `data/releases/{dataset}/{period_start}__{release_id}.parquet` (02 §7).
+- Release ID format: `MOS-{DATASET_CODE}-{YYYYMMDD}-{6hex}`, e.g. `MOS-PRS-20261123-a1b2c3`; `YYYYMMDD` is the release's `period_start`.
 - UI copy is in UK English. The "Synthetic demo data" banner is always visible.
 - Size budget: `data/releases` + `data/artifacts` + `data/geo` < 60 MB in total (Render and git friendly).
 

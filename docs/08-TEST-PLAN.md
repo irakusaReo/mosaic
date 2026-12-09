@@ -4,7 +4,7 @@
 
 ## Gate 0: static
 - [ ] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
-- [ ] import-linter contracts: `mosaic.ai|twin|api|calibration` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
+- [ ] import-linter contracts: `mosaic.ai|twin|api|calibration|geo|audit|releases` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
 - [ ] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
 - [ ] ESLint + tsc (strict) + Vitest in `frontend/`
 

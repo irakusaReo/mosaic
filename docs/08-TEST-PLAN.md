@@ -6,7 +6,7 @@
 - [x] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
 - [x] import-linter contracts: `mosaic.ai|twin|api|calibration|geo|audit|releases` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
 - [x] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
-- [ ] ESLint + tsc (strict) + Vitest in `frontend/`
+- [x] ESLint + tsc (strict) + Vitest in `frontend/` (P10: also the `mosaic/no-raw-numbers` rule and a DOM scan that no number renders outside `<Figure>`)
 
 ## Gate 1: data correctness
 - [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned

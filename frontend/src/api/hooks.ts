@@ -1,0 +1,154 @@
+/**
+ * Typed TanStack Query hooks over the V1 API (docs/06-API-CONTRACT.md).
+ * Types come from src/api/schema.d.ts (npm run gen:api); no hand-written response types.
+ */
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import { api, unwrap, type Schemas } from "./client";
+import type { paths } from "./schema";
+
+export const queryKeys = {
+  health: ["health"] as const,
+  facts: ["facts"] as const,
+  counties: ["geo", "counties"] as const,
+  units: ["geo", "units"] as const,
+  releases: (q: ReleaseQuery) => ["releases", q] as const,
+  release: (id: string, preview: boolean) => ["release", id, preview] as const,
+  presence: (week: string) => ["presence", week] as const,
+  presenceSeries: (unitId: string) => ["presence-series", unitId] as const,
+  od: (month: string, top?: number) => ["od", month, top] as const,
+  network: (week: string) => ["network", week] as const,
+  mpesa: (preview: boolean) => ["mpesa", preview] as const,
+  budget: ["privacy", "budget"] as const,
+  audit: (limit?: number, offset?: number) => ["privacy", "audit", limit, offset] as const,
+  report: ["report", "national"] as const,
+};
+
+export type ReleaseQuery = NonNullable<paths["/api/v1/releases"]["get"]["parameters"]["query"]>;
+
+/** GeoJSON is served as an untyped object by the API; this is the shape the map relies on. */
+export type CountyProps = { county_code: number; county_name: string };
+export type CountyCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, CountyProps>;
+
+// The health probe must not retry quietly for long: the shell shows a "waking" state instead.
+export const useHealth = () =>
+  useQuery({
+    queryKey: queryKeys.health,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/health", { signal })),
+    retry: 6,
+    retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
+    staleTime: 60_000,
+  });
+
+export const useFacts = () =>
+  useQuery({
+    queryKey: queryKeys.facts,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/meta/facts", { signal })),
+    staleTime: Infinity,
+  });
+
+export const useCounties = () =>
+  useQuery({
+    queryKey: queryKeys.counties,
+    queryFn: async ({ signal }): Promise<CountyCollection> => {
+      const raw: unknown = unwrap(await api.GET("/api/v1/geo/counties", { signal }));
+      return raw as CountyCollection;
+    },
+    staleTime: Infinity,
+  });
+
+export const useReleases = (q: ReleaseQuery = {}) =>
+  useQuery({
+    queryKey: queryKeys.releases(q),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/v1/releases", { params: { query: q }, signal })),
+  });
+
+export const useRelease = (id: string, preview = false) =>
+  useQuery({
+    queryKey: queryKeys.release(id, preview),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/api/v1/releases/{release_id}", {
+          params: { path: { release_id: id }, query: { preview } },
+          signal,
+        }),
+      ),
+    enabled: id.length > 0,
+  });
+
+export const usePresence = (week: string) =>
+  useQuery({
+    queryKey: queryKeys.presence(week),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/v1/presence", { params: { query: { week } }, signal })),
+    enabled: week.length > 0,
+  });
+
+export const usePresenceSeries = (unitId: string) =>
+  useQuery({
+    queryKey: queryKeys.presenceSeries(unitId),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/api/v1/presence/series", { params: { query: { unit_id: unitId } }, signal }),
+      ),
+    enabled: unitId.length > 0,
+  });
+
+export const useOD = (month: string, top?: number) =>
+  useQuery({
+    queryKey: queryKeys.od(month, top),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/api/v1/od", {
+          params: { query: top === undefined ? { month } : { month, top } },
+          signal,
+        }),
+      ),
+    enabled: month.length > 0,
+  });
+
+export const useNetwork = (week: string) =>
+  useQuery({
+    queryKey: queryKeys.network(week),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/v1/network", { params: { query: { week } }, signal })),
+    enabled: week.length > 0,
+  });
+
+/** Restricted dataset: without preview the API answers 403, which the caller shows as a lock. */
+export const useMpesa = (preview: boolean) =>
+  useQuery({
+    queryKey: queryKeys.mpesa(preview),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/v1/mpesa", { params: { query: { preview } }, signal })),
+    retry: false,
+  });
+
+export const useBudget = () =>
+  useQuery({
+    queryKey: queryKeys.budget,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/privacy/budget", { signal })),
+  });
+
+export const useAudit = (limit?: number, offset?: number) =>
+  useQuery({
+    queryKey: queryKeys.audit(limit, offset),
+    queryFn: async ({ signal }) => {
+      const query: { limit?: number; offset?: number } = {};
+      if (limit !== undefined) query.limit = limit;
+      if (offset !== undefined) query.offset = offset;
+      return unwrap(await api.GET("/api/v1/privacy/audit", { params: { query }, signal }));
+    },
+  });
+
+export const useVerifyAudit = () =>
+  useMutation<Schemas["AuditVerify"]>({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/privacy/audit/verify")),
+  });
+
+export const useNationalReport = () =>
+  useQuery({
+    queryKey: queryKeys.report,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/report/national", { signal })),
+  });

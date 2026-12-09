@@ -33,6 +33,14 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
         help="population = sites and SIMs (03 §2.1-2.2); all = plus weekly dynamics (03 §2.3-4)",
     )
+    releases = sub.add_parser("releases", help="DP release catalogue (02 §1-7)")
+    rel_sub = releases.add_subparsers(dest="action", metavar="<action>", required=True)
+    rel_build = rel_sub.add_parser("build", help="build every release and charge the ledger")
+    rel_build.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="wipe the release folders and the ledger first (otherwise the ledger is charged)",
+    )
     return parser
 
 
@@ -46,6 +54,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _geo_build()
     if args.command == "synth":
         return _synth_build(args.stage)
+    if args.command == "releases":
+        return _releases_build(args.rebuild)
     return 0
 
 
@@ -70,6 +80,23 @@ def _synth_build(stage: str) -> int:
     summary["runtime_s"] = round(time.perf_counter() - start, 2)
     peak_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # Linux reports KiB
     summary["peak_rss_mib"] = round(peak_kib / 1024, 1)
+    print(json.dumps(summary, indent=1, ensure_ascii=False))
+    return 0
+
+
+def _releases_build(rebuild: bool) -> int:
+    import time
+
+    from mosaic.dp import BudgetExceeded
+    from mosaic.releases.build import build_releases  # pipeline extra
+
+    start = time.perf_counter()
+    try:
+        summary = build_releases(rebuild=rebuild)
+    except BudgetExceeded as exc:
+        print(f"BudgetExceeded: {exc}. Nothing was written. Use --rebuild to start from scratch.")
+        return 1
+    summary["runtime_s"] = round(time.perf_counter() - start, 2)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

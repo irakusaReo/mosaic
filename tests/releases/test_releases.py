@@ -1,0 +1,160 @@
+"""DP release catalogue (02 §1, 2, 4, 6, 7). Reads the committed data/releases (SYNTHETIC)."""
+
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+import pytest
+
+from mosaic.config import REPO_ROOT, get_config
+from mosaic.dp import BudgetExceeded
+from mosaic.releases.build import (
+    DATASET_CODES,
+    LEDGER_NAME,
+    MANIFEST_FIELDS,
+    build_releases,
+    display_values,
+    post_process,
+)
+
+RELEASES = REPO_ROOT / "data" / "releases"
+EXPECTED_COUNTS = {
+    "presence_weekly": 104,
+    "od_monthly": 24,
+    "mpesa_index_weekly": 100,
+    "network_weekly": 104,
+}
+FORBIDDEN = re.compile(r"sim|msisdn|imsi|(^|_)lat($|_)|(^|_)lon($|_)|latitude|longitude", re.I)
+ID_RE = re.compile(r"^MOS-(PRS|ODM|MPX|NET)-\d{8}-[0-9a-f]{6}$")
+
+
+def _manifests(dataset: str) -> list[dict[str, object]]:
+    return [
+        json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted((RELEASES / dataset).glob("*.manifest.json"))
+    ]
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# --- post-processing (pure) ---------------------------------------------------------------
+
+
+def test_post_process_rounds_and_clamps() -> None:
+    assert post_process(np.array([-3.4, 0.4, 19.5, 20.2])).tolist() == [0, 0, 20, 20]
+
+
+def test_display_value_threshold() -> None:
+    assert display_values(np.array([0, 19, 20, 250]), threshold=20) == ["<20", "<20", "20", "250"]
+
+
+# --- catalogue --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("dataset", "n"), EXPECTED_COUNTS.items())
+def test_release_counts(dataset: str, n: int) -> None:
+    assert len(list((RELEASES / dataset).glob("*.parquet"))) == n
+    assert len(list((RELEASES / dataset).glob("*.csv"))) == n
+    assert len(_manifests(dataset)) == n
+
+
+@pytest.mark.parametrize("dataset", EXPECTED_COUNTS)
+def test_manifest_fields_ids_and_hashes(dataset: str) -> None:
+    code = DATASET_CODES[dataset]
+    for m in _manifests(dataset):
+        assert set(MANIFEST_FIELDS) <= set(m), set(MANIFEST_FIELDS) - set(m)
+        rid = str(m["release_id"])
+        assert ID_RE.match(rid) and rid.split("-")[1] == code
+        assert rid.split("-")[2] == str(m["period_start"]).replace("-", "")
+        stem = f"{m['period_start']}__{rid}"
+        assert _sha(RELEASES / dataset / f"{stem}.parquet") == m["file_sha256"]
+        assert _sha(RELEASES / dataset / f"{stem}.csv") == m["csv_sha256"]
+        assert m["rows"] == pq.read_metadata(RELEASES / dataset / f"{stem}.parquet").num_rows
+        assert m["synthetic"] is True
+        assert len(str(m["code_version"])) == 40
+
+
+def test_presence_unit_set_hash_matches_release_units() -> None:
+    digest = _sha(REPO_ROOT / "data" / "geo" / "release_units.parquet")
+    assert {m["unit_set_sha256"] for m in _manifests("presence_weekly")} == {digest}
+    assert {m["unit_set_sha256"] for m in _manifests("network_weekly")} == {digest}
+
+
+def test_mpesa_is_restricted_and_lagged() -> None:
+    ms = _manifests("mpesa_index_weekly")
+    assert all(m["restricted"] is True and m["lag_weeks"] == 4 for m in ms)
+    last_presence = max(str(m["period_start"]) for m in _manifests("presence_weekly"))
+    last_mpesa = max(str(m["period_start"]) for m in ms)
+    assert (pd.Timestamp(last_presence) - pd.Timestamp(last_mpesa)).days == 28
+
+
+# --- values -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("dataset", ["presence_weekly", "od_monthly"])
+def test_values_non_negative_and_display(dataset: str) -> None:
+    threshold = get_config().dp.display_threshold
+    for path in (RELEASES / dataset).glob("*.parquet"):
+        df = pd.read_parquet(path)
+        assert (df["value"] >= 0).all()
+        assert (df["value"] == np.maximum(0, np.round(df["noisy_value"]))).all()
+        low = df["value"] < threshold
+        assert (df.loc[low, "display_value"] == "<20").all()
+        assert (df.loc[~low, "display_value"] == df.loc[~low, "value"].astype(str)).all()
+
+
+def test_presence_rows_cover_release_units() -> None:
+    units = pd.read_parquet(REPO_ROOT / "data" / "geo" / "release_units.parquet")
+    df = pd.read_parquet(next((RELEASES / "presence_weekly").glob("*.parquet")))
+    assert df["unit_id"].tolist() == units["unit_id"].tolist()
+
+
+def test_od_has_no_diagonal() -> None:
+    df = pd.read_parquet(next((RELEASES / "od_monthly").glob("*.parquet")))
+    assert len(df) == 47 * 46
+    assert (df["origin_code"] != df["dest_code"]).all()
+
+
+# --- privacy hygiene ---------------------------------------------------------------------------
+
+
+def test_no_forbidden_columns_or_timestamps() -> None:
+    for path in RELEASES.rglob("*.parquet"):
+        schema = pq.read_schema(path)
+        for f in schema:
+            assert not FORBIDDEN.search(f.name), (path, f.name)
+            assert not str(f.type).startswith(("timestamp", "date")), (path, f.name)
+
+
+def test_total_size_under_30_mb() -> None:
+    total = sum(p.stat().st_size for p in RELEASES.rglob("*") if p.is_file())
+    print(f"data/releases: {total / 1e6:.2f} MB")
+    assert total <= 30 * 1024 * 1024
+
+
+# --- budget ledger -------------------------------------------------------------------------------
+
+
+def test_ledger_totals_per_year() -> None:
+    led = json.loads((RELEASES / LEDGER_NAME).read_text(encoding="utf-8"))
+    ds = led["datasets"]
+    assert ds["presence_weekly"]["by_year"]["2025"] == {"spent": 13.0, "releases": 52}
+    assert ds["od_monthly"]["by_year"]["2025"] == {"spent": 6.0, "releases": 12}
+    assert ds["mpesa_index_weekly"]["by_year"]["2025"] == {"spent": 13.0, "releases": 52}
+    net = [e for e in led["entries"] if e["dataset"] == "network_weekly"]
+    assert len(net) == 104 and all(e["epsilon"] == 0 for e in net)
+    assert len(led["entries"]) == sum(EXPECTED_COUNTS.values())
+
+
+def test_second_run_without_rebuild_fails_on_budget(tmp_path: Path) -> None:
+    shutil.copy(RELEASES / LEDGER_NAME, tmp_path / LEDGER_NAME)
+    with pytest.raises(BudgetExceeded):
+        build_releases(releases_dir=tmp_path, rebuild=False)
+    assert sorted(p.name for p in tmp_path.iterdir()) == [LEDGER_NAME]  # nothing written

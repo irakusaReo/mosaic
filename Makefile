@@ -6,7 +6,7 @@ SHELL := /bin/bash
 UV := uv run
 SIZE_BUDGET_MB := 60
 
-.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check
+.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check releases-rebuild
 
 help:
 	@echo "make setup | geo | synth | releases | ai | twin | all | api | web | test | e2e | verify"
@@ -22,8 +22,13 @@ geo:
 synth:
 	$(UV) mosaic synth build --stage all
 
+# Publish-once: charges the existing ledger, so a second run fails on budget (02 §5).
 releases:
-	@echo "not implemented (P06)"; exit 1
+	$(UV) mosaic releases build
+
+# Explicit redraw: wipes data/releases/<dataset>/ and the ledger first.
+releases-rebuild:
+	$(UV) mosaic releases build --rebuild
 
 ai:
 	@echo "not implemented (P12)"; exit 1

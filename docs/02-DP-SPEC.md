@@ -61,6 +61,13 @@ Fields: `release_id, dataset, period_start, period_end, unit_set_sha256, privacy
 - mpesa: `county_code, index_value, noisy_sum, ci95_halfwidth, lag_weeks`
 - network (release units): `unit_id, availability_pct, avg_throughput_mbps, peak_load_pct, sites`
 
+Implementation notes (P06):
+- `make releases` charges the existing ledger (publish-once); `make releases-rebuild` (`--rebuild`) wipes the dataset folders and the ledger first. Every release is charged in a preflight before any raw file is read, so a refused run writes nothing.
+- Release IDs use a random 6-hex suffix. Manifests are `{dataset}/{release_id}.manifest.json`. `unit_set_sha256` is the SHA-256 of `release_units.parquet` (presence, network) or of the canonical JSON list of `[county_code, county_name]` pairs (OD, M-PESA).
+- OD moves are assigned to the month of their arrival week's Monday.
+- M-PESA: the `ci95_halfwidth` column is on the index scale (per county); the manifest value is on the noisy-sum scale. The manifest also carries `restricted`, `lag_weeks` and `index_base`.
+- Network: `peak_load_pct` = mean site `peak_load` × 100 per release unit; the manifest has `epsilon: 0` and `mechanism: none`.
+
 ## 8. Audit log (`data/releases/audit.log.jsonl`)
 Each line: `{seq, ts, event: release|access|scenario|ask|verify, subject, payload_sha256, prev_hash, hash, sig}`, where `hash = sha256(canonical_json(record without hash,sig) + prev_hash)` and `sig = Ed25519(hash)`.
 Keys: a dev key is generated into `.keys/` (gitignored). The public key is committed as `data/releases/audit_pubkey.pem`. The private key is supplied in the env var `MOSAIC_AUDIT_SIGNING_KEY` (base64) on Render. Runtime events (access, scenario, ask) go to `data/runtime/audit_runtime.jsonl`, chained from the head of the committed log; on Render this file is ephemeral, which is acceptable for the demo and stated in the UI.

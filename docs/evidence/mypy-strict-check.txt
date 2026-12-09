@@ -1,0 +1,24 @@
+# mypy strict overrides: evidence (9 Dec 2026). pyproject.toml already lists package + submodules:
+87:module = ["mosaic.dp", "mosaic.dp.*", "mosaic.audit", "mosaic.audit.*", "mosaic.ai.ask", "mosaic.ai.ask.*"]
+
+$ uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 39 source files
+
+$ uv run mypy   (temporary untyped _probe(x) in dp, audit, ai.ask and control twin)
+mosaic/audit/__init__.py:4: error: Function is missing a type annotation  [no-untyped-def]
+mosaic/ai/ask/__init__.py:4: error: Function is missing a type annotation  [no-untyped-def]
+mosaic/dp/__init__.py:34: error: Function is missing a type annotation  [no-untyped-def]
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'pyproj', 'pyproj.*']
+Found 3 errors in 3 files (checked 39 source files)
+
+$ uv run mypy   (probes removed)
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 39 source files
+
+$ git ls-files data/raw_synthetic | wc -l
+0
+$ git check-ignore -v data/raw_synthetic/sims.parquet
+.gitignore:5:data/raw_synthetic/	data/raw_synthetic/sims.parquet
+$ git log --all --name-only --format= | grep -c raw_synthetic/   (history)
+0

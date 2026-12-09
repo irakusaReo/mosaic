@@ -75,6 +75,11 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 check_untyped_defs = true
 
+# Pipeline-only geospatial libraries ship without type stubs.
+[[tool.mypy.overrides]]
+module = ["geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*"]
+ignore_missing_imports = true
+
 # Strict on the privacy-critical modules (CLAUDE.md §2, 08 Gate 0).
 # `strict = true` in an override leaked to every module under mypy 2.4.1 (probe, 9 Dec 2026),
 # so the flags `mypy --help` lists for --strict are set explicitly, per module.

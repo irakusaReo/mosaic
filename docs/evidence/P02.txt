@@ -1,0 +1,101 @@
+$ make geo
+uv run mosaic geo build
+ADM1 shapeName values (47): ['Baringo', 'Bomet', 'Bungoma', 'Busia', 'Elgeyo-Marakwet', 'Embu', 'Garissa', 'Homa Bay', 'Isiolo', 'Kajiado', 'Kakamega', 'Kericho', 'Kiambu', 'Kilifi', 'Kirinyaga', 'Kisii', 'Kisumu', 'Kitui', 'Kwale', 'Laikipia', 'Lamu', 'Machakos', 'Makueni', 'Mandera', 'Marsabit', 'Meru', 'Migori', 'Mombasa', "Murang'a", 'Nairobi', 'Nakuru', 'Nandi', 'Narok', 'Nyamira', 'Nyandarua', 'Nyeri', 'Samburu', 'Siaya', 'Taita Taveta', 'Tana River', 'Tharaka', 'Trans Nzoia', 'Turkana', 'Uasin Gishu', 'Vihiga', 'Wajir', 'West Pokot']
+ADM2 shapeName values (290): ['Ainabkoi', 'Ainamoi', 'Aldai', 'Alego Usonga', 'Awendo', 'Bahati', 'Balambala', 'Banissa', 'Baringo Central', 'Baringo North', 'Baringo South', 'Belgut', 'Bobasi', 'Bomachoge Borabu', 'Bomachoge Chache', 'Bomet Central', 'Bomet East', 'Bonchari', 'Bondo', 'Borabu', 'Budalangi', 'Bumula', 'Bura', 'Buret', 'Butere', 'Butula', 'Buuri', 'Cental Imenti', 'Changamwe', 'Chepalungu', 'Cherangany', 'Chesumei', 'Dadaab', 'Dagoretti', 'Dujis', 'Eldama Ravine', 'Eldas', 'Embakasi Central', 'Embakasi East', 'Embakasi North', 'Embakasi South', 'Embakasi West', 'Emgwen', 'Emuhaya', 'Emurua Dikirr', 'Endebess', 'Fafi', 'Funyula', 'Gachoka', 'Galole', 'Ganze', 'Garsen', 'Gatanga', 'Gatundu North', 'Gatundu South', 'Gem', 'Gichugu', 'Gilgil', 'Githunguri', 'Hamisi', 'Homa Bay', 'Igembe Central', 'Igembe North', 'Igembe South', 'Ijara', 'Ikolomani', 'Isiolo North', 'Isiolo South', 'Jomvu', 'Juja', 'Kabete', 'Kabondo Kasipul', 'Kabuchai', 'Kacheliba', 'Kaiti', 'Kajiado Central', 'Kajiado East', 'Kajiado North', 'Kajiado South', 'Kajiado West', 'Kaloleni', 'Kamukunji', 'Kandara', 'Kanduyi', 'Kangema', 'Kangundo', 'Kapenguria', 'Kapseret', 'Karachuonyo', 'Kasarani', 'Kasipul', 'Kathiani', 'Keiyo North', 'Keiyo South', 'Kesses', 'Khwisero', 'Kiambaa', 'Kiambu', 'Kibra', 'Kibwezi East', 'Kibwezi West', 'Kieni', 'Kigumo', 'Kiharu', 'Kikuyu', 'Kilgoris', 'Kilifi North', 'Kilifi South', 'Kilimani', 'Kilome', 'Kimilili', 'Kiminini', 'Kinango', 'Kinangop', 'Kipipiri', 'Kipkelion East', 'Kipkelion West', 'Kirinyaga Central', 'Kisauni', 'Kisumu Central', 'Kisumu East', 'Kisumu West', 'Kitui Central', 'Kitui East', 'Kitui Rural', 'Kitui South', 'Kitui West', 'Kitutu Chache North', 'Kitutu Chache South', 'Kitutu Masaba', 'Konoin', 'Kuresoi North', 'Kuresoi South', 'Kuria East', 'Kuria West', 'Kwanza', 'Lafey', 'Lagdera', 'Laikipia East', 'Laikipia North', 'Laikipia West', 'Laisamis', 'Lamu East', 'Lamu West', 'Langata', 'Lari', 'Likoni', 'Likuyani', 'Limuru', 'Loima', 'Luanda', 'Lugari', 'Lunga Lunga', 'Lurambi', 'Maara', 'Machakos Town', 'Magarini', 'Makadara', 'Makueni', 'Malava', 'Malindi', 'Mandera East', 'Mandera North', 'Mandera South', 'Mandera West', 'Manyatta', 'Maragwa', 'Marakwet East', 'Marakwet West', 'Masinga', 'Matayos', 'Mathare', 'Mathioya', 'Mathira', 'Matuga', 'Matungu', 'Matungulu', 'Mavoko', 'Mbooni', 'Mogotio', 'Moiben', 'Molo', 'Mosop', 'Moyale', 'Msambweni', 'Mt. Elgon', 'Muhoroni', 'Mukurweni', 'Mumias East', 'Mumias West', 'Mvita', 'Mwala', 'Mwatate', 'Mwea', 'Mwingi East', 'Mwingi North', 'Mwingi West', 'Naivasha', 'Nakuru Town East', 'Nakuru Town West', 'Nambale', 'Nandi Hills', 'Narok East', 'Narok North', 'Narok South', 'Narok West', 'Navakholo', 'Ndaragwa', 'Ndhiwa', 'Ndia', 'Nithi', 'Njoro', 'North Horr', 'North Imenti', 'North Mugirango', 'Nyakach', 'Nyali', 'Nyando', 'Nyaribari Chache', 'Nyaribari Masaba', 'Nyatike', 'Nyeri Town', 'Ol Jorok', 'Ol Kalou', 'Othaya', 'Pokot South', 'Rabai', 'Rangwe', 'Rarieda', 'Rongai', 'Rongo', 'Roysambu', 'Ruaraka', 'Ruiru', 'Runyenjes', 'Sabatia', 'Saboti', 'Saku', 'Samburu East', 'Samburu North', 'Samburu West', 'Seme', 'Shinyalu', 'Siakago', 'Sigor', 'Sigowet/Soin', 'Sirisia', 'Sotik', 'South Imenti', 'South Mugirango', 'Soy', 'Starehe', 'Suba North', 'Suba South', 'Subukia', 'Suna East', 'Suna West', 'Tarbaj', 'Taveta', 'Teso North', 'Teso South', 'Tetu', 'Tharaka', 'Thika Town', 'Tiaty', 'Tigania East', 'Tigania West', 'Tinderet', 'Tongaren', 'Turbo', 'Turkana Central', 'Turkana East', 'Turkana North', 'Turkana South', 'Turkana West', 'Ugenya', 'Ugunja', 'Uriri', 'Vihiga', 'Voi', 'Wajir East', 'Wajir North', 'Wajir South', 'Wajir West', 'Webuye East', 'Webuye West', 'West Mugirango', 'Westlands', 'Wundanyi', 'Yatta']
+ADM2 count: 290
+National area: 591,565 km²
+{
+ "adm2_count": 290,
+ "release_units": 289,
+ "merged_release_units": 1,
+ "national_area_km2": 591564.6,
+ "adm2_merged_per_county_top10": {
+  "Taita-Taveta": 1,
+  "Bomet": 0,
+  "Baringo": 0,
+  "Busia": 0,
+  "Elgeyo-Marakwet": 0,
+  "Embu": 0,
+  "Bungoma": 0,
+  "Homa Bay": 0,
+  "Isiolo": 0,
+  "Kajiado": 0
+ },
+ "output_bytes": {
+  "adm1.geojson": 386818,
+  "adm2.geojson": 927605,
+  "units.parquet": 41183,
+  "release_units.parquet": 20909,
+  "release_units.geojson": 927944,
+  "county_adjacency.json": 2424,
+  "SOURCES.json": 1037
+ },
+ "output_total_bytes": 2307920,
+ "county_adjacency_pairs": 122,
+ "normalised_aliases_used": [
+  "tharaka"
+ ]
+}
+
+$ sha256sum -c (second run vs first run)
+adm1.geojson: OK
+adm2.geojson: OK
+units.parquet: OK
+release_units.parquet: OK
+release_units.geojson: OK
+county_adjacency.json: OK
+SOURCES.json: OK
+
+$ make test
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+27 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'mosaic.dp.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 27 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 18 files, 9 dependencies.
+----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+
+Contracts: 3 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 49 items
+
+tests/geo/test_names.py ............                                     [ 24%]
+tests/geo/test_outputs.py .............                                  [ 51%]
+tests/geo/test_prior_and_units.py ........                               [ 67%]
+tests/test_boundaries.py ...                                             [ 73%]
+tests/test_cli.py ..                                                     [ 77%]
+tests/test_config.py ........                                            [ 93%]
+tests/test_seed.py ...                                                   [100%]
+
+============================== 49 passed in 6.88s ==============================
+vitest: frontend/ not created yet (P10), skipped

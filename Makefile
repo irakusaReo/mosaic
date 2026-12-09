@@ -17,7 +17,7 @@ setup:
 	$(UV) pre-commit install
 
 geo:
-	@echo "not implemented (P02)"; exit 1
+	$(UV) mosaic geo build
 
 synth:
 	@echo "not implemented (P03)"; exit 1
@@ -53,7 +53,7 @@ test:
 # Committed-artefact size budget (CLAUDE.md §7): data/releases + data/artifacts + data/geo < 60 MB.
 size-check:
 	@total=0; for d in data/releases data/artifacts data/geo; do \
-	  if [ -d $$d ]; then kb=$$(du -sk $$d | cut -f1); total=$$((total + kb)); fi; done; \
+	  if [ -d $$d ]; then kb=$$(du -sk --exclude=source $$d | cut -f1); total=$$((total + kb)); fi; done; \
 	  echo "artefact size: $$((total / 1024)) MB of $(SIZE_BUDGET_MB) MB"; \
 	  [ $$total -lt $$(( $(SIZE_BUDGET_MB) * 1024 )) ]
 

@@ -9,9 +9,9 @@
 - [ ] ESLint + tsc (strict) + Vitest in `frontend/`
 
 ## Gate 1: data correctness
-- [ ] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
+- [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
 - [ ] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
-- [ ] release units: no unit below `min_expected_sims_per_unit` (public expectation)
+- [x] release units: no unit below `min_expected_sims_per_unit` (public expectation)
 
 ## Gate 2: privacy
 - [ ] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)

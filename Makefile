@@ -6,7 +6,7 @@ SHELL := /bin/bash
 UV := uv run
 SIZE_BUDGET_MB := 60
 
-.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check releases-rebuild
+.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check releases-rebuild budget-check
 
 help:
 	@echo "make setup | geo | synth | releases | ai | twin | all | api | web | test | e2e | verify"
@@ -63,6 +63,10 @@ size-check:
 	  [ $$total -lt $$(( $(SIZE_BUDGET_MB) * 1024 )) ]
 
 # Leak scan, budget check and audit-chain verify join here in P06-P08.
-verify: test size-check
-	@echo "verify: leak scan (P08), budget check (P06), audit verify (P07) not wired yet"
+# Ledger loads (replaying every charge against the config caps) and matches the release files.
+budget-check:
+	$(UV) python -m mosaic.releases.check
+
+verify: test size-check budget-check
+	@echo "verify: leak scan (P08), audit verify (P07) not wired yet"
 	@echo "verify: OK"

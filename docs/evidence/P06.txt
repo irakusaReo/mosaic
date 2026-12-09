@@ -1,0 +1,224 @@
+$ make releases-rebuild   (SYNTHETIC data)
+uv run mosaic releases build --rebuild
+{
+ "synthetic": true,
+ "release_counts": {
+  "presence_weekly": 104,
+  "od_monthly": 24,
+  "mpesa_index_weekly": 100,
+  "network_weekly": 104
+ },
+ "ledger": {
+  "presence_weekly": {
+   "cap": 13.0,
+   "by_year": {
+    "2024": {
+     "spent": 1.25,
+     "releases": 5
+    },
+    "2025": {
+     "spent": 13.0,
+     "releases": 52
+    },
+    "2026": {
+     "spent": 11.75,
+     "releases": 47
+    }
+   }
+  },
+  "od_monthly": {
+   "cap": 6.0,
+   "by_year": {
+    "2024": {
+     "spent": 0.5,
+     "releases": 1
+    },
+    "2025": {
+     "spent": 6.0,
+     "releases": 12
+    },
+    "2026": {
+     "spent": 5.5,
+     "releases": 11
+    }
+   }
+  },
+  "mpesa_index_weekly": {
+   "cap": 13.0,
+   "by_year": {
+    "2024": {
+     "spent": 1.25,
+     "releases": 5
+    },
+    "2025": {
+     "spent": 13.0,
+     "releases": 52
+    },
+    "2026": {
+     "spent": 10.75,
+     "releases": 43
+    }
+   }
+  }
+ },
+ "turkana_drought_peak": [
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-122",
+   "unit_name": "Loima",
+   "truth": 237,
+   "released": 234,
+   "display": "234",
+   "ci95": 11.9829
+  },
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-123",
+   "unit_name": "Turkana Central",
+   "truth": 214,
+   "released": 217,
+   "display": "217",
+   "ci95": 11.9829
+  },
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-124",
+   "unit_name": "Turkana East",
+   "truth": 221,
+   "released": 222,
+   "display": "222",
+   "ci95": 11.9829
+  },
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-125",
+   "unit_name": "Turkana North",
+   "truth": 442,
+   "released": 442,
+   "display": "442",
+   "ci95": 11.9829
+  },
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-126",
+   "unit_name": "Turkana South",
+   "truth": 219,
+   "released": 222,
+   "display": "222",
+   "ci95": 11.9829
+  },
+  {
+   "release_id": "MOS-PRS-20250804-32ffb6",
+   "week": "2025-08-04",
+   "unit_id": "U-127",
+   "unit_name": "Turkana West",
+   "truth": 252,
+   "released": 250,
+   "display": "250",
+   "ci95": 11.9829
+  }
+ ],
+ "runtime_s": 49.17
+}
+wall 57.92 s, peak RSS 811504 KiB
+
+$ make releases   (second run, no --rebuild)
+uv run mosaic releases build
+BudgetExceeded: presence_weekly 2025: spent 13.0 + 0.25 > cap 13.0. Nothing was written. Use --rebuild to start from scratch.
+make: *** [Makefile:27: releases] Error 1
+
+$ cat data/releases/presence_weekly/MOS-PRS-20250804-32ffb6.manifest.json
+{
+ "release_id": "MOS-PRS-20250804-32ffb6",
+ "dataset": "presence_weekly",
+ "period_start": "2025-08-04",
+ "period_end": "2025-08-10",
+ "code_version": "68020bbd32cb14c9daeb413b018df3aa5bca45a3",
+ "config_sha256": "4bf495c03bfeeb09c133d6b2571182c08f861ca6b00d35cc4d82ec0b4bfbe0c9",
+ "unit_set_sha256": "d2896e10792d88fe4abdc58ffed5b6e24253929f0f2cb9d54138091ec82f4c75",
+ "privacy_unit": "one synthetic SIM",
+ "mechanism": "laplace (OpenDP 0.16.0, discrete sampling)",
+ "epsilon": 0.25,
+ "l1_sensitivity": 1,
+ "contributions_bound": 1,
+ "noise_scale": 4.0,
+ "ci95_halfwidth": 11.9829,
+ "display_threshold": 20,
+ "coverage_note": "SIMs observed at night in the week; outage-unobserved SIMs are absent",
+ "bias_note": "Counts synthetic SIMs (1 SIM = config.synth.scale subscriptions); not people",
+ "rows": 289,
+ "file_sha256": "876aa26a3a67b01dd35bb263da1b0cfb169e3dd5834d8c36a334ac2fc8a0b9b8",
+ "csv_sha256": "17174dfa60e49f61af440b1658f331ef0f69309eda7f7fd4ff7acb6319cbb2b9",
+ "created_at": "2026-12-09T20:08:19+00:00",
+ "synthetic": true
+}
+$ du -sh data/releases data/releases/*
+9.3M	data/releases
+
+$ make verify
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+43 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'mosaic.audit.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 43 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 27 files, 32 dependencies.
+-----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+
+Contracts: 3 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 121 items
+
+tests/dp/test_dp.py .......................                              [ 19%]
+tests/geo/test_names.py ............                                     [ 28%]
+tests/geo/test_outputs.py .............                                  [ 39%]
+tests/geo/test_prior_and_units.py ........                               [ 46%]
+tests/releases/test_releases.py ....................                     [ 62%]
+tests/synth/test_dynamics.py .............                               [ 73%]
+tests/synth/test_population.py ................                          [ 86%]
+tests/test_boundaries.py ...                                             [ 89%]
+tests/test_cli.py ..                                                     [ 90%]
+tests/test_config.py ........                                            [ 97%]
+tests/test_seed.py ...                                                   [100%]
+
+============================= 121 passed in 27.26s =============================
+vitest: frontend/ not created yet (P10), skipped
+artefact size: 11 MB of 60 MB
+uv run python -m mosaic.releases.check
+budget check: OK (332 releases, every charge within its cap)
+verify: leak scan (P08), audit verify (P07) not wired yet
+verify: OK

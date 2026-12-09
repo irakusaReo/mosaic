@@ -1,0 +1,20 @@
+/** Dates and labels (en-GB). Numbers are formatted only inside <Figure>. */
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const STAMP = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+
+const utc = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+
+export const formatDay = (iso: string) => DAY.format(utc(iso));
+export const formatMonth = (isoMonth: string) => MONTH.format(utc(`${isoMonth.slice(0, 7)}-01`));
+export const formatStamp = (iso: string) => `${STAMP.format(utc(iso))} UTC`;
+/** "4 Aug 2025 to 10 Aug 2025" */
+export const formatWeek = (start: string, end: string) => `${formatDay(start)} to ${formatDay(end)}`;
+
+export const DATASET_LABEL: Record<string, string> = {
+  presence_weekly: "Presence (weekly)",
+  od_monthly: "Origin–destination flows (monthly)",
+  network_weekly: "Network KPIs (weekly)",
+  mpesa_index_weekly: "M-PESA activity index (weekly, restricted)",
+};
+export const datasetLabel = (d: string) => DATASET_LABEL[d] ?? d;

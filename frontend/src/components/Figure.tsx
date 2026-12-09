@@ -5,7 +5,7 @@ import { SYNTHETIC_SOURCE } from "../config";
 export type FigureProps = {
   /** The number to show. `null` means the cell was suppressed (shown as "<20", never a value). */
   value: number | null;
-  /** A release ID, or "synthetic" for a number not tied to a release. */
+  /** A release ID, "synthetic", a fact ID (F-xx), or a named source such as "ledger". */
   source: string;
   /** Optional 95% confidence interval [low, high] for the tooltip. */
   ci?: readonly [number, number];
@@ -13,15 +13,37 @@ export type FigureProps = {
   digits?: number;
   /** Unit text after the number, e.g. "%" or " SIMs". */
   unit?: string;
-  /** Suppression threshold label (07: grey "<20"). */
-  suppressedLabel?: string;
+  /** Show a + sign for positive values (changes). */
+  signed?: boolean;
+  /** Display threshold from the release manifest; a suppressed value shows "<threshold". */
+  threshold?: number;
+  /** Extra tooltip context, e.g. "Merged unit". */
+  note?: string;
+  /** Keep the value for assistive tech and the tooltip only (dense cells such as a heatmap). */
+  compact?: boolean;
+  /** Set false when a parent (e.g. a grid cell) manages focus. */
+  focusable?: boolean;
 };
 
-const formatter = (digits: number) =>
-  new Intl.NumberFormat("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const NAMED_SOURCES: Record<string, string> = {
+  ledger: "Privacy budget ledger",
+  audit: "Signed audit log",
+  catalogue: "Release catalogue",
+  report: "National report (built from releases)",
+};
+
+const formatter = (digits: number, signed: boolean) =>
+  new Intl.NumberFormat("en-GB", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    signDisplay: signed ? "exceptZero" : "auto",
+  });
 
 export function sourceLabel(source: string): string {
-  return source === SYNTHETIC_SOURCE ? "Synthetic demo data" : `Release ${source}`;
+  if (source === SYNTHETIC_SOURCE) return "Synthetic demo data";
+  if (source.startsWith("MOS-")) return `Release ${source}`;
+  if (/^F-\d+$/.test(source)) return `Verified fact ${source}`;
+  return NAMED_SOURCES[source] ?? source;
 }
 
 /**
@@ -29,26 +51,55 @@ export function sourceLabel(source: string): string {
  * Shows the value with tabular numerals and a tooltip naming its source and, when given,
  * its 95% confidence interval. The tooltip text is also exposed to assistive tech.
  */
-export function Figure({ value, source, ci, digits = 0, unit = "", suppressedLabel = "<20" }: FigureProps) {
+export function Figure({
+  value,
+  source,
+  ci,
+  digits = 0,
+  unit = "",
+  signed = false,
+  threshold = 20,
+  note,
+  compact = false,
+  focusable = true,
+}: FigureProps) {
   const tipId = useId();
-  const fmt = formatter(digits);
-  const ciText = ci ? `95% CI ${fmt.format(ci[0])}${unit} to ${fmt.format(ci[1])}${unit}` : null;
-  const tip = [sourceLabel(source), ciText].filter(Boolean).join(" · ");
+  const fmt = formatter(digits, signed);
+  const plain = formatter(digits, false);
+  const ciText = ci ? `95% CI ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
   const suppressed = value === null;
+  const tip = [
+    suppressed ? `Suppressed: fewer than ${plain.format(threshold)}` : null,
+    sourceLabel(source),
+    ciText,
+    note ?? null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const shown = suppressed ? `<${plain.format(threshold)}` : `${fmt.format(value)}${unit}`;
 
   return (
-    <span className="figure" data-figure="" data-source={source} data-suppressed={suppressed || undefined}>
+    <span
+      className={compact ? "figure figure--compact" : "figure"}
+      data-figure=""
+      data-source={source}
+      data-suppressed={suppressed || undefined}
+    >
       <data
         className={suppressed ? "figure__value figure__value--suppressed" : "figure__value"}
         value={suppressed ? "" : String(value)}
-        tabIndex={0}
+        tabIndex={focusable ? 0 : undefined}
         aria-describedby={tipId}
       >
-        {suppressed ? suppressedLabel : `${fmt.format(value)}${unit}`}
-        {ci && !suppressed ? <span className="figure__ci" aria-hidden="true">±</span> : null}
+        {shown}
+        {ci && !suppressed && !compact ? (
+          <span className="figure__ci" aria-hidden="true">
+            ±
+          </span>
+        ) : null}
       </data>
       <span role="tooltip" id={tipId} className="figure__tip">
-        {suppressed ? `Suppressed: fewer than 20 · ${tip}` : tip}
+        {tip}
       </span>
     </span>
   );

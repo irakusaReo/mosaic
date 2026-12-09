@@ -46,6 +46,9 @@ describe("mosaic/no-raw-numbers", { timeout: 60_000 }, () => {
   it.each([
     ["a number inside <Figure>", `export const A = () => <p><Figure value={n} source="synthetic" /></p>;`],
     ["digits that are part of a word", `export const A = () => <p>Phase V2 and P10</p>;`],
+    ["a hyphenated name", `export const A = () => <p>SHA-256 and ADM1/ADM2</p>;`],
+    ["a date in <time>", `export const A = () => <p><time dateTime="2025-08-04">4 Aug 2025</time></p>;`],
+    ["a cited fact ID", `export const A = () => <p>DPIA <cite data-source="F-08">[F-08]</cite></p>;`],
     ["a string child", `export const A = () => <p>{s}</p>;`],
     ["a number in an attribute", "export const A = () => <div aria-label={`${n}`} />;"],
     ["ReactNode children", `import type { ReactNode } from "react";\nexport const A = ({ children }: { children: ReactNode }) => <p>{children}</p>;`],

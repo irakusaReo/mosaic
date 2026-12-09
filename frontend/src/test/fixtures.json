@@ -1,0 +1,1706 @@
+{
+ "releases:presence_weekly": {
+  "items": [
+   {
+    "release_id": "MOS-PRS-20261109-541f3f",
+    "dataset": "presence_weekly",
+    "period_start": "2026-11-09",
+    "period_end": "2026-11-15",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "c8caeb6d26abb65c51c6c4ec7afe515d5432143c874f3642afdd64c490ae30c8"
+   },
+   {
+    "release_id": "MOS-PRS-20261116-7913d9",
+    "dataset": "presence_weekly",
+    "period_start": "2026-11-16",
+    "period_end": "2026-11-22",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "d3b51f97b9977283b004a9f6495b40ef525513a4fc4232796d02f992a178eac6"
+   },
+   {
+    "release_id": "MOS-PRS-20261123-c178cb",
+    "dataset": "presence_weekly",
+    "period_start": "2026-11-23",
+    "period_end": "2026-11-29",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "489a060a0a5f89d162827c5c1de414278b69c506c762a6fbacb3a7ce48d97ae7"
+   }
+  ],
+  "page": 1,
+  "page_size": 50,
+  "total": 3,
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "releases:od_monthly": {
+  "items": [
+   {
+    "release_id": "MOS-ODM-20261001-492405",
+    "dataset": "od_monthly",
+    "period_start": "2026-10-01",
+    "period_end": "2026-10-31",
+    "epsilon": 0.5,
+    "rows": 2162,
+    "restricted": false,
+    "file_sha256": "378af7b6069e078b48f071f939a1e5d52b60be50451a3bc298709d8c820798cb"
+   },
+   {
+    "release_id": "MOS-ODM-20261101-d3871c",
+    "dataset": "od_monthly",
+    "period_start": "2026-11-01",
+    "period_end": "2026-11-30",
+    "epsilon": 0.5,
+    "rows": 2162,
+    "restricted": false,
+    "file_sha256": "5d08b56f91f7c67b88528e5d716acf330325c6fa53c8927c913a83d540e6ff30"
+   }
+  ],
+  "page": 1,
+  "page_size": 50,
+  "total": 2,
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "releases:all": {
+  "items": [
+   {
+    "release_id": "MOS-PRS-20241202-417411",
+    "dataset": "presence_weekly",
+    "period_start": "2024-12-02",
+    "period_end": "2024-12-08",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "67d366c2838a3044a5b6e20a67aaa786978d20744a306580e0cf2bce20e2f2e0"
+   },
+   {
+    "release_id": "MOS-PRS-20241209-50ed70",
+    "dataset": "presence_weekly",
+    "period_start": "2024-12-09",
+    "period_end": "2024-12-15",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "60ece2eb288099a6fcd806de3b6f923e6f08f34e3665ea0bd4bea4fcefeb9282"
+   },
+   {
+    "release_id": "MOS-PRS-20241216-3b80ec",
+    "dataset": "presence_weekly",
+    "period_start": "2024-12-16",
+    "period_end": "2024-12-22",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "12cc87a01dbff5c7cc42c76e0c33f178fff4bd4f5ad22fb387f1ce86db5ae28f"
+   },
+   {
+    "release_id": "MOS-PRS-20241223-82ee07",
+    "dataset": "presence_weekly",
+    "period_start": "2024-12-23",
+    "period_end": "2024-12-29",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "94d1ec05e90191f7c00e87fd3add97c88a721f38c281e53bd769b65c6df7c652"
+   },
+   {
+    "release_id": "MOS-PRS-20241230-81c632",
+    "dataset": "presence_weekly",
+    "period_start": "2024-12-30",
+    "period_end": "2025-01-05",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "61d1db37c1b7ae641ddeefd48f10e2097e7adb9380668f27e20f388cc4cfae69"
+   },
+   {
+    "release_id": "MOS-PRS-20250106-9346a1",
+    "dataset": "presence_weekly",
+    "period_start": "2025-01-06",
+    "period_end": "2025-01-12",
+    "epsilon": 0.25,
+    "rows": 289,
+    "restricted": false,
+    "file_sha256": "0b7d8e41daf3fcc065b76e7e6baf4e2a08a6450f7496bbc7b7dc47a67ffdec56"
+   }
+  ],
+  "page": 1,
+  "page_size": 50,
+  "total": 332,
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "presence:current": {
+  "release_id": "MOS-PRS-20261123-c178cb",
+  "week_start": "2026-11-23",
+  "week_end": "2026-11-29",
+  "rows": [
+   {
+    "unit_id": "U-000",
+    "unit_name": "Changamwe",
+    "county_code": 1,
+    "value": 510,
+    "display_value": "510",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-001",
+    "unit_name": "Jomvu",
+    "county_code": 1,
+    "value": 514,
+    "display_value": "514",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-002",
+    "unit_name": "Kisauni",
+    "county_code": 1,
+    "value": 572,
+    "display_value": "572",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-003",
+    "unit_name": "Likoni",
+    "county_code": 1,
+    "value": 486,
+    "display_value": "486",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-004",
+    "unit_name": "Mvita",
+    "county_code": 1,
+    "value": 560,
+    "display_value": "560",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-005",
+    "unit_name": "Nyali",
+    "county_code": 1,
+    "value": 486,
+    "display_value": "486",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-006",
+    "unit_name": "Kinango",
+    "county_code": 2,
+    "value": 511,
+    "display_value": "511",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-007",
+    "unit_name": "Lunga Lunga",
+    "county_code": 2,
+    "value": 412,
+    "display_value": "412",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-008",
+    "unit_name": "Matuga",
+    "county_code": 2,
+    "value": 315,
+    "display_value": "315",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-009",
+    "unit_name": "Msambweni",
+    "county_code": 2,
+    "value": 254,
+    "display_value": "254",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-010",
+    "unit_name": "Ganze",
+    "county_code": 3,
+    "value": 516,
+    "display_value": "516",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-011",
+    "unit_name": "Kaloleni",
+    "county_code": 3,
+    "value": 327,
+    "display_value": "327",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-PRS-20261123-c178cb"
+   ]
+  }
+ },
+ "presence:previous": {
+  "release_id": "MOS-PRS-20261116-7913d9",
+  "week_start": "2026-11-16",
+  "week_end": "2026-11-22",
+  "rows": [
+   {
+    "unit_id": "U-000",
+    "unit_name": "Changamwe",
+    "county_code": 1,
+    "value": 516,
+    "display_value": "516",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-001",
+    "unit_name": "Jomvu",
+    "county_code": 1,
+    "value": 524,
+    "display_value": "524",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-002",
+    "unit_name": "Kisauni",
+    "county_code": 1,
+    "value": 555,
+    "display_value": "555",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-003",
+    "unit_name": "Likoni",
+    "county_code": 1,
+    "value": 492,
+    "display_value": "492",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-004",
+    "unit_name": "Mvita",
+    "county_code": 1,
+    "value": 519,
+    "display_value": "519",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-005",
+    "unit_name": "Nyali",
+    "county_code": 1,
+    "value": 486,
+    "display_value": "486",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-006",
+    "unit_name": "Kinango",
+    "county_code": 2,
+    "value": 514,
+    "display_value": "514",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-007",
+    "unit_name": "Lunga Lunga",
+    "county_code": 2,
+    "value": 419,
+    "display_value": "419",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-008",
+    "unit_name": "Matuga",
+    "county_code": 2,
+    "value": 330,
+    "display_value": "330",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-009",
+    "unit_name": "Msambweni",
+    "county_code": 2,
+    "value": 244,
+    "display_value": "244",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-010",
+    "unit_name": "Ganze",
+    "county_code": 3,
+    "value": 541,
+    "display_value": "541",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   },
+   {
+    "unit_id": "U-011",
+    "unit_name": "Kaloleni",
+    "county_code": 3,
+    "value": 330,
+    "display_value": "330",
+    "ci95_halfwidth": 11.9829,
+    "merged": false
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-PRS-20261116-7913d9"
+   ]
+  }
+ },
+ "network": {
+  "release_id": "MOS-NET-20261123-71a0e6",
+  "week_start": "2026-11-23",
+  "week_end": "2026-11-29",
+  "rows": [
+   {
+    "unit_id": "U-000",
+    "unit_name": "Changamwe",
+    "county_code": 1,
+    "availability_pct": 99.58,
+    "avg_throughput_mbps": 47.92,
+    "peak_load_pct": 179.7,
+    "sites": 11
+   },
+   {
+    "unit_id": "U-001",
+    "unit_name": "Jomvu",
+    "county_code": 1,
+    "availability_pct": 99.68,
+    "avg_throughput_mbps": 52.35,
+    "peak_load_pct": 141.3,
+    "sites": 12
+   },
+   {
+    "unit_id": "U-002",
+    "unit_name": "Kisauni",
+    "county_code": 1,
+    "availability_pct": 99.56,
+    "avg_throughput_mbps": 65.85,
+    "peak_load_pct": 88.1,
+    "sites": 16
+   },
+   {
+    "unit_id": "U-003",
+    "unit_name": "Likoni",
+    "county_code": 1,
+    "availability_pct": 99.54,
+    "avg_throughput_mbps": 51.62,
+    "peak_load_pct": 119.1,
+    "sites": 14
+   },
+   {
+    "unit_id": "U-004",
+    "unit_name": "Mvita",
+    "county_code": 1,
+    "availability_pct": 99.38,
+    "avg_throughput_mbps": 53.63,
+    "peak_load_pct": 170.5,
+    "sites": 10
+   },
+   {
+    "unit_id": "U-005",
+    "unit_name": "Nyali",
+    "county_code": 1,
+    "availability_pct": 99.49,
+    "avg_throughput_mbps": 49.73,
+    "peak_load_pct": 173.6,
+    "sites": 11
+   },
+   {
+    "unit_id": "U-006",
+    "unit_name": "Kinango",
+    "county_code": 2,
+    "availability_pct": 99.54,
+    "avg_throughput_mbps": 49.67,
+    "peak_load_pct": 38.1,
+    "sites": 69
+   },
+   {
+    "unit_id": "U-007",
+    "unit_name": "Lunga Lunga",
+    "county_code": 2,
+    "availability_pct": 99.54,
+    "avg_throughput_mbps": 49.23,
+    "peak_load_pct": 47.7,
+    "sites": 43
+   },
+   {
+    "unit_id": "U-008",
+    "unit_name": "Matuga",
+    "county_code": 2,
+    "availability_pct": 99.48,
+    "avg_throughput_mbps": 45.94,
+    "peak_load_pct": 51.3,
+    "sites": 31
+   },
+   {
+    "unit_id": "U-009",
+    "unit_name": "Msambweni",
+    "county_code": 2,
+    "availability_pct": 99.42,
+    "avg_throughput_mbps": 53.07,
+    "peak_load_pct": 71.7,
+    "sites": 17
+   },
+   {
+    "unit_id": "U-010",
+    "unit_name": "Ganze",
+    "county_code": 3,
+    "availability_pct": 99.49,
+    "avg_throughput_mbps": 50.17,
+    "peak_load_pct": 45.2,
+    "sites": 55
+   },
+   {
+    "unit_id": "U-011",
+    "unit_name": "Kaloleni",
+    "county_code": 3,
+    "availability_pct": 99.58,
+    "avg_throughput_mbps": 55.82,
+    "peak_load_pct": 59.3,
+    "sites": 25
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-NET-20261123-71a0e6"
+   ]
+  }
+ },
+ "od": {
+  "release_id": "MOS-ODM-20261101-d3871c",
+  "month": "2026-11",
+  "top": [
+   {
+    "origin_code": 22,
+    "origin_name": "Kiambu",
+    "dest_code": 47,
+    "dest_name": "Nairobi",
+    "value": 429,
+    "display_value": "429",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 22,
+    "dest_name": "Kiambu",
+    "value": 411,
+    "display_value": "411",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 3,
+    "origin_name": "Kilifi",
+    "dest_code": 1,
+    "dest_name": "Mombasa",
+    "value": 115,
+    "display_value": "115",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 16,
+    "dest_name": "Machakos",
+    "value": 114,
+    "display_value": "114",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "origin_name": "Mombasa",
+    "dest_code": 3,
+    "dest_name": "Kilifi",
+    "value": 105,
+    "display_value": "105",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 16,
+    "origin_name": "Machakos",
+    "dest_code": 47,
+    "dest_name": "Nairobi",
+    "value": 98,
+    "display_value": "98",
+    "ci95_halfwidth": 23.9659
+   }
+  ],
+  "matrix": {
+   "codes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "names": [
+    "Mombasa",
+    "Kwale",
+    "Kilifi",
+    "Tana River",
+    "Lamu",
+    "Taita-Taveta"
+   ],
+   "values": [
+    [
+     null,
+     39,
+     105,
+     0,
+     21,
+     12
+    ],
+    [
+     75,
+     null,
+     17,
+     6,
+     0,
+     22
+    ],
+    [
+     115,
+     7,
+     null,
+     4,
+     0,
+     7
+    ],
+    [
+     0,
+     5,
+     6,
+     null,
+     0,
+     12
+    ],
+    [
+     12,
+     0,
+     0,
+     0,
+     null,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     null
+    ]
+   ]
+  },
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-ODM-20261101-d3871c"
+   ]
+  }
+ },
+ "release:od": {
+  "manifest": {
+   "release_id": "MOS-ODM-20261101-d3871c",
+   "dataset": "od_monthly",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "code_version": "6c42a36d0e1f94e7ba64847e286cf2f673217967",
+   "config_sha256": "4bf495c03bfeeb09c133d6b2571182c08f861ca6b00d35cc4d82ec0b4bfbe0c9",
+   "unit_set_sha256": "883b7a19437189134497330f6966bf92ef4988f5f6d9ad124958391a44fe5249",
+   "privacy_unit": "one synthetic SIM",
+   "mechanism": "laplace (OpenDP 0.16.0, discrete sampling)",
+   "epsilon": 0.5,
+   "l1_sensitivity": 4,
+   "contributions_bound": 4,
+   "noise_scale": 8.0,
+   "ci95_halfwidth": 23.9659,
+   "display_threshold": 20,
+   "coverage_note": "Week-to-week county changes between observed weeks, by arrival week",
+   "bias_note": "At most 4 moves per SIM per month are counted (contribution bound)",
+   "rows": 2162,
+   "file_sha256": "5d08b56f91f7c67b88528e5d716acf330325c6fa53c8927c913a83d540e6ff30",
+   "csv_sha256": "dae604ca675c7a4aac8e4b202a267a31cb9327d97bc0b45b81fb9e19c604c750",
+   "created_at": "2026-12-09T21:20:00+00:00",
+   "synthetic": true
+  },
+  "preview": [
+   {
+    "origin_code": 1,
+    "dest_code": 2,
+    "value": 39,
+    "noisy_value": 39,
+    "display_value": "39",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "dest_code": 3,
+    "value": 105,
+    "noisy_value": 105,
+    "display_value": "105",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "dest_code": 4,
+    "value": 0,
+    "noisy_value": -20,
+    "display_value": "<20",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "dest_code": 5,
+    "value": 21,
+    "noisy_value": 21,
+    "display_value": "21",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "dest_code": 6,
+    "value": 12,
+    "noisy_value": 12,
+    "display_value": "<20",
+    "ci95_halfwidth": 23.9659
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-ODM-20261101-d3871c"
+   ]
+  }
+ },
+ "budget": {
+  "privacy_unit": "one synthetic SIM",
+  "composition": "basic",
+  "datasets": [
+   {
+    "dataset": "presence_weekly",
+    "annual_cap": 13.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 1.25,
+      "releases": 5,
+      "remaining": 11.75
+     },
+     {
+      "year": 2025,
+      "spent": 13.0,
+      "releases": 52,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 11.75,
+      "releases": 47,
+      "remaining": 1.25
+     }
+    ]
+   },
+   {
+    "dataset": "od_monthly",
+    "annual_cap": 6.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 0.5,
+      "releases": 1,
+      "remaining": 5.5
+     },
+     {
+      "year": 2025,
+      "spent": 6.0,
+      "releases": 12,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 5.5,
+      "releases": 11,
+      "remaining": 0.5
+     }
+    ]
+   },
+   {
+    "dataset": "mpesa_index_weekly",
+    "annual_cap": 13.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 1.25,
+      "releases": 5,
+      "remaining": 11.75
+     },
+     {
+      "year": 2025,
+      "spent": 13.0,
+      "releases": 52,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 10.75,
+      "releases": 43,
+      "remaining": 2.25
+     }
+    ]
+   }
+  ],
+  "uncapped": [
+   {
+    "dataset": "network_weekly",
+    "releases": 104
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "audit": {
+  "total": 332,
+  "items": [
+   {
+    "seq": 0,
+    "ts": "2026-12-09T21:19:08+00:00",
+    "event": "release",
+    "subject": "MOS-PRS-20241202-417411",
+    "payload_sha256": "09db9aa61e26f830388f9de736d30580b11a047595a4401471be7557de6e992b",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "64318e479d1dea8b1d794aa92f3b7a62b5e7ac04f5eaca6ae9ff20a1b294ae81",
+    "sig": "EvqRy2rBRyShm3h95dqBsRdYjnMbJKKuRrAviBQMGCQ4LhyV0uyw/qPwDxmTLVETlfba3AxfeHL3gKg+tlAfBA=="
+   },
+   {
+    "seq": 1,
+    "ts": "2026-12-09T21:19:08+00:00",
+    "event": "release",
+    "subject": "MOS-PRS-20241209-50ed70",
+    "payload_sha256": "18afb5223e0db3e5bfd3a5e7e05e25ad4f25456d406b009b0c5a0281844e829a",
+    "prev_hash": "64318e479d1dea8b1d794aa92f3b7a62b5e7ac04f5eaca6ae9ff20a1b294ae81",
+    "hash": "7b9fb03d9106a3815189915ca5f50b786f1dfaf08f9bb2337a80ee540052158d",
+    "sig": "nyHRWmOLyx/SE/pZWmtm4KbE1P2JE+8aBWaHcc2Rwngin33Jjj4kXm+cYMg4nT51uZtxzpsbhbmOnR0TU5oDBg=="
+   },
+   {
+    "seq": 2,
+    "ts": "2026-12-09T21:19:09+00:00",
+    "event": "release",
+    "subject": "MOS-PRS-20241216-3b80ec",
+    "payload_sha256": "c8dc6002a700bb7cb93087ab9dc158effe8e1b00792944340894145fa8e9f921",
+    "prev_hash": "7b9fb03d9106a3815189915ca5f50b786f1dfaf08f9bb2337a80ee540052158d",
+    "hash": "98b3b609bfe9f4fdb5fcbd550826701cd09e1cd699b7036959a7e26d976ce31d",
+    "sig": "QY5XdbHvZn7bW08E8Vxn1tfqsFaKkVwvoTTzLIvVL7fN6c0gXqpv4bpSnWp280cZcssxxzRqQ8fPFp84PCLdAg=="
+   },
+   {
+    "seq": 3,
+    "ts": "2026-12-09T21:19:09+00:00",
+    "event": "release",
+    "subject": "MOS-PRS-20241223-82ee07",
+    "payload_sha256": "3ea3823a9c0f9402409f581df3c04748dcbad5fcac1ef94844cc64ce6e760e64",
+    "prev_hash": "98b3b609bfe9f4fdb5fcbd550826701cd09e1cd699b7036959a7e26d976ce31d",
+    "hash": "f7361d4aa7d203523aa84704247c662046989ebdbab23045829171befc29cc3a",
+    "sig": "5PvwJ3inRk9Pl7jyyhgLb02P3YhhWB4YKVYz9SUUaxSNkiL6WCQyfRj+F91VWkkwEl49V9SGecizTLWl2QQiDw=="
+   },
+   {
+    "seq": 4,
+    "ts": "2026-12-09T21:19:10+00:00",
+    "event": "release",
+    "subject": "MOS-PRS-20241230-81c632",
+    "payload_sha256": "c4a88e2c9413585808067987b94ae15bf2a175277af73871918ae3c33734d0c8",
+    "prev_hash": "f7361d4aa7d203523aa84704247c662046989ebdbab23045829171befc29cc3a",
+    "hash": "79387889a9703e79082c35b29f0a72bef20d8be958e67d5fe873eb716ca140d0",
+    "sig": "9ymtpAXdI/Rh6lPY+BDQTEtjxzc5g0ePdDNjCRbiOOflNpYn7jCMkjWiNwQp1OssPpKu79v6VgvZ8qzirjwzBg=="
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "verify": {
+  "ok": true,
+  "checked": 332,
+  "first_bad_seq": null
+ },
+ "facts": {
+  "last_verified": "9 Dec 2026",
+  "facts": [
+   {
+    "id": "F-01",
+    "fact": "Safaricom Kenya had 40.99M one-month-active M-PESA customers in FY26 (year to 31 Mar 2026), +14.5% YoY.",
+    "source": "Safaricom FY26 results booklet"
+   },
+   {
+    "id": "F-02",
+    "fact": "Safaricom Kenya had 24,479 base stations at FY26 year-end: 7,540 2G, 7,536 3G, 7,524 4G (\u22487,500 physical sites).",
+    "source": "Business Daily, FY26"
+   },
+   {
+    "id": "F-03",
+    "fact": "Safaricom's share of Kenyan mobile (SIM) subscriptions: 66.8% (Dec 2025), 68.9% (Mar 2026), 69.8% (Jun 2026).",
+    "source": "CA via Business Daily, 21 Sep 2026"
+   },
+   {
+    "id": "F-04",
+    "fact": "M-PESA held 89.1% of active mobile-money subscriptions (CA, Mar 2026).",
+    "source": "paybillke.com citing CA"
+   },
+   {
+    "id": "F-05",
+    "fact": "Kenya's 2019 census population was 47,564,296; county figures are in `data/seed/kenya_counties_2019.csv` (Turkana = 926,976).",
+    "source": "KNBS 2019 census (Turkana checked against citypopulation.de)"
+   },
+   {
+    "id": "F-06",
+    "fact": "Safaricom and KNBS started a mobile-data pilot for official statistics in 2019 and signed a strategic partnership on 4 May 2026 (Global Data Festival, Nairobi).",
+    "source": "Safaricom ITU deck; data4sdgs.org"
+   },
+   {
+    "id": "F-07",
+    "fact": "Safaricom T4D presented \"Mobile Big Data for Shared Value\" at ITU WTIS-26 (7\u20138 Sep 2026), with the roadmap \"Describe \u2192 Predict \u2192 Simulate \u2192 Act\" (Now: integrated data; Next: predictive models; Then: digital twins).",
+    "source": "ITU WTIS-26 deck"
+   },
+   {
+    "id": "F-08",
+    "fact": "Kenya DPA s.31 requires a DPIA for high-risk processing. Data Protection (General) Regulations 2021, Reg. 51\u201352: DPIA reports are submitted 60 days before processing, and processing may begin if the Commissioner does not respond within 60 days.",
+    "source": "kenyalaw.org L.N. 263/2021"
+   },
+   {
+    "id": "F-09",
+    "fact": "ODPC published a Guidance Note on Privacy-Enhancing Technologies (Nov 2026), covering differential privacy among other PETs.",
+    "source": "odpc.go.ke"
+   },
+   {
+    "id": "F-10",
+    "fact": "ODPC released a Guidance Note on Artificial Intelligence on 24 Nov 2026.",
+    "source": "digitalpolicyalert.org"
+   },
+   {
+    "id": "F-11",
+    "fact": "Vodacom completed the purchase of an additional 20% of Safaricom on 30 Jun 2026, taking its holding to 55%.",
+    "source": "Vodacom / Vodafone releases"
+   },
+   {
+    "id": "F-12",
+    "fact": "Post-processing a differentially private output cannot weaken its DP guarantee.",
+    "source": "DP theory"
+   },
+   {
+    "id": "F-13",
+    "fact": "de Montjoye et al. (Sci. Reports, 2013): 4 spatio-temporal points uniquely identify 95% of individuals in a 1.5M-person mobility dataset.",
+    "source": "nature.com/articles/srep01376"
+   },
+   {
+    "id": "F-14",
+    "fact": "Google COVID-19 Community Mobility Reports stopped updating on 15 Oct 2022.",
+    "source": "google.com/covid19/mobility"
+   },
+   {
+    "id": "F-15",
+    "fact": "Meta's High Resolution Population Density Maps are built from satellite imagery and census data (with CIESIN) at 30 m, and are free on HDX.",
+    "source": "ai.meta.com"
+   },
+   {
+    "id": "F-16",
+    "fact": "Kenya's Draft Final National Data Governance Policy (25 May 2026) proposes a marketplace with \u22651,000 datasets over five years, costing ~KSh 396M (~$3.07M).",
+    "source": "ict.go.ke; CIO Africa"
+   },
+   {
+    "id": "F-17",
+    "fact": "County and sub-county boundaries: geoBoundaries gbOpen KEN ADM1/ADM2 (CC BY 4.0), listed on HDX.",
+    "source": "data.humdata.org"
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": []
+  }
+ },
+ "report": {
+  "presence": {
+   "release_id": "MOS-PRS-20261123-c178cb",
+   "week_start": "2026-11-23",
+   "total": 91535
+  },
+  "counties": [
+   {
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "presence": 3128
+   },
+   {
+    "county_code": 2,
+    "county_name": "Kwale",
+    "presence": 1492
+   },
+   {
+    "county_code": 3,
+    "county_name": "Kilifi",
+    "presence": 2630
+   },
+   {
+    "county_code": 4,
+    "county_name": "Tana River",
+    "presence": 580
+   },
+   {
+    "county_code": 5,
+    "county_name": "Lamu",
+    "presence": 303
+   },
+   {
+    "county_code": 6,
+    "county_name": "Taita-Taveta",
+    "presence": 597
+   },
+   {
+    "county_code": 7,
+    "county_name": "Garissa",
+    "presence": 1510
+   },
+   {
+    "county_code": 8,
+    "county_name": "Wajir",
+    "presence": 1434
+   },
+   {
+    "county_code": 9,
+    "county_name": "Mandera",
+    "presence": 1510
+   },
+   {
+    "county_code": 10,
+    "county_name": "Marsabit",
+    "presence": 800
+   },
+   {
+    "county_code": 11,
+    "county_name": "Isiolo",
+    "presence": 475
+   },
+   {
+    "county_code": 12,
+    "county_name": "Meru",
+    "presence": 2835
+   },
+   {
+    "county_code": 13,
+    "county_name": "Tharaka-Nithi",
+    "presence": 696
+   },
+   {
+    "county_code": 14,
+    "county_name": "Embu",
+    "presence": 1162
+   },
+   {
+    "county_code": 15,
+    "county_name": "Kitui",
+    "presence": 1952
+   },
+   {
+    "county_code": 16,
+    "county_name": "Machakos",
+    "presence": 2598
+   },
+   {
+    "county_code": 17,
+    "county_name": "Makueni",
+    "presence": 1819
+   },
+   {
+    "county_code": 18,
+    "county_name": "Nyandarua",
+    "presence": 1177
+   },
+   {
+    "county_code": 19,
+    "county_name": "Nyeri",
+    "presence": 1347
+   },
+   {
+    "county_code": 20,
+    "county_name": "Kirinyaga",
+    "presence": 1079
+   },
+   {
+    "county_code": 21,
+    "county_name": "Murang'a",
+    "presence": 1930
+   },
+   {
+    "county_code": 22,
+    "county_name": "Kiambu",
+    "presence": 5180
+   },
+   {
+    "county_code": 23,
+    "county_name": "Turkana",
+    "presence": 1695
+   },
+   {
+    "county_code": 24,
+    "county_name": "West Pokot",
+    "presence": 1105
+   },
+   {
+    "county_code": 25,
+    "county_name": "Samburu",
+    "presence": 566
+   },
+   {
+    "county_code": 26,
+    "county_name": "Trans-Nzoia",
+    "presence": 1770
+   },
+   {
+    "county_code": 27,
+    "county_name": "Uasin Gishu",
+    "presence": 2078
+   },
+   {
+    "county_code": 28,
+    "county_name": "Elgeyo-Marakwet",
+    "presence": 774
+   },
+   {
+    "county_code": 29,
+    "county_name": "Nandi",
+    "presence": 1530
+   },
+   {
+    "county_code": 30,
+    "county_name": "Baringo",
+    "presence": 1181
+   },
+   {
+    "county_code": 31,
+    "county_name": "Laikipia",
+    "presence": 899
+   },
+   {
+    "county_code": 32,
+    "county_name": "Nakuru",
+    "presence": 3907
+   },
+   {
+    "county_code": 33,
+    "county_name": "Narok",
+    "presence": 2129
+   },
+   {
+    "county_code": 34,
+    "county_name": "Kajiado",
+    "presence": 2011
+   },
+   {
+    "county_code": 35,
+    "county_name": "Kericho",
+    "presence": 1583
+   },
+   {
+    "county_code": 36,
+    "county_name": "Bomet",
+    "presence": 1541
+   },
+   {
+    "county_code": 37,
+    "county_name": "Kakamega",
+    "presence": 3388
+   },
+   {
+    "county_code": 38,
+    "county_name": "Vihiga",
+    "presence": 1284
+   },
+   {
+    "county_code": 39,
+    "county_name": "Bungoma",
+    "presence": 3078
+   },
+   {
+    "county_code": 40,
+    "county_name": "Busia",
+    "presence": 1619
+   },
+   {
+    "county_code": 41,
+    "county_name": "Siaya",
+    "presence": 1819
+   },
+   {
+    "county_code": 42,
+    "county_name": "Kisumu",
+    "presence": 2136
+   },
+   {
+    "county_code": 43,
+    "county_name": "Homa Bay",
+    "presence": 2096
+   },
+   {
+    "county_code": 44,
+    "county_name": "Migori",
+    "presence": 1971
+   },
+   {
+    "county_code": 45,
+    "county_name": "Kisii",
+    "presence": 2917
+   },
+   {
+    "county_code": 46,
+    "county_name": "Nyamira",
+    "presence": 1136
+   },
+   {
+    "county_code": 47,
+    "county_name": "Nairobi",
+    "presence": 11088
+   }
+  ],
+  "top_flows": [
+   {
+    "origin_code": 22,
+    "origin_name": "Kiambu",
+    "dest_code": 47,
+    "dest_name": "Nairobi",
+    "value": 429,
+    "display_value": "429",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 22,
+    "dest_name": "Kiambu",
+    "value": 411,
+    "display_value": "411",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 3,
+    "origin_name": "Kilifi",
+    "dest_code": 1,
+    "dest_name": "Mombasa",
+    "value": 115,
+    "display_value": "115",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 16,
+    "dest_name": "Machakos",
+    "value": 114,
+    "display_value": "114",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 1,
+    "origin_name": "Mombasa",
+    "dest_code": 3,
+    "dest_name": "Kilifi",
+    "value": 105,
+    "display_value": "105",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 16,
+    "origin_name": "Machakos",
+    "dest_code": 47,
+    "dest_name": "Nairobi",
+    "value": 98,
+    "display_value": "98",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 2,
+    "origin_name": "Kwale",
+    "dest_code": 1,
+    "dest_name": "Mombasa",
+    "value": 75,
+    "display_value": "75",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 37,
+    "origin_name": "Kakamega",
+    "dest_code": 39,
+    "dest_name": "Bungoma",
+    "value": 70,
+    "display_value": "70",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 44,
+    "origin_name": "Migori",
+    "dest_code": 45,
+    "dest_name": "Kisii",
+    "value": 58,
+    "display_value": "58",
+    "ci95_halfwidth": 23.9659
+   },
+   {
+    "origin_code": 37,
+    "origin_name": "Kakamega",
+    "dest_code": 38,
+    "dest_name": "Vihiga",
+    "value": 57,
+    "display_value": "57",
+    "ci95_halfwidth": 23.9659
+   }
+  ],
+  "od_month": "2026-11",
+  "network": {
+   "release_id": "MOS-NET-20261123-71a0e6",
+   "week_start": "2026-11-23",
+   "units": 289,
+   "mean_availability_pct": 99.5,
+   "mean_throughput_mbps": 50.04
+  },
+  "budget": [
+   {
+    "dataset": "presence_weekly",
+    "annual_cap": 13.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 1.25,
+      "releases": 5,
+      "remaining": 11.75
+     },
+     {
+      "year": 2025,
+      "spent": 13.0,
+      "releases": 52,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 11.75,
+      "releases": 47,
+      "remaining": 1.25
+     }
+    ]
+   },
+   {
+    "dataset": "od_monthly",
+    "annual_cap": 6.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 0.5,
+      "releases": 1,
+      "remaining": 5.5
+     },
+     {
+      "year": 2025,
+      "spent": 6.0,
+      "releases": 12,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 5.5,
+      "releases": 11,
+      "remaining": 0.5
+     }
+    ]
+   },
+   {
+    "dataset": "mpesa_index_weekly",
+    "annual_cap": 13.0,
+    "years": [
+     {
+      "year": 2024,
+      "spent": 1.25,
+      "releases": 5,
+      "remaining": 11.75
+     },
+     {
+      "year": 2025,
+      "spent": 13.0,
+      "releases": 52,
+      "remaining": 0.0
+     },
+     {
+      "year": 2026,
+      "spent": 10.75,
+      "releases": 43,
+      "remaining": 2.25
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-PRS-20261123-c178cb",
+    "MOS-ODM-20261101-d3871c",
+    "MOS-NET-20261123-71a0e6"
+   ]
+  }
+ },
+ "mpesa": {
+  "restricted": true,
+  "lag_weeks": 4,
+  "index_base": "mean of the first 8 noisy weekly sums = 100",
+  "note": "Synthetic demo index. Restricted: not for operational use.",
+  "rows": [
+   {
+    "week": "2026-08-10",
+    "release_id": "MOS-MPX-20260810-32c214",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.36,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-08-10",
+    "release_id": "MOS-MPX-20260810-32c214",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.3,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-08-17",
+    "release_id": "MOS-MPX-20260817-63feaa",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.84,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-08-17",
+    "release_id": "MOS-MPX-20260817-63feaa",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 95.79,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-08-24",
+    "release_id": "MOS-MPX-20260824-05d24c",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.34,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-08-24",
+    "release_id": "MOS-MPX-20260824-05d24c",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 94.37,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-08-31",
+    "release_id": "MOS-MPX-20260831-4ee1f1",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.72,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-08-31",
+    "release_id": "MOS-MPX-20260831-4ee1f1",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 90.09,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-09-07",
+    "release_id": "MOS-MPX-20260907-bf03ee",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.24,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-09-07",
+    "release_id": "MOS-MPX-20260907-bf03ee",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 93.48,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-09-14",
+    "release_id": "MOS-MPX-20260914-b28b75",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.45,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-09-14",
+    "release_id": "MOS-MPX-20260914-b28b75",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 93.15,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-09-21",
+    "release_id": "MOS-MPX-20260921-6ed0a2",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.09,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-09-21",
+    "release_id": "MOS-MPX-20260921-6ed0a2",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 90.88,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-09-28",
+    "release_id": "MOS-MPX-20260928-e33481",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.42,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-09-28",
+    "release_id": "MOS-MPX-20260928-e33481",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 93.48,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-10-05",
+    "release_id": "MOS-MPX-20261005-9931dd",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 93.31,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-10-05",
+    "release_id": "MOS-MPX-20261005-9931dd",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.52,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-10-12",
+    "release_id": "MOS-MPX-20261012-fe49b3",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 89.63,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-10-12",
+    "release_id": "MOS-MPX-20261012-fe49b3",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.19,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-10-19",
+    "release_id": "MOS-MPX-20261019-bf90f9",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.65,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-10-19",
+    "release_id": "MOS-MPX-20261019-bf90f9",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.84,
+    "ci95_halfwidth": 1.67
+   },
+   {
+    "week": "2026-10-26",
+    "release_id": "MOS-MPX-20261026-2ebb30",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.18,
+    "ci95_halfwidth": 0.79
+   },
+   {
+    "week": "2026-10-26",
+    "release_id": "MOS-MPX-20261026-2ebb30",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 93.1,
+    "ci95_halfwidth": 1.67
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-09T23:09:58+00:00",
+   "release_ids": [
+    "MOS-MPX-20241202-3da3bb",
+    "MOS-MPX-20241209-590548",
+    "MOS-MPX-20241216-2e2131",
+    "MOS-MPX-20241223-947bd0",
+    "MOS-MPX-20241230-670254",
+    "MOS-MPX-20250106-e4881c",
+    "MOS-MPX-20250113-9af191",
+    "MOS-MPX-20250120-faf9e9",
+    "MOS-MPX-20250127-8f372a",
+    "MOS-MPX-20250203-9f81a7",
+    "MOS-MPX-20250210-06b65c",
+    "MOS-MPX-20250217-8ddf0d",
+    "MOS-MPX-20250224-bcebf9",
+    "MOS-MPX-20250303-61da21",
+    "MOS-MPX-20250310-42f21f",
+    "MOS-MPX-20250317-bd03bc",
+    "MOS-MPX-20250324-f56d85",
+    "MOS-MPX-20250331-b9a6f9",
+    "MOS-MPX-20250407-76f84f",
+    "MOS-MPX-20250414-c17f1f",
+    "MOS-MPX-20250421-0f861b",
+    "MOS-MPX-20250428-2725b4",
+    "MOS-MPX-20250505-8d0b9a",
+    "MOS-MPX-20250512-3e2601",
+    "MOS-MPX-20250519-7399c4",
+    "MOS-MPX-20250526-ee8aaa",
+    "MOS-MPX-20250602-3bb6c6",
+    "MOS-MPX-20250609-5ec72f",
+    "MOS-MPX-20250616-63e85a",
+    "MOS-MPX-20250623-f68ed3",
+    "MOS-MPX-20250630-618af4",
+    "MOS-MPX-20250707-75fe3c",
+    "MOS-MPX-20250714-d92506",
+    "MOS-MPX-20250721-e024b7",
+    "MOS-MPX-20250728-698a8d",
+    "MOS-MPX-20250804-500a87",
+    "MOS-MPX-20250811-683627",
+    "MOS-MPX-20250818-c6e491",
+    "MOS-MPX-20250825-26dd82",
+    "MOS-MPX-20250901-52945f",
+    "MOS-MPX-20250908-6eb52e",
+    "MOS-MPX-20250915-272dff",
+    "MOS-MPX-20250922-6e23fe",
+    "MOS-MPX-20250929-fc891b",
+    "MOS-MPX-20251006-59b84c",
+    "MOS-MPX-20251013-4df83b",
+    "MOS-MPX-20251020-bd8abc",
+    "MOS-MPX-20251027-5dd7c9",
+    "MOS-MPX-20251103-b86aac",
+    "MOS-MPX-20251110-80fa77",
+    "MOS-MPX-20251117-94a551",
+    "MOS-MPX-20251124-a17980",
+    "MOS-MPX-20251201-399a02",
+    "MOS-MPX-20251208-e97e80",
+    "MOS-MPX-20251215-d42a95",
+    "MOS-MPX-20251222-135d02",
+    "MOS-MPX-20251229-dc938b",
+    "MOS-MPX-20260105-6e4f50",
+    "MOS-MPX-20260112-bfa31f",
+    "MOS-MPX-20260119-33d4d3",
+    "MOS-MPX-20260126-0b9b10",
+    "MOS-MPX-20260202-35aa9a",
+    "MOS-MPX-20260209-5565bf",
+    "MOS-MPX-20260216-061d58",
+    "MOS-MPX-20260223-9d94af",
+    "MOS-MPX-20260302-1c184a",
+    "MOS-MPX-20260309-85e478",
+    "MOS-MPX-20260316-cfe2d8",
+    "MOS-MPX-20260323-1b93f5",
+    "MOS-MPX-20260330-4a5658",
+    "MOS-MPX-20260406-571b21",
+    "MOS-MPX-20260413-4e1389",
+    "MOS-MPX-20260420-8a3dc4",
+    "MOS-MPX-20260427-438c04",
+    "MOS-MPX-20260504-423a92",
+    "MOS-MPX-20260511-58b980",
+    "MOS-MPX-20260518-82e49a",
+    "MOS-MPX-20260525-afcef3",
+    "MOS-MPX-20260601-9bf253",
+    "MOS-MPX-20260608-365fb4",
+    "MOS-MPX-20260615-0cc5e9",
+    "MOS-MPX-20260622-1e569d",
+    "MOS-MPX-20260629-efd180",
+    "MOS-MPX-20260706-cdafe6",
+    "MOS-MPX-20260713-a2b39a",
+    "MOS-MPX-20260720-ff2547",
+    "MOS-MPX-20260727-3d3ccf",
+    "MOS-MPX-20260803-c336a2",
+    "MOS-MPX-20260810-32c214",
+    "MOS-MPX-20260817-63feaa",
+    "MOS-MPX-20260824-05d24c",
+    "MOS-MPX-20260831-4ee1f1",
+    "MOS-MPX-20260907-bf03ee",
+    "MOS-MPX-20260914-b28b75",
+    "MOS-MPX-20260921-6ed0a2",
+    "MOS-MPX-20260928-e33481",
+    "MOS-MPX-20261005-9931dd",
+    "MOS-MPX-20261012-fe49b3",
+    "MOS-MPX-20261019-bf90f9",
+    "MOS-MPX-20261026-2ebb30"
+   ]
+  }
+ }
+}

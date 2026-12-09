@@ -6,7 +6,7 @@
 - [x] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
 - [x] import-linter contracts: `mosaic.ai|twin|api|calibration|geo|audit|releases` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
 - [x] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
-- [x] ESLint + tsc (strict) + Vitest in `frontend/` (P10: also the `mosaic/no-raw-numbers` rule and a DOM scan that no number renders outside `<Figure>`)
+- [x] ESLint + tsc (strict) + Vitest in `frontend/` (P10: also the `mosaic/no-raw-numbers` rule and a DOM scan that no number renders outside `<Figure>`; P11: the scan runs on every V1 route with synthetic API fixtures, plus component tests for Figure, BudgetGauge and the matrix "<20" cells)
 
 ## Gate 1: data correctness
 - [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
@@ -36,7 +36,7 @@
 
 ## Gate 5: API and UI
 - [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
-- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19)
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 
 ## Gate 6: deployment

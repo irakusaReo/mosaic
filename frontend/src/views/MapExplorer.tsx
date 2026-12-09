@@ -1,0 +1,290 @@
+import { useMemo, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
+
+import type { Schemas } from "../api/client";
+import { useAllReleases, useNetwork, usePresence, useUnits } from "../api/hooks";
+import { DivLegend, SeqLegend } from "../components/data/Legend";
+import { Empty, ErrorState, Loading } from "../components/data/States";
+import { Figure } from "../components/Figure";
+import { UnitMap } from "../components/map/UnitMap";
+import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
+import { formatDay, formatWeek } from "../lib/format";
+import type { RouteDef } from "../routes";
+
+export const LAYERS = [
+  { id: "presence", label: "Presence", hint: "Synthetic SIMs seen at night in each unit" },
+  { id: "change", label: "Change vs last week", hint: "Presence this week against the week before" },
+  { id: "availability", label: "Network availability", hint: "Share of time sites were up" },
+  { id: "peak", label: "Peak load", hint: "Busiest-hour load against capacity" },
+] as const;
+export type LayerId = (typeof LAYERS)[number]["id"];
+
+const NETWORK_NOTE = "Network KPI: not differentially private (ε = 0 in the ledger)";
+
+type PresenceRow = Schemas["PresenceRow"];
+type NetworkRow = Schemas["NetworkRow"];
+
+const thresholdOf = (display: string) => (display.startsWith("<") ? Number(display.slice(1)) : undefined);
+const isSuppressed = (r: PresenceRow) => r.display_value.startsWith("<");
+
+function PresenceFigure({ row, release, note }: { row: PresenceRow; release: string; note?: string }) {
+  const t = thresholdOf(row.display_value);
+  return (
+    <Figure
+      value={isSuppressed(row) ? null : row.value}
+      source={release}
+      ci={[Math.max(0, row.value - row.ci95_halfwidth), row.value + row.ci95_halfwidth]}
+      {...(t !== undefined ? { threshold: t } : {})}
+      {...(note ? { note } : {})}
+    />
+  );
+}
+
+export function MapExplorer({ route }: { route: RouteDef }) {
+  const [params, setParams] = useSearchParams();
+  const layer: LayerId = LAYERS.some((l) => l.id === params.get("layer")) ? (params.get("layer") as LayerId) : "presence";
+  const units = useUnits();
+  const weeks = useAllReleases("presence_weekly");
+
+  const list = weeks.data ?? [];
+  const wanted = params.get("week");
+  const idx = Math.max(0, wanted ? list.findIndex((w) => w.period_start <= wanted && wanted <= w.period_end) : list.length - 1);
+  const current = list[idx];
+  const previous = idx > 0 ? list[idx - 1] : undefined;
+  const selected = params.get("unit");
+
+  const presence = usePresence(layer === "presence" || layer === "change" ? (current?.period_start ?? "") : "");
+  const prevPresence = usePresence(layer === "change" ? (previous?.period_start ?? "") : "");
+  const network = useNetwork(layer === "availability" || layer === "peak" ? (current?.period_start ?? "") : "");
+
+  const set = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null) next.delete(k);
+      else next.set(k, v);
+    }
+    setParams(next, { replace: true });
+  };
+
+  const model = useMemo(() => buildModel(layer, presence.data, prevPresence.data, network.data), [layer, presence.data, prevPresence.data, network.data]);
+  const unitNames = useMemo(
+    () => (units.data ? [...units.data.features].map((f) => f.properties).sort((a, b) => a.unit_name.localeCompare(b.unit_name)) : []),
+    [units.data],
+  );
+
+  const active = layer === "change" ? presence : layer === "presence" ? presence : network;
+  const activeError = active.isError ? active.error : layer === "change" && prevPresence.isError ? prevPresence.error : null;
+
+  return (
+    <section className="page page--wide" aria-labelledby="page-title">
+      <h1 id="page-title">{route.title}</h1>
+      <p className="lede">{route.summary}</p>
+
+      {weeks.isError ? (
+        <ErrorState error={weeks.error} what="the list of weeks" onRetry={() => void weeks.refetch()} />
+      ) : !current ? (
+        <Loading label="Loading weeks…" />
+      ) : (
+        <>
+          <div className="controls" role="group" aria-label="Map controls">
+            <fieldset className="segmented">
+              <legend>Layer</legend>
+              {LAYERS.map((l) => (
+                <label key={l.id} className={l.id === layer ? "segmented__opt segmented__opt--on" : "segmented__opt"} title={l.hint}>
+                  <input type="radio" name="layer" value={l.id} checked={l.id === layer} onChange={() => { set({ layer: l.id }); }} />
+                  {l.label}
+                </label>
+              ))}
+            </fieldset>
+            <div className="week">
+              <label htmlFor="week-slider" className="week__label">
+                Week: <time dateTime={current.period_start}>{formatWeek(current.period_start, current.period_end)}</time>
+              </label>
+              <div className="week__row">
+                <button type="button" className="icon-button" aria-label="Previous week" disabled={idx === 0} onClick={() => { set({ week: list[idx - 1]?.period_start ?? null }); }}>
+                  ‹
+                </button>
+                <input
+                  id="week-slider"
+                  type="range"
+                  min={0}
+                  max={list.length - 1}
+                  step={1}
+                  value={idx}
+                  aria-valuetext={`Week of ${formatDay(current.period_start)}`}
+                  onChange={(e) => { set({ week: list[Number(e.target.value)]?.period_start ?? null }); }}
+                />
+                <button type="button" className="icon-button" aria-label="Next week" disabled={idx === list.length - 1} onClick={() => { set({ week: list[idx + 1]?.period_start ?? null }); }}>
+                  ›
+                </button>
+              </div>
+              <p className="week__ends muted">
+                <time dateTime={list[0]?.period_start}>{formatDay(list[0]?.period_start ?? "")}</time> to{" "}
+                <time dateTime={list[list.length - 1]?.period_start}>{formatDay(list[list.length - 1]?.period_start ?? "")}</time>
+              </p>
+            </div>
+          </div>
+
+          {units.isError ? (
+            <ErrorState error={units.error} what="unit boundaries" onRetry={() => void units.refetch()} />
+          ) : activeError ? (
+            <ErrorState error={activeError} what="this layer" onRetry={() => void active.refetch()} />
+          ) : layer === "change" && !previous ? (
+            <Empty title="No earlier week to compare">Move the slider to a later week to see the change.</Empty>
+          ) : !units.data || !model ? (
+            <Loading label="Loading the map…" height={480} />
+          ) : (
+            <div className="map-layout">
+              <UnitMap
+                units={units.data}
+                tokens={model.tokens}
+                selected={selected}
+                onSelect={(id) => { set({ unit: id }); }}
+                tooltip={(id) => <UnitDetail model={model} unitId={id} compact />}
+                label={`Map of units coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
+              />
+              <aside className="map-side">
+                {model.legend}
+                <div className="unit-pick">
+                  <label htmlFor="unit-select">Unit details</label>
+                  <select id="unit-select" value={selected ?? ""} onChange={(e) => { set({ unit: e.target.value || null }); }}>
+                    <option value="">Choose a unit…</option>
+                    {unitNames.map((u) => (
+                      <option key={u.unit_id} value={u.unit_id}>
+                        {u.unit_name}
+                      </option>
+                    ))}
+                  </select>
+                  {selected ? <UnitDetail model={model} unitId={selected} /> : <p className="muted">Hover a unit on the map, click it, or choose one here.</p>}
+                </div>
+              </aside>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+type Model = {
+  tokens: Record<string, string>;
+  legend: ReactNode;
+  detail: (unitId: string) => { name: string; merged: boolean | null; lines: { label: string; value: ReactNode }[]; release: string } | null;
+};
+
+function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["Presence"], net?: Schemas["Network"]): Model | null {
+  if (layer === "presence") {
+    if (!cur) return null;
+    const rows = new Map(cur.rows.map((r) => [r.unit_id, r]));
+    const shown = cur.rows.filter((r) => !isSuppressed(r));
+    const breaks = quantileBreaks(shown.map((r) => r.value), SEQ_TOKENS.length);
+    const tokens: Record<string, string> = {};
+    for (const r of shown) tokens[r.unit_id] = SEQ_TOKENS[classify(r.value, breaks)] ?? "--seq-1";
+    const t = cur.rows.map((r) => thresholdOf(r.display_value)).find((x) => x !== undefined) ?? 20;
+    return {
+      tokens,
+      legend: <SeqLegend breaks={breaks} source={cur.release_id} title="Presence (synthetic SIMs)" threshold={t} merged />,
+      detail: (id) => {
+        const r = rows.get(id);
+        if (!r) return null;
+        return {
+          name: r.unit_name,
+          merged: r.merged,
+          release: cur.release_id,
+          lines: [
+            { label: "Presence", value: <PresenceFigure row={r} release={cur.release_id} /> },
+            { label: "Margin of error", value: <>± <Figure value={r.ci95_halfwidth} digits={0} source={cur.release_id} note="Half-width of the 95% interval from the added noise" /></> },
+          ],
+        };
+      },
+    };
+  }
+  if (layer === "change") {
+    if (!cur || !prev) return null;
+    const before = new Map(prev.rows.map((r) => [r.unit_id, r]));
+    const change = new Map<string, number>();
+    for (const r of cur.rows) {
+      const p = before.get(r.unit_id);
+      if (!p || isSuppressed(r) || isSuppressed(p) || p.value <= 0) continue;
+      change.set(r.unit_id, ((r.value - p.value) / p.value) * 100);
+    }
+    const breaks = divergingBreaks([...change.values()]);
+    const tokens: Record<string, string> = {};
+    for (const [id, c] of change) tokens[id] = DIV_TOKENS[divergingClass(c, breaks)] ?? "--div-mid";
+    const rows = new Map(cur.rows.map((r) => [r.unit_id, r]));
+    return {
+      tokens,
+      legend: <DivLegend breaks={breaks} source={cur.release_id} title="Change in presence against the week before" />,
+      detail: (id) => {
+        const r = rows.get(id);
+        if (!r) return null;
+        const p = before.get(id);
+        const c = change.get(id);
+        return {
+          name: r.unit_name,
+          merged: r.merged,
+          release: cur.release_id,
+          lines: [
+            { label: "Change", value: c === undefined ? <span className="muted">Not available</span> : <Figure value={c} digits={1} unit="%" signed source={cur.release_id} note={`Against ${prev.release_id}`} /> },
+            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="95% CI half-width" /></> },
+            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="95% CI half-width" /></> : <span className="muted">Not available</span> },
+          ],
+        };
+      },
+    };
+  }
+  if (!net) return null;
+  const key: keyof NetworkRow = layer === "availability" ? "availability_pct" : "peak_load_pct";
+  const digits = layer === "availability" ? 1 : 0;
+  const rows = new Map(net.rows.map((r) => [r.unit_id, r]));
+  const breaks = quantileBreaks(net.rows.map((r) => r[key]), SEQ_TOKENS.length);
+  const tokens: Record<string, string> = {};
+  for (const r of net.rows) tokens[r.unit_id] = SEQ_TOKENS[classify(r[key], breaks)] ?? "--seq-1";
+  return {
+    tokens,
+    legend: <SeqLegend breaks={breaks} source={net.release_id} unit="%" digits={digits} title={layer === "availability" ? "Network availability (%)" : "Peak load (% of capacity)"} />,
+    detail: (id) => {
+      const r = rows.get(id);
+      if (!r) return null;
+      return {
+        name: r.unit_name,
+        merged: null,
+        release: net.release_id,
+        lines: [
+          { label: layer === "availability" ? "Availability" : "Peak load", value: <Figure value={r[key]} digits={digits} unit="%" source={net.release_id} note={NETWORK_NOTE} /> },
+          { label: "Sites", value: <Figure value={r.sites} source={net.release_id} note={NETWORK_NOTE} /> },
+        ],
+      };
+    },
+  };
+}
+
+function UnitDetail({ model, unitId, compact = false }: { model: Model; unitId: string; compact?: boolean }) {
+  const d = model.detail(unitId);
+  if (!d) return <p className="muted">No value for this unit in this release.</p>;
+  return (
+    <div className={compact ? "unit-detail unit-detail--tip" : "unit-detail"}>
+      <p className="unit-detail__name">{d.name}</p>
+      <dl>
+        {d.lines.map((l) => (
+          <div key={l.label}>
+            <dt>{l.label}</dt>
+            <dd>{l.value}</dd>
+          </div>
+        ))}
+        {d.merged !== null ? (
+          <div>
+            <dt>Merged unit</dt>
+            <dd>{d.merged ? "Yes: merged with a neighbour to reach the minimum size" : "No"}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Release</dt>
+          <dd>
+            <code data-source={d.release}>{d.release}</code>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}

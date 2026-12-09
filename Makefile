@@ -45,7 +45,7 @@ web:
 	cd frontend && npm run dev
 
 e2e:
-	@echo "not implemented (P19)"; exit 1
+	cd frontend && npm run e2e
 
 test:
 	$(UV) ruff check .

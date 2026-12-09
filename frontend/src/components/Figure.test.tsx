@@ -3,6 +3,24 @@ import { render, screen } from "@testing-library/react";
 import { Figure } from "./Figure";
 
 describe("<Figure>", () => {
+  it("uses the manifest display threshold for suppressed values", () => {
+    render(<Figure value={null} threshold={25} source="MOS-ODM-20250801-0da003" />);
+    expect(screen.getByText("<25")).toBeInTheDocument();
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Suppressed: fewer than 25 · Release MOS-ODM-20250801-0da003");
+  });
+
+  it("signs changes and names non-release sources", () => {
+    render(<Figure value={12.34} digits={1} unit="%" signed source="ledger" note="Change against last week" />);
+    expect(screen.getByText("+12.3%")).toBeInTheDocument();
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Privacy budget ledger · Change against last week");
+  });
+
+  it("labels verified facts by ID", () => {
+    render(<Figure value={47564296} source="F-05" />);
+    expect(screen.getByText("47,564,296")).toBeInTheDocument();
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Verified fact F-05");
+  });
+
   it("formats with en-GB grouping, tabular value and a release source tooltip", () => {
     render(<Figure value={12345.678} digits={1} source="MOS-PRS-20250804-75d5ba" />);
     const value = screen.getByText("12,345.7");
@@ -26,6 +44,6 @@ describe("<Figure>", () => {
     const { container } = render(<Figure value={null} source="MOS-ODM-20250801-bbbbbb" />);
     expect(screen.getByText("<20")).toHaveClass("figure__value--suppressed");
     expect(container.querySelector("[data-figure]")).toHaveAttribute("data-suppressed", "true");
-    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Suppressed: fewer than 20/);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Suppressed: fewer than 20 · Release MOS-ODM-20250801-bbbbbb$/);
   });
 });

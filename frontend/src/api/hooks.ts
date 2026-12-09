@@ -11,6 +11,7 @@ export const queryKeys = {
   health: ["health"] as const,
   facts: ["facts"] as const,
   counties: ["geo", "counties"] as const,
+  allReleases: (dataset: string) => ["releases", "all", dataset] as const,
   units: ["geo", "units"] as const,
   releases: (q: ReleaseQuery) => ["releases", q] as const,
   release: (id: string, preview: boolean) => ["release", id, preview] as const,
@@ -53,6 +54,37 @@ export const useCounties = () =>
     queryFn: async ({ signal }): Promise<CountyCollection> => {
       const raw: unknown = unwrap(await api.GET("/api/v1/geo/counties", { signal }));
       return raw as CountyCollection;
+    },
+    staleTime: Infinity,
+  });
+
+export type UnitProps = { unit_id: string; unit_name: string; county_code: number; merged: boolean };
+export type UnitCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, UnitProps>;
+
+export const useUnits = () =>
+  useQuery({
+    queryKey: queryKeys.units,
+    queryFn: async ({ signal }): Promise<UnitCollection> => {
+      const raw: unknown = unwrap(await api.GET("/api/v1/geo/units", { signal }));
+      return raw as UnitCollection;
+    },
+    staleTime: Infinity,
+  });
+
+type Dataset = NonNullable<ReleaseQuery["dataset"]>;
+
+/** Every release of one dataset, oldest first (walks the API's pages). */
+export const useAllReleases = (dataset: Dataset) =>
+  useQuery({
+    queryKey: queryKeys.allReleases(dataset),
+    queryFn: async ({ signal }) => {
+      const items: Schemas["ReleaseSummary"][] = [];
+      for (let page = 1; ; page++) {
+        const res = unwrap(await api.GET("/api/v1/releases", { params: { query: { dataset, page } }, signal }));
+        items.push(...res.items);
+        if (items.length >= res.total || res.items.length === 0) break;
+      }
+      return items.sort((a, b) => a.period_start.localeCompare(b.period_start));
     },
     staleTime: Infinity,
   });
@@ -117,8 +149,10 @@ export const useNetwork = (week: string) =>
   });
 
 /** Restricted dataset: without preview the API answers 403, which the caller shows as a lock. */
-export const useMpesa = (preview: boolean) =>
+/** `enabled: false` skips the request (Economic only asks once the preview toggle is on). */
+export const useMpesa = (preview: boolean, { enabled = true }: { enabled?: boolean } = {}) =>
   useQuery({
+    enabled,
     queryKey: queryKeys.mpesa(preview),
     queryFn: async ({ signal }) =>
       unwrap(await api.GET("/api/v1/mpesa", { params: { query: { preview } }, signal })),

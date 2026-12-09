@@ -1,31 +1,66 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import { App } from "./App";
 import { BANNER_TEXT } from "./components/SyntheticBanner";
 import { ROUTES } from "./routes";
 import { HEALTH, json, renderWithProviders } from "./test/render";
 
-// jsdom has no WebGL: the map component is exercised in the browser (Playwright), not here.
-vi.mock("./components/map/CountyMap", () => ({ CountyMap: () => <div data-testid="county-map" /> }));
+import FX from "./test/fixtures.json";
 
-const COUNTIES = { type: "FeatureCollection", features: [] };
+// jsdom has no WebGL: the map components are exercised in the browser (Playwright), not here.
+vi.mock("./components/map/UnitMap", () => ({ UnitMap: () => <div data-testid="unit-map" /> }));
+vi.mock("./components/map/FlowMap", () => ({ FlowMap: () => <div data-testid="flow-map" /> }));
 
+const UNITS = {
+  type: "FeatureCollection",
+  features: FX["presence:current"].rows.map((r) => ({
+    type: "Feature",
+    geometry: null,
+    properties: { unit_id: r.unit_id, unit_name: r.unit_name, county_code: r.county_code, merged: r.merged, n_adm2: 1 },
+  })),
+};
+const EMPTY_FC = { type: "FeatureCollection", features: [] };
+
+/** Answers every API call the screens make from the trimmed synthetic fixtures. */
 function mockApi() {
   vi.mocked(fetch).mockImplementation((input) => {
-    const url = (input as Request).url;
-    if (url.endsWith("/health")) return Promise.resolve(json(HEALTH));
-    if (url.endsWith("/geo/counties")) return Promise.resolve(json(COUNTIES));
-    return Promise.resolve(json({ title: "Not found", status: 404 }, 404));
+    const u = new URL((input as Request).url);
+    const q = u.searchParams;
+    const p = u.pathname.replace(/^\/api\/v1/, "");
+    const body = ((): unknown => {
+      if (p === "/health") return HEALTH;
+      if (p === "/geo/units") return UNITS;
+      if (p === "/geo/counties") return EMPTY_FC;
+      if (p === "/meta/facts") return FX.facts;
+      if (p === "/report/national") return FX.report;
+      if (p === "/privacy/budget") return FX.budget;
+      if (p === "/privacy/audit") return FX.audit;
+      if (p === "/releases") {
+        const d = q.get("dataset");
+        return d === "presence_weekly" ? FX["releases:presence_weekly"] : d === "od_monthly" ? FX["releases:od_monthly"] : FX["releases:all"];
+      }
+      if (p === `/releases/${FX.od.release_id}`) return FX["release:od"];
+      if (p === "/presence") return q.get("week") === FX["presence:current"].week_start ? FX["presence:current"] : FX["presence:previous"];
+      if (p === "/network") return FX.network;
+      if (p === "/od") return FX.od;
+      if (p === "/mpesa") return q.get("preview") === "true" ? FX.mpesa : undefined;
+      return undefined;
+    })();
+    return Promise.resolve(body === undefined ? json({ title: "Not found", status: 404 }, 404) : json(body));
   });
 }
 
-/** Text nodes inside <main> that are not inside a <Figure> (07: data views). */
+/**
+ * Text nodes inside <main> with a number that carries no source label (07: data views).
+ * Labelled containers: <Figure>, any element with data-source (release IDs, charts, cited
+ * facts) and <time> (dates).
+ */
 function rawNumberText(root: HTMLElement): string[] {
   const out: string[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (n.parentElement?.closest("[data-figure]")) continue;
-    if (/(?<![\p{L}\p{N}_])[-+−]?\d/u.test(n.textContent ?? "")) out.push(n.textContent ?? "");
+    if (n.parentElement?.closest("[data-figure], [data-source], time")) continue;
+    if (/(?<![\p{L}\p{N}_]|\p{L}-)[-+−]?\d/u.test(n.textContent ?? "")) out.push(n.textContent ?? "");
   }
   return out;
 }
@@ -37,17 +72,50 @@ describe("app shell", () => {
     renderWithProviders(<App />, { route: path });
     expect(screen.getByRole("note", { name: "Data notice" })).toHaveTextContent(BANNER_TEXT);
     expect(await screen.findByRole("heading", { level: 1, name: route.title })).toBeInTheDocument();
+    expect(screen.queryByText(/something went wrong/i)).not.toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
     for (const r of ROUTES.filter((x) => x.path !== "/")) {
       expect(within(nav).getByRole("link", { name: r.label })).toHaveAttribute("href", r.path);
     }
   });
 
-  it.each(ROUTES.map((r) => r.path))("renders no raw numbers outside <Figure> on %s", async (path) => {
+  it.each(ROUTES.map((r) => r.path))("renders data and no unlabelled numbers on %s", async (path) => {
     renderWithProviders(<App />, { route: path });
     await screen.findByRole("heading", { level: 1 });
-    await act(() => new Promise((r) => setTimeout(r, 0)));
-    expect(rawNumberText(screen.getByRole("main"))).toEqual([]);
+    await waitFor(() => {
+      expect(screen.queryAllByRole("status").filter((e) => e.getAttribute("aria-busy") === "true")).toEqual([]);
+    });
+    const main = screen.getByRole("main");
+    expect(within(main).queryAllByRole("alert")).toEqual([]);
+    expect(rawNumberText(main)).toEqual([]);
+  });
+
+  it("shows the restricted copy and keeps the M-PESA preview behind a toggle", async () => {
+    renderWithProviders(<App />, { route: "/economic" });
+    expect(await screen.findByText("Restricted in this demo: a real launch would require consultation with CBK and KNBS.")).toBeInTheDocument();
+    expect(screen.queryByText(/Restricted preview · Synthetic/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Show the restricted preview/ }));
+    expect(await screen.findByText(/Restricted preview · Synthetic/)).toBeInTheDocument();
+  });
+
+  it("lists every verified fact with its F-ID on /about", async () => {
+    renderWithProviders(<App />, { route: "/about" });
+    for (const f of FX.facts.facts) expect(await screen.findByText(f.id)).toBeInTheDocument();
+    expect(screen.getAllByText(/geoBoundaries gbOpen KEN ADM1\/ADM2/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "OpenStreetMap" })).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+  });
+
+  it("opens the manifest drawer from a catalogue deep link", async () => {
+    renderWithProviders(<App />, { route: `/catalogue?id=${FX.od.release_id}` });
+    expect(await screen.findByRole("heading", { level: 3, name: "Error bound" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CSV" })).toHaveAttribute("href", expect.stringContaining(`/releases/${FX.od.release_id}/download?format=csv`));
+  });
+
+  it("verifies the audit chain on /trust", async () => {
+    renderWithProviders(<App />, { route: "/trust" });
+    vi.mocked(fetch).mockImplementationOnce(() => Promise.resolve(json(FX.verify)));
+    fireEvent.click(await screen.findByRole("button", { name: "Verify chain" }));
+    expect(await screen.findByText(/Chain verified/)).toBeInTheDocument();
   });
 
   it("shows a not-found screen for unknown paths", async () => {

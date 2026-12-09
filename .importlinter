@@ -24,6 +24,9 @@ forbidden_modules =
     mosaic.twin
     mosaic.api
     mosaic.geo
+    mosaic.calibration
+    mosaic.audit
+    mosaic.cli
 
 [importlinter:contract:raw-readers-not-generator]
 name = Geo, audit and releases must never import the synthetic raw generator (releases reads raw files only)

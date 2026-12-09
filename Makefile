@@ -1,0 +1,63 @@
+# Mosaic demo: command reference in CLAUDE.md §6.
+# Targets for rows not built yet print "not implemented (Pxx)" and exit 1.
+
+.DEFAULT_GOAL := help
+SHELL := /bin/bash
+UV := uv run
+SIZE_BUDGET_MB := 60
+
+.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check
+
+help:
+	@echo "make setup | geo | synth | releases | ai | twin | all | api | web | test | e2e | verify"
+
+setup:
+	uv sync --extra pipeline
+	@if [ -f frontend/package.json ]; then cd frontend && npm ci; else echo "frontend/ not created yet (P10): skipping npm ci"; fi
+	$(UV) pre-commit install
+
+geo:
+	@echo "not implemented (P02)"; exit 1
+
+synth:
+	@echo "not implemented (P03)"; exit 1
+
+releases:
+	@echo "not implemented (P06)"; exit 1
+
+ai:
+	@echo "not implemented (P12)"; exit 1
+
+twin:
+	@echo "not implemented (P16)"; exit 1
+
+all: geo synth releases ai twin
+
+api:
+	@echo "not implemented (P09)"; exit 1
+
+web:
+	@echo "not implemented (P10)"; exit 1
+
+e2e:
+	@echo "not implemented (P19)"; exit 1
+
+test:
+	$(UV) ruff check .
+	$(UV) ruff format --check .
+	$(UV) mypy
+	$(UV) lint-imports --no-cache .importlinter
+	$(UV) pytest
+	@if [ -f frontend/package.json ]; then cd frontend && npx vitest run; else echo "vitest: frontend/ not created yet (P10), skipped"; fi
+
+# Committed-artefact size budget (CLAUDE.md §7): data/releases + data/artifacts + data/geo < 60 MB.
+size-check:
+	@total=0; for d in data/releases data/artifacts data/geo; do \
+	  if [ -d $$d ]; then kb=$$(du -sk $$d | cut -f1); total=$$((total + kb)); fi; done; \
+	  echo "artefact size: $$((total / 1024)) MB of $(SIZE_BUDGET_MB) MB"; \
+	  [ $$total -lt $$(( $(SIZE_BUDGET_MB) * 1024 )) ]
+
+# Leak scan, budget check and audit-chain verify join here in P06-P08.
+verify: test size-check
+	@echo "verify: leak scan (P08), budget check (P06), audit verify (P07) not wired yet"
+	@echo "verify: OK"

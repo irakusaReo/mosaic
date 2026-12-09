@@ -1,0 +1,63 @@
+$ uv sync --extra pipeline
+Resolved 89 packages in 2ms
+Checked 83 packages in 1ms
+(exit 0)
+
+$ make test
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+17 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['mosaic.ai.ask.*', 'mosaic.audit.*', 'mosaic.dp.*']
+Success: no issues found in 17 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 13 files, 1 dependencies.
+----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+
+Contracts: 3 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 16 items
+
+tests/test_boundaries.py ...                                             [ 18%]
+tests/test_cli.py ..                                                     [ 31%]
+tests/test_config.py ........                                            [ 81%]
+tests/test_seed.py ...                                                   [100%]
+
+============================== 16 passed in 2.73s ==============================
+vitest: frontend/ not created yet (P10), skipped
+(exit 0)
+
+$ make verify (tail)
+============================== 16 passed in 2.74s ==============================
+vitest: frontend/ not created yet (P10), skipped
+artefact size: 0 MB of 60 MB
+verify: leak scan (P08), budget check (P06), audit verify (P07) not wired yet
+verify: OK

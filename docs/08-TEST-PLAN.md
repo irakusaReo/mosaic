@@ -35,7 +35,7 @@
 - [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)
 
 ## Gate 5: API and UI
-- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test
+- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
 - [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 

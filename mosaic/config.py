@@ -149,6 +149,19 @@ class DPConfig(_Strict):
     redteam: RedTeamConfig
 
 
+class APIConfig(_Strict):
+    page_size: int = Field(ge=1)
+    preview_rows: int = Field(ge=1, le=200)
+    od_top_default: int = Field(ge=1)
+    od_top_max: int = Field(ge=1)
+    audit_page_max: int = Field(ge=1)
+    table_cache_size: int = Field(ge=1)
+    max_body_bytes: int = Field(ge=1)
+    geo_cache_seconds: int = Field(ge=0)
+    rss_limit_mb: int = Field(ge=1)
+    default_origins: list[str]
+
+
 class NetworkConfig(_Strict):
     kpis: list[str]
 
@@ -186,6 +199,7 @@ class MosaicConfig(_Strict):
     geo: GeoConfig
     synth: SynthConfig
     dp: DPConfig
+    api: APIConfig
     network: NetworkConfig
     ai: AIConfig
     twin: TwinConfig

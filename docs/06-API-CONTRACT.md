@@ -35,3 +35,15 @@ Every JSON response includes the header `X-Mosaic-Synthetic: true` and the body 
 Errors: RFC 7807 problem+json (`type, title, status, detail`).
 CORS: allow `http://localhost:5173` and `MOSAIC_ALLOWED_ORIGINS` (comma-separated, set to the Vercel URL).
 Security: no auth (demo). Simple in-memory per-IP rate limit on `/ai/ask` and `/twin/*/scenario`. Request bodies are capped at 16 KB.
+
+## Implementation notes (P09, V1 subset)
+- App factory: `mosaic.api.main.create_app(settings)`; `app` is built at import for `uvicorn mosaic.api.main:app`. Settings come from `MOSAIC_ALLOWED_ORIGINS`, `MOSAIC_LLM_PROVIDER`, `MOSAIC_DATA_DIR`, `MOSAIC_RUNTIME_AUDIT_PATH` and `MOSAIC_AUDIT_SIGNING_KEY`. Tunables are under `config.api`.
+- The API may import `mosaic.audit` and `mosaic.config` only; the import-linter contract `api-serves-files-only` forbids `mosaic.dp` and `mosaic.releases`.
+- Meta: problem+json errors and GeoJSON responses also carry `meta` (GeoJSON as a foreign member). The `X-Mosaic-Synthetic: true` header is on every response, including files and errors.
+- `/health` also reports `audit_signing` (whether runtime audit events can be signed).
+- `/releases/{id}` and `/download` of a restricted dataset (M-PESA) need `preview=true`, like `/mpesa`; otherwise 403. Downloads send `X-Content-SHA256` (the manifest hash) and write a signed `access` event to the runtime log; `POST /privacy/audit/verify` writes a `verify` event after checking.
+- `/presence?week=` and `/network?week=` accept any day; it resolves to the release whose week contains it. `/od?month=YYYY-MM&top=` takes `top` from 1 to `config.api.od_top_max` (default `od_top_default`); the matrix diagonal is null.
+- `/mpesa?preview=true` returns every lagged weekly county index row (100 weeks x 47).
+- `/presence/series`: `forecast` and `interval` are null until the AI artefacts exist (P11).
+- `/report/national` (ASSUMPTION; the contract only says "data for the public report page"): latest presence week totals by county, the top 10 OD flows of the latest month, national network means for the latest week, and the budget by dataset and year.
+- The OpenAPI snapshot is in `tests/snapshots/openapi.json`; regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/api`.

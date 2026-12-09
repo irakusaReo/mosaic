@@ -39,7 +39,7 @@ twin:
 all: geo synth releases ai twin
 
 api:
-	@echo "not implemented (P09)"; exit 1
+	$(UV) uvicorn mosaic.api.main:app --reload --port 8000
 
 web:
 	@echo "not implemented (P10)"; exit 1

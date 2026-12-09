@@ -75,6 +75,18 @@ dp:
     bootstrap_resamples: 1000       # for the AUC 95% interval
     composed_weeks: 52              # one year of weekly presence releases for the composed attack
 
+api:                                # V1 read-only API (06)
+  page_size: 50                     # /releases page size
+  preview_rows: 200                 # /releases/{id} preview rows (06: <= 200)
+  od_top_default: 50
+  od_top_max: 500
+  audit_page_max: 500
+  table_cache_size: 64              # LRU of parsed release tables
+  max_body_bytes: 16384             # 06: request bodies capped at 16 KB
+  geo_cache_seconds: 86400          # 06: geo cache 1 day
+  rss_limit_mb: 300                 # P09: RSS after warm-up must stay below this
+  default_origins: ["http://localhost:5173"]
+
 network:                            # non-personal, no DP, aggregated to ADM2
   kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]
 

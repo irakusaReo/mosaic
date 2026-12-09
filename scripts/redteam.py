@@ -243,22 +243,53 @@ FORBIDDEN_PARAMS = {"epsilon", "eps", "seed", "noise", "scale", "refresh", "reru
 
 
 def api_surface() -> dict[str, Any]:
+    """Automatic part of 02 §9.4, from the generated OpenAPI spec (FastAPI >= 0.137 keeps a
+    route tree, so walking app.routes is not reliable) plus a repeat-request check."""
     try:
-        app = importlib.import_module("mosaic.api.main").app
+        main = importlib.import_module("mosaic.api.main")
     except ModuleNotFoundError:
         return {"status": "pending: API not built yet (re-run after P09)", "checks": API_CHECKS}
-    found = []
-    for route in getattr(app, "routes", []):
-        dep = getattr(route, "dependant", None)
-        params = [q.name for q in getattr(dep, "query_params", [])] if dep else []
-        bad = sorted(set(map(str.lower, params)) & FORBIDDEN_PARAMS)
-        found.append({"path": getattr(route, "path", "?"), "params": params, "forbidden": bad})
+    from fastapi.testclient import TestClient
+
+    client = TestClient(main.app)
+    spec = client.get("/api/v1/openapi.json").json()
+    routes = []
+    for path, ops in sorted(spec["paths"].items()):
+        for method, op in ops.items():
+            params = [p["name"] for p in op.get("parameters", [])]
+            body = "requestBody" in op
+            bad = sorted({x.lower() for x in params} & FORBIDDEN_PARAMS)
+            routes.append(
+                {
+                    "method": method.upper(),
+                    "path": path,
+                    "params": params,
+                    "body": body,
+                    "forbidden": bad,
+                }
+            )
+    week = {"week": "2025-08-04"}
+    a = client.get("/api/v1/presence", params=week).json()["rows"]
+    b = client.get("/api/v1/presence", params=week).json()["rows"]
+    mpesa_status = client.get("/api/v1/mpesa").status_code
+    no_noise_imports = not any(
+        "mosaic.dp" in src.read_text(encoding="utf-8")
+        or "mosaic.releases" in src.read_text(encoding="utf-8")
+        for src in (ROOT / "mosaic" / "api").rglob("*.py")
+    )
+    results = {
+        API_CHECKS[0]: not any(r["forbidden"] for r in routes)
+        and all(not r["body"] for r in routes),
+        API_CHECKS[1]: no_noise_imports,
+        API_CHECKS[2]: a == b,
+        API_CHECKS[3]: mpesa_status == 403,
+        API_CHECKS[4]: "pending: twin endpoints arrive with V3",
+    }
     return {
         "status": "checked",
-        "routes": found,
-        "pass": not any(r["forbidden"] for r in found),
-        "checks": API_CHECKS,
-        "manual_checks_remaining": API_CHECKS[1:],
+        "routes": routes,
+        "results": results,
+        "pass": all(v is True for k, v in results.items() if k != API_CHECKS[4]),
     }
 
 
@@ -349,6 +380,12 @@ def svg(plot: dict[str, Any]) -> str:
 
 def main() -> int:
     cfg = get_config()
+    if "--api-only" in sys.argv:  # refresh only the API section of the committed report
+        report = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        report["api_surface"] = api_surface()
+        OUT_JSON.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps(report["api_surface"], indent=1))
+        return 0 if report["api_surface"].get("pass") else 1
     if not (RAW / "weekly_presence_truth.parquet").exists():
         print("raw synthetic world not built: run `make synth` first")
         return 1

@@ -173,6 +173,6 @@ def test_no_sim_data_tracked_by_git() -> None:
     ).stdout.split()
     assert not [p for p in tracked if p.startswith("data/raw_synthetic/")]
     for path in tracked:
-        if path.endswith(".parquet"):
+        if path.endswith(".parquet") and (REPO_ROOT / path).exists():  # skip staged deletions
             cols = pq.read_schema(REPO_ROOT / path).names
             assert "sim_idx" not in cols, path

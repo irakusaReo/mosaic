@@ -18,8 +18,8 @@
 - [x] noise distribution: over 2,000 draws on a fixed histogram, the empirical std ≈ √2·scale within 5% (property test)
 - [x] budget: the full rebuild spends exactly the caps listed in 02 §2 for 2025; a second run without `--rebuild` raises `BudgetExceeded`
 - [ ] leak scanner: no column named or resembling `sim`, `msisdn`, `imsi`, `lat`/`lon` finer than the unit centroid, or day-level timestamps in `data/releases` and `data/artifacts`
-- [ ] manifests: every release file's SHA-256 matches its manifest
-- [ ] audit: the chain verifies; tampering with any byte in a test copy causes verification to fail at that seq
+- [x] manifests: every release file's SHA-256 matches its manifest
+- [x] audit: the chain verifies; tampering with any byte in a test copy causes verification to fail at that seq
 - [ ] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
 
 ## Gate 3: AI

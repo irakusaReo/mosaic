@@ -38,7 +38,7 @@ Security: no auth (demo). Simple in-memory per-IP rate limit on `/ai/ask` and `/
 
 ## Implementation notes (P09, V1 subset)
 - App factory: `mosaic.api.main.create_app(settings)`; `app` is built at import for `uvicorn mosaic.api.main:app`. Settings come from `MOSAIC_ALLOWED_ORIGINS`, `MOSAIC_LLM_PROVIDER`, `MOSAIC_DATA_DIR`, `MOSAIC_RUNTIME_AUDIT_PATH` and `MOSAIC_AUDIT_SIGNING_KEY`. Tunables are under `config.api`.
-- The API may import `mosaic.audit` and `mosaic.config` only; the import-linter contract `api-serves-files-only` forbids `mosaic.dp` and `mosaic.releases`.
+- The API may import `mosaic.audit`, `mosaic.config` and (from P14) `mosaic.ai.ask` for retrieval over committed artefacts; the import-linter contract `api-serves-files-only` forbids `mosaic.dp` and `mosaic.releases`.
 - Meta: problem+json errors and GeoJSON responses also carry `meta` (GeoJSON as a foreign member). The `X-Mosaic-Synthetic: true` header is on every response, including files and errors.
 - `/health` also reports `audit_signing` (whether runtime audit events can be signed).
 - `/releases/{id}` and `/download` of a restricted dataset (M-PESA) need `preview=true`, like `/mpesa`; otherwise 403. Downloads send `X-Content-SHA256` (the manifest hash) and write a signed `access` event to the runtime log; `POST /privacy/audit/verify` writes a `verify` event after checking.
@@ -46,6 +46,7 @@ Security: no auth (demo). Simple in-memory per-IP rate limit on `/ai/ask` and `/
 - `/mpesa?preview=true` returns every lagged weekly county index row (100 weeks x 47).
 - `/presence/series`: `forecast` (week, yhat, model) and `interval` (week, lo80, hi80) come from `data/artifacts/ai/forecasts.parquet`, with `forecast_note` (the 04 §1 honesty text); they are null only if the AI artefacts are missing.
 - `/ai/alerts`, `/ai/forecast-scorecard` and `/ai/calibration` serve the committed artefacts (503 if not built). `/ai/alerts` filters by `from`/`to` (week overlap) and `type`; `meta.release_ids` lists the releases behind the alerts returned.
+- `POST /ai/ask` (P14): the body is `{question}` with 1 to `config.ai.ask.max_question_chars` characters (422 otherwise). In-memory sliding window of `rate_limit_per_minute` per client IP (429). The response adds `confidence` and `meta` (release IDs cited). 503 if the configured Ollama model is not installed. `MOSAIC_OLLAMA_BASE_URL` overrides the base URL. The audit event stores only the SHA-256 of the question.
 - `/research/synthetic-trips?release_id=&n=` (P13): CSV, od_monthly releases only (400 otherwise), `1 ≤ n ≤ config.api.research_trips_max`.
 - `/report/national` (ASSUMPTION; the contract only says "data for the public report page"): latest presence week totals by county, the top 10 OD flows of the latest month, national network means for the latest week, and the budget by dataset and year.
 - The OpenAPI snapshot is in `tests/snapshots/openapi.json`; regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/api`.

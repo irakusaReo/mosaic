@@ -51,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     ai_build = ai_sub.add_parser("build", help="build AI artefacts into data/artifacts/ai")
     ai_build.add_argument(
         "--stage",
-        choices=["calibrate", "forecast", "alerts", "all"],
+        choices=["calibrate", "forecast", "alerts", "ask", "all"],
         default="all",
         help="calibrate = pop_est and ridge LOO (04 §3); forecast = backtests, forecasts (04 §1)",
     )
@@ -151,6 +151,12 @@ def _ai_build(stage: str) -> int:
             out,
         )
         summary["alerts_s"] = round(time.perf_counter() - start, 1)
+    if stage in ("ask", "all"):
+        from mosaic.ai.ask import corpus
+
+        start = time.perf_counter()
+        summary["ask"] = corpus.build(inputs.RELEASES_DIR, inputs.GEO_DIR, out)
+        summary["ask_s"] = round(time.perf_counter() - start, 1)
     summary["sizes_kib"] = {
         p.name: round(p.stat().st_size / 1024, 1) for p in sorted(out.iterdir()) if p.is_file()
     }

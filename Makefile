@@ -30,11 +30,12 @@ releases:
 releases-rebuild:
 	$(UV) mosaic releases build --rebuild
 
-# AI layer (04): reads data/releases, data/seed and data/geo only. Alerts and Ask join in P13-P14.
+# AI layer (04): reads data/releases, data/seed, data/geo and docs only.
 ai:
 	$(UV) mosaic ai build --stage calibrate
 	$(UV) mosaic ai build --stage forecast
 	$(UV) mosaic ai build --stage alerts
+	$(UV) mosaic ai build --stage ask
 
 twin:
 	@echo "not implemented (P16)"; exit 1
@@ -55,7 +56,7 @@ test:
 	$(UV) ruff format --check .
 	$(UV) mypy
 	$(UV) lint-imports --no-cache .importlinter
-	$(UV) pytest
+	$(UV) pytest -m "not ollama"
 	cd frontend && npm run lint && npm run typecheck && npm run test
 
 # Committed-artefact size budget (CLAUDE.md §7): data/releases + data/artifacts + data/geo < 60 MB.

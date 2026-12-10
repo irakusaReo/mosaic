@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import threading
+import time
 import zlib
+from collections import deque
 from typing import Annotated, Any, Literal
 
 import numpy as np
@@ -11,6 +15,7 @@ import pandas as pd
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
+from mosaic.ai.ask.engine import Asker, ModelMissingError
 from mosaic.api import schemas as s
 from mosaic.api.events import RuntimeAudit
 from mosaic.api.repository import Repository
@@ -364,6 +369,78 @@ def ai_calibration(request: Request) -> s.Calibration:
     doc = _ai(request, "calibration.json")
     body = {k: v for k, v in doc.items() if k != "meta"}
     return s.Calibration(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+_ASK_HITS: dict[str, deque[float]] = {}
+_ASK_LOCK = threading.Lock()
+
+
+def _rate_limited(request: Request) -> bool:
+    """In-memory sliding window per client IP (06: 20 per minute on /ai/ask)."""
+    limit = get_config().ai.ask.rate_limit_per_minute
+    ip = request.client.host if request.client else "unknown"
+    key = f"{id(request.app)}:{ip}"
+    now = time.monotonic()
+    with _ASK_LOCK:
+        hits = _ASK_HITS.setdefault(key, deque())
+        while hits and now - hits[0] > 60:
+            hits.popleft()
+        if len(hits) >= limit:
+            return True
+        hits.append(now)
+    return False
+
+
+def _asker(request: Request) -> Asker:
+    asker: Asker | None = getattr(request.app.state, "asker", None)
+    if asker is None:
+        st = request.app.state.settings
+        asker = Asker(
+            provider=st.llm_mode,
+            ollama_base_url=st.ollama_base_url or None,
+            ai_dir=st.artifacts_dir / "ai",
+        )
+        request.app.state.asker = asker
+    return asker
+
+
+@router.post("/ai/ask", response_model=s.AskResponse, responses={429: {"model": s.Problem}})
+def ai_ask(request: Request, body: s.AskRequest) -> s.AskResponse:
+    """Retrieval-only answers grounded in published releases and artefacts (04 §4).
+
+    The audit log records a SHA-256 of the question, never its text.
+    """
+    if _rate_limited(request):
+        raise HTTPException(429, "Too many questions: the limit is 20 per minute per client.")
+    try:
+        res = _asker(request).ask(body.question)
+    except ModelMissingError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    digest = hashlib.sha256(body.question.encode("utf-8")).hexdigest()
+    _audit(request).record(
+        "ask",
+        f"question_sha256:{digest}",
+        {
+            "question_sha256": digest,
+            "mode": res.mode,
+            "refused": res.refused,
+            "refusal_reason": res.refusal_reason,
+            "grounded": res.grounded,
+            "citations": res.citations,
+        },
+    )
+    rids = [c for c in res.citations if c.startswith("MOS-")]
+    return s.AskResponse(
+        answer=res.answer,
+        citations=res.citations,
+        figures=[s.AskFigure(**f) for f in res.figures],
+        grounded=res.grounded,
+        mode="ollama" if res.mode == "ollama" else "extractive",
+        refused=res.refused,
+        refusal_reason=res.refusal_reason,
+        confidence=res.confidence,
+        meta=s.meta(rids),
+    )
 
 
 # --- research tier (04 §5) -------------------------------------------------------------------

@@ -85,6 +85,7 @@ def run(
     window_ids = frame[in_window].drop_duplicates("release_id")["release_id"].tolist()
 
     rows: list[dict[str, Any]] = []
+    hubs: dict[int, str] = {}
     sims, observed = [], []
     calib_ids: list[str] = []
     for code in counties:
@@ -92,6 +93,8 @@ def run(
         cal = TwinCalibration.from_dict(doc)
         calib_ids += doc["meta"]["release_ids"]
         affected = {i for i, u in enumerate(doc["units"]) if not u["urban"]}
+        # the county's hub = highest pre-event share (known before the event; diagnostic only)
+        hubs[code] = max(doc["units"], key=lambda u: u["baseline_share"])["unit_id"]
         sim = _simulate(cal, affected, t.backtest.severity, event.weeks)
         for i, u in enumerate(doc["units"]):
             uid = u["unit_id"]
@@ -132,6 +135,40 @@ def run(
             f"Coverage {coverage:.0%} is below the target {b.target_coverage:.0%}: the p5-p95 "
             "bands show seed noise only, not model or DP error."
         )
+    diagnostic = []
+    for code in counties:
+        mine = [r for r in rows if r["county_code"] == code]
+        hub = next((r for r in mine if r["unit_id"] == hubs[code]), None)
+        rest = [r["observed_change"] for r in mine if r is not hub]
+        if hub is None or not rest:
+            continue
+        diagnostic.append(
+            {
+                "county_name": hub["county_name"],
+                "hub_unit": hub["unit_name"],
+                "hub_observed_change": hub["observed_change"],
+                "hub_simulated_p50": hub["simulated_change"]["p50"],
+                "other_units_observed_mean": round(float(np.mean(rest)), 4),
+                "other_units_simulated_p50_mean": round(
+                    float(np.mean([r["simulated_change"]["p50"] for r in mine if r is not hub])),
+                    4,
+                ),
+            }
+        )
+    hypothesis = (
+        None
+        if met
+        else "Every release unit in the four drought counties is classed rural, so the spec's "
+        "affected set ('all rural units') also displaces people from, and blocks moves into, "
+        "each county's hub unit (its highest pre-event share). In the observed releases the hub "
+        "gains population during the drought while the other units lose some (see "
+        "diagnostic), which fits displaced people moving to the county hub rather than out of "
+        "the county. The scenario sends every displaced cohort out of the county instead, so "
+        "the hubs rank wrongly (low rho) and fall outside the bands (low coverage). A second, "
+        "smaller cause: the p5-p95 bands hold seed noise only, not DP noise or model error. "
+        "Testing this would need a scenario variant that leaves the hub open, judged on a "
+        "different event, not on this window."
+    )
     report: dict[str, Any] = {
         "meta": {
             "synthetic": True,
@@ -167,6 +204,8 @@ def run(
         "n_units": len(rows),
         "met": met,
         "shortfall": shortfall,
+        "hypothesis": hypothesis,
+        "diagnostic": diagnostic,
         "units": rows,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -37,7 +37,7 @@
   "total": 3,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:02+00:00",
    "release_ids": []
   }
  },
@@ -69,7 +69,7 @@
   "total": 2,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:02+00:00",
    "release_ids": []
   }
  },
@@ -141,7 +141,7 @@
   "total": 332,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": []
   }
  },
@@ -261,7 +261,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": [
     "MOS-PRS-20261123-c178cb"
    ]
@@ -383,7 +383,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": [
     "MOS-PRS-20261116-7913d9"
    ]
@@ -505,7 +505,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": [
     "MOS-NET-20261123-71a0e6"
    ]
@@ -640,7 +640,7 @@
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": [
     "MOS-ODM-20261101-d3871c"
    ]
@@ -715,7 +715,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": [
     "MOS-ODM-20261101-d3871c"
    ]
@@ -806,12 +806,12 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:07+00:00",
    "release_ids": []
   }
  },
  "audit": {
-  "total": 336,
+  "total": 363,
   "items": [
    {
     "seq": 0,
@@ -866,7 +866,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:37+00:00",
+   "generated_at": "2026-12-10T13:03:03+00:00",
    "release_ids": []
   }
  },
@@ -966,7 +966,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:07+00:00",
    "release_ids": []
   }
  },
@@ -1389,7 +1389,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:07+00:00",
    "release_ids": [
     "MOS-PRS-20261123-c178cb",
     "MOS-ODM-20261101-d3871c",
@@ -1598,7 +1598,7 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:05+00:00",
    "release_ids": [
     "MOS-MPX-20241202-3da3bb",
     "MOS-MPX-20241209-590548",
@@ -1936,7 +1936,7 @@
   "forecast_note": "forecasts are computed from noisy DP releases; interval includes model error, not DP noise alone",
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:06+00:00",
    "release_ids": [
     "MOS-PRS-20241202-417411",
     "MOS-PRS-20241209-50ed70",
@@ -2185,7 +2185,7 @@
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:06+00:00",
    "release_ids": [
     "MOS-PRS-20260928-03f053",
     "MOS-PRS-20261005-e1a144",
@@ -2325,7 +2325,7 @@
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T08:48:38+00:00",
+   "generated_at": "2026-12-10T13:03:06+00:00",
    "release_ids": [
     "MOS-PRS-20241202-417411",
     "MOS-PRS-20241209-50ed70",
@@ -2433,5 +2433,1145 @@
     "MOS-PRS-20261123-c178cb"
    ]
   }
+ },
+ "twin:counties": {
+  "label": "Scenario, not prediction. Synthetic, derived from DP releases.",
+  "counties": [
+   {
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 620,
+    "n_units": 6,
+    "population": 1239507.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 2,
+    "county_name": "Kwale",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 413,
+    "n_units": 4,
+    "population": 825498.9,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 3,
+    "county_name": "Kilifi",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 726,
+    "n_units": 7,
+    "population": 1451850.0,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 4,
+    "county_name": "Tana River",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 3,
+    "population": 310433.7,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 5,
+    "county_name": "Lamu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 2,
+    "population": 165794.9,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 6,
+    "county_name": "Taita-Taveta",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 3,
+    "population": 336517.3,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 7,
+    "county_name": "Garissa",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 414,
+    "n_units": 6,
+    "population": 828513.6,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 8,
+    "county_name": "Wajir",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 400,
+    "n_units": 6,
+    "population": 799823.2,
+    "drought_method": "observed"
+   },
+   {
+    "county_code": 9,
+    "county_name": "Mandera",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 420,
+    "n_units": 6,
+    "population": 840705.1,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 10,
+    "county_name": "Marsabit",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 4,
+    "population": 449186.0,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 11,
+    "county_name": "Isiolo",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 2,
+    "population": 255951.1,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 12,
+    "county_name": "Meru",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 785,
+    "n_units": 9,
+    "population": 1569801.1,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 13,
+    "county_name": "Tharaka-Nithi",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 3,
+    "population": 387301.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 14,
+    "county_name": "Embu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 326,
+    "n_units": 4,
+    "population": 651926.0,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 15,
+    "county_name": "Kitui",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 546,
+    "n_units": 8,
+    "population": 1091495.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 16,
+    "county_name": "Machakos",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 711,
+    "n_units": 8,
+    "population": 1422046.9,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 17,
+    "county_name": "Makueni",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 507,
+    "n_units": 6,
+    "population": 1013711.0,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 18,
+    "county_name": "Nyandarua",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 324,
+    "n_units": 5,
+    "population": 648079.5,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 19,
+    "county_name": "Nyeri",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 375,
+    "n_units": 6,
+    "population": 749070.7,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 20,
+    "county_name": "Kirinyaga",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 4,
+    "population": 589676.1,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 21,
+    "county_name": "Murang'a",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 533,
+    "n_units": 7,
+    "population": 1065327.2,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 22,
+    "county_name": "Kiambu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 1200,
+    "n_units": 12,
+    "population": 2467171.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 23,
+    "county_name": "Turkana",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 459,
+    "n_units": 6,
+    "population": 917297.5,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 24,
+    "county_name": "West Pokot",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 312,
+    "n_units": 4,
+    "population": 624120.5,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 25,
+    "county_name": "Samburu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 3,
+    "population": 319541.5,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 26,
+    "county_name": "Trans-Nzoia",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 494,
+    "n_units": 5,
+    "population": 987256.5,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 27,
+    "county_name": "Uasin Gishu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 569,
+    "n_units": 6,
+    "population": 1138952.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 28,
+    "county_name": "Elgeyo-Marakwet",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 4,
+    "population": 461811.9,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 29,
+    "county_name": "Nandi",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 420,
+    "n_units": 6,
+    "population": 839205.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 30,
+    "county_name": "Baringo",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 319,
+    "n_units": 6,
+    "population": 638251.1,
+    "drought_method": "transfer_assumption"
+   },
+   {
+    "county_code": 31,
+    "county_name": "Laikipia",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 3,
+    "population": 495689.3,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 32,
+    "county_name": "Nakuru",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 1082,
+    "n_units": 11,
+    "population": 2163355.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 33,
+    "county_name": "Narok",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 590,
+    "n_units": 6,
+    "population": 1180321.8,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 34,
+    "county_name": "Kajiado",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 554,
+    "n_units": 5,
+    "population": 1108937.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 35,
+    "county_name": "Kericho",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 439,
+    "n_units": 5,
+    "population": 878174.8,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 36,
+    "county_name": "Bomet",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 428,
+    "n_units": 6,
+    "population": 855842.3,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 37,
+    "county_name": "Kakamega",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 927,
+    "n_units": 12,
+    "population": 1854924.7,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 38,
+    "county_name": "Vihiga",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 300,
+    "n_units": 5,
+    "population": 555551.7,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 39,
+    "county_name": "Bungoma",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 837,
+    "n_units": 9,
+    "population": 1673399.1,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 40,
+    "county_name": "Busia",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 444,
+    "n_units": 7,
+    "population": 887701.1,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 41,
+    "county_name": "Siaya",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 500,
+    "n_units": 6,
+    "population": 1000486.4,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 42,
+    "county_name": "Kisumu",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 576,
+    "n_units": 7,
+    "population": 1152204.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 43,
+    "county_name": "Homa Bay",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 577,
+    "n_units": 8,
+    "population": 1154757.5,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 44,
+    "county_name": "Migori",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 542,
+    "n_units": 8,
+    "population": 1084215.7,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 45,
+    "county_name": "Kisii",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 652,
+    "n_units": 9,
+    "population": 1303110.6,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 46,
+    "county_name": "Nyamira",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 311,
+    "n_units": 4,
+    "population": 621715.0,
+    "drought_method": "baseline"
+   },
+   {
+    "county_code": 47,
+    "county_name": "Nairobi",
+    "status": "calibrated",
+    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "n_agents": 1200,
+    "n_units": 17,
+    "population": 4424431.5,
+    "drought_method": "baseline"
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-10T13:03:06+00:00",
+   "release_ids": [
+    "MOS-PRS-20260907-e7e054",
+    "MOS-PRS-20260914-ca6981",
+    "MOS-PRS-20260921-70aa6a",
+    "MOS-PRS-20260928-03f053",
+    "MOS-PRS-20261005-e1a144",
+    "MOS-PRS-20261012-e13a24",
+    "MOS-PRS-20261019-fe4d16",
+    "MOS-PRS-20261026-dc3ace",
+    "MOS-PRS-20261102-b40ae9",
+    "MOS-PRS-20261109-541f3f",
+    "MOS-PRS-20261116-7913d9",
+    "MOS-PRS-20261123-c178cb",
+    "MOS-ODM-20261101-d3871c",
+    "MOS-PRS-20250728-b471c5"
+   ]
+  }
+ },
+ "twin:county": {
+  "label": "Scenario, not prediction. Synthetic, derived from DP releases.",
+  "county_code": 23,
+  "county_name": "Turkana",
+  "calibrated_at": "2026-12-10T12:03:38+00:00",
+  "population": 917297.5,
+  "n_agents": 459,
+  "agent_weight": 1998.4695,
+  "suppressed_population": 0.0,
+  "min_population_for_any_output": 5000,
+  "units": [
+   {
+    "unit_id": "U-122",
+    "unit_name": "Loima",
+    "urban": false,
+    "merged": false,
+    "population": 169869.9,
+    "suppressed": false,
+    "baseline_share": 0.161273,
+    "drought_share": 0.148935
+   },
+   {
+    "unit_id": "U-123",
+    "unit_name": "Turkana Central",
+    "urban": false,
+    "merged": false,
+    "population": 105918.9,
+    "suppressed": false,
+    "baseline_share": 0.142352,
+    "drought_share": 0.131462
+   },
+   {
+    "unit_id": "U-124",
+    "unit_name": "Turkana East",
+    "urban": false,
+    "merged": false,
+    "population": 125903.6,
+    "suppressed": false,
+    "baseline_share": 0.159231,
+    "drought_share": 0.14705
+   },
+   {
+    "unit_id": "U-125",
+    "unit_name": "Turkana North",
+    "urban": false,
+    "merged": false,
+    "population": 199847.0,
+    "suppressed": false,
+    "baseline_share": 0.210566,
+    "drought_share": 0.270958
+   },
+   {
+    "unit_id": "U-126",
+    "unit_name": "Turkana South",
+    "urban": false,
+    "merged": false,
+    "population": 133897.5,
+    "suppressed": false,
+    "baseline_share": 0.142701,
+    "drought_share": 0.131784
+   },
+   {
+    "unit_id": "U-127",
+    "unit_name": "Turkana West",
+    "urban": false,
+    "merged": false,
+    "population": 181860.7,
+    "suppressed": false,
+    "baseline_share": 0.183877,
+    "drought_share": 0.169811
+   }
+  ],
+  "drought": {
+   "method": "transfer_assumption",
+   "flag": "ASSUMPTION",
+   "pastoral_share": 1.0,
+   "pattern": {
+    "hub_ratio": 1.319,
+    "rest_ratio": 0.9466
+   },
+   "source_counties": [
+    8
+   ],
+   "note": "Transfer assumption: this pastoral county is not in the detected drought, so its drought shares apply the pattern observed in the detected drought counties (hub unit and other units, relative to baseline), scaled by its pastoral share (share of its prior population in rural release units).",
+   "drought_window_source": "alerts",
+   "pastoral_classification": "public ASAL classification (assumption), list from config",
+   "drought_window": {
+    "start_week": "2025-07-28",
+    "window_end": "2025-07-28",
+    "counties": [
+     "Wajir"
+    ],
+    "alert_ids": [
+     "ALR-20250728-42b9fca2"
+    ],
+    "config": {
+     "counties": [
+      "Turkana",
+      "Marsabit",
+      "Wajir",
+      "Mandera"
+     ],
+     "start_week": "2025-07-21",
+     "window_end": "2025-09-22",
+     "weeks": 10
+    },
+    "difference": {
+     "start_weeks_after_config": 1,
+     "end_weeks_after_config": -8,
+     "length_weeks_alert": 1,
+     "length_weeks_config": 10,
+     "config_counties_not_in_alert": [
+      "Mandera",
+      "Marsabit",
+      "Turkana"
+     ]
+    }
+   }
+  },
+  "kernel": {
+   "n_units": 6,
+   "method": "gravity on unit centroids (prior_pop / km^decay), rescaled to the DP OD outflow",
+   "gravity_distance_decay": 1.6,
+   "within_county_move_share": 0.7,
+   "out_share_weekly": 0.033738,
+   "top_destinations": [
+    {
+     "county_code": 14,
+     "county_name": "Embu",
+     "share": 0.128099
+    },
+    {
+     "county_code": 31,
+     "county_name": "Laikipia",
+     "share": 0.115702
+    },
+    {
+     "county_code": 45,
+     "county_name": "Kisii",
+     "share": 0.111572
+    },
+    {
+     "county_code": 41,
+     "county_name": "Siaya",
+     "share": 0.095041
+    },
+    {
+     "county_code": 35,
+     "county_name": "Kericho",
+     "share": 0.061983
+    }
+   ]
+  },
+  "backtest": {
+   "ref": "data/artifacts/twin/backtest.json",
+   "status": "drought counties back-tested (05 \u00a75); see the report"
+  },
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-10T13:03:06+00:00",
+   "release_ids": [
+    "MOS-PRS-20260907-e7e054",
+    "MOS-PRS-20260914-ca6981",
+    "MOS-PRS-20260921-70aa6a",
+    "MOS-PRS-20260928-03f053",
+    "MOS-PRS-20261005-e1a144",
+    "MOS-PRS-20261012-e13a24",
+    "MOS-PRS-20261019-fe4d16",
+    "MOS-PRS-20261026-dc3ace",
+    "MOS-PRS-20261102-b40ae9",
+    "MOS-PRS-20261109-541f3f",
+    "MOS-PRS-20261116-7913d9",
+    "MOS-PRS-20261123-c178cb",
+    "MOS-ODM-20261101-d3871c"
+   ]
+  }
+ },
+ "twin:backtest": {
+  "label": "Twin back-test (synthetic, DP-derived). Scenario skill check, not a forecast.",
+  "drought_window_source": "alerts",
+  "calibration_cutoff": "2025-07-28",
+  "calibration_release_ids": [
+   "MOS-PRS-20250505-21e120",
+   "MOS-PRS-20250512-651566",
+   "MOS-PRS-20250519-420281",
+   "MOS-PRS-20250526-93395c",
+   "MOS-PRS-20250602-b6cde3",
+   "MOS-PRS-20250609-f54404",
+   "MOS-PRS-20250616-cf7b51",
+   "MOS-PRS-20250623-15debd",
+   "MOS-PRS-20250630-6fd5a0",
+   "MOS-PRS-20250707-27dc01",
+   "MOS-PRS-20250714-35efe2",
+   "MOS-PRS-20250721-617af1",
+   "MOS-ODM-20250601-fcc47f"
+  ],
+  "observed_release_ids": [
+   "MOS-PRS-20250721-617af1",
+   "MOS-PRS-20250728-b471c5",
+   "MOS-PRS-20250804-75d5ba",
+   "MOS-PRS-20250811-608295",
+   "MOS-PRS-20250818-3f4cb9",
+   "MOS-PRS-20250825-342ec2",
+   "MOS-PRS-20250901-6e0951",
+   "MOS-PRS-20250908-c2a476",
+   "MOS-PRS-20250915-375602",
+   "MOS-PRS-20250922-32ae87"
+  ],
+  "baseline_weeks": [
+   "2025-05-05",
+   "2025-07-21"
+  ],
+  "scored_window": {
+   "start_week": "2025-07-21",
+   "weeks": 10,
+   "counties": [
+    "Turkana",
+    "Marsabit",
+    "Wajir",
+    "Mandera"
+   ],
+   "note": "Scored on the configured drought window and counties, the same public truth the P13 alert evaluation uses; the alert-detected window is a single week in one county and too thin to score."
+  },
+  "scenario": {
+   "type": "displacement",
+   "drought_type": "drought",
+   "severity": 0.12,
+   "affected": "all rural units",
+   "replications": 10
+  },
+  "method": "Unit change = mean presence over the window / mean presence over the 12 weeks before the cutoff - 1 (observed); mean simulated population over the window / week-0 population - 1 (simulated, per replication).",
+  "targets": {
+   "spearman_rho": 0.6,
+   "coverage": 0.7
+  },
+  "spearman_rho": 0.0751,
+  "coverage": 0.4545,
+  "n_units": 22,
+  "met": false,
+  "shortfall": [
+   "Spearman rho 0.08 is below the target 0.60.",
+   "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
+  ],
+  "hypothesis": "Every release unit in the four drought counties is classed rural, so the spec's affected set ('all rural units') also displaces people from, and blocks moves into, each county's hub unit (its highest pre-event share). In the observed releases the hub gains population during the drought while the other units lose some (see diagnostic), which fits displaced people moving to the county hub rather than out of the county. The scenario sends every displaced cohort out of the county instead, so the hubs rank wrongly (low rho) and fall outside the bands (low coverage). A second, smaller cause: the p5-p95 bands hold seed noise only, not DP noise or model error. Testing this would need a scenario variant that leaves the hub open, judged on a different event, not on this window.",
+  "diagnostic": [
+   {
+    "county_name": "Wajir",
+    "hub_unit": "Wajir South",
+    "hub_observed_change": 0.3317,
+    "hub_simulated_p50": -0.2054,
+    "other_units_observed_mean": -0.0886,
+    "other_units_simulated_p50_mean": -0.1338
+   },
+   {
+    "county_name": "Mandera",
+    "hub_unit": "Mandera North",
+    "hub_observed_change": 0.2756,
+    "hub_simulated_p50": -0.1361,
+    "other_units_observed_mean": -0.0958,
+    "other_units_simulated_p50_mean": -0.1556
+   },
+   {
+    "county_name": "Marsabit",
+    "hub_unit": "North Horr",
+    "hub_observed_change": 0.1674,
+    "hub_simulated_p50": -0.153,
+    "other_units_observed_mean": -0.0858,
+    "other_units_simulated_p50_mean": -0.1297
+   },
+   {
+    "county_name": "Turkana",
+    "hub_unit": "Turkana North",
+    "hub_observed_change": 0.2284,
+    "hub_simulated_p50": -0.1738,
+    "other_units_observed_mean": -0.1135,
+    "other_units_simulated_p50_mean": -0.1384
+   }
+  ],
+  "units": [
+   {
+    "unit_id": "U-032",
+    "unit_name": "Eldas",
+    "county_code": 8,
+    "county_name": "Wajir",
+    "urban": false,
+    "affected": true,
+    "observed_change": -0.0845,
+    "simulated_change": {
+     "p5": -0.1904,
+     "p50": -0.1481,
+     "p95": -0.1054
+    },
+    "inside_band": false
+   },
+   {
+    "unit_id": "U-033",
+    "unit_name": "Tarbaj",
+    "county_code": 8,
+    "county_name": "Wajir",
+    "urban": false,
+    "affected": true,
+    "observed_change": -0.0799,
+    "simulated_change": {
+     "p5": -0.1297,
+     "p50": -0.0511,
+     "p95": -0.0086
+    },
+    "inside_band": true
+   },
+   {
+    "unit_id": "U-034",
+    "unit_name": "Wajir East",
+    "county_code": 8,
+    "county_name": "Wajir",
+    "urban": false,
+    "affected": true,
+    "observed_change": -0.1777,
+    "simulated_change": {
+     "p5": -0.2032,
+     "p50": -0.1382,
+     "p95": -0.0938
+    },
+    "inside_band": true
+   },
+   {
+    "unit_id": "U-035",
+    "unit_name": "Wajir North",
+    "county_code": 8,
+    "county_name": "Wajir",
+    "urban": false,
+    "affected": true,
+    "observed_change": -0.0908,
+    "simulated_change": {
+     "p5": -0.2351,
+     "p50": -0.1786,
+     "p95": -0.1479
+    },
+    "inside_band": false
+   }
+  ],
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-10T13:03:06+00:00",
+   "release_ids": [
+    "MOS-PRS-20250505-21e120",
+    "MOS-PRS-20250512-651566",
+    "MOS-PRS-20250519-420281",
+    "MOS-PRS-20250526-93395c",
+    "MOS-PRS-20250602-b6cde3",
+    "MOS-PRS-20250609-f54404",
+    "MOS-PRS-20250616-cf7b51",
+    "MOS-PRS-20250623-15debd",
+    "MOS-PRS-20250630-6fd5a0",
+    "MOS-PRS-20250707-27dc01",
+    "MOS-PRS-20250714-35efe2",
+    "MOS-PRS-20250721-617af1",
+    "MOS-ODM-20250601-fcc47f",
+    "MOS-PRS-20250728-b471c5",
+    "MOS-PRS-20250804-75d5ba",
+    "MOS-PRS-20250811-608295",
+    "MOS-PRS-20250818-3f4cb9",
+    "MOS-PRS-20250825-342ec2",
+    "MOS-PRS-20250901-6e0951",
+    "MOS-PRS-20250908-c2a476",
+    "MOS-PRS-20250915-375602",
+    "MOS-PRS-20250922-32ae87"
+   ]
+  }
+ },
+ "twin:facility:normal": {
+  "county_code": 23,
+  "county_name": "Turkana",
+  "label": "Scenario, not prediction",
+  "params": {
+   "points": [
+    {
+     "lat": 4.17,
+     "lon": 35.358
+    },
+    {
+     "lat": 3.166,
+     "lon": 35.18
+    },
+    {
+     "lat": 2.066,
+     "lon": 35.788
+    }
+   ],
+   "radius_km": 25.0,
+   "condition": "normal"
+  },
+  "params_sha256": "371243722c693bc2382622b7500c5fc687f7ebbcf34f342e0f28cd291d66165d",
+  "replications": 10,
+  "horizon_weeks": 8,
+  "assumptions": [
+   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method transfer_assumption); distances are great-circle (haversine).",
+   "Agents are cohorts of about 2,000 people built from DP presence releases; none is a person or SIM.",
+   "Movement follows a gravity kernel rescaled to the DP OD outflow of the latest month.",
+   "Bands are the 5th and 95th percentiles over seeded replications; they omit model error."
+  ],
+  "notes": [],
+  "release_ids": [
+   "MOS-PRS-20260907-e7e054",
+   "MOS-PRS-20260914-ca6981",
+   "MOS-PRS-20260921-70aa6a",
+   "MOS-PRS-20260928-03f053",
+   "MOS-PRS-20261005-e1a144",
+   "MOS-PRS-20261012-e13a24",
+   "MOS-PRS-20261019-fe4d16",
+   "MOS-PRS-20261026-dc3ace",
+   "MOS-PRS-20261102-b40ae9",
+   "MOS-PRS-20261109-541f3f",
+   "MOS-PRS-20261116-7913d9",
+   "MOS-PRS-20261123-c178cb",
+   "MOS-ODM-20261101-d3871c"
+  ],
+  "calibrated_at": "2026-12-10T12:03:38+00:00",
+  "backtest": {
+   "ref": "data/artifacts/twin/backtest.json",
+   "status": "drought counties back-tested (05 \u00a75); see the report"
+  },
+  "duration_ms": 28,
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-10T13:03:06+00:00",
+   "release_ids": [
+    "MOS-PRS-20260907-e7e054",
+    "MOS-PRS-20260914-ca6981",
+    "MOS-PRS-20260921-70aa6a",
+    "MOS-PRS-20260928-03f053",
+    "MOS-PRS-20261005-e1a144",
+    "MOS-PRS-20261012-e13a24",
+    "MOS-PRS-20261019-fe4d16",
+    "MOS-PRS-20261026-dc3ace",
+    "MOS-PRS-20261102-b40ae9",
+    "MOS-PRS-20261109-541f3f",
+    "MOS-PRS-20261116-7913d9",
+    "MOS-PRS-20261123-c178cb",
+    "MOS-ODM-20261101-d3871c"
+   ]
+  },
+  "type": "facility_placement",
+  "condition": "normal",
+  "radius_km": 25.0,
+  "sites": [
+   {
+    "site": 1,
+    "point": {
+     "lat": 4.17,
+     "lon": 35.358
+    },
+    "population": {
+     "p5": 24880.9,
+     "p50": 30976.3,
+     "p95": 36172.3
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 24880.9,
+     "p50": 30976.3,
+     "p95": 36172.3
+    }
+   },
+   {
+    "site": 2,
+    "point": {
+     "lat": 3.166,
+     "lon": 35.18
+    },
+    "population": {
+     "p5": 31775.7,
+     "p50": 37970.9,
+     "p95": 48163.1
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 31775.7,
+     "p50": 37970.9,
+     "p95": 48163.1
+    }
+   },
+   {
+    "site": 3,
+    "point": {
+     "lat": 2.066,
+     "lon": 35.788
+    },
+    "population": {
+     "p5": 15987.8,
+     "p50": 23981.6,
+     "p95": 31076.2
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 15987.8,
+     "p50": 23981.6,
+     "p95": 31076.2
+    }
+   }
+  ],
+  "combined": {
+   "p5": 80838.1,
+   "p50": 91929.6,
+   "p95": 105019.6
+  },
+  "best_site": 2
+ },
+ "twin:facility:drought": {
+  "county_code": 23,
+  "county_name": "Turkana",
+  "label": "Scenario, not prediction",
+  "params": {
+   "points": [
+    {
+     "lat": 4.17,
+     "lon": 35.358
+    },
+    {
+     "lat": 3.166,
+     "lon": 35.18
+    },
+    {
+     "lat": 2.066,
+     "lon": 35.788
+    }
+   ],
+   "radius_km": 25.0,
+   "condition": "drought"
+  },
+  "params_sha256": "60250203bae552b04bae887d8bb443ffd10ab7f68ebce23ce6e4abf54b48524d",
+  "replications": 10,
+  "horizon_weeks": 8,
+  "assumptions": [
+   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method transfer_assumption); distances are great-circle (haversine).",
+   "Agents are cohorts of about 2,000 people built from DP presence releases; none is a person or SIM.",
+   "Movement follows a gravity kernel rescaled to the DP OD outflow of the latest month.",
+   "Bands are the 5th and 95th percentiles over seeded replications; they omit model error."
+  ],
+  "notes": [],
+  "release_ids": [
+   "MOS-PRS-20260907-e7e054",
+   "MOS-PRS-20260914-ca6981",
+   "MOS-PRS-20260921-70aa6a",
+   "MOS-PRS-20260928-03f053",
+   "MOS-PRS-20261005-e1a144",
+   "MOS-PRS-20261012-e13a24",
+   "MOS-PRS-20261019-fe4d16",
+   "MOS-PRS-20261026-dc3ace",
+   "MOS-PRS-20261102-b40ae9",
+   "MOS-PRS-20261109-541f3f",
+   "MOS-PRS-20261116-7913d9",
+   "MOS-PRS-20261123-c178cb",
+   "MOS-ODM-20261101-d3871c"
+  ],
+  "calibrated_at": "2026-12-10T12:03:38+00:00",
+  "backtest": {
+   "ref": "data/artifacts/twin/backtest.json",
+   "status": "drought counties back-tested (05 \u00a75); see the report"
+  },
+  "duration_ms": 24,
+  "meta": {
+   "synthetic": true,
+   "generated_at": "2026-12-10T13:03:06+00:00",
+   "release_ids": [
+    "MOS-PRS-20260907-e7e054",
+    "MOS-PRS-20260914-ca6981",
+    "MOS-PRS-20260921-70aa6a",
+    "MOS-PRS-20260928-03f053",
+    "MOS-PRS-20261005-e1a144",
+    "MOS-PRS-20261012-e13a24",
+    "MOS-PRS-20261019-fe4d16",
+    "MOS-PRS-20261026-dc3ace",
+    "MOS-PRS-20261102-b40ae9",
+    "MOS-PRS-20261109-541f3f",
+    "MOS-PRS-20261116-7913d9",
+    "MOS-PRS-20261123-c178cb",
+    "MOS-ODM-20261101-d3871c"
+   ]
+  },
+  "type": "facility_placement",
+  "condition": "drought",
+  "radius_km": 25.0,
+  "sites": [
+   {
+    "site": 1,
+    "point": {
+     "lat": 4.17,
+     "lon": 35.358
+    },
+    "population": {
+     "p5": 31975.5,
+     "p50": 36971.7,
+     "p95": 43266.9
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 31975.5,
+     "p50": 36971.7,
+     "p95": 43266.9
+    }
+   },
+   {
+    "site": 2,
+    "point": {
+     "lat": 3.166,
+     "lon": 35.18
+    },
+    "population": {
+     "p5": 27978.6,
+     "p50": 36971.7,
+     "p95": 46564.3
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 27978.6,
+     "p50": 36971.7,
+     "p95": 46564.3
+    }
+   },
+   {
+    "site": 3,
+    "point": {
+     "lat": 2.066,
+     "lon": 35.788
+    },
+    "population": {
+     "p5": 17786.4,
+     "p50": 22982.4,
+     "p95": 33274.5
+    },
+    "suppressed": false,
+    "marginal_gain": {
+     "p5": 17786.4,
+     "p50": 22982.4,
+     "p95": 33274.5
+    }
+   }
+  ],
+  "combined": {
+   "p5": 89731.3,
+   "p50": 95926.5,
+   "p95": 106118.7
+  },
+  "best_site": 1
  }
 }

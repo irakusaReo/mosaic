@@ -10,6 +10,8 @@ const ROUTES = [
   { path: "/trust", h1: "Trust and audit", ready: "Red-team summary" },
   { path: "/forecasts", h1: "Forecasts and alerts", ready: "Back-test scorecard", map: true },
   { path: "/ask", h1: "Ask Mosaic", ready: "Suggested questions" },
+  { path: "/twin", h1: "Twin Studio", ready: "See the full back-test" },
+  { path: "/twin/backtest", h1: "Twin back-test", ready: "Hypothesis" },
   { path: "/economic", h1: "Economic signals (restricted)", ready: "Restricted in this demo" },
   { path: "/report", h1: "Kenya Mobility and Connectivity Report (synthetic edition)", ready: "Sources" },
   { path: "/about", h1: "About Mosaic", ready: "Verified facts" },

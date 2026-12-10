@@ -91,6 +91,41 @@
     "Spearman rho 0.08 is below the target 0.60.",
     "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
   ],
+  "hypothesis": "Every release unit in the four drought counties is classed rural, so the spec's affected set ('all rural units') also displaces people from, and blocks moves into, each county's hub unit (its highest pre-event share). In the observed releases the hub gains population during the drought while the other units lose some (see diagnostic), which fits displaced people moving to the county hub rather than out of the county. The scenario sends every displaced cohort out of the county instead, so the hubs rank wrongly (low rho) and fall outside the bands (low coverage). A second, smaller cause: the p5-p95 bands hold seed noise only, not DP noise or model error. Testing this would need a scenario variant that leaves the hub open, judged on a different event, not on this window.",
+  "diagnostic": [
+    {
+      "county_name": "Wajir",
+      "hub_unit": "Wajir South",
+      "hub_observed_change": 0.3317,
+      "hub_simulated_p50": -0.2054,
+      "other_units_observed_mean": -0.0886,
+      "other_units_simulated_p50_mean": -0.1338
+    },
+    {
+      "county_name": "Mandera",
+      "hub_unit": "Mandera North",
+      "hub_observed_change": 0.2756,
+      "hub_simulated_p50": -0.1361,
+      "other_units_observed_mean": -0.0958,
+      "other_units_simulated_p50_mean": -0.1556
+    },
+    {
+      "county_name": "Marsabit",
+      "hub_unit": "North Horr",
+      "hub_observed_change": 0.1674,
+      "hub_simulated_p50": -0.153,
+      "other_units_observed_mean": -0.0858,
+      "other_units_simulated_p50_mean": -0.1297
+    },
+    {
+      "county_name": "Turkana",
+      "hub_unit": "Turkana North",
+      "hub_observed_change": 0.2284,
+      "hub_simulated_p50": -0.1738,
+      "other_units_observed_mean": -0.1135,
+      "other_units_simulated_p50_mean": -0.1384
+    }
+  ],
   "units": [
     {
       "unit_id": "U-032",

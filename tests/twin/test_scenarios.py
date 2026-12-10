@@ -121,12 +121,15 @@ def test_displacement_outflows_by_destination_with_bands() -> None:
     r = _run(
         TURKANA, "displacement", {"affected_units": affected, "severity": 0.12, "type": "drought"}
     )
+    assert r["type"] == "displacement" and r["displacement_type"] == "drought"
     assert len(r["weeks"]) == CFG.horizon_weeks
     dests = {d["destination"] for w in r["weeks"] for d in w["destinations"]}
     assert not dests & set(affected)
     displaced = sum(u["population"] for u in units if u["unit_id"] in affected) * 0.12
     for w in r["weeks"]:
-        total = sum(d["p50"] or 0 for d in w["destinations"]) + w["suppressed_p50"]
+        rest = w["suppressed_p50"]
+        assert rest is None or rest >= CFG.min_population_for_any_output
+        total = sum(d["p50"] or 0 for d in w["destinations"]) + (rest or 0)
         assert total <= displaced * 1.5
         for d in w["destinations"]:
             assert d["p50"] is None or d["p50"] >= CFG.min_population_for_any_output
@@ -198,38 +201,95 @@ def test_network_capacity_ranks_units_above_the_threshold() -> None:
 
 PERF = [
     (
+        NAIROBI,
         "facility_placement",
         {"points": [{"lat": -1.286, "lon": 36.817}], "radius_km": 5, "condition": "drought"},
     ),
-    ("displacement", {"affected_units": ["U-273", "U-274"], "severity": 0.3, "type": "flood"}),
-    ("event_surge", {"unit_id": "U-273", "inflow": 5000, "weeks": 2}),
-    ("road_change", {"unit_a": "U-273", "unit_b": "U-274", "friction_reduction_pct": 40}),
-    ("network_capacity", {"growth_pct": 20}),
+    (
+        NAIROBI,
+        "displacement",
+        {"affected_units": ["U-273", "U-274"], "severity": 0.3, "type": "flood"},
+    ),
+    (NAIROBI, "event_surge", {"unit_id": "U-273", "inflow": 5000, "weeks": 2}),
+    (NAIROBI, "road_change", {"unit_a": "U-273", "unit_b": "U-274", "friction_reduction_pct": 40}),
+    (NAIROBI, "network_capacity", {"growth_pct": 20}),
+    (
+        TURKANA,
+        "facility_placement",
+        {"points": [LODWAR, KAKUMA, LOKICHAR], "radius_km": 50, "condition": "drought"},
+    ),
+    (
+        TURKANA,
+        "displacement",
+        {"affected_units": ["U-122", "U-123", "U-124"], "severity": 0.5, "type": "drought"},
+    ),
+    (TURKANA, "event_surge", {"unit_id": "U-122", "inflow": 5000, "weeks": 2}),
+    (TURKANA, "road_change", {"unit_a": "U-122", "unit_b": "U-123", "friction_reduction_pct": 60}),
+    (TURKANA, "network_capacity", {"growth_pct": 50}),
 ]
 
 
-@pytest.mark.parametrize(("kind", "params"), PERF)
-def test_each_scenario_is_fast_and_small_on_the_largest_county(
-    kind: str, params: dict[str, Any]
-) -> None:
+@pytest.mark.parametrize(("code", "kind", "params"), PERF)
+def test_each_scenario_is_fast_and_small(code: int, kind: str, params: dict[str, Any]) -> None:
     """Cold: the county context (and its cached baseline runs) is rebuilt for each check."""
     context_for.cache_clear()
     start = time.perf_counter()
-    run_scenario(context_for(NAIROBI), kind, params)
+    run_scenario(context_for(code), kind, params)
     seconds = time.perf_counter() - start
     assert seconds <= CFG.max_scenario_seconds_local, seconds
     context_for.cache_clear()
     tracemalloc.start()
-    run_scenario(context_for(NAIROBI), kind, params)
+    run_scenario(context_for(code), kind, params)
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert peak <= 150 * 1024 * 1024, peak
 
 
-@pytest.mark.parametrize(("kind", "params"), PERF)
-def test_scenario_benchmark(benchmark: Any, kind: str, params: dict[str, Any]) -> None:
-    """pytest-benchmark on the largest county with a warm context (Gate 4)."""
-    ctx = context_for(NAIROBI)
+@pytest.mark.parametrize(("code", "kind", "params"), PERF)
+def test_scenario_benchmark(benchmark: Any, code: int, kind: str, params: dict[str, Any]) -> None:
+    """pytest-benchmark on Turkana and Nairobi (the largest county), warm context (Gate 4)."""
+    ctx = context_for(code)
     benchmark.pedantic(run_scenario, args=(ctx, kind, params), rounds=3, iterations=1)
     if benchmark.stats is not None:  # None under --benchmark-disable (the call still runs)
         assert benchmark.stats.stats.max <= CFG.max_scenario_seconds_local
+
+
+# --- Pydantic input models (05 §3 ranges from config) -----------------------------------
+
+OUT_OF_RANGE = [
+    (
+        "facility_placement",
+        {"points": [LODWAR], "radius_km": True, "condition": "normal"},
+        "radius_km",
+    ),
+    ("facility_placement", {"points": [{"lat": "3.1", "lon": 35.6}]}, "points.0.lat"),
+    ("facility_placement", {"points": [{"lat": 3.1, "lon": 35.6, "name": "x"}]}, "points.0.name"),
+    (
+        "displacement",
+        {"affected_units": ["U-122"], "severity": 0.04, "type": "drought"},
+        "severity",
+    ),
+    ("displacement", {"affected_units": ["U-122"], "severity": 0.1}, "type"),
+    ("event_surge", {"unit_id": "U-122", "inflow": 0, "weeks": 1}, "inflow"),
+    ("event_surge", {"unit_id": "U-122", "inflow": 100, "weeks": 1.5}, "weeks"),
+    (
+        "road_change",
+        {"unit_a": "U-122", "unit_b": "U-123", "friction_reduction_pct": 61},
+        "friction",
+    ),
+    ("network_capacity", {"growth_pct": -1}, "growth_pct"),
+    ("network_capacity", {}, "growth_pct"),
+]
+
+
+@pytest.mark.parametrize(("kind", "params", "field"), OUT_OF_RANGE)
+def test_pydantic_rejects_bad_inputs_naming_the_field(
+    kind: str, params: dict[str, Any], field: str
+) -> None:
+    with pytest.raises(ScenarioError, match=field):
+        _run(TURKANA, kind, params)
+
+
+def test_defaults_are_echoed() -> None:
+    r = _run(TURKANA, "facility_placement", {"points": [LODWAR]})
+    assert r["params"] == {"points": [LODWAR], "radius_km": 5.0, "condition": "normal"}

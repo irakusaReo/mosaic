@@ -25,6 +25,9 @@ export const queryKeys = {
   report: ["report", "national"] as const,
   alerts: ["ai", "alerts"] as const,
   scorecard: ["ai", "forecast-scorecard"] as const,
+  twinCounties: ["twin", "counties"] as const,
+  twinCounty: (code: number) => ["twin", "county", code] as const,
+  twinBacktest: ["twin", "backtest"] as const,
 };
 
 export type ReleaseQuery = NonNullable<paths["/api/v1/releases"]["get"]["parameters"]["query"]>;
@@ -208,4 +211,43 @@ export const useScorecard = () =>
 export const useAsk = () =>
   useMutation<Schemas["AskResponse"], Error, string>({
     mutationFn: async (question) => unwrap(await api.POST("/api/v1/ai/ask", { body: { question } })),
+  });
+
+export const useTwinCounties = () =>
+  useQuery({
+    queryKey: queryKeys.twinCounties,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/twin/counties", { signal })),
+    staleTime: Infinity,
+  });
+
+/** Unit totals for one county twin (never cohort positions). */
+export const useTwinCounty = (code: number | null) =>
+  useQuery({
+    queryKey: queryKeys.twinCounty(code ?? 0),
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/api/v1/twin/{county_code}", { params: { path: { county_code: code ?? 0 } }, signal })),
+    enabled: code !== null,
+    staleTime: Infinity,
+  });
+
+export const useTwinBacktest = () =>
+  useQuery({
+    queryKey: queryKeys.twinBacktest,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/twin/backtest", { signal })),
+    staleTime: Infinity,
+  });
+
+export type ScenarioResult = Schemas["FacilityResult"] | Schemas["DisplacementResult"] | Schemas["SurgeResult"] | Schemas["RoadResult"] | Schemas["NetworkResult"];
+export type ScenarioRequest = { county: number; type: string; params: Record<string, unknown> };
+
+/** Run one library scenario (05 §3). Never retried: the server rate-limits runs per client. */
+export const useScenario = () =>
+  useMutation<ScenarioResult, Error, ScenarioRequest>({
+    mutationFn: async ({ county, type, params }) =>
+      unwrap(
+        await api.POST("/api/v1/twin/{county_code}/scenario", {
+          params: { path: { county_code: county } },
+          body: { type, params },
+        }),
+      ),
   });

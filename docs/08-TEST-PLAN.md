@@ -35,8 +35,8 @@
 - [x] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc) (P17: Nairobi, slowest cold 2.0 s, peak 6 MB; docs/perf.md)
 
 ## Gate 5: API and UI
-- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
-- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode)
+- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; twin routes and typed scenario responses in P17–P18; AI routes pending)
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode; P18: golden-path step 5, Twin Studio with Turkana, 3 pins and normal vs drought, passes, plus the friendly 422 and the back-test link)
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 
 ## Gate 6: deployment

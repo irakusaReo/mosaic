@@ -10,6 +10,7 @@ export const ROUTES: readonly RouteDef[] = [
   { path: "/forecasts", label: "Forecasts", title: "Forecasts and alerts", summary: "Series with forecasts and bands, back-test scorecards and an alert feed.", nav: true },
   { path: "/ask", label: "Ask", title: "Ask Mosaic", summary: "Questions answered only from published releases and verified facts, with citations.", nav: true },
   { path: "/twin", label: "Twin", title: "Twin Studio", summary: "County scenarios run on privacy-safe inputs, shown with uncertainty bands. Scenario, not prediction.", nav: true },
+  { path: "/twin/backtest", label: "Twin back-test", title: "Twin back-test", summary: "How well the county twin reproduced a past drought it was not calibrated on. Scenario, not prediction.", nav: false },
   { path: "/economic", label: "Economic", title: "Economic signals (restricted)", summary: "Restricted in this demo: a real launch would require consultation with CBK and KNBS.", nav: true },
   { path: "/report", label: "Report", title: "Kenya Mobility and Connectivity Report (synthetic edition)", summary: "A printable national summary built from published releases.", nav: true },
   { path: "/about", label: "About", title: "About Mosaic", summary: "Method, verified facts, limitations and credits.", nav: true },

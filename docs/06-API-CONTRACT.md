@@ -28,7 +28,7 @@ Every JSON response includes the header `X-Mosaic-Synthetic: true` and the body 
 | GET `/research/synthetic-trips?release_id=&n=` | CSV | n ≤ 10,000 |
 | GET `/twin/counties` | list of 47 with calibration status | |
 | GET `/twin/{county_code}` | cohort summary (unit totals, not cohorts), kernels meta | |
-| POST `/twin/{county_code}/scenario` | `{type, params}` → result per 05 §3 | 422 on prohibited or invalid input; timeout 20 s |
+| POST `/twin/{county_code}/scenario` | `{type, params}` → result per 05 §3, typed in OpenAPI as a union discriminated by `type` (`FacilityResult`, `DisplacementResult`, `SurgeResult`, `RoadResult`, `NetworkResult`); displacement's drought or flood is `displacement_type` | 422 on prohibited or invalid input; timeout 20 s |
 | GET `/twin/backtest` | back-test report | |
 | GET `/report/national` | data for the public report page | |
 

@@ -1,0 +1,55 @@
+P18 Twin Studio (07 /twin, 05): evidence (2026-12-10T13:41:36Z)
+API on :8000 in extractive mode, Vite on :5173, system Chrome. All data synthetic.
+
+$ uv run pytest tests/twin/test_scenarios.py -q -k outflows   (red on the old scenarios.py, green after)
+  before fix: 1 failed (result type was overwritten by 'drought'); after fix: 1 passed
+
+$ cd frontend && npx vitest run src/views/TwinStudio.test.tsx --reporter=verbose
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > always shows the 'Scenario, not prediction' label, before and after a county is chosen 580ms
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > offers all five library scenarios as tabs and switches the map mode 490ms
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > runs both conditions and compares them, highlighting the best site with bands 701ms
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > shows a loading state while a scenario runs 362ms
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > explains a guardrail refusal (422) in plain words with the server's reason 294ms
+ ✓ src/views/TwinStudio.test.tsx > Twin Studio (07 /twin) > links the back-test card to /twin/backtest with its result 60ms
+      Tests  6 passed (6)
+  mutation check: breaking the 422 branch and the loading state makes 2 of these 6 fail (then restored)
+
+$ make e2e
+  ✓   1 e2e/smoke.spec.ts:34:3 › / renders without console errors (2.9s)
+  ✓   2 e2e/smoke.spec.ts:34:3 › /map renders without console errors (3.8s)
+  ✓   3 e2e/smoke.spec.ts:34:3 › /flows renders without console errors (7.5s)
+  ✓   4 e2e/smoke.spec.ts:34:3 › /catalogue renders without console errors (2.7s)
+  ✓   5 e2e/smoke.spec.ts:34:3 › /trust renders without console errors (2.4s)
+  ✓   6 e2e/smoke.spec.ts:34:3 › /forecasts renders without console errors (4.0s)
+  ✓   7 e2e/smoke.spec.ts:34:3 › /ask renders without console errors (2.2s)
+  ✓   8 e2e/smoke.spec.ts:34:3 › /twin renders without console errors (2.5s)
+  ✓   9 e2e/smoke.spec.ts:34:3 › /twin/backtest renders without console errors (2.4s)
+  ✓  10 e2e/smoke.spec.ts:34:3 › /economic renders without console errors (2.3s)
+  ✓  11 e2e/smoke.spec.ts:34:3 › /report renders without console errors (2.6s)
+  ✓  12 e2e/smoke.spec.ts:34:3 › /about renders without console errors (3.1s)
+  ✓  13 e2e/smoke.spec.ts:47:1 › map layers and week slider work from the keyboard (3.8s)
+  ✓  14 e2e/smoke.spec.ts:69:1 › catalogue drawer opens, shows the error bound and closes with Escape (4.5s)
+  ✓  15 e2e/smoke.spec.ts:78:1 › audit chain verifies (2.9s)
+  ✓  16 e2e/smoke.spec.ts:85:1 › Ask Mosaic answers the golden-path question with a citation, then refuses the individual one (3.8s)
+  ✓  17 e2e/smoke.spec.ts:117:1 › choosing an alert highlights it and links to the Map explorer at its week (7.2s)
+  ✓  18 e2e/twin.spec.ts:25:1 › golden path: Turkana, three clinic sites, normal vs drought, best site with bands (23.6s)
+  ✓  19 e2e/twin.spec.ts:84:1 › a guardrail refusal is shown as a friendly message (9.4s)
+  ✓  20 e2e/twin.spec.ts:98:1 › the back-test page shows the result and its shortfall (3.3s)
+  20 passed (1.7m)
+
+$ make verify (tail)
+ Test Files  12 passed (12)
+      Tests  90 passed (90)
+artefact size: 31 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+ "ok": true,
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK
+
+Other tabs exercised on Nairobi (manual Playwright script): displacement, event surge, road change and network capacity all returned results with bands and no console errors.
+
+$ ls docs/screens/p18-*
+docs/screens/p18-twin-backtest-dark.png
+docs/screens/p18-twin-backtest-light.png
+docs/screens/p18-twin-golden-dark.png
+docs/screens/p18-twin-golden-light.png

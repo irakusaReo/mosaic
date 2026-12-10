@@ -15,6 +15,8 @@ import { Overview } from "./views/Overview";
 import { Report } from "./views/Report";
 import { RouteStub } from "./views/RouteStub";
 import { Trust } from "./views/Trust";
+import { TwinBacktest } from "./views/TwinBacktest";
+import { TwinStudio } from "./views/TwinStudio";
 
 const SCREENS: Record<string, (r: RouteDef) => ReactElement> = {
   "/": (r) => <Overview route={r} />,
@@ -24,6 +26,8 @@ const SCREENS: Record<string, (r: RouteDef) => ReactElement> = {
   "/trust": (r) => <Trust route={r} />,
   "/forecasts": (r) => <Forecasts route={r} />,
   "/ask": (r) => <Ask route={r} />,
+  "/twin": (r) => <TwinStudio route={r} />,
+  "/twin/backtest": (r) => <TwinBacktest route={r} />,
   "/economic": (r) => <Economic route={r} />,
   "/report": (r) => <Report route={r} />,
   "/about": (r) => <About route={r} />,

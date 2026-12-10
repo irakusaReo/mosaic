@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import TypeAdapter
 
 from mosaic.ai.ask.engine import Asker, ModelMissingError
 from mosaic.api import schemas as s
@@ -626,14 +627,15 @@ def twin_backtest(request: Request) -> s.TwinBacktest:
     return s.TwinBacktest(**body, meta=s.meta(doc["meta"]["release_ids"]))
 
 
+_SCENARIO: TypeAdapter[Any] = TypeAdapter(s.TwinScenarioResult)
+
+
 @router.post(
     "/twin/{county_code}/scenario",
     response_model=s.TwinScenarioResult,
     responses={404: {"model": s.Problem}, 422: {"model": s.Problem}, 429: {"model": s.Problem}},
 )
-def twin_scenario(
-    request: Request, county_code: int, body: s.TwinScenarioRequest
-) -> s.TwinScenarioResult:
+def twin_scenario(request: Request, county_code: int, body: s.TwinScenarioRequest) -> Any:
     """Run one library scenario on a county twin (05 §3); 422 for prohibited or invalid input.
 
     The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
@@ -658,7 +660,7 @@ def twin_scenario(
             "duration_ms": result["duration_ms"],
         },
     )
-    return s.TwinScenarioResult(**result, meta=s.meta(result["release_ids"]))
+    return _SCENARIO.validate_python({**result, "meta": s.meta(result["release_ids"])})
 
 
 @router.get(

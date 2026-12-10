@@ -30,6 +30,8 @@ const NAMED_SOURCES: Record<string, string> = {
   audit: "Signed audit log",
   catalogue: "Release catalogue",
   report: "National report (built from releases)",
+  scenario: "Twin scenario output (synthetic, derived from DP releases): scenario, not prediction",
+  "twin-backtest": "Twin back-test (data/artifacts/twin/backtest.json)",
 };
 
 const formatter = (digits: number, signed: boolean) =>

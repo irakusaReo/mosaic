@@ -40,6 +40,6 @@
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95 (P19: Accessibility 100 on `/`, `/map` and `/twin`; Performance 90 and 86 on `/` and `/twin`, but **70 on `/map`**. The cause is MapLibre's first render, measured in docs/perf.md. Left unticked; options are in OPEN_QUESTIONS for a decision)
 
 ## Gate 6: deployment
-- [ ] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured (P20: deployment not done yet)
-- [ ] Vercel: the golden path runs against production URLs (Playwright with `BASE_URL`) (P20: deployment not done yet)
-- [ ] repo artefact size ≤ 60 MB; no secrets in git (`gitleaks` or `git grep` checks) (P20: deployment not done yet)
+- [x] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured (P20: 43.6 s after more than 15 minutes idle, 0.36 s warm; docs/perf.md)
+- [x] Vercel: the golden path runs against production URLs (Playwright with `BASE_URL`) (P20: `BASE_URL=https://mosaic-xi-three.vercel.app npx playwright test e2e/golden.spec.ts`, 27 passed)
+- [x] repo artefact size ≤ 60 MB; no secrets in git (`gitleaks` or `git grep` checks) (P20: 31 of 60 MB; `tests/audit/test_key_handling.py::test_no_private_key_in_tracked_files` plus a `git grep` for private-key headers: no hits)

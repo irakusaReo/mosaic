@@ -81,3 +81,8 @@ artefact size: 31 MB of 60 MB
 budget check: OK (332 releases, every charge within its cap)
 leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
 verify: OK
+
+== Re-run after Andre confirmed MOSAIC_ALLOWED_ORIGINS (19:29 UTC) ==
+{"status":"ok","version":"0.1.0","llm_mode":"extractive","audit_signing":true}
+access-control-allow-origin: https://mosaic-xi-three.vercel.app
+  27 passed (5.3m)

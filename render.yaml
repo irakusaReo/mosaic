@@ -1,0 +1,29 @@
+# Mosaic API on Render (Blueprint). Checked against render.com/docs/blueprint-spec,
+# /docs/python-version and /docs/uv-version on 10 Dec 2026 (ADR 0010).
+# Python comes from .python-version (3.12, latest patch); Render adds uv because uv.lock exists.
+services:
+  - type: web
+    name: mosaic-api
+    runtime: python
+    plan: free                 # 0.1 CPU, 512 MB; spins down after 15 minutes idle
+    region: frankfurt          # cannot be changed after creation
+    branch: main
+    autoDeployTrigger: commit
+    # Runtime install only: no `pipeline` extra (geopandas, opendp, statsmodels, scikit-learn) and no dev group.
+    buildCommand: uv sync --frozen --no-dev
+    # --no-sync stops `uv run` from installing the dev group at start-up.
+    # --proxy-headers: per-client rate limits need the client IP from Render's proxy (P19).
+    startCommand: uv run --no-sync uvicorn mosaic.api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - tests/**
+    envVars:
+      - key: MOSAIC_LLM_PROVIDER
+        value: extractive
+      - key: MOSAIC_ALLOWED_ORIGINS
+        sync: false            # https://<project>.vercel.app, set in the dashboard
+      - key: MOSAIC_AUDIT_SIGNING_KEY
+        sync: false            # paste from `mosaic audit export-key --base64`; never commit

@@ -1,0 +1,91 @@
+"""Base calibration (04 §3): synthetic-SIM presence to a people estimate per unit and county.
+
+pop_est = value / (safaricom_sim_share * phone_access(urban)) * scale
+
+All terms come from config. Presence is the mean of the published weekly `value` over every
+presence release, so the estimate is a post-processed DP quantity (no further privacy cost).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import numpy.typing as npt
+import pandas as pd
+
+from mosaic.calibration.inputs import Panel
+from mosaic.config import get_config
+
+
+def pop_est(value: npt.ArrayLike, urban: npt.ArrayLike) -> npt.NDArray[np.float64]:
+    s = get_config().synth
+    v = np.asarray(value, dtype=float)
+    access = np.where(np.asarray(urban, dtype=bool), s.phone_access_urban, s.phone_access_rural)
+    return v / (s.safaricom_sim_share * access) * s.scale
+
+
+def bias_note(name: str, n_units: int, n_merged: int, urban_share: float) -> str:
+    unit_word = "unit" if n_units == 1 else "units"
+    merged = (
+        f"{n_merged} of {n_units} release {unit_word} in {name} "
+        f"{'is' if n_merged == 1 else 'are'} merged with a neighbour, "
+        "so local detail is blurred there"
+        if n_merged
+        else f"None of the {n_units} release {unit_word} in {name} is merged"
+    )
+    return (
+        f"{merged}. About {urban_share:.0%} of its census population lives in urban units, "
+        "where the "
+        "model assumes higher phone access; the estimate leans on that assumption more where the "
+        "urban share is high or low. Counts are synthetic SIMs scaled to people, not a headcount."
+    )
+
+
+def calibrate(
+    panel: Panel, units: pd.DataFrame, census: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(unit table, county table). Unit table: presence mean and pop_est per release unit."""
+    mean = panel.frame.groupby("unit_id", sort=True)["value"].mean().rename("presence_mean")
+    u = units.merge(mean, left_on="unit_id", right_index=True, how="inner").sort_values("unit_id")
+    if len(u) != len(mean):
+        raise ValueError("release units in the panel do not match the geo release units")
+    u["pop_est"] = pop_est(u["presence_mean"], u["urban"])
+    u = u[
+        [
+            "unit_id",
+            "unit_name",
+            "county_code",
+            "urban",
+            "merged",
+            "area_km2",
+            "prior_pop",
+            "presence_mean",
+            "pop_est",
+        ]
+    ]
+    u = u.reset_index(drop=True)
+
+    rows = []
+    names = census.set_index("county_code")["county_name"]
+    pops = census.set_index("county_code")["population_2019"]
+    for code, g in u.groupby("county_code", sort=True):
+        prior = g["prior_pop"].sum()
+        urban_share = float(g.loc[g["urban"], "prior_pop"].sum() / prior) if prior > 0 else 0.0
+        n, m = len(g), int(g["merged"].sum())
+        name = str(names[code])
+        rows.append(
+            {
+                "county_code": int(str(code)),
+                "county_name": name,
+                "n_units": n,
+                "presence_mean": float(g["presence_mean"].sum()),
+                "pop_est": float(g["pop_est"].sum()),
+                "census_pop_2019": int(pops[code]),
+                "area_km2": float(g["area_km2"].sum()),
+                "urban_share": urban_share,
+                "merged_share": m / n,
+                "bias_note": bias_note(name, n, m, urban_share),
+            }
+        )
+    counties = pd.DataFrame(rows)
+    counties["ratio_to_census"] = counties["pop_est"] / counties["census_pop_2019"]
+    return u, counties

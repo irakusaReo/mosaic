@@ -149,6 +149,20 @@ class DPConfig(_Strict):
     redteam: RedTeamConfig
 
 
+class APIConfig(_Strict):
+    page_size: int = Field(ge=1)
+    preview_rows: int = Field(ge=1, le=200)
+    od_top_default: int = Field(ge=1)
+    od_top_max: int = Field(ge=1)
+    audit_page_max: int = Field(ge=1)
+    table_cache_size: int = Field(ge=1)
+    max_body_bytes: int = Field(ge=1)
+    geo_cache_seconds: int = Field(ge=0)
+    rss_limit_mb: int = Field(ge=1)
+    default_origins: list[str]
+    research_trips_max: int = Field(ge=1)
+
+
 class NetworkConfig(_Strict):
     kpis: list[str]
 
@@ -161,12 +175,42 @@ class AskConfig(_Strict):
     number_tolerance_rel: float
 
 
+class ETSGrid(_Strict):
+    alpha: list[float] = Field(min_length=1)
+    beta: list[float] = Field(min_length=1)
+    phi: list[float] = Field(min_length=1)
+
+
+class AlertsConfig(_Strict):
+    trailing_weeks: int = Field(gt=2)
+    min_fit_weeks: int = Field(ge=2)
+    robust_scale: float = Field(gt=0)
+    residual_tail: Literal["normal", "laplace"]
+    network_mad_k: float = Field(gt=0)
+    surge_revert_weeks: int = Field(ge=1)
+    severity_z: dict[Literal["medium", "high"], float]
+    ets_grid: ETSGrid
+    match_return_weeks: dict[str, int]
+
+
 class AIConfig(_Strict):
-    forecast_horizon_weeks: int
-    backtest_folds: int
+    forecast_horizon_weeks: int = Field(gt=0)
+    backtest_folds: int = Field(gt=0)
     anomaly_robust_z: float
     anomaly_min_population: int
+    seasonal_period_weeks: int = Field(gt=1)
+    forecast_interval: float = Field(gt=0, lt=1)
+    forecast_interval_sims: int = Field(gt=0)
+    forecast_selection_folds: int = Field(gt=0)
+    calibration_ridge_alpha: float = Field(gt=0)
+    alerts: AlertsConfig
     ask: AskConfig
+
+    @model_validator(mode="after")
+    def _selection_leaves_held_out_folds(self) -> AIConfig:
+        if self.forecast_selection_folds >= self.backtest_folds:
+            raise ValueError("forecast_selection_folds must leave at least one held-out fold")
+        return self
 
 
 class TwinConfig(_Strict):
@@ -186,6 +230,7 @@ class MosaicConfig(_Strict):
     geo: GeoConfig
     synth: SynthConfig
     dp: DPConfig
+    api: APIConfig
     network: NetworkConfig
     ai: AIConfig
     twin: TwinConfig

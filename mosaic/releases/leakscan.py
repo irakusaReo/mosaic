@@ -6,7 +6,8 @@ Scans every Parquet, CSV, JSON and JSONL file under data/releases and data/artif
   centroids, i.e. anything finer than the release unit;
 - day_timestamp: a date/timestamp column, or a day-level date string outside the allowed
   metadata keys (period_start on a Monday or the 1st, period_end on a Sunday or month end,
-  created_at/ts recording when a release was made);
+  created_at/ts recording when a release was made; week-start keys such as `week`, holding
+  only Mondays, which name a published week and nothing finer);
 - sim_id_overlap: an integer column sharing at least dp.redteam.leakscan_min_sim_overlap
   distinct values with the synthetic sim_idx set (only when the caller passes sim_ids;
   sim_idx is 0..N-1, so small counts always overlap a little; only a large overlap matters).
@@ -37,6 +38,33 @@ COORD_NAME = re.compile(
 )
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 METADATA_TIME_KEYS = {"created_at", "ts"}
+# Keys and columns that hold the Monday a published week starts on (AI artefacts, 04).
+WEEK_START_KEYS = {
+    "week",
+    "week_start",
+    "origin_week",
+    "origins",
+    "weeks",
+    "peak_week",
+    "start_week",
+    "window_end",
+    "first_week_scored",
+}
+# Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).
+WEEK_TEXT_KEYS = {"explanation"}
+
+
+def _all_mondays(values: Iterable[Any]) -> bool:
+    seen = False
+    for v in values:
+        try:
+            d = v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v))
+        except ValueError:
+            return False
+        if isinstance(d, dt.datetime) or d.weekday() != 0:
+            return False
+        seen = True
+    return seen
 
 
 def _centroids() -> set[float]:
@@ -51,6 +79,8 @@ def _period_ok(key: str, value: str) -> bool:
         return False
     if key == "period_start":
         return d.weekday() == 0 or d.day == 1
+    if key in WEEK_START_KEYS:
+        return d.weekday() == 0
     if key == "period_end":
         return d.weekday() == 6 or d.day == calendar.monthrange(d.year, d.month)[1]
     return False
@@ -99,7 +129,9 @@ class _Scan:
                 if len(vals) and not set(vals) <= self.centroids():
                     self.add(path, "coordinates", name, "values finer than unit centroids")
             t = types.get(name, str(s.dtype))
-            if t.startswith(("timestamp", "date", "datetime64")):
+            if name in WEEK_START_KEYS and _all_mondays(s.dropna()):
+                pass
+            elif t.startswith(("timestamp", "date", "datetime64")):
                 self.add(path, "day_timestamp", name, f"column type {t}")
             elif s.dtype == object or pd.api.types.is_string_dtype(s):
                 hits = s.astype(str).str.contains(DATE_RE, na=False)
@@ -119,6 +151,8 @@ class _Scan:
                 self.add(path, "forbidden_name", f"{where}{key}", "SIM-level identifier key")
             if isinstance(value, str) and DATE_RE.search(value):
                 if key in METADATA_TIME_KEYS or _period_ok(key, value):
+                    continue
+                if key in WEEK_TEXT_KEYS and _all_mondays(DATE_RE.findall(value)):
                     continue
                 self.add(path, "day_timestamp", f"{where}{key}", f"date string {value!r}")
             if (

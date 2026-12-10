@@ -6,7 +6,7 @@
 - [x] ruff (lint + format check), mypy (strict on `mosaic/dp`, `mosaic/audit`, `mosaic/ai/ask`)
 - [x] import-linter contracts: `mosaic.ai|twin|api|calibration|geo|audit|releases` ↛ `mosaic.synth`; `mosaic.dp` imports nothing from the project except `mosaic.config`
 - [x] `tests/test_boundaries.py`: the string `raw_synthetic` appears only in `mosaic/synth`, `mosaic/releases`, `mosaic/config.py`, tests and docs
-- [ ] ESLint + tsc (strict) + Vitest in `frontend/`
+- [x] ESLint + tsc (strict) + Vitest in `frontend/` (P10: also the `mosaic/no-raw-numbers` rule and a DOM scan that no number renders outside `<Figure>`; P11: the scan runs on every V1 route with synthetic API fixtures, plus component tests for Figure, BudgetGauge and the matrix "<20" cells)
 
 ## Gate 1: data correctness
 - [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
@@ -23,9 +23,9 @@
 - [x] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
 
 ## Gate 3: AI
-- [ ] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds)
-- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks
-- [ ] calibration: LOO R² reported with the honesty note
+- [x] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds) (P12: 91.7%; model choice on folds 1–4, chosen model scored on held-out folds 5–6)
+- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks (P13: false alerts 0.71 per 10 weeks met; recall 3/4, flood below detection; reported honestly in alerts_eval.json)
+- [x] calibration: LOO R² reported with the honesty note (P12: 0.995 over 47 counties)
 - [ ] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected)
 
 ## Gate 4: twin
@@ -35,8 +35,8 @@
 - [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)
 
 ## Gate 5: API and UI
-- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test
-- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations
+- [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19)
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 
 ## Gate 6: deployment

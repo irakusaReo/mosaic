@@ -17,6 +17,12 @@
 - Output: `alerts.json` (id, type, severity, weeks, units, counties, z, release_ids, explanation).
 - Evaluation: `alerts_eval.json` scores recall on the 4 injected events (from config, which is public) and false alerts per 10 weeks. **Target: recall 4/4, false alerts ≤ 3 per 10 weeks.**
 
+Implementation notes (P13; values in `config.ai.alerts`):
+- One-step forecasts: damped-trend ETS whose (alpha, beta, phi) are re-chosen each week per unit from a fixed grid by least squares over the past one-step errors (ASSUMPTION: exact expanding-window fit, no look-ahead, about 1 s for 289 units). Forecasts start after `min_fit_weeks`; z needs a full trailing window, so scoring starts at week 34 (2025-07-28).
+- Robust z uses the **Laplace** tail (`residual_tail: laplace`): z is the normal-equivalent of the two-sided tail probability exp(−ln 2 × |r − median| / MAD). Diagnosis on backtest folds 1–4 (weeks 2025-12-29 to 2026-08-03, injected-event weeks removed) showed the residual tails sit between normal and Laplace (DP noise is Laplace), and the normal factor 1.4826 flagged 1.36% of quiet unit-weeks against a nominal 0.05%. With the Laplace tail the quiet-week rate is 0.012%.
+- Grouping uses county adjacency (`data/geo/county_adjacency.json`) as the contiguity proxy. Flags that match no type rule are kept as `unclassified` and count as false alerts unless they fall in an event window.
+- Evaluation: an alert belongs to an event when one of its weeks falls between the event start and end plus `match_return_weeks` and it touches the event counties or their neighbours; an event is detected when such an alert touches the event's own counties.
+
 ## 3. ML calibration (`mosaic.calibration` + `mosaic.ai.calibrate_ml`)
 - Base: `pop_est = value / (safaricom_sim_share × access(urban)) × scale`, aggregated to county level.
 - ML: ridge regression (scikit-learn) of `log(census_pop_county)` on `log(mean presence)`, `log(area)` and `urban_share`, with leave-one-out CV across 47 counties. Report the LOO R² and the residuals map.
@@ -44,6 +50,7 @@ A rules classifier refuses: individual-level questions (patterns such as "who", 
 
 ## 5. Research tier: DP synthetic trips
 `GET /research/synthetic-trips?release_id=…&n=…` samples origin–destination pairs ∝ `max(noisy_value, 0)` of an OD release (post-processing). `n ≤ 10,000`. Labelled "Derived from DP release X; not real trips".
+Implementation (P13): the CSV's first line is `# Derived from DP release X; not real trips. Synthetic demo data.` and the response carries `X-Mosaic-Derived-From`. Columns: trip, origin_code, origin_name, dest_code, dest_name. The draw is seeded from `config.seed` and the request (release_id, n), so the same request returns the same file; each call writes an `access` event to the runtime audit log.
 
 ## 6. Artefact size
 `data/artifacts/ai/` ≤ 25 MB.

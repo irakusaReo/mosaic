@@ -75,6 +75,19 @@ dp:
     bootstrap_resamples: 1000       # for the AUC 95% interval
     composed_weeks: 52              # one year of weekly presence releases for the composed attack
 
+api:                                # V1 read-only API (06)
+  page_size: 50                     # /releases page size
+  preview_rows: 200                 # /releases/{id} preview rows (06: <= 200)
+  od_top_default: 50
+  od_top_max: 500
+  audit_page_max: 500
+  table_cache_size: 64              # LRU of parsed release tables
+  max_body_bytes: 16384             # 06: request bodies capped at 16 KB
+  geo_cache_seconds: 86400          # 06: geo cache 1 day
+  rss_limit_mb: 300                 # P09: RSS after warm-up must stay below this
+  default_origins: ["http://localhost:5173"]
+  research_trips_max: 10000         # 04 §5: n <= 10,000
+
 network:                            # non-personal, no DP, aggregated to ADM2
   kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]
 
@@ -83,6 +96,24 @@ ai:
   backtest_folds: 6
   anomaly_robust_z: 3.5
   anomaly_min_population: 5000      # alerts suppressed below this calibrated population
+  seasonal_period_weeks: 52         # 04 §1: seasonal-naive uses lag 52 when the history allows, else lag 1
+  forecast_interval: 0.80           # 04 §1: 80% prediction intervals
+  forecast_interval_sims: 500       # ASSUMPTION: simulated paths per damped-ETS interval
+  forecast_selection_folds: 4       # ASSUMPTION: per-unit model choice uses the first 4 backtest folds; the last 2 are held out for the reported score
+  calibration_ridge_alpha: 1.0      # ASSUMPTION: fixed before fitting, never tuned (04 §3 ridge)
+  alerts:                           # 04 §2 anomaly detection (fixed before the first run; never tuned on alerts_eval)
+    trailing_weeks: 26              # 04 §2: robust z uses median/MAD over the trailing 26 weeks
+    min_fit_weeks: 8                # ASSUMPTION: shortest history before a one-step forecast is made
+    robust_scale: 1.4826            # ASSUMPTION: MAD to standard-deviation factor, used only with residual_tail: normal
+    residual_tail: laplace          # P13 diagnosis on backtest folds 1-4: residual tails are Laplace-like (DP noise), not normal; z is the normal-equivalent of the Laplace tail probability
+    network_mad_k: 3.0              # 04 §2: availability drop > 3 MAD (raw MAD of the trailing window)
+    surge_revert_weeks: 2           # 04 §2: a surge reverts within 2 weeks
+    severity_z: {medium: 5.0, high: 8.0}   # ASSUMPTION: |z| bands; below medium is low
+    ets_grid:                       # ASSUMPTION: damped-trend ETS smoothing parameters chosen per unit and week by
+      alpha: [0.1, 0.2, 0.3, 0.5, 0.7, 0.9]   # least squares of past one-step errors (expanding window)
+      beta: [0.01, 0.05, 0.1, 0.2]
+      phi: [0.8, 0.9, 0.98]
+    match_return_weeks: {drought: 4, flood: 1, surge: 2, outage: 1}   # ASSUMPTION: weeks after an event in which its after-effects still count as that event (drought return 03 §2.3)
   ask:
     provider_default: ollama        # ollama | extractive
     ollama_base_url: "http://localhost:11434"

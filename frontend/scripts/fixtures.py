@@ -1,0 +1,43 @@
+"""Capture small, trimmed API responses for the Vitest screen tests (synthetic data only).
+
+Run with the API on :8000:  python3 scripts/fixtures.py
+"""
+import json, urllib.request
+from pathlib import Path
+
+BASE = "http://localhost:8000/api/v1"
+OUT = Path(__file__).resolve().parents[1] / "src/test/fixtures.json"
+
+def get(p):
+    with urllib.request.urlopen(BASE + p) as r:
+        return json.load(r)
+
+def page(dataset, n):
+    r = get(f"/releases?dataset={dataset}&page=1")
+    items = r["items"][-n:] if r["total"] <= r["page_size"] else get(f"/releases?dataset={dataset}&page={-(-r['total'] // r['page_size'])}")["items"][-n:]
+    return {**r, "items": items, "total": len(items), "page": 1}
+
+prs = page("presence_weekly", 3)
+odm = page("od_monthly", 2)
+wk = prs["items"][-1]["period_start"]
+pres = get(f"/presence?week={wk}"); pres["rows"] = pres["rows"][:12]
+pres_prev = get(f"/presence?week={prs['items'][-2]['period_start']}"); pres_prev["rows"] = pres_prev["rows"][:12]
+net = get(f"/network?week={wk}"); net["rows"] = net["rows"][:12]
+od = get(f"/od?month={odm['items'][-1]['period_start'][:7]}")
+od["top"] = od["top"][:6]
+k = 6
+od["matrix"] = {"codes": od["matrix"]["codes"][:k], "names": od["matrix"]["names"][:k], "values": [row[:k] for row in od["matrix"]["values"][:k]]}
+od_detail = get(f"/releases/{od['release_id']}"); od_detail["preview"] = od_detail["preview"][:5]
+all_rel = get("/releases?page=1"); all_rel["items"] = all_rel["items"][:6]
+audit = get("/privacy/audit?limit=20&offset=0"); audit["items"] = audit["items"][:5]
+mp = get("/mpesa?preview=true")
+counties = sorted({r["county_code"] for r in mp["rows"]})[:2]
+mp["rows"] = [r for r in mp["rows"] if r["county_code"] in counties][-24:]
+fixtures = {
+    "releases:presence_weekly": prs, "releases:od_monthly": odm, "releases:all": all_rel,
+    "presence:current": pres, "presence:previous": pres_prev, "network": net, "od": od, "release:od": od_detail,
+    "budget": get("/privacy/budget"), "audit": audit, "verify": {"ok": True, "checked": 332, "first_bad_seq": None},
+    "facts": get("/meta/facts"), "report": get("/report/national"), "mpesa": mp,
+}
+OUT.write_text(json.dumps(fixtures, indent=1) + "\n")
+print(OUT, OUT.stat().st_size, "bytes")

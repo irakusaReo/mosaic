@@ -83,17 +83,17 @@ The leak scanner is `python -m mosaic.releases.leakscan`, which `make verify` ru
 
 **Result:** 998 files scanned (332 Parquet, 332 CSV, 333 JSON, 1 JSONL), 1,528 integer columns checked, **0 findings**. A test file plants each kind of leak once, so we know the scanner can see it.
 
-## 5. Repeated query: API surface (to re-run after P09)
+## 5. Repeated query: API surface (re-run after P09)
 
-The API does not exist yet. The script prints this checklist and will check routes automatically once `mosaic.api.main` exists:
+`uv run python scripts/redteam.py --api-only` reads the generated OpenAPI spec and calls the API in-process. It refreshes only the `api_surface` section of `redteam.json`.
 
-- [ ] no endpoint accepts `epsilon`, `seed`, `noise`, `scale`, `refresh`, `rerun` or a free-form query
-- [ ] every data endpoint reads a committed release or artefact file; nothing calls `mosaic.dp`
-- [ ] the same request returns byte-identical values (no fresh noise per call)
-- [ ] restricted M-PESA releases are not served without the restricted flag being honoured
-- [ ] twin scenarios read DP-derived artefacts only (no raw path reachable)
-
-Already enforced today: import-linter's `api-serves-files-only` contract stops `mosaic.api` from importing `mosaic.dp` or `mosaic.releases`, so the API has no way to draw noise. The `no-raw-in-derived-layers` contract also stops it importing `mosaic.synth`.
+| Check | Result (P09, 16 V1 routes) |
+|---|---|
+| No endpoint accepts `epsilon`, `seed`, `noise`, `scale`, `refresh`, `rerun` or a free-form query; no V1 route takes a request body | **pass**. Parameters are only `week`, `month`, `top`, `unit_id`, `dataset`, `from`, `to`, `page`, `limit`, `offset`, `format`, `preview` and `release_id` |
+| Every data endpoint reads a committed file; nothing in `mosaic/api` imports `mosaic.dp` or `mosaic.releases` | **pass**. This is also enforced by the import-linter contract `api-serves-files-only` |
+| The same request returns identical values (no fresh noise per call) | **pass** |
+| Restricted M-PESA data is not served without `preview=true` | **pass**: `/mpesa` and restricted `/releases/{id}` both return 403 |
+| Twin scenarios read DP-derived artefacts only | pending: the twin endpoints arrive with V3 |
 
 ## Limits (read these before quoting the numbers)
 

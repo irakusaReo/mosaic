@@ -46,6 +46,15 @@ def build_parser() -> argparse.ArgumentParser:
     keygen = audit_sub.add_parser("keygen", help="new Ed25519 key pair; prints the private key")
     keygen.add_argument("--force", action="store_true", help="replace an existing key")
     audit_sub.add_parser("verify", help="verify the committed log, then the runtime log")
+    ai = sub.add_parser("ai", help="AI layer from DP releases, seed and geo only (04)")
+    ai_sub = ai.add_subparsers(dest="action", metavar="<action>", required=True)
+    ai_build = ai_sub.add_parser("build", help="build AI artefacts into data/artifacts/ai")
+    ai_build.add_argument(
+        "--stage",
+        choices=["calibrate", "forecast", "alerts", "all"],
+        default="all",
+        help="calibrate = pop_est and ridge LOO (04 §3); forecast = backtests, forecasts (04 §1)",
+    )
     return parser
 
 
@@ -61,6 +70,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _synth_build(args.stage)
     if args.command == "releases":
         return _releases_build(args.rebuild)
+    if args.command == "ai":
+        return _ai_build(args.stage)
     if args.command == "audit":
         return _audit(args.action, getattr(args, "force", False))
     return 0
@@ -104,6 +115,45 @@ def _releases_build(rebuild: bool) -> int:
         print(f"BudgetExceeded: {exc}. Nothing was written. Use --rebuild to start from scratch.")
         return 1
     summary["runtime_s"] = round(time.perf_counter() - start, 2)
+    print(json.dumps(summary, indent=1, ensure_ascii=False))
+    return 0
+
+
+def _ai_build(stage: str) -> int:
+    import time
+
+    from mosaic.ai import alerts, calibrate_ml, forecast  # pipeline extra
+    from mosaic.calibration import inputs
+
+    out = inputs.ARTIFACTS_DIR
+    summary: dict[str, object] = {
+        "synthetic": True,
+        "stage": stage,
+        "out": str(out.relative_to(inputs.DATA.parent)),
+    }
+    if stage in ("calibrate", "all"):
+        start = time.perf_counter()
+        summary["calibrate"] = calibrate_ml.build(
+            inputs.RELEASES_DIR, inputs.load_release_units(), inputs.load_census(), out
+        )
+        summary["calibrate_s"] = round(time.perf_counter() - start, 1)
+    if stage in ("forecast", "all"):
+        start = time.perf_counter()
+        summary["forecast"] = forecast.build(inputs.RELEASES_DIR, out)
+        summary["forecast_s"] = round(time.perf_counter() - start, 1)
+    if stage in ("alerts", "all"):
+        start = time.perf_counter()
+        summary["alerts"] = alerts.build(
+            inputs.RELEASES_DIR,
+            inputs.load_release_units(),
+            inputs.load_census(),
+            inputs.load_adjacency(),
+            out,
+        )
+        summary["alerts_s"] = round(time.perf_counter() - start, 1)
+    summary["sizes_kib"] = {
+        p.name: round(p.stat().st_size / 1024, 1) for p in sorted(out.iterdir()) if p.is_file()
+    }
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

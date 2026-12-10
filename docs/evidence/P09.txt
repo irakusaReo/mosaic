@@ -1,0 +1,306 @@
+$ curl -i localhost:8000/api/v1/health
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 21:57:52 GMT
+server: uvicorn
+content-length: 160
+content-type: application/json
+x-mosaic-synthetic: true
+vary: Origin
+
+{"status":"ok","version":"0.1.0","llm_mode":"ollama","audit_signing":true,"meta":{"synthetic":true,"generated_at":"2026-12-09T21:57:52+00:00","release_ids":[]}}
+
+$ curl -i "localhost:8000/api/v1/presence?week=2025-08-04"   (trimmed to 3 rows)
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 21:57:52 GMT
+server: uvicorn
+content-length: 39138
+content-type: application/json
+x-mosaic-synthetic: true
+vary: Origin
+{
+ "release_id": "MOS-PRS-20250804-75d5ba",
+ "week_start": "2025-08-04",
+ "week_end": "2025-08-10",
+ "rows": [
+  {
+   "unit_id": "U-000",
+   "unit_name": "Changamwe",
+   "county_code": 1,
+   "value": 517,
+   "display_value": "517",
+   "ci95_halfwidth": 11.9829,
+   "merged": false
+  },
+  {
+   "unit_id": "U-001",
+   "unit_name": "Jomvu",
+   "county_code": 1,
+   "value": 523,
+   "display_value": "523",
+   "ci95_halfwidth": 11.9829,
+   "merged": false
+  },
+  {
+   "unit_id": "U-002",
+   "unit_name": "Kisauni",
+   "county_code": 1,
+   "value": 562,
+   "display_value": "562",
+   "ci95_halfwidth": 11.9829,
+   "merged": false
+  },
+  "... 286 more rows"
+ ],
+ "meta": {
+  "synthetic": true,
+  "generated_at": "2026-12-09T21:57:53+00:00",
+  "release_ids": [
+   "MOS-PRS-20250804-75d5ba"
+  ]
+ }
+}
+
+$ curl -s localhost:8000/api/v1/mpesa
+{"type":"about:blank","title":"Forbidden","status":403,"detail":"The M-PESA index is restricted: add preview=true to view it.","meta":{"synthetic":true,"generated_at":"2026-12-09T21:57:53+00:00","release_ids":[]}}
+HTTP 403
+
+$ uv run python scripts/api_rss.py
+{"rss_at_start_mb": 142.7, "rss_after_app_mb": 149.9, "rss_after_warm_up_mb": 209.5, "peak_rss_mb": 212.2, "calls_per_pass": 116}
+
+$ uv run python scripts/redteam.py --api-only
+{
+ "status": "checked",
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/v1/geo/counties",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/geo/units",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/health",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/meta/facts",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/mpesa",
+   "params": [
+    "preview"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/network",
+   "params": [
+    "week"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/od",
+   "params": [
+    "month",
+    "top"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/presence",
+   "params": [
+    "week"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/presence/series",
+   "params": [
+    "unit_id"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/privacy/audit",
+   "params": [
+    "limit",
+    "offset"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/privacy/audit/verify",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/privacy/budget",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/releases",
+   "params": [
+    "dataset",
+    "from",
+    "to",
+    "page"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/releases/{release_id}",
+   "params": [
+    "release_id",
+    "preview"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/releases/{release_id}/download",
+   "params": [
+    "release_id",
+    "format",
+    "preview"
+   ],
+   "body": false,
+   "forbidden": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/report/national",
+   "params": [],
+   "body": false,
+   "forbidden": []
+  }
+ ],
+ "results": {
+  "no endpoint accepts epsilon, seed, noise, scale, refresh, rerun or a free-form query": true,
+  "every data endpoint reads a committed release or artefact file; nothing calls mosaic.dp": true,
+  "the same request returns byte-identical values (no fresh noise per call)": true,
+  "restricted M-PESA releases are not served without the restricted flag being honoured": true,
+  "twin scenarios read DP-derived artefacts only (no raw path reachable)": "pending: twin endpoints arrive with V3"
+ },
+ "pass": true
+}
+
+$ make verify
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+63 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mosaic.ai.ask.*', 'pyproj', 'pyproj.*']
+Success: no issues found in 63 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 37 files, 56 dependencies.
+-----------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+API serves pre-computed files only: no DP engine, no release engine (no fresh 
+noise per request, 02 §9.4) KEPT
+
+Contracts: 4 kept, 0 broken.
+uv run pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 182 items
+
+tests/api/test_api.py ..........................                         [ 14%]
+tests/api/test_fastapi_probe.py .                                        [ 14%]
+tests/audit/test_audit.py .............                                  [ 21%]
+tests/dp/test_dp.py .......................                              [ 34%]
+tests/geo/test_names.py ............                                     [ 41%]
+tests/geo/test_outputs.py .............                                  [ 48%]
+tests/geo/test_prior_and_units.py ........                               [ 52%]
+tests/releases/test_releases.py ....................                     [ 63%]
+tests/synth/test_dynamics.py .............                               [ 70%]
+tests/synth/test_population.py ................                          [ 79%]
+tests/test_boundaries.py .....                                           [ 82%]
+tests/test_cli.py ..                                                     [ 83%]
+tests/test_config.py ........                                            [ 87%]
+tests/test_leakscan.py ...................                               [ 98%]
+tests/test_seed.py ...                                                   [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/andre-owano/Projects/mosaic/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 182 passed, 1 warning in 43.84s ========================
+vitest: frontend/ not created yet (P10), skipped
+artefact size: 11 MB of 60 MB
+uv run python -m mosaic.releases.check
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+{
+ "ok": true,
+ "checked": 332,
+ "first_bad_seq": null,
+ "files": [
+  "data/releases/audit.log.jsonl"
+ ]
+}
+uv run python -m mosaic.releases.leakscan
+leak scan: {"files_scanned": 998, "by_suffix": {".csv": 332, ".json": 333, ".jsonl": 1, ".parquet": 332}, "sim_id_check": true, "int_columns_checked": 1528, "findings_by_kind": {}, "findings": 0}
+verify: OK

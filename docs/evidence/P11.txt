@@ -1,0 +1,93 @@
+P11 frontend V1 screens: evidence (2026-12-09T23:26:52Z)
+All numbers in the UI are synthetic demo data from the committed releases.
+
+Screens (07 IA): Overview (product tiles, latest alerts empty state, 4-step "How privacy works"),
+Map explorer (presence, change vs last week, network availability, peak load; week slider with
+arrow buttons; legend with suppressed "<20" and hatched merged keys; hover tooltip and unit panel
+with value ± CI95, release ID, merged flag), Flows (top-50 arcs + table, 47x47 matrix heatmap with
+"<20" cells from the manifest display_threshold), Catalogue (filters, pager, manifest drawer with
+error bound, CSV/Parquet downloads with SHA-256, preview, provenance; ?id= deep link), Trust
+(budget gauges per dataset/year, audit table with paging, Verify chain, DPIA placeholder [F-08,
+F-09, F-10], licence and prohibited uses, red-team summary), Economic (restricted lock, exact
+guardrail copy, opt-in labelled preview with Recharts index + 95% band), Report (printable
+synthetic edition, print stylesheet), About (method, facts from /meta/facts with F-IDs,
+limitations, geoBoundaries CC BY 4.0 [F-17] and OpenFreeMap/OpenMapTiles/OSM credits).
+Forecasts, Ask and Twin stay as stubs (V2/V3).
+
+Rules enforced:
+- Numbers: ESLint mosaic/no-raw-numbers on views and map/data/charts components (allows <Figure>,
+  <time> and elements with data-source); DOM scan on every route in App.test.tsx with fixtures.
+- Dataviz: one sequential blue ramp (validated in P10) for magnitude, diverging blue-grey-red for
+  change, suppressed grey and hatched merged as non-data states; legends always shown; axis titles
+  and units on the chart; tooltips also on keyboard focus; table views for flows and unit values.
+- States: Loading (aria-busy), Empty and Error (role=alert, retry) on every view.
+- Keyboard: layer radio group (arrow keys), native range slider with aria-valuetext, unit select,
+  matrix grid with roving tabindex (arrows, Home, End), <dialog> drawer (Escape, focus return).
+- M-PESA: the page asks /mpesa only once the preview toggle is on (no 403 in the console).
+
+$ npm run lint && npm run typecheck && npm run test  (via make verify)
+> eslint .
+> mosaic-web@0.1.0 typecheck
+> tsc -b --noEmit
+> mosaic-web@0.1.0 test
+> vitest run
+ RUN  v5.1.2 /home/andre-owano/Projects/mosaic/frontend
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+
+$ npm run e2e   (Playwright, system Chrome)
+
+Running 11 tests using 1 worker
+
+  ✓   1 e2e/smoke.spec.ts:30:3 › / renders without console errors (1.7s)
+  ✓   2 e2e/smoke.spec.ts:30:3 › /map renders without console errors (2.4s)
+  ✓   3 e2e/smoke.spec.ts:30:3 › /flows renders without console errors (3.9s)
+  ✓   4 e2e/smoke.spec.ts:30:3 › /catalogue renders without console errors (1.7s)
+  ✓   5 e2e/smoke.spec.ts:30:3 › /trust renders without console errors (1.6s)
+  ✓   6 e2e/smoke.spec.ts:30:3 › /economic renders without console errors (1.3s)
+  ✓   7 e2e/smoke.spec.ts:30:3 › /report renders without console errors (1.4s)
+  ✓   8 e2e/smoke.spec.ts:30:3 › /about renders without console errors (1.4s)
+  ✓   9 e2e/smoke.spec.ts:43:1 › map layers and week slider work from the keyboard (2.8s)
+  ✓  10 e2e/smoke.spec.ts:65:1 › catalogue drawer opens, shows the error bound and closes with Escape (2.4s)
+  ✓  11 e2e/smoke.spec.ts:74:1 › audit chain verifies (1.6s)
+
+  11 passed (24.2s)
+
+$ npm run screens  -> docs/screens/p11-*.png (10 screens x light/dark)
+  docs/screens/p11-about-dark.png
+  docs/screens/p11-about-light.png
+  docs/screens/p11-catalogue-dark.png
+  docs/screens/p11-catalogue-drawer-dark.png
+  docs/screens/p11-catalogue-drawer-light.png
+  docs/screens/p11-catalogue-light.png
+  docs/screens/p11-economic-dark.png
+  docs/screens/p11-economic-light.png
+  docs/screens/p11-flows-dark.png
+  docs/screens/p11-flows-light.png
+  docs/screens/p11-map-change-dark.png
+  docs/screens/p11-map-change-light.png
+  docs/screens/p11-map-dark.png
+  docs/screens/p11-map-light.png
+  docs/screens/p11-overview-dark.png
+  docs/screens/p11-overview-light.png
+  docs/screens/p11-report-dark.png
+  docs/screens/p11-report-light.png
+  docs/screens/p11-trust-dark.png
+  docs/screens/p11-trust-light.png
+
+$ make verify (tail)
+All checks passed!
+Success: no issues found in 63 source files
+Contracts: 4 kept, 0 broken.
+======================= 182 passed, 1 warning in 51.33s ========================
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+artefact size: 11 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+ "ok": true,
+ "checked": 335,
+leak scan: {"files_scanned": 998, "by_suffix": {".csv": 332, ".json": 333, ".jsonl": 1, ".parquet": 332}, "sim_id_check": true, "int_columns_checked": 1528, "findings_by_kind": {}, "findings": 0}
+verify: OK
+EXIT=0
+
+Fact-check: docs/evidence/P11-fact-check.md (15 claims; 3 fixed; 0 unverified).

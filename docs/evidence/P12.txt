@@ -1,0 +1,121 @@
+P12 calibration and forecasts: evidence (2026-12-10T06:14:08Z)
+Inputs: data/releases/presence_weekly (104 DP releases, SHA-256 checked against each manifest), data/geo/release_units.parquet, data/seed/kenya_counties_2019.csv. All data synthetic.
+
+$ make ai
+{
+ "synthetic": true,
+ "stage": "calibrate",
+ "out": "data/artifacts/ai",
+ "calibrate": {
+  "counties": 47,
+  "units": 289,
+  "loo_r2": 0.9952,
+  "national": {
+   "pop_est": 47480645,
+   "census_pop_2019": 47564296
+  }
+ },
+ "calibrate_s": 0.8,
+ "sizes_kib": {
+  "calibration.json": 33.2,
+  "calibration_units.parquet": 15.6,
+  "forecast_backtests.parquet": 52.8,
+  "forecast_scorecard.json": 24.2,
+  "forecasts.parquet": 37.3
+ }
+}
+{
+ "synthetic": true,
+ "stage": "forecast",
+ "out": "data/artifacts/ai",
+ "forecast": {
+  "units": 289,
+  "pct_units_beating_baseline": 91.7,
+  "target_met": true,
+  "fit_failures": 0,
+  "median_mase": {
+   "seasonal_naive": 0.9817,
+   "damped_ets": 0.7295,
+   "selected_held_out": 0.7392
+  },
+  "median_coverage80": {
+   "seasonal_naive": 0.75,
+   "damped_ets": 0.875,
+   "selected_held_out": 0.75
+  }
+ },
+ "forecast_s": 81.5,
+ "sizes_kib": {
+  "calibration.json": 33.2,
+  "calibration_units.parquet": 15.6,
+  "forecast_backtests.parquet": 52.8,
+  "forecast_scorecard.json": 24.2,
+  "forecasts.parquet": 37.3
+ }
+}
+
+(calibrate stage rerun after renaming a method string)
+{
+ "synthetic": true,
+ "stage": "calibrate",
+ "out": "data/artifacts/ai",
+ "calibrate": {
+  "counties": 47,
+  "units": 289,
+  "loo_r2": 0.9952,
+  "national": {
+   "pop_est": 47480645,
+   "census_pop_2019": 47564296
+  }
+ },
+ "calibrate_s": 0.8,
+ "sizes_kib": {
+  "calibration.json": 33.2,
+  "calibration_units.parquet": 15.6,
+  "forecast_backtests.parquet": 52.8,
+  "forecast_scorecard.json": 24.2,
+  "forecasts.parquet": 37.3
+ }
+}
+
+Reproducibility: a second `mosaic ai build --stage all` gave byte-identical files (sha256sum diff empty), and tests/ai checks same inputs -> same outputs.
+
+$ python - <<summary of artefacts>>
+calibration honesty_note: The synthetic world is generated from census totals, so this validates the pipeline, not real-world accuracy.
+ridge: alpha 1.0 | LOO R2 0.9952 | n 47 | coef (standardised) {'log_presence_mean': 0.623609, 'log_area_km2': 0.003587, 'urban_share': -0.073313}
+pop_est / census 2019 by county: min 0.942, median 0.997, max 1.152; national 47480645 vs 47564296
+largest LOO residuals (log): [('Samburu', -0.0589), ('Embu', -0.0763), ('Lamu', -0.2113)]
+forecast honesty_note: forecasts are computed from noisy DP releases; interval includes model error, not DP noise alone
+settings: {"horizon_weeks": 8, "folds": 6, "selection_folds": 4, "held_out_folds": 2, "seasonal_period_weeks": 52, "interval": 0.8, "origins": ["2025-12-29", "2026-02-23", "2026-04-20", "2026-06-15", "2026-08-10", "2026-10-05"]}
+national: {"n_units": 289, "pct_units_beating_baseline": 91.7, "median": {"seasonal_naive": {"mase": 0.9817, "smape": 2.7335, "coverage80": 0.75}, "damped_ets": {"mase": 0.7295, "smape": 2.0659, "coverage80": 0.875}, "selected_held_out": {"mase": 0.7392, "smape": 2.0795, "coverage80": 0.75}}, "selected_counts": {"seasonal_naive": 30, "damped_ets": 259}, "pct_units_selected_beating_baseline_held_out": 81.3, "fit_failures": 0}
+target: {"pct_units_beating_baseline": 60.0, "met": true, "note": "91.7% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."}
+weakest counties: [('Tana River', 0.0, 3), ('Garissa', 16.7, 6), ('Elgeyo-Marakwet', 25.0, 4)]
+
+$ ls -l data/artifacts/ai
+  34002 bytes  calibration.json
+  15927 bytes  calibration_units.parquet
+  54109 bytes  forecast_backtests.parquet
+  24788 bytes  forecast_scorecard.json
+  38237 bytes  forecasts.parquet
+  total 180K	data/artifacts/ai
+  (04 §6 budget: 25 MB)
+
+$ make verify (summary)
+All checks passed!
+Success: no issues found in 72 source files
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+reads raw files only) KEPT
+noise per request, 02 §9.4) KEPT
+engine, no release engine, no API (04 hard rule) KEPT
+Contracts: 5 kept, 0 broken.
+======================= 198 passed, 1 warning in 53.40s ========================
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+artefact size: 11 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+ "ok": true,
+ "checked": 336,
+leak scan: {"files_scanned": 1003, "by_suffix": {".csv": 332, ".json": 335, ".jsonl": 1, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK
+EXIT=0

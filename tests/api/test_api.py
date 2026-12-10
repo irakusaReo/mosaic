@@ -1,0 +1,292 @@
+"""Contract tests for the V1 read-only API (06). SYNTHETIC data only."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from mosaic.api.main import create_app
+from mosaic.api.settings import Settings
+from mosaic.audit import load_signing_key
+from mosaic.config import REPO_ROOT, get_config
+
+BASE = "/api/v1"
+SNAPSHOT = REPO_ROOT / "tests" / "snapshots" / "openapi.json"
+RELEASES = REPO_ROOT / "data" / "releases"
+PEAK = "2025-08-04"
+
+
+def _manifests(dataset: str) -> list[dict[str, Any]]:
+    return sorted(
+        (json.loads(p.read_text()) for p in (RELEASES / dataset).glob("*.manifest.json")),
+        key=lambda m: m["period_start"],
+    )
+
+
+def _ok(r: Any, release_ids: bool = False) -> dict[str, Any]:
+    assert r.status_code == 200, r.text
+    assert r.headers["X-Mosaic-Synthetic"] == "true"
+    body = r.json()
+    meta = body["meta"]
+    assert meta["synthetic"] is True
+    assert meta["generated_at"].endswith("+00:00")
+    if release_ids:
+        assert meta["release_ids"], "data responses name their releases"
+    return dict(body)
+
+
+def _problem(r: Any, status: int) -> dict[str, Any]:
+    assert r.status_code == status, r.text
+    assert r.headers["content-type"].startswith("application/problem+json")
+    assert r.headers["X-Mosaic-Synthetic"] == "true"
+    body = r.json()
+    assert {"type", "title", "status", "detail"} <= set(body) and body["status"] == status
+    return dict(body)
+
+
+# --- per-route contract -------------------------------------------------------------------
+
+
+def test_health(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/health"))
+    assert body["status"] == "ok" and body["version"]
+    assert body["llm_mode"] in {"ollama", "extractive"}
+
+
+def test_meta_facts(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/meta/facts"))
+    ids = [f["id"] for f in body["facts"]]
+    assert ids[0] == "F-01" and len(ids) == len(set(ids)) >= 17
+    assert all(f["fact"] and f["source"] for f in body["facts"])
+
+
+@pytest.mark.parametrize(("path", "n"), [("geo/counties", 47), ("geo/units", 289)])
+def test_geo(client: TestClient, path: str, n: int) -> None:
+    r = client.get(f"{BASE}/{path}")
+    body = _ok(r)
+    assert body["type"] == "FeatureCollection" and len(body["features"]) == n
+    assert "max-age=86400" in r.headers["cache-control"]
+    if path == "geo/units":
+        assert {"unit_id", "merged"} <= set(body["features"][0]["properties"])
+
+
+def test_releases_catalogue(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/releases"))
+    assert body["total"] == 332 and len(body["items"]) == get_config().api.page_size
+    item = body["items"][0]
+    assert {"release_id", "dataset", "period_start", "period_end", "epsilon", "rows"} <= set(item)
+    body = _ok(
+        client.get(
+            f"{BASE}/releases",
+            params={"dataset": "od_monthly", "from": "2025-01-01", "to": "2025-12-31"},
+        )
+    )
+    assert body["total"] == 12 and all(i["dataset"] == "od_monthly" for i in body["items"])
+    body = _ok(client.get(f"{BASE}/releases", params={"page": 7}))
+    assert len(body["items"]) == 332 - 6 * 50
+    _problem(client.get(f"{BASE}/releases", params={"dataset": "sims"}), 422)
+
+
+def test_release_detail_and_404(client: TestClient) -> None:
+    m = _manifests("presence_weekly")[0]
+    body = _ok(client.get(f"{BASE}/releases/{m['release_id']}"), release_ids=True)
+    assert body["manifest"]["file_sha256"] == m["file_sha256"]
+    assert 0 < len(body["preview"]) <= 200
+    _problem(client.get(f"{BASE}/releases/MOS-PRS-20990101-000000"), 404)
+
+
+@pytest.mark.parametrize("fmt", ["csv", "parquet"])
+def test_download_matches_manifest(client: TestClient, fmt: str) -> None:
+    m = _manifests("od_monthly")[3]
+    r = client.get(f"{BASE}/releases/{m['release_id']}/download", params={"format": fmt})
+    assert r.status_code == 200 and r.headers["X-Mosaic-Synthetic"] == "true"
+    want = m["csv_sha256"] if fmt == "csv" else m["file_sha256"]
+    assert hashlib.sha256(r.content).hexdigest() == want == r.headers["X-Content-SHA256"]
+    assert f"{m['release_id']}.{fmt}" in r.headers["content-disposition"]
+
+
+def test_download_writes_access_audit_event(client: TestClient, settings: Settings) -> None:
+    try:
+        load_signing_key()
+    except FileNotFoundError:
+        pytest.skip("no audit signing key on this machine")
+    m = _manifests("presence_weekly")[0]
+    client.get(f"{BASE}/releases/{m['release_id']}/download", params={"format": "csv"})
+    lines = settings.runtime_audit_path.read_text().splitlines()
+    event = json.loads(lines[-1])
+    assert event["event"] == "access" and event["subject"] == m["release_id"]
+    body = _ok(client.post(f"{BASE}/privacy/audit/verify"))
+    assert body["ok"] is True and body["first_bad_seq"] is None
+    assert body["checked"] == 332 + 1  # the verify event is written after checking
+
+
+def test_restricted_release_needs_preview(client: TestClient) -> None:
+    m = _manifests("mpesa_index_weekly")[0]
+    _problem(client.get(f"{BASE}/releases/{m['release_id']}"), 403)
+    _problem(client.get(f"{BASE}/releases/{m['release_id']}/download"), 403)
+    _ok(client.get(f"{BASE}/releases/{m['release_id']}", params={"preview": "true"}))
+
+
+def test_presence_week(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/presence", params={"week": PEAK}), release_ids=True)
+    assert body["week_start"] == PEAK and body["release_id"].startswith("MOS-PRS-20250804-")
+    assert len(body["rows"]) == 289
+    row = body["rows"][0]
+    assert {
+        "unit_id",
+        "unit_name",
+        "county_code",
+        "value",
+        "display_value",
+        "ci95_halfwidth",
+    } <= set(row)
+    mid = _ok(client.get(f"{BASE}/presence", params={"week": "2025-08-07"}))
+    assert mid["release_id"] == body["release_id"]  # any day resolves to its week
+    _problem(client.get(f"{BASE}/presence", params={"week": "2019-01-07"}), 404)
+    _problem(client.get(f"{BASE}/presence", params={"week": "last week"}), 422)
+
+
+def test_presence_series(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/presence/series", params={"unit_id": "U-125"}), True)
+    assert len(body["points"]) == 104 and body["unit_id"] == "U-125"
+    fc, iv = body["forecast"], body["interval"]
+    assert len(fc) == len(iv) == get_config().ai.forecast_horizon_weeks
+    assert fc[0]["week"] > weeks_last(body) and {"week", "yhat", "model"} <= set(fc[0])
+    assert all(i["lo80"] <= f["yhat"] <= i["hi80"] for f, i in zip(fc, iv, strict=True))
+    weeks = [p["week"] for p in body["points"]]
+    assert weeks == sorted(weeks)
+    _problem(client.get(f"{BASE}/presence/series", params={"unit_id": "U-999"}), 404)
+
+
+def weeks_last(body: dict[str, Any]) -> str:
+    return str(body["points"][-1]["week"])
+
+
+def test_od(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/od", params={"month": "2025-08", "top": 10}), True)
+    assert len(body["top"]) == 10
+    values = [f["value"] for f in body["top"]]
+    assert values == sorted(values, reverse=True)
+    assert len(body["matrix"]["codes"]) == 47 and len(body["matrix"]["values"]) == 47
+    assert all(body["matrix"]["values"][i][i] is None for i in range(47))
+    _problem(client.get(f"{BASE}/od", params={"month": "2025-08", "top": 100000}), 422)
+    _problem(client.get(f"{BASE}/od", params={"month": "2031-01"}), 404)
+
+
+def test_network(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/network", params={"week": PEAK}), True)
+    assert len(body["rows"]) == 289
+    assert {"unit_id", "availability_pct", "avg_throughput_mbps", "peak_load_pct", "sites"} <= set(
+        body["rows"][0]
+    )
+
+
+def test_mpesa_gate(client: TestClient) -> None:
+    _problem(client.get(f"{BASE}/mpesa"), 403)
+    _problem(client.get(f"{BASE}/mpesa", params={"preview": "false"}), 403)
+    body = _ok(client.get(f"{BASE}/mpesa", params={"preview": "true"}), True)
+    assert body["restricted"] is True and body["lag_weeks"] == 4
+    assert len(body["rows"]) == 100 * 47
+
+
+def test_privacy_budget(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/privacy/budget"))
+    spent = {(d["dataset"], y["year"]): y["spent"] for d in body["datasets"] for y in d["years"]}
+    assert spent[("presence_weekly", 2025)] == 13.0
+    assert spent[("od_monthly", 2025)] == 6.0
+    assert spent[("mpesa_index_weekly", 2025)] == 13.0
+    assert body["uncapped"] == [{"dataset": "network_weekly", "releases": 104}]
+
+
+def test_privacy_audit_pages(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/privacy/audit", params={"limit": 5, "offset": 10}))
+    assert body["total"] == 332 and [e["seq"] for e in body["items"]] == list(range(10, 15))
+    _problem(client.get(f"{BASE}/privacy/audit", params={"limit": 100000}), 422)
+
+
+def test_report_national(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/report/national"), True)
+    assert len(body["counties"]) == 47
+    assert body["presence"]["total"] == sum(c["presence"] for c in body["counties"])
+    assert body["budget"] and body["network"]["units"] == 289
+
+
+# --- cross-cutting -------------------------------------------------------------------------
+
+
+def test_errors_are_problem_json(client: TestClient) -> None:
+    _problem(client.get(f"{BASE}/nowhere"), 404)
+    _problem(client.post(f"{BASE}/health"), 405)
+
+
+def test_body_cap(client: TestClient) -> None:
+    r = client.post(
+        f"{BASE}/privacy/audit/verify",
+        content=b"x" * (get_config().api.max_body_bytes + 1),
+        headers={"Content-Type": "application/json"},
+    )
+    _problem(r, 413)
+
+
+def test_cors(client: TestClient) -> None:
+    r = client.options(
+        f"{BASE}/health",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
+    )
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+    r = client.get(f"{BASE}/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_allowed_origins_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MOSAIC_ALLOWED_ORIGINS", "https://mosaic-demo.vercel.app, https://b.test")
+    s = Settings.from_env(runtime_audit_path=tmp_path / "r.jsonl")
+    assert s.allowed_origins == (
+        "http://localhost:5173",
+        "https://mosaic-demo.vercel.app",
+        "https://b.test",
+    )
+    with TestClient(create_app(s)) as c:
+        r = c.get(f"{BASE}/health", headers={"Origin": "https://b.test"})
+        assert r.headers["access-control-allow-origin"] == "https://b.test"
+
+
+def test_no_route_takes_noise_or_free_queries(client: TestClient) -> None:
+    spec = client.get(f"{BASE}/openapi.json").json()
+    forbidden = {"epsilon", "eps", "seed", "noise", "scale", "refresh", "rerun", "query", "sql"}
+    for ops in spec["paths"].values():
+        for op in ops.values():
+            names = {p["name"].lower() for p in op.get("parameters", [])}
+            assert not names & forbidden
+
+
+def test_same_request_same_values(client: TestClient) -> None:
+    a = client.get(f"{BASE}/presence", params={"week": PEAK}).json()
+    b = client.get(f"{BASE}/presence", params={"week": PEAK}).json()
+    assert a["rows"] == b["rows"]
+
+
+def test_openapi_snapshot(client: TestClient) -> None:
+    spec = client.get(f"{BASE}/openapi.json").json()
+    text = json.dumps(spec, indent=1, sort_keys=True) + "\n"
+    if os.environ.get("UPDATE_SNAPSHOTS") == "1" or not SNAPSHOT.exists():
+        SNAPSHOT.write_text(text, encoding="utf-8")
+    assert text == SNAPSHOT.read_text(encoding="utf-8"), (
+        "OpenAPI changed: review, then run UPDATE_SNAPSHOTS=1 pytest tests/api"
+    )
+
+
+def test_memory_after_warm_up_is_bounded() -> None:
+    """Typical calls in a fresh process; peak RSS must stay below config.api.rss_limit_mb."""
+    code = (REPO_ROOT / "scripts" / "api_rss.py").read_text()
+    out = subprocess.run(
+        [sys.executable, "-c", code], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout
+    rss = json.loads(out.splitlines()[-1])
+    assert rss["peak_rss_mb"] < get_config().api.rss_limit_mb, rss

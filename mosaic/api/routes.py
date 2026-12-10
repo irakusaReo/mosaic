@@ -1,0 +1,517 @@
+"""V1 read-only endpoints (06). Every handler reads committed files; none draws noise."""
+
+from __future__ import annotations
+
+import datetime as dt
+import zlib
+from typing import Annotated, Any, Literal
+
+import numpy as np
+import pandas as pd
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
+
+from mosaic.api import schemas as s
+from mosaic.api.events import RuntimeAudit
+from mosaic.api.repository import Repository
+from mosaic.audit import verify
+from mosaic.config import get_config
+
+router = APIRouter(prefix="/api/v1")
+RESTRICTED = {"mpesa_index_weekly"}
+MEDIA = {"csv": "text/csv", "parquet": "application/vnd.apache.parquet"}
+
+
+def _repo(request: Request) -> Repository:
+    repo: Repository = request.app.state.repo
+    return repo
+
+
+def _audit(request: Request) -> RuntimeAudit:
+    audit: RuntimeAudit = request.app.state.audit
+    return audit
+
+
+def _records(df: pd.DataFrame) -> list[dict[str, Any]]:
+    return [{str(k): v for k, v in r.items()} for r in df.to_dict("records")]
+
+
+def _gate(manifest: dict[str, Any], preview: bool) -> None:
+    if manifest["dataset"] in RESTRICTED and not preview:
+        raise HTTPException(403, "Restricted release: add preview=true to view this demo index.")
+
+
+# --- meta -------------------------------------------------------------------------------
+
+
+@router.get("/health", response_model=s.Health)
+def health(request: Request) -> s.Health:
+    st = request.app.state.settings
+    return s.Health(
+        status="ok",
+        version=st.version,
+        llm_mode=st.llm_mode,
+        audit_signing=_audit(request).enabled,
+        meta=s.meta(),
+    )
+
+
+@router.get("/meta/facts", response_model=s.Facts)
+def facts(request: Request) -> s.Facts:
+    repo = _repo(request)
+    return s.Facts(
+        last_verified=repo.facts_last_verified,
+        facts=[s.Fact(**f) for f in repo.facts],
+        meta=s.meta(),
+    )
+
+
+def _geo(request: Request, name: str) -> JSONResponse:
+    body = dict(_repo(request).geojson(name))
+    body["meta"] = s.meta().model_dump()
+    seconds = get_config().api.geo_cache_seconds
+    return JSONResponse(body, headers={"Cache-Control": f"public, max-age={seconds}"})
+
+
+@router.get("/geo/counties", response_class=JSONResponse)
+def geo_counties(request: Request) -> JSONResponse:
+    """ADM1 boundaries (GeoJSON, simplified), with a `meta` foreign member."""
+    return _geo(request, "adm1.geojson")
+
+
+@router.get("/geo/units", response_class=JSONResponse)
+def geo_units(request: Request) -> JSONResponse:
+    """Release units (GeoJSON); `merged` flags units built from several sub-counties."""
+    return _geo(request, "release_units.geojson")
+
+
+# --- catalogue ----------------------------------------------------------------------------
+
+
+def _summary(m: dict[str, Any]) -> s.ReleaseSummary:
+    return s.ReleaseSummary(
+        release_id=m["release_id"],
+        dataset=m["dataset"],
+        period_start=m["period_start"],
+        period_end=m["period_end"],
+        epsilon=float(m["epsilon"]),
+        rows=int(m["rows"]),
+        restricted=bool(m.get("restricted", False)),
+        file_sha256=m["file_sha256"],
+    )
+
+
+@router.get("/releases", response_model=s.ReleasePage)
+def releases(
+    request: Request,
+    dataset: s.Dataset | None = None,
+    start: Annotated[dt.date | None, Query(alias="from")] = None,
+    end: Annotated[dt.date | None, Query(alias="to")] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> s.ReleasePage:
+    items = _repo(request).manifests
+    if dataset:
+        items = [m for m in items if m["dataset"] == dataset]
+    if start:
+        items = [m for m in items if m["period_start"] >= start.isoformat()]
+    if end:
+        items = [m for m in items if m["period_start"] <= end.isoformat()]
+    size = get_config().api.page_size
+    chunk = items[(page - 1) * size : page * size]
+    return s.ReleasePage(
+        items=[_summary(m) for m in chunk],
+        page=page,
+        page_size=size,
+        total=len(items),
+        meta=s.meta(),
+    )
+
+
+def _manifest(request: Request, release_id: str) -> dict[str, Any]:
+    m = _repo(request).by_id.get(release_id)
+    if m is None:
+        raise HTTPException(404, f"No release {release_id}.")
+    return m
+
+
+@router.get("/releases/{release_id}", response_model=s.ReleaseDetail)
+def release(request: Request, release_id: str, preview: bool = False) -> s.ReleaseDetail:
+    m = _manifest(request, release_id)
+    _gate(m, preview)
+    rows = _repo(request).table(release_id).head(get_config().api.preview_rows)
+    return s.ReleaseDetail(manifest=m, preview=_records(rows), meta=s.meta([release_id]))
+
+
+@router.get("/releases/{release_id}/download", response_class=FileResponse)
+def download(
+    request: Request,
+    release_id: str,
+    format: Literal["csv", "parquet"] = "csv",
+    preview: bool = False,
+) -> FileResponse:
+    """The committed file, byte for byte; `X-Content-SHA256` equals the manifest hash."""
+    m = _manifest(request, release_id)
+    _gate(m, preview)
+    sha = m["csv_sha256"] if format == "csv" else m["file_sha256"]
+    _audit(request).record(
+        "access", release_id, {"route": "download", "format": format, "sha256": sha}
+    )
+    return FileResponse(
+        _repo(request).path(release_id, format),
+        media_type=MEDIA[format],
+        filename=f"{release_id}.{format}",
+        headers={"X-Content-SHA256": sha},
+    )
+
+
+# --- data views ---------------------------------------------------------------------------
+
+
+def _week(request: Request, dataset: str, week: dt.date) -> dict[str, Any]:
+    m = _repo(request).find(dataset, week)
+    if m is None:
+        raise HTTPException(404, f"No {dataset} release covers {week.isoformat()}.")
+    return m
+
+
+@router.get("/presence", response_model=s.Presence)
+def presence(request: Request, week: dt.date) -> s.Presence:
+    """The presence release whose week contains `week` (any day of the week resolves)."""
+    m = _week(request, "presence_weekly", week)
+    df = _repo(request).table(m["release_id"])
+    cols = list(s.PresenceRow.model_fields)
+    return s.Presence(
+        release_id=m["release_id"],
+        week_start=m["period_start"],
+        week_end=m["period_end"],
+        rows=[s.PresenceRow(**r) for r in _records(df[cols])],
+        meta=s.meta([m["release_id"]]),
+    )
+
+
+@router.get("/presence/series", response_model=s.PresenceSeries)
+def presence_series(request: Request, unit_id: str) -> s.PresenceSeries:
+    """Weekly series for one release unit, with the 8-week forecast and 80% interval (04 §1)
+    when the AI artefacts exist."""
+    repo = _repo(request)
+    unit = repo.units[repo.units["unit_id"] == unit_id]
+    if unit.empty:
+        raise HTTPException(404, f"No release unit {unit_id}.")
+    pts = repo.presence_all[repo.presence_all["unit_id"] == unit_id].sort_values("week")
+    cols = list(s.SeriesPoint.model_fields)
+    forecast = interval = note = None
+    if repo.forecasts is not None:
+        fc = repo.forecasts[repo.forecasts["unit_id"] == unit_id].sort_values("week")
+        forecast = [s.ForecastPoint(**r) for r in _records(fc[["week", "yhat", "model"]])]
+        interval = [s.IntervalPoint(**r) for r in _records(fc[["week", "lo80", "hi80"]])]
+        card = repo.artifact("forecast_scorecard.json")
+        note = str(card["honesty_note"]) if card else None
+    return s.PresenceSeries(
+        unit_id=unit_id,
+        unit_name=str(unit["unit_name"].iloc[0]),
+        county_code=int(unit["county_code"].iloc[0]),
+        points=[s.SeriesPoint(**r) for r in _records(pts[cols])],
+        forecast=forecast,
+        interval=interval,
+        forecast_note=note,
+        meta=s.meta(pts["release_id"].tolist()),
+    )
+
+
+def _flows(repo: Repository, df: pd.DataFrame) -> list[s.Flow]:
+    names = repo.counties
+    return [
+        s.Flow(
+            origin_code=int(r["origin_code"]),
+            origin_name=names[int(r["origin_code"])],
+            dest_code=int(r["dest_code"]),
+            dest_name=names[int(r["dest_code"])],
+            value=int(r["value"]),
+            display_value=str(r["display_value"]),
+            ci95_halfwidth=float(r["ci95_halfwidth"]),
+        )
+        for r in _records(df)
+    ]
+
+
+def _top(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    return df.sort_values(
+        ["value", "origin_code", "dest_code"], ascending=[False, True, True]
+    ).head(n)
+
+
+@router.get("/od", response_model=s.OD)
+def od(
+    request: Request,
+    month: Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
+    top: Annotated[int | None, Query(ge=1, le=get_config().api.od_top_max)] = None,
+) -> s.OD:
+    """Top county-to-county flows for the month, plus the full 47 x 47 matrix (diagonal null)."""
+    repo = _repo(request)
+    m = _week(request, "od_monthly", dt.date.fromisoformat(f"{month}-01"))
+    df = repo.table(m["release_id"])
+    codes = sorted(repo.counties)
+    pos = {c: i for i, c in enumerate(codes)}
+    grid: list[list[int | None]] = [[None] * len(codes) for _ in codes]
+    for o, d_, v in zip(df["origin_code"], df["dest_code"], df["value"], strict=True):
+        grid[pos[int(o)]][pos[int(d_)]] = int(v)
+    n = top or get_config().api.od_top_default
+    return s.OD(
+        release_id=m["release_id"],
+        month=month,
+        top=_flows(repo, _top(df, n)),
+        matrix=s.Matrix(codes=codes, names=[repo.counties[c] for c in codes], values=grid),
+        meta=s.meta([m["release_id"]]),
+    )
+
+
+@router.get("/network", response_model=s.Network)
+def network(request: Request, week: dt.date) -> s.Network:
+    """Network KPIs by release unit (non-personal, no DP noise; epsilon 0 in the ledger)."""
+    repo = _repo(request)
+    m = _week(request, "network_weekly", week)
+    df = repo.table(m["release_id"]).merge(
+        repo.units[["unit_id", "unit_name", "county_code"]], on="unit_id"
+    )
+    cols = list(s.NetworkRow.model_fields)
+    return s.Network(
+        release_id=m["release_id"],
+        week_start=m["period_start"],
+        week_end=m["period_end"],
+        rows=[s.NetworkRow(**r) for r in _records(df[cols])],
+        meta=s.meta([m["release_id"]]),
+    )
+
+
+@router.get("/mpesa", response_model=s.Mpesa, responses={403: {"model": s.Problem}})
+def mpesa(request: Request, preview: bool = False) -> s.Mpesa:
+    """403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted)."""
+    if not preview:
+        raise HTTPException(403, "The M-PESA index is restricted: add preview=true to view it.")
+    repo = _repo(request)
+    items = repo.of("mpesa_index_weekly")
+    rows: list[s.MpesaRow] = []
+    for m in items:
+        for r in _records(repo.table(m["release_id"])):
+            code = int(r["county_code"])
+            rows.append(
+                s.MpesaRow(
+                    week=m["period_start"],
+                    release_id=m["release_id"],
+                    county_code=code,
+                    county_name=repo.counties[code],
+                    index_value=float(r["index_value"]),
+                    ci95_halfwidth=float(r["ci95_halfwidth"]),
+                )
+            )
+    first = items[0]
+    return s.Mpesa(
+        restricted=True,
+        lag_weeks=int(first["lag_weeks"]),
+        index_base=first.get("index_base"),
+        note="Synthetic demo index. Restricted: not for operational use.",
+        rows=rows,
+        meta=s.meta([m["release_id"] for m in items]),
+    )
+
+
+# --- AI layer (04): pre-computed artefacts --------------------------------------------------
+
+
+def _ai(request: Request, name: str) -> dict[str, Any]:
+    doc = _repo(request).artifact(name)
+    if doc is None:
+        raise HTTPException(503, f"AI artefact {name} is not built yet (make ai).")
+    return doc
+
+
+@router.get("/ai/alerts", response_model=s.Alerts)
+def ai_alerts(
+    request: Request,
+    start: Annotated[dt.date | None, Query(alias="from")] = None,
+    end: Annotated[dt.date | None, Query(alias="to")] = None,
+    type: s.AlertType | None = None,
+) -> s.Alerts:
+    """Anomaly alerts from presence and network releases (04 §2); filter by week range and type."""
+    doc = _ai(request, "alerts.json")
+    items = doc["alerts"]
+    if type:
+        items = [a for a in items if a["type"] == type]
+    if start:
+        items = [a for a in items if a["weeks"][-1] >= start.isoformat()]
+    if end:
+        items = [a for a in items if a["weeks"][0] <= end.isoformat()]
+    ids = list(dict.fromkeys(r for a in items for r in a["release_ids"]))
+    return s.Alerts(
+        alerts=[s.Alert(**a) for a in items],
+        method=doc["method"],
+        network_alerts=doc["network_alerts"],
+        meta=s.meta(ids),
+    )
+
+
+@router.get("/ai/forecast-scorecard", response_model=s.ForecastScorecard)
+def ai_forecast_scorecard(request: Request) -> s.ForecastScorecard:
+    """Backtest metrics for the presence forecasts (04 §1)."""
+    doc = _ai(request, "forecast_scorecard.json")
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.ForecastScorecard(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+@router.get("/ai/calibration", response_model=s.Calibration)
+def ai_calibration(request: Request) -> s.Calibration:
+    """County population estimates, ridge leave-one-out validation and the honesty note (04 §3)."""
+    doc = _ai(request, "calibration.json")
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.Calibration(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+# --- research tier (04 §5) -------------------------------------------------------------------
+
+
+@router.get("/research/synthetic-trips", response_class=Response)
+def synthetic_trips(
+    request: Request,
+    release_id: str,
+    n: Annotated[int, Query(ge=1, le=get_config().api.research_trips_max)],
+) -> Response:
+    """CSV of n synthetic trips sampled in proportion to max(noisy_value, 0) of one OD release.
+
+    Post-processing of a published DP release: no new privacy cost. Labelled as a derived
+    product; the same request always returns the same file.
+    """
+    repo = _repo(request)
+    m = _manifest(request, release_id)
+    if m["dataset"] != "od_monthly":
+        raise HTTPException(400, "Synthetic trips are sampled from an od_monthly release only.")
+    df = repo.table(release_id)
+    weights = np.clip(df["noisy_value"].to_numpy(dtype=float), 0, None)
+    if weights.sum() <= 0:
+        raise HTTPException(400, "This release has no positive flows to sample from.")
+    seed = get_config().seed + zlib.crc32(f"synthetic-trips:{release_id}:{n}".encode())
+    pick = np.random.default_rng(seed).choice(len(df), size=n, p=weights / weights.sum())
+    o = df["origin_code"].to_numpy()[pick].astype(int)
+    d = df["dest_code"].to_numpy()[pick].astype(int)
+    trips = pd.DataFrame(
+        {
+            "trip": np.arange(1, n + 1),
+            "origin_code": o,
+            "origin_name": [repo.counties[int(c)] for c in o],
+            "dest_code": d,
+            "dest_name": [repo.counties[int(c)] for c in d],
+        }
+    )
+    label = f"# Derived from DP release {release_id}; not real trips. Synthetic demo data.\n"
+    _audit(request).record("access", release_id, {"route": "research/synthetic-trips", "n": n})
+    return Response(
+        label + trips.to_csv(index=False),
+        media_type="text/csv",
+        headers={
+            "X-Mosaic-Derived-From": release_id,
+            "Content-Disposition": f'attachment; filename="{release_id}-synthetic-trips.csv"',
+        },
+    )
+
+
+# --- privacy ------------------------------------------------------------------------------
+
+
+def _budget(repo: Repository) -> list[s.BudgetDataset]:
+    out = []
+    for name, d in repo.ledger["datasets"].items():
+        cap = float(d["cap"])
+        years = [
+            s.BudgetYear(
+                year=int(y),
+                spent=float(v["spent"]),
+                releases=int(v["releases"]),
+                remaining=round(cap - float(v["spent"]), 6),
+            )
+            for y, v in sorted(d["by_year"].items())
+        ]
+        out.append(s.BudgetDataset(dataset=name, annual_cap=cap, years=years))
+    return out
+
+
+@router.get("/privacy/budget", response_model=s.Budget)
+def budget(request: Request) -> s.Budget:
+    repo = _repo(request)
+    capped = set(repo.ledger["datasets"])
+    counts: dict[str, int] = {}
+    for e in repo.ledger["entries"]:
+        if e["dataset"] not in capped:
+            counts[e["dataset"]] = counts.get(e["dataset"], 0) + 1
+    dp = get_config().dp
+    return s.Budget(
+        privacy_unit=dp.privacy_unit,
+        composition=dp.composition,
+        datasets=_budget(repo),
+        uncapped=[s.Uncapped(dataset=k, releases=v) for k, v in sorted(counts.items())],
+        meta=s.meta(),
+    )
+
+
+@router.get("/privacy/audit", response_model=s.AuditPage)
+def audit(
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=get_config().api.audit_page_max)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> s.AuditPage:
+    """Audit entries in chain order: the committed log, then this server's runtime log."""
+    entries = _repo(request).audit_entries()
+    return s.AuditPage(
+        total=len(entries),
+        items=[s.AuditEntry(**e) for e in entries[offset : offset + limit]],
+        meta=s.meta(),
+    )
+
+
+@router.post("/privacy/audit/verify", response_model=s.AuditVerify)
+def audit_verify(request: Request) -> s.AuditVerify:
+    """Verify the hash chain and signatures (committed then runtime), then log the check."""
+    from mosaic.audit import load_public_key
+
+    repo = _repo(request)
+    paths = [repo.committed_audit]
+    if repo.s.runtime_audit_path.exists():
+        paths.append(repo.s.runtime_audit_path)
+    result = verify(paths, load_public_key(repo.public_key_path))
+    _audit(request).record("verify", "audit_chain", result)
+    return s.AuditVerify(**result, meta=s.meta())
+
+
+# --- report -------------------------------------------------------------------------------
+
+
+@router.get("/report/national", response_model=s.NationalReport)
+def report_national(request: Request) -> s.NationalReport:
+    """Data for the public report page: the latest week and month of each public dataset."""
+    repo = _repo(request)
+    p = repo.of("presence_weekly")[-1]
+    pres = repo.table(p["release_id"]).groupby("county_code")["value"].sum()
+    counties = [
+        s.CountyPresence(county_code=c, county_name=n, presence=int(pres.get(c, 0)))
+        for c, n in repo.counties.items()
+    ]
+    o = repo.of("od_monthly")[-1]
+    n = repo.of("network_weekly")[-1]
+    net = repo.table(n["release_id"])
+    return s.NationalReport(
+        presence=s.NationalPresence(
+            release_id=p["release_id"],
+            week_start=p["period_start"],
+            total=sum(c.presence for c in counties),
+        ),
+        counties=counties,
+        top_flows=_flows(repo, _top(repo.table(o["release_id"]), 10)),
+        od_month=o["period_start"][:7],
+        network=s.NationalNetwork(
+            release_id=n["release_id"],
+            week_start=n["period_start"],
+            units=len(net),
+            mean_availability_pct=round(float(net["availability_pct"].mean()), 2),
+            mean_throughput_mbps=round(float(net["avg_throughput_mbps"].mean()), 2),
+        ),
+        budget=_budget(repo),
+        meta=s.meta([p["release_id"], o["release_id"], n["release_id"]]),
+    )

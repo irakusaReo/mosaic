@@ -1,0 +1,103 @@
+P10 frontend foundation: evidence (2026-12-09T22:25:10Z)
+All numbers in the UI are synthetic; screens are stubs.
+
+Design direction (ui-ux-pro-max design-system search: Minimalism & Swiss, slate, app shell):
+  A calm, editorial public-interest data product. Slate neutrals and generous whitespace carry
+  the page; colour is reserved for data and the single primary action (#00A651 family), so numbers,
+  uncertainty and privacy states read first. No gradients, system UI font with tabular numerals.
+
+Pinned versions (package.json): vite 8.4.2, react 19.3.1, react-router 8.5.4, @tanstack/react-query 5.108.7,
+  recharts 3.11.3, maplibre-gl 6.21.0, openapi-typescript 7.13.0, openapi-fetch 0.17.0, typescript 5.9.3
+  (typescript-eslint 8.75 supports <6.1), eslint 10.16.0, vitest 5.1.2, @playwright/test 1.65.2
+
+$ npm run gen:api
+✨ openapi-typescript 7.13.0
+🚀 http://localhost:8000/api/v1/openapi.json → src/api/schema.d.ts [729ms]
+
+$ npm run lint && npm run typecheck && npm run test
+> mosaic-web@0.1.0 lint
+> eslint .
+
+> tsc -b --noEmit
+
+ ✓ src/components/ServerStatus.test.tsx > <ServerStatus> > shows the waking state once /health has taken longer than the threshold 226ms
+ ✓ src/components/ServerStatus.test.tsx > <ServerStatus> > shows nothing when /health answers quickly 138ms
+ ✓ src/App.test.tsx > app shell > renders / inside the shell with the permanent banner 388ms
+ ✓ src/App.test.tsx > app shell > renders /map inside the shell with the permanent banner 117ms
+ ✓ src/App.test.tsx > app shell > renders /flows inside the shell with the permanent banner 72ms
+ ✓ src/App.test.tsx > app shell > renders /catalogue inside the shell with the permanent banner 91ms
+ ✓ src/App.test.tsx > app shell > renders /trust inside the shell with the permanent banner 79ms
+ ✓ src/App.test.tsx > app shell > renders /forecasts inside the shell with the permanent banner 73ms
+ ✓ src/App.test.tsx > app shell > renders /ask inside the shell with the permanent banner 57ms
+ ✓ src/App.test.tsx > app shell > renders /twin inside the shell with the permanent banner 58ms
+ ✓ src/App.test.tsx > app shell > renders /economic inside the shell with the permanent banner 81ms
+ ✓ src/App.test.tsx > app shell > renders /report inside the shell with the permanent banner 123ms
+ ✓ src/App.test.tsx > app shell > renders /about inside the shell with the permanent banner 70ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on / 44ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /map 41ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /flows 37ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /catalogue 34ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /trust 35ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /forecasts 32ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /ask 21ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /twin 16ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /economic 26ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /report 22ms
+ ✓ src/App.test.tsx > app shell > renders no raw numbers outside <Figure> on /about 38ms
+ ✓ src/App.test.tsx > app shell > shows a not-found screen for unknown paths 25ms
+ ✓ src/App.test.tsx > app shell > toggles and remembers the theme 35ms
+ ✓ src/App.test.tsx > app shell > keeps the shell usable when a screen throws 18ms
+ ✓ src/components/Figure.test.tsx > <Figure> > formats with en-GB grouping, tabular value and a release source tooltip 227ms
+ ✓ src/components/Figure.test.tsx > <Figure> > labels numbers not tied to a release as synthetic demo data 19ms
+ ✓ src/components/Figure.test.tsx > <Figure> > adds the 95% CI to the tooltip when given 14ms
+ ✓ src/components/Figure.test.tsx > <Figure> > shows a suppressed cell as grey <20, never a value 19ms
+ ✓ src/components/map/mapStyle.test.ts > map style loading > uses the remote style when it loads 16ms
+ ✓ src/components/map/mapStyle.test.ts > map style loading > falls back to a blank style on HTTP error 2ms
+ ✓ src/components/map/mapStyle.test.ts > map style loading > falls back to a blank style on timeout 22ms
+ ✓ src/components/map/mapStyle.test.ts > map style loading > computes the bounding box of every coordinate 1ms
+ ✓ src/api/client.test.ts > api client > returns typed data on 2xx 14ms
+ ✓ src/api/client.test.ts > api client > throws ApiError carrying the RFC 7807 problem on 4xx 5ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports digits in JSX text 7087ms
+ ✓ src/config.test.ts > apiOrigin > maps https://mosaic-api.example.test/api/v1 to https://mosaic-api.example.test 7ms
+ ✓ src/config.test.ts > apiOrigin > maps https://mosaic-api.example.test/api/v1/ to https://mosaic-api.example.test 1ms
+ ✓ src/config.test.ts > apiOrigin > maps http://localhost:8000 to http://localhost:8000 1ms
+ ✓ src/config.test.ts > apiOrigin > maps undefined to http://localhost:8000 1ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports numeric literal child 231ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports typed number child 162ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports nullable number child 112ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports formatting call 142ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports Intl format 114ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports template with a number 120ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > reports conditional branch 133ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > allows a number inside <Figure> 123ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > allows digits that are part of a word 106ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > allows a string child 105ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > allows a number in an attribute 110ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > allows ReactNode children 108ms
+ ✓ eslint-rules/no-raw-numbers.test.js > mosaic/no-raw-numbers > applies to data components and not to shell chrome 216ms
+ Test Files  7 passed (7)
+      Tests  55 passed (55)
+
+$ npm run screens
+saved ../docs/screens/p10-shell-light.png
+saved ../docs/screens/p10-map-light.png
+saved ../docs/screens/p10-shell-dark.png
+saved ../docs/screens/p10-map-dark.png
+
+$ make verify (tail)
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+{
+ "ok": true,
+ "checked": 332,
+ "first_bad_seq": null,
+ "files": [
+  "data/releases/audit.log.jsonl"
+ ]
+}
+uv run python -m mosaic.releases.leakscan
+leak scan: {"files_scanned": 998, "by_suffix": {".csv": 332, ".json": 333, ".jsonl": 1, ".parquet": 332}, "sim_id_check": true, "int_columns_checked": 1528, "findings_by_kind": {}, "findings": 0}
+verify: OK
+EXIT 0
+
+Palette validation: docs/evidence/P10-palettes.txt

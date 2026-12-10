@@ -19,6 +19,7 @@ import shapely
 from shapely.geometry import mapping
 
 from mosaic.config import REPO_ROOT, MosaicConfig, get_config
+from mosaic.geo.display import DISPLAY_NAME, build_display
 from mosaic.geo.names import match_counties, normalise_name
 from mosaic.geo.prior import adm2_population_prior
 from mosaic.geo.units import adm2_unit_id, build_release_units
@@ -37,6 +38,7 @@ OUTPUT_FILES = (
     "units.parquet",
     "release_units.parquet",
     "release_units.geojson",
+    DISPLAY_NAME,
     "county_adjacency.json",
     "SOURCES.json",
 )
@@ -224,6 +226,7 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
         out_dir / "release_units.geojson",
         ["unit_id", "unit_name", "county_code", "merged", "n_adm2"],
     )
+    build_display(out_dir / "release_units.geojson", out_dir / DISPLAY_NAME)  # web maps only
 
     adjacency = county_adjacency(adm1)
     (out_dir / "county_adjacency.json").write_text(

@@ -3,15 +3,16 @@
   "route": "/",
   "formFactor": "mobile",
   "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
   "runs": [
-   89,
-   90,
-   91
+   81,
+   87,
+   93
   ],
-  "performance": 90,
+  "performance": 87,
   "accessibility": 100,
-  "lcp_ms": 765,
-  "tbt_ms": 419,
+  "lcp_ms": 766,
+  "tbt_ms": 529,
   "cls": 0.002,
   "failing_a11y": [],
   "opportunities": []
@@ -20,15 +21,16 @@
   "route": "/map",
   "formFactor": "mobile",
   "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
   "runs": [
-   70,
-   70,
+   68,
+   69,
    70
   ],
-  "performance": 70,
+  "performance": 69,
   "accessibility": 100,
-  "lcp_ms": 765,
-  "tbt_ms": 3201,
+  "lcp_ms": 768,
+  "tbt_ms": 12694,
   "cls": 0.037,
   "failing_a11y": [],
   "opportunities": []
@@ -37,19 +39,18 @@
   "route": "/twin",
   "formFactor": "mobile",
   "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
   "runs": [
+   82,
    85,
-   86,
-   88
+   86
   ],
-  "performance": 86,
+  "performance": 85,
   "accessibility": 100,
-  "lcp_ms": 2517,
-  "tbt_ms": 438,
+  "lcp_ms": 2284,
+  "tbt_ms": 535,
   "cls": 0,
   "failing_a11y": [],
-  "opportunities": [
-   "unused-javascript 300ms"
-  ]
+  "opportunities": []
  }
 ]

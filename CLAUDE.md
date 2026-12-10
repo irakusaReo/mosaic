@@ -57,7 +57,8 @@ docs/                       # specs, ADRs, demo script
 | `make releases` | DP releases + manifests + ledger + audit → `data/releases/` |
 | `make ai` | forecasts, backtests, alerts, calibration, Ask index → `data/artifacts/ai/` |
 | `make twin` | per-county twin calibrations + back-test → `data/artifacts/twin/` |
-| `make all` | geo → synth → releases → ai → twin |
+| `make all` | geo → synth → releases → ai → twin. Runs from a clean tree; on a spent ledger it stops with `BudgetExceeded` |
+| `make rebuild-all` | regenerates everything: wipes `data/releases` and `data/artifacts`, then releases `--rebuild` → ai → twin. A rebuild re-draws DP noise, so all releases, AI artefacts and twin calibrations must be committed together |
 | `make api` | `uvicorn mosaic.api.main:app --reload` |
 | `make web` | Vite dev server |
 | `make test` | ruff, mypy, import-linter, pytest, vitest |

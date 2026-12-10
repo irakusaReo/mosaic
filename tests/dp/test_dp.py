@@ -246,3 +246,12 @@ def test_ledger_load_rejects_raised_cap_and_overspend() -> None:
     ]
     with pytest.raises(BudgetExceeded):
         BudgetLedger.from_json(json.dumps(doc), expected_caps=cfg_caps)
+
+
+def test_budget_error_points_to_rebuild_all() -> None:
+    """P19 decision 2: `make all` stays strict; the error names the explicit redraw."""
+    led = _ledger()
+    for i in range(52):
+        led.charge("presence_weekly", 2025, 0.25, f"MOS-PRS-{i}")
+    with pytest.raises(BudgetExceeded, match="make rebuild-all"):
+        led.charge("presence_weekly", 2025, 0.25, "MOS-PRS-over")

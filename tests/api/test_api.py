@@ -346,3 +346,12 @@ def test_runtime_audit_reads_the_log_once(
     for _ in range(3):
         audit.record("access", "TEST", {"route": "test"})
     assert calls["n"] <= 1
+
+
+def test_geo_units_is_the_display_file_gzipped_and_cached(client: TestClient) -> None:
+    """P19 decision 1: the map gets the small display geometry, compressed and cacheable."""
+    r = client.get(f"{BASE}/geo/units", headers={"Accept-Encoding": "gzip"})
+    assert r.headers.get("content-encoding") == "gzip"
+    assert f"max-age={get_config().api.geo_cache_seconds}" in r.headers["cache-control"]
+    assert len(r.content) <= get_config().geo.display_max_bytes  # decoded body
+    assert len(r.json()["features"]) == 289

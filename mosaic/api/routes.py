@@ -89,8 +89,11 @@ def geo_counties(request: Request) -> JSONResponse:
 
 @router.get("/geo/units", response_class=JSONResponse)
 def geo_units(request: Request) -> JSONResponse:
-    """Release units (GeoJSON); `merged` flags units built from several sub-counties."""
-    return _geo(request, "release_units.geojson")
+    """Release units (GeoJSON, display-simplified to 4 dp); `merged` flags merged units.
+
+    Display only: the twin and every point-in-polygon check use the full-detail file.
+    """
+    return _geo(request, "release_units.display.geojson")
 
 
 # --- catalogue ----------------------------------------------------------------------------

@@ -160,6 +160,7 @@ class APIConfig(_Strict):
     geo_cache_seconds: int = Field(ge=0)
     rss_limit_mb: int = Field(ge=1)
     default_origins: list[str]
+    research_trips_max: int = Field(ge=1)
 
 
 class NetworkConfig(_Strict):
@@ -174,6 +175,24 @@ class AskConfig(_Strict):
     number_tolerance_rel: float
 
 
+class ETSGrid(_Strict):
+    alpha: list[float] = Field(min_length=1)
+    beta: list[float] = Field(min_length=1)
+    phi: list[float] = Field(min_length=1)
+
+
+class AlertsConfig(_Strict):
+    trailing_weeks: int = Field(gt=2)
+    min_fit_weeks: int = Field(ge=2)
+    robust_scale: float = Field(gt=0)
+    residual_tail: Literal["normal", "laplace"]
+    network_mad_k: float = Field(gt=0)
+    surge_revert_weeks: int = Field(ge=1)
+    severity_z: dict[Literal["medium", "high"], float]
+    ets_grid: ETSGrid
+    match_return_weeks: dict[str, int]
+
+
 class AIConfig(_Strict):
     forecast_horizon_weeks: int = Field(gt=0)
     backtest_folds: int = Field(gt=0)
@@ -184,6 +203,7 @@ class AIConfig(_Strict):
     forecast_interval_sims: int = Field(gt=0)
     forecast_selection_folds: int = Field(gt=0)
     calibration_ridge_alpha: float = Field(gt=0)
+    alerts: AlertsConfig
     ask: AskConfig
 
     @model_validator(mode="after")

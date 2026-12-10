@@ -39,7 +39,19 @@ COORD_NAME = re.compile(
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 METADATA_TIME_KEYS = {"created_at", "ts"}
 # Keys and columns that hold the Monday a published week starts on (AI artefacts, 04).
-WEEK_START_KEYS = {"week", "week_start", "origin_week", "origins"}
+WEEK_START_KEYS = {
+    "week",
+    "week_start",
+    "origin_week",
+    "origins",
+    "weeks",
+    "peak_week",
+    "start_week",
+    "window_end",
+    "first_week_scored",
+}
+# Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).
+WEEK_TEXT_KEYS = {"explanation"}
 
 
 def _all_mondays(values: Iterable[Any]) -> bool:
@@ -139,6 +151,8 @@ class _Scan:
                 self.add(path, "forbidden_name", f"{where}{key}", "SIM-level identifier key")
             if isinstance(value, str) and DATE_RE.search(value):
                 if key in METADATA_TIME_KEYS or _period_ok(key, value):
+                    continue
+                if key in WEEK_TEXT_KEYS and _all_mondays(DATE_RE.findall(value)):
                     continue
                 self.add(path, "day_timestamp", f"{where}{key}", f"date string {value!r}")
             if (

@@ -161,7 +161,8 @@ export interface paths {
         };
         /**
          * Presence Series
-         * @description Weekly series for one release unit. `forecast` and `interval` stay null until P11.
+         * @description Weekly series for one release unit, with the 8-week forecast and 80% interval (04 §1)
+         *     when the AI artefacts exist.
          */
         get: operations["presence_series_api_v1_presence_series_get"];
         put?: never;
@@ -224,6 +225,89 @@ export interface paths {
          * @description 403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted).
          */
         get: operations["mpesa_api_v1_mpesa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Alerts
+         * @description Anomaly alerts from presence and network releases (04 §2); filter by week range and type.
+         */
+        get: operations["ai_alerts_api_v1_ai_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/forecast-scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Forecast Scorecard
+         * @description Backtest metrics for the presence forecasts (04 §1).
+         */
+        get: operations["ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Calibration
+         * @description County population estimates, ridge leave-one-out validation and the honesty note (04 §3).
+         */
+        get: operations["ai_calibration_api_v1_ai_calibration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/synthetic-trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Synthetic Trips
+         * @description CSV of n synthetic trips sampled in proportion to max(noisy_value, 0) of one OD release.
+         *
+         *     Post-processing of a published DP release: no new privacy cost. Labelled as a derived
+         *     product; the same request always returns the same file.
+         */
+        get: operations["synthetic_trips_api_v1_research_synthetic_trips_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -313,6 +397,65 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Alert */
+        Alert: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "displacement" | "surge" | "outage" | "unclassified";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "low" | "medium" | "high";
+            /** Weeks */
+            weeks: string[];
+            /** Units */
+            units: string[];
+            /** Unit Names */
+            unit_names: string[];
+            /** Counties */
+            counties: string[];
+            /** County Codes */
+            county_codes: number[];
+            /** N Units */
+            n_units: number;
+            /** Drops */
+            drops: number;
+            /** Rises */
+            rises: number;
+            /** Z */
+            z: number;
+            /** Peak Unit */
+            peak_unit: string;
+            /** Peak Unit Name */
+            peak_unit_name: string;
+            /** Peak Week */
+            peak_week: string;
+            /** Network Alert */
+            network_alert: boolean;
+            /** Release Ids */
+            release_ids: string[];
+            /** Explanation */
+            explanation: string;
+        };
+        /** Alerts */
+        Alerts: {
+            /** Alerts */
+            alerts: components["schemas"]["Alert"][];
+            /** Method */
+            method: {
+                [key: string]: unknown;
+            };
+            /** Network Alerts */
+            network_alerts: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Seq */
@@ -385,6 +528,28 @@ export interface components {
             /** Remaining */
             remaining: number;
         };
+        /** Calibration */
+        Calibration: {
+            /** Honesty Note */
+            honesty_note: string;
+            /** Method */
+            method: {
+                [key: string]: unknown;
+            };
+            /** National */
+            national: {
+                [key: string]: unknown;
+            };
+            /** Counties */
+            counties: {
+                [key: string]: unknown;
+            }[];
+            /** Ridge */
+            ridge: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        };
         /** CountyPresence */
         CountyPresence: {
             /** County Code */
@@ -428,6 +593,37 @@ export interface components {
             /** Ci95 Halfwidth */
             ci95_halfwidth: number;
         };
+        /** ForecastPoint */
+        ForecastPoint: {
+            /** Week */
+            week: string;
+            /** Yhat */
+            yhat: number;
+            /** Model */
+            model: string;
+        };
+        /** ForecastScorecard */
+        ForecastScorecard: {
+            /** Honesty Note */
+            honesty_note: string;
+            /** Settings */
+            settings: {
+                [key: string]: unknown;
+            };
+            /** National */
+            national: {
+                [key: string]: unknown;
+            };
+            /** Counties */
+            counties: {
+                [key: string]: unknown;
+            }[];
+            /** Target */
+            target: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -447,6 +643,15 @@ export interface components {
             /** Audit Signing */
             audit_signing: boolean;
             meta: components["schemas"]["Meta"];
+        };
+        /** IntervalPoint */
+        IntervalPoint: {
+            /** Week */
+            week: string;
+            /** Lo80 */
+            lo80: number;
+            /** Hi80 */
+            hi80: number;
         };
         /** Matrix */
         Matrix: {
@@ -618,13 +823,11 @@ export interface components {
             /** Points */
             points: components["schemas"]["SeriesPoint"][];
             /** Forecast */
-            forecast?: {
-                [key: string]: unknown;
-            }[] | null;
+            forecast?: components["schemas"]["ForecastPoint"][] | null;
             /** Interval */
-            interval?: {
-                [key: string]: unknown;
-            }[] | null;
+            interval?: components["schemas"]["IntervalPoint"][] | null;
+            /** Forecast Note */
+            forecast_note?: string | null;
             meta: components["schemas"]["Meta"];
         };
         /** Problem */
@@ -1065,6 +1268,109 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Problem"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_alerts_api_v1_ai_alerts_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                type?: ("displacement" | "surge" | "outage" | "unclassified") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alerts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastScorecard"];
+                };
+            };
+        };
+    };
+    ai_calibration_api_v1_ai_calibration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calibration"];
+                };
+            };
+        };
+    };
+    synthetic_trips_api_v1_research_synthetic_trips_get: {
+        parameters: {
+            query: {
+                release_id: string;
+                n: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

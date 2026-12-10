@@ -44,6 +44,8 @@ Security: no auth (demo). Simple in-memory per-IP rate limit on `/ai/ask` and `/
 - `/releases/{id}` and `/download` of a restricted dataset (M-PESA) need `preview=true`, like `/mpesa`; otherwise 403. Downloads send `X-Content-SHA256` (the manifest hash) and write a signed `access` event to the runtime log; `POST /privacy/audit/verify` writes a `verify` event after checking.
 - `/presence?week=` and `/network?week=` accept any day; it resolves to the release whose week contains it. `/od?month=YYYY-MM&top=` takes `top` from 1 to `config.api.od_top_max` (default `od_top_default`); the matrix diagonal is null.
 - `/mpesa?preview=true` returns every lagged weekly county index row (100 weeks x 47).
-- `/presence/series`: `forecast` and `interval` are null until the AI artefacts exist (P11).
+- `/presence/series`: `forecast` (week, yhat, model) and `interval` (week, lo80, hi80) come from `data/artifacts/ai/forecasts.parquet`, with `forecast_note` (the 04 §1 honesty text); they are null only if the AI artefacts are missing.
+- `/ai/alerts`, `/ai/forecast-scorecard` and `/ai/calibration` serve the committed artefacts (503 if not built). `/ai/alerts` filters by `from`/`to` (week overlap) and `type`; `meta.release_ids` lists the releases behind the alerts returned.
+- `/research/synthetic-trips?release_id=&n=` (P13): CSV, od_monthly releases only (400 otherwise), `1 ≤ n ≤ config.api.research_trips_max`.
 - `/report/national` (ASSUMPTION; the contract only says "data for the public report page"): latest presence week totals by county, the top 10 OD flows of the latest month, national network means for the latest week, and the budget by dataset and year.
 - The OpenAPI snapshot is in `tests/snapshots/openapi.json`; regenerate it with `UPDATE_SNAPSHOTS=1 uv run pytest tests/api`.

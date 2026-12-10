@@ -34,6 +34,7 @@ releases-rebuild:
 ai:
 	$(UV) mosaic ai build --stage calibrate
 	$(UV) mosaic ai build --stage forecast
+	$(UV) mosaic ai build --stage alerts
 
 twin:
 	@echo "not implemented (P16)"; exit 1

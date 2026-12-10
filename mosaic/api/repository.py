@@ -69,6 +69,27 @@ class Repository:
             frames.append(df.assign(week=m["period_start"], release_id=m["release_id"]))
         return pd.concat(frames, ignore_index=True)
 
+    # --- AI artefacts (04), read-only ---------------------------------------------------
+
+    def artifact(self, name: str) -> dict[str, Any] | None:
+        return self._artifact(name)
+
+    @lru_cache(maxsize=8)  # noqa: B019  (one Repository per app)
+    def _artifact(self, name: str) -> dict[str, Any] | None:
+        path = self.s.artifacts_dir / "ai" / name
+        if not path.exists():
+            return None
+        return dict(json.loads(path.read_text(encoding="utf-8")))
+
+    @cached_property
+    def forecasts(self) -> pd.DataFrame | None:
+        path = self.s.artifacts_dir / "ai" / "forecasts.parquet"
+        if not path.exists():
+            return None
+        df = pd.read_parquet(path)
+        df["week"] = df["week"].astype(str)
+        return df
+
     # --- reference data ----------------------------------------------------------------
 
     @cached_property

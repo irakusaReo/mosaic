@@ -94,12 +94,17 @@ def test_week_start_columns_pass_only_on_mondays(tmp_path: Path) -> None:
     (tmp_path / "ok.json").write_text(json.dumps({"origins": ["2025-12-29", "2026-01-05"]}))
     pd.DataFrame({"week": [dt.date(2026, 12, 1)]}).to_parquet(tmp_path / "bad.parquet")  # Tuesday
     (tmp_path / "bad.json").write_text(json.dumps({"week": "2026-12-02"}))  # Wednesday
+    (tmp_path / "ok3.json").write_text(
+        json.dumps({"weeks": ["2026-11-30"], "explanation": "in the week of 2026-11-30."})
+    )
+    (tmp_path / "bad3.json").write_text(json.dumps({"explanation": "on 2026-12-01"}))  # Tuesday
     pd.DataFrame({"when": mondays}).to_parquet(tmp_path / "bad2.parquet")  # not a week key
     report = scan([tmp_path])
     assert {f["file"].rsplit("/", 1)[-1] for f in report["findings"]} == {
         "bad.parquet",
         "bad.json",
         "bad2.parquet",
+        "bad3.json",
     }
 
 

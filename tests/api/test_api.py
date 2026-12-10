@@ -155,10 +155,17 @@ def test_presence_week(client: TestClient) -> None:
 def test_presence_series(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/presence/series", params={"unit_id": "U-125"}), True)
     assert len(body["points"]) == 104 and body["unit_id"] == "U-125"
-    assert body["forecast"] is None and body["interval"] is None
+    fc, iv = body["forecast"], body["interval"]
+    assert len(fc) == len(iv) == get_config().ai.forecast_horizon_weeks
+    assert fc[0]["week"] > weeks_last(body) and {"week", "yhat", "model"} <= set(fc[0])
+    assert all(i["lo80"] <= f["yhat"] <= i["hi80"] for f, i in zip(fc, iv, strict=True))
     weeks = [p["week"] for p in body["points"]]
     assert weeks == sorted(weeks)
     _problem(client.get(f"{BASE}/presence/series", params={"unit_id": "U-999"}), 404)
+
+
+def weeks_last(body: dict[str, Any]) -> str:
+    return str(body["points"][-1]["week"])
 
 
 def test_od(client: TestClient) -> None:

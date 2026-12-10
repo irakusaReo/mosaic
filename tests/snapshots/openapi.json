@@ -1,6 +1,165 @@
 {
  "components": {
   "schemas": {
+   "Alert": {
+    "properties": {
+     "counties": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "county_codes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "County Codes",
+      "type": "array"
+     },
+     "drops": {
+      "title": "Drops",
+      "type": "integer"
+     },
+     "explanation": {
+      "title": "Explanation",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "n_units": {
+      "title": "N Units",
+      "type": "integer"
+     },
+     "network_alert": {
+      "title": "Network Alert",
+      "type": "boolean"
+     },
+     "peak_unit": {
+      "title": "Peak Unit",
+      "type": "string"
+     },
+     "peak_unit_name": {
+      "title": "Peak Unit Name",
+      "type": "string"
+     },
+     "peak_week": {
+      "title": "Peak Week",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "rises": {
+      "title": "Rises",
+      "type": "integer"
+     },
+     "severity": {
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "title": "Severity",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "displacement",
+       "surge",
+       "outage",
+       "unclassified"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "unit_names": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Unit Names",
+      "type": "array"
+     },
+     "units": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Units",
+      "type": "array"
+     },
+     "weeks": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Weeks",
+      "type": "array"
+     },
+     "z": {
+      "title": "Z",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "severity",
+     "weeks",
+     "units",
+     "unit_names",
+     "counties",
+     "county_codes",
+     "n_units",
+     "drops",
+     "rises",
+     "z",
+     "peak_unit",
+     "peak_unit_name",
+     "peak_week",
+     "network_alert",
+     "release_ids",
+     "explanation"
+    ],
+    "title": "Alert",
+    "type": "object"
+   },
+   "Alerts": {
+    "properties": {
+     "alerts": {
+      "items": {
+       "$ref": "#/components/schemas/Alert"
+      },
+      "title": "Alerts",
+      "type": "array"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "method": {
+      "additionalProperties": true,
+      "title": "Method",
+      "type": "object"
+     },
+     "network_alerts": {
+      "additionalProperties": true,
+      "title": "Network Alerts",
+      "type": "object"
+     }
+    },
+    "required": [
+     "alerts",
+     "method",
+     "network_alerts",
+     "meta"
+    ],
+    "title": "Alerts",
+    "type": "object"
+   },
    "AuditEntry": {
     "properties": {
      "event": {
@@ -206,6 +365,50 @@
     "title": "BudgetYear",
     "type": "object"
    },
+   "Calibration": {
+    "properties": {
+     "counties": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "honesty_note": {
+      "title": "Honesty Note",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "method": {
+      "additionalProperties": true,
+      "title": "Method",
+      "type": "object"
+     },
+     "national": {
+      "additionalProperties": true,
+      "title": "National",
+      "type": "object"
+     },
+     "ridge": {
+      "additionalProperties": true,
+      "title": "Ridge",
+      "type": "object"
+     }
+    },
+    "required": [
+     "honesty_note",
+     "method",
+     "national",
+     "counties",
+     "ridge",
+     "meta"
+    ],
+    "title": "Calibration",
+    "type": "object"
+   },
    "CountyPresence": {
     "properties": {
      "county_code": {
@@ -327,6 +530,73 @@
     "title": "Flow",
     "type": "object"
    },
+   "ForecastPoint": {
+    "properties": {
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "week": {
+      "title": "Week",
+      "type": "string"
+     },
+     "yhat": {
+      "title": "Yhat",
+      "type": "number"
+     }
+    },
+    "required": [
+     "week",
+     "yhat",
+     "model"
+    ],
+    "title": "ForecastPoint",
+    "type": "object"
+   },
+   "ForecastScorecard": {
+    "properties": {
+     "counties": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "honesty_note": {
+      "title": "Honesty Note",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "national": {
+      "additionalProperties": true,
+      "title": "National",
+      "type": "object"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object"
+     },
+     "target": {
+      "additionalProperties": true,
+      "title": "Target",
+      "type": "object"
+     }
+    },
+    "required": [
+     "honesty_note",
+     "settings",
+     "national",
+     "counties",
+     "target",
+     "meta"
+    ],
+    "title": "ForecastScorecard",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -371,6 +641,29 @@
      "meta"
     ],
     "title": "Health",
+    "type": "object"
+   },
+   "IntervalPoint": {
+    "properties": {
+     "hi80": {
+      "title": "Hi80",
+      "type": "number"
+     },
+     "lo80": {
+      "title": "Lo80",
+      "type": "number"
+     },
+     "week": {
+      "title": "Week",
+      "type": "string"
+     }
+    },
+    "required": [
+     "week",
+     "lo80",
+     "hi80"
+    ],
+    "title": "IntervalPoint",
     "type": "object"
    },
    "Matrix": {
@@ -824,8 +1117,7 @@
       "anyOf": [
        {
         "items": {
-         "additionalProperties": true,
-         "type": "object"
+         "$ref": "#/components/schemas/ForecastPoint"
         },
         "type": "array"
        },
@@ -835,12 +1127,22 @@
       ],
       "title": "Forecast"
      },
+     "forecast_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Forecast Note"
+     },
      "interval": {
       "anyOf": [
        {
         "items": {
-         "additionalProperties": true,
-         "type": "object"
+         "$ref": "#/components/schemas/IntervalPoint"
         },
         "type": "array"
        },
@@ -1132,6 +1434,131 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/ai/alerts": {
+   "get": {
+    "description": "Anomaly alerts from presence and network releases (04 \u00a72); filter by week range and type.",
+    "operationId": "ai_alerts_api_v1_ai_alerts_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "displacement",
+          "surge",
+          "outage",
+          "unclassified"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Alerts"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Alerts"
+   }
+  },
+  "/api/v1/ai/calibration": {
+   "get": {
+    "description": "County population estimates, ridge leave-one-out validation and the honesty note (04 \u00a73).",
+    "operationId": "ai_calibration_api_v1_ai_calibration_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Calibration"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ai Calibration"
+   }
+  },
+  "/api/v1/ai/forecast-scorecard": {
+   "get": {
+    "description": "Backtest metrics for the presence forecasts (04 \u00a71).",
+    "operationId": "ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ForecastScorecard"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ai Forecast Scorecard"
+   }
+  },
   "/api/v1/geo/counties": {
    "get": {
     "description": "ADM1 boundaries (GeoJSON, simplified), with a `meta` foreign member.",
@@ -1396,7 +1823,7 @@
   },
   "/api/v1/presence/series": {
    "get": {
-    "description": "Weekly series for one release unit. `forecast` and `interval` stay null until P11.",
+    "description": "Weekly series for one release unit, with the 8-week forecast and 80% interval (04 \u00a71)\nwhen the AI artefacts exist.",
     "operationId": "presence_series_api_v1_presence_series_get",
     "parameters": [
      {
@@ -1745,6 +2172,50 @@
      }
     },
     "summary": "Report National"
+   }
+  },
+  "/api/v1/research/synthetic-trips": {
+   "get": {
+    "description": "CSV of n synthetic trips sampled in proportion to max(noisy_value, 0) of one OD release.\n\nPost-processing of a published DP release: no new privacy cost. Labelled as a derived\nproduct; the same request always returns the same file.",
+    "operationId": "synthetic_trips_api_v1_research_synthetic_trips_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "release_id",
+      "required": true,
+      "schema": {
+       "title": "Release Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "maximum": 10000,
+       "minimum": 1,
+       "title": "N",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Synthetic Trips"
    }
   }
  }

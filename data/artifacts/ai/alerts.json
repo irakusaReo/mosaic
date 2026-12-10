@@ -1,0 +1,516 @@
+{
+ "meta": {
+  "synthetic": true,
+  "datasets": [
+   "presence_weekly",
+   "network_weekly"
+  ],
+  "release_ids": [
+   "MOS-PRS-20241202-417411",
+   "MOS-PRS-20241209-50ed70",
+   "MOS-PRS-20241216-3b80ec",
+   "MOS-PRS-20241223-82ee07",
+   "MOS-PRS-20241230-81c632",
+   "MOS-PRS-20250106-9346a1",
+   "MOS-PRS-20250113-6fd870",
+   "MOS-PRS-20250120-82a353",
+   "MOS-PRS-20250127-cd28f9",
+   "MOS-PRS-20250203-214325",
+   "MOS-PRS-20250210-24b380",
+   "MOS-PRS-20250217-524f8c",
+   "MOS-PRS-20250224-b4e996",
+   "MOS-PRS-20250303-dee53f",
+   "MOS-PRS-20250310-a74373",
+   "MOS-PRS-20250317-9bcfe2",
+   "MOS-PRS-20250324-975ae3",
+   "MOS-PRS-20250331-d15af0",
+   "MOS-PRS-20250407-801e8b",
+   "MOS-PRS-20250414-25caac",
+   "MOS-PRS-20250421-49b4fc",
+   "MOS-PRS-20250428-53f81b",
+   "MOS-PRS-20250505-21e120",
+   "MOS-PRS-20250512-651566",
+   "MOS-PRS-20250519-420281",
+   "MOS-PRS-20250526-93395c",
+   "MOS-PRS-20250602-b6cde3",
+   "MOS-PRS-20250609-f54404",
+   "MOS-PRS-20250616-cf7b51",
+   "MOS-PRS-20250623-15debd",
+   "MOS-PRS-20250630-6fd5a0",
+   "MOS-PRS-20250707-27dc01",
+   "MOS-PRS-20250714-35efe2",
+   "MOS-PRS-20250721-617af1",
+   "MOS-PRS-20250728-b471c5",
+   "MOS-PRS-20250804-75d5ba",
+   "MOS-PRS-20250811-608295",
+   "MOS-PRS-20250818-3f4cb9",
+   "MOS-PRS-20250825-342ec2",
+   "MOS-PRS-20250901-6e0951",
+   "MOS-PRS-20250908-c2a476",
+   "MOS-PRS-20250915-375602",
+   "MOS-PRS-20250922-32ae87",
+   "MOS-PRS-20250929-d8dd7f",
+   "MOS-PRS-20251006-79a6d5",
+   "MOS-PRS-20251013-5c93e6",
+   "MOS-PRS-20251020-d32b2b",
+   "MOS-PRS-20251027-c547d0",
+   "MOS-PRS-20251103-f8d185",
+   "MOS-PRS-20251110-0e24cf",
+   "MOS-PRS-20251117-9edfc3",
+   "MOS-PRS-20251124-01d0c1",
+   "MOS-PRS-20251201-0a8832",
+   "MOS-PRS-20251208-f0a42a",
+   "MOS-PRS-20251215-6caeb3",
+   "MOS-PRS-20251222-ead90f",
+   "MOS-PRS-20251229-a9c6e0",
+   "MOS-PRS-20260105-10a833",
+   "MOS-PRS-20260112-47804c",
+   "MOS-PRS-20260119-ef091e",
+   "MOS-PRS-20260126-e4a3cb",
+   "MOS-PRS-20260202-1c7e50",
+   "MOS-PRS-20260209-8ff08f",
+   "MOS-PRS-20260216-c98fef",
+   "MOS-PRS-20260223-ce127a",
+   "MOS-PRS-20260302-2febab",
+   "MOS-PRS-20260309-647842",
+   "MOS-PRS-20260316-c915d2",
+   "MOS-PRS-20260323-afb470",
+   "MOS-PRS-20260330-9441a8",
+   "MOS-PRS-20260406-a7635f",
+   "MOS-PRS-20260413-6ef070",
+   "MOS-PRS-20260420-feeff5",
+   "MOS-PRS-20260427-762bb0",
+   "MOS-PRS-20260504-0c9d40",
+   "MOS-PRS-20260511-305db3",
+   "MOS-PRS-20260518-1c8eb2",
+   "MOS-PRS-20260525-e23120",
+   "MOS-PRS-20260601-851aa7",
+   "MOS-PRS-20260608-a60860",
+   "MOS-PRS-20260615-396178",
+   "MOS-PRS-20260622-0ecc8e",
+   "MOS-PRS-20260629-1628e8",
+   "MOS-PRS-20260706-5e0246",
+   "MOS-PRS-20260713-b831c9",
+   "MOS-PRS-20260720-ca0c51",
+   "MOS-PRS-20260727-20a6ab",
+   "MOS-PRS-20260803-9d7bd1",
+   "MOS-PRS-20260810-6fe316",
+   "MOS-PRS-20260817-f25b23",
+   "MOS-PRS-20260824-5140f8",
+   "MOS-PRS-20260831-9d1ea5",
+   "MOS-PRS-20260907-e7e054",
+   "MOS-PRS-20260914-ca6981",
+   "MOS-PRS-20260921-70aa6a",
+   "MOS-PRS-20260928-03f053",
+   "MOS-PRS-20261005-e1a144",
+   "MOS-PRS-20261012-e13a24",
+   "MOS-PRS-20261019-fe4d16",
+   "MOS-PRS-20261026-dc3ace",
+   "MOS-PRS-20261102-b40ae9",
+   "MOS-PRS-20261109-541f3f",
+   "MOS-PRS-20261116-7913d9",
+   "MOS-PRS-20261123-c178cb",
+   "MOS-NET-20241202-30e000",
+   "MOS-NET-20241209-8fa7d0",
+   "MOS-NET-20241216-e0c215",
+   "MOS-NET-20241223-677d4d",
+   "MOS-NET-20241230-0ab06b",
+   "MOS-NET-20250106-a40c15",
+   "MOS-NET-20250113-9b47a6",
+   "MOS-NET-20250120-45fcaa",
+   "MOS-NET-20250127-597a39",
+   "MOS-NET-20250203-ab19ae",
+   "MOS-NET-20250210-7c06a6",
+   "MOS-NET-20250217-644f5f",
+   "MOS-NET-20250224-19ef3a",
+   "MOS-NET-20250303-e9b5d8",
+   "MOS-NET-20250310-8bc69b",
+   "MOS-NET-20250317-08a4f1",
+   "MOS-NET-20250324-082ab2",
+   "MOS-NET-20250331-2afec2",
+   "MOS-NET-20250407-374417",
+   "MOS-NET-20250414-d405e5",
+   "MOS-NET-20250421-3e9a52",
+   "MOS-NET-20250428-ad6bbb",
+   "MOS-NET-20250505-b0e942",
+   "MOS-NET-20250512-6cbaf1",
+   "MOS-NET-20250519-0b2af9",
+   "MOS-NET-20250526-91c0dd",
+   "MOS-NET-20250602-20dce0",
+   "MOS-NET-20250609-08184b",
+   "MOS-NET-20250616-53901e",
+   "MOS-NET-20250623-b6a79e",
+   "MOS-NET-20250630-12cf4a",
+   "MOS-NET-20250707-c8a3c0",
+   "MOS-NET-20250714-c80eca",
+   "MOS-NET-20250721-330d5e",
+   "MOS-NET-20250728-34e02b",
+   "MOS-NET-20250804-02869e",
+   "MOS-NET-20250811-466442",
+   "MOS-NET-20250818-868892",
+   "MOS-NET-20250825-f1e028",
+   "MOS-NET-20250901-df3204",
+   "MOS-NET-20250908-43aa93",
+   "MOS-NET-20250915-cb691c",
+   "MOS-NET-20250922-fce1b3",
+   "MOS-NET-20250929-22ec20",
+   "MOS-NET-20251006-493da1",
+   "MOS-NET-20251013-c1fda8",
+   "MOS-NET-20251020-db91cc",
+   "MOS-NET-20251027-c7cff5",
+   "MOS-NET-20251103-526c41",
+   "MOS-NET-20251110-b8171d",
+   "MOS-NET-20251117-891cd2",
+   "MOS-NET-20251124-7fc727",
+   "MOS-NET-20251201-f5ebbb",
+   "MOS-NET-20251208-dc0430",
+   "MOS-NET-20251215-210364",
+   "MOS-NET-20251222-fd7dfc",
+   "MOS-NET-20251229-9d5be2",
+   "MOS-NET-20260105-7493fe",
+   "MOS-NET-20260112-6f587c",
+   "MOS-NET-20260119-bc9b11",
+   "MOS-NET-20260126-c8b545",
+   "MOS-NET-20260202-bf0fdc",
+   "MOS-NET-20260209-a4c874",
+   "MOS-NET-20260216-e6b200",
+   "MOS-NET-20260223-732fc7",
+   "MOS-NET-20260302-6fc5f4",
+   "MOS-NET-20260309-eb952e",
+   "MOS-NET-20260316-0ca73e",
+   "MOS-NET-20260323-2763d1",
+   "MOS-NET-20260330-8b0e4c",
+   "MOS-NET-20260406-4345cb",
+   "MOS-NET-20260413-faeaaf",
+   "MOS-NET-20260420-80b377",
+   "MOS-NET-20260427-d3eb38",
+   "MOS-NET-20260504-5a6ffa",
+   "MOS-NET-20260511-fd71d8",
+   "MOS-NET-20260518-15bf16",
+   "MOS-NET-20260525-98590d",
+   "MOS-NET-20260601-5b04fb",
+   "MOS-NET-20260608-7100c9",
+   "MOS-NET-20260615-976217",
+   "MOS-NET-20260622-3aee6c",
+   "MOS-NET-20260629-1930d1",
+   "MOS-NET-20260706-73eba9",
+   "MOS-NET-20260713-9a7c5f",
+   "MOS-NET-20260720-1e79cd",
+   "MOS-NET-20260727-4725ef",
+   "MOS-NET-20260803-332df2",
+   "MOS-NET-20260810-2a4b2e",
+   "MOS-NET-20260817-fd1e78",
+   "MOS-NET-20260824-e0ee1b",
+   "MOS-NET-20260831-21c6f0",
+   "MOS-NET-20260907-f969be",
+   "MOS-NET-20260914-2af9bf",
+   "MOS-NET-20260921-cbde0c",
+   "MOS-NET-20260928-afdab5",
+   "MOS-NET-20261005-6c0ea8",
+   "MOS-NET-20261012-edbeb5",
+   "MOS-NET-20261019-11d04f",
+   "MOS-NET-20261026-8d0ee0",
+   "MOS-NET-20261102-bd9940",
+   "MOS-NET-20261109-28c478",
+   "MOS-NET-20261116-1dafdd",
+   "MOS-NET-20261123-71a0e6"
+  ]
+ },
+ "method": {
+  "signal": "observed presence minus the one-step-ahead damped-trend ETS forecast (expanding window)",
+  "robust_z": "median and MAD of the residuals over the trailing 26 weeks; laplace tail model",
+  "z_threshold": 3.5,
+  "min_population": 5000,
+  "population": "calibrated pop_est of the release unit (model estimate, 04 §3)",
+  "network_rule": "availability below the trailing median by more than 3 MAD",
+  "grouping": "same week and same or adjacent county, or consecutive weeks in the same county",
+  "types": {
+   "displacement": "drops in some units with rises in other units of the same or adjacent counties",
+   "surge": "rises only, lasting at most 2 weeks; any drops after them are the reversion",
+   "outage": "a presence drop in a unit-week that also has a network alert",
+   "unclassified": "flags that match none of the rules"
+  },
+  "first_week_scored": "2025-07-28"
+ },
+ "alerts": [
+  {
+   "id": "ALR-20250728-42b9fca2",
+   "type": "surge",
+   "severity": "low",
+   "weeks": [
+    "2025-07-28"
+   ],
+   "units": [
+    "U-036"
+   ],
+   "unit_names": [
+    "Wajir South"
+   ],
+   "counties": [
+    "Wajir"
+   ],
+   "county_codes": [
+    8
+   ],
+   "n_units": 1,
+   "drops": 0,
+   "rises": 1,
+   "z": 3.92,
+   "peak_unit": "U-036",
+   "peak_unit_name": "Wajir South",
+   "peak_week": "2025-07-28",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20250728-b471c5"
+   ],
+   "explanation": "Possible surge: presence rose in 1 release unit in Wajir in the week of 2025-07-28, then fell back. The largest gap from the one-step forecast was z = 3.92 (above forecast) in Wajir South. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20251103-220b6f64",
+   "type": "unclassified",
+   "severity": "low",
+   "weeks": [
+    "2025-11-03"
+   ],
+   "units": [
+    "U-028"
+   ],
+   "unit_names": [
+    "Dujis"
+   ],
+   "counties": [
+    "Garissa"
+   ],
+   "county_codes": [
+    7
+   ],
+   "n_units": 1,
+   "drops": 1,
+   "rises": 0,
+   "z": -3.95,
+   "peak_unit": "U-028",
+   "peak_unit_name": "Dujis",
+   "peak_week": "2025-11-03",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20251103-f8d185"
+   ],
+   "explanation": "Unusual presence change in 1 release unit in Garissa in the week of 2025-11-03; it matches none of the displacement, surge or outage rules. The largest gap from the one-step forecast was z = 3.95 (below forecast) in Dujis. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20260105-a61efd53",
+   "type": "surge",
+   "severity": "low",
+   "weeks": [
+    "2026-01-05"
+   ],
+   "units": [
+    "U-028"
+   ],
+   "unit_names": [
+    "Dujis"
+   ],
+   "counties": [
+    "Garissa"
+   ],
+   "county_codes": [
+    7
+   ],
+   "n_units": 1,
+   "drops": 0,
+   "rises": 1,
+   "z": 4.68,
+   "peak_unit": "U-028",
+   "peak_unit_name": "Dujis",
+   "peak_week": "2026-01-05",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20260105-10a833"
+   ],
+   "explanation": "Possible surge: presence rose in 1 release unit in Garissa in the week of 2026-01-05, then fell back. The largest gap from the one-step forecast was z = 4.68 (above forecast) in Dujis. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20260810-f4949a67",
+   "type": "unclassified",
+   "severity": "low",
+   "weeks": [
+    "2026-08-10"
+   ],
+   "units": [
+    "U-021"
+   ],
+   "unit_names": [
+    "Lamu West"
+   ],
+   "counties": [
+    "Lamu"
+   ],
+   "county_codes": [
+    5
+   ],
+   "n_units": 1,
+   "drops": 1,
+   "rises": 0,
+   "z": -3.8,
+   "peak_unit": "U-021",
+   "peak_unit_name": "Lamu West",
+   "peak_week": "2026-08-10",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20260810-6fe316"
+   ],
+   "explanation": "Unusual presence change in 1 release unit in Lamu in the week of 2026-08-10; it matches none of the displacement, surge or outage rules. The largest gap from the one-step forecast was z = 3.80 (below forecast) in Lamu West. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20260824-574e0b9a",
+   "type": "unclassified",
+   "severity": "low",
+   "weeks": [
+    "2026-08-24"
+   ],
+   "units": [
+    "U-145"
+   ],
+   "unit_names": [
+    "Turbo"
+   ],
+   "counties": [
+    "Uasin Gishu"
+   ],
+   "county_codes": [
+    27
+   ],
+   "n_units": 1,
+   "drops": 1,
+   "rises": 0,
+   "z": -3.76,
+   "peak_unit": "U-145",
+   "peak_unit_name": "Turbo",
+   "peak_week": "2026-08-24",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20260824-5140f8"
+   ],
+   "explanation": "Unusual presence change in 1 release unit in Uasin Gishu in the week of 2026-08-24; it matches none of the displacement, surge or outage rules. The largest gap from the one-step forecast was z = 3.76 (below forecast) in Turbo. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20260928-2a0332a6",
+   "type": "surge",
+   "severity": "high",
+   "weeks": [
+    "2026-09-28",
+    "2026-10-05"
+   ],
+   "units": [
+    "U-283"
+   ],
+   "unit_names": [
+    "Langata"
+   ],
+   "counties": [
+    "Nairobi"
+   ],
+   "county_codes": [
+    47
+   ],
+   "n_units": 1,
+   "drops": 1,
+   "rises": 1,
+   "z": 8.93,
+   "peak_unit": "U-283",
+   "peak_unit_name": "Langata",
+   "peak_week": "2026-09-28",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20260928-03f053",
+    "MOS-PRS-20261005-e1a144"
+   ],
+   "explanation": "Possible surge: presence rose in 1 release unit in Nairobi in the weeks of 2026-09-28 to 2026-10-05, then fell back. The largest gap from the one-step forecast was z = 8.93 (above forecast) in Langata. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20261026-0e798880",
+   "type": "outage",
+   "severity": "medium",
+   "weeks": [
+    "2026-10-26"
+   ],
+   "units": [
+    "U-166",
+    "U-167",
+    "U-168",
+    "U-169",
+    "U-170",
+    "U-172",
+    "U-173",
+    "U-174",
+    "U-175"
+   ],
+   "unit_names": [
+    "Gilgil",
+    "Kuresoi North",
+    "Kuresoi South",
+    "Molo",
+    "Naivasha",
+    "Nakuru Town West",
+    "Njoro",
+    "Rongai",
+    "Subukia"
+   ],
+   "counties": [
+    "Nakuru"
+   ],
+   "county_codes": [
+    32
+   ],
+   "n_units": 9,
+   "drops": 9,
+   "rises": 0,
+   "z": -5.46,
+   "peak_unit": "U-173",
+   "peak_unit_name": "Njoro",
+   "peak_week": "2026-10-26",
+   "network_alert": true,
+   "release_ids": [
+    "MOS-PRS-20261026-dc3ace",
+    "MOS-NET-20261026-8d0ee0"
+   ],
+   "explanation": "Possible network outage: availability dropped and presence dipped in Nakuru in the week of 2026-10-26 (9 release units flagged). The largest gap from the one-step forecast was z = 5.46 (below forecast) in Njoro. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  },
+  {
+   "id": "ALR-20261102-5ccb3048",
+   "type": "unclassified",
+   "severity": "low",
+   "weeks": [
+    "2026-11-02"
+   ],
+   "units": [
+    "U-028"
+   ],
+   "unit_names": [
+    "Dujis"
+   ],
+   "counties": [
+    "Garissa"
+   ],
+   "county_codes": [
+    7
+   ],
+   "n_units": 1,
+   "drops": 1,
+   "rises": 0,
+   "z": -4.54,
+   "peak_unit": "U-028",
+   "peak_unit_name": "Dujis",
+   "peak_week": "2026-11-02",
+   "network_alert": false,
+   "release_ids": [
+    "MOS-PRS-20261102-b40ae9"
+   ],
+   "explanation": "Unusual presence change in 1 release unit in Garissa in the week of 2026-11-02; it matches none of the displacement, surge or outage rules. The largest gap from the one-step forecast was z = 4.54 (below forecast) in Dujis. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+  }
+ ],
+ "network_alerts": {
+  "unit_weeks": 1110,
+  "note": "network alerts become outage alerts only together with a presence drop"
+ }
+}

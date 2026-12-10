@@ -1,0 +1,206 @@
+P13 alerts, evaluation and research tier: evidence (2026-12-10T06:36:17Z)
+Inputs: presence_weekly and network_weekly DP/non-personal releases (SHA-256 checked), geo release units and county adjacency, census seed. Truth for the evaluation: config/mosaic.yaml synth.events (public). data/raw_synthetic is never opened. All data synthetic.
+
+$ make ai (alerts stage summary)
+ "stage": "alerts",
+ "out": "data/artifacts/ai",
+ "alerts": {
+  "alerts": 8,
+  "by_type": {
+   "displacement": 0,
+   "surge": 3,
+   "outage": 1,
+   "unclassified": 4
+  },
+  "recall": {
+   "detected": 3,
+   "events": 4,
+   "share": 0.75
+  },
+  "false_alerts": {
+   "count": 5,
+   "weeks_evaluated": 70,
+   "per_10_weeks": 0.71
+  },
+  "targets_met": false
+ },
+ "alerts_s": 1.1,
+
+$ cat data/artifacts/ai/alerts_eval.json
+{
+ "meta": {
+  "synthetic": true,
+  "truth_source": "config/mosaic.yaml synth.events (public)",
+  "alerts_file": "alerts.json",
+  "release_ids": "[208 release ids]"
+ },
+ "recall": {
+  "detected": 3,
+  "events": 4,
+  "share": 0.75
+ },
+ "false_alerts": {
+  "count": 5,
+  "weeks_evaluated": 70,
+  "per_10_weeks": 0.71
+ },
+ "false_alert_ids": [
+  "ALR-20251103-220b6f64",
+  "ALR-20260105-a61efd53",
+  "ALR-20260810-f4949a67",
+  "ALR-20260824-574e0b9a",
+  "ALR-20261102-5ccb3048"
+ ],
+ "type_matched": 2,
+ "events": [
+  {
+   "type": "drought",
+   "counties": [
+    "Turkana",
+    "Marsabit",
+    "Wajir",
+    "Mandera"
+   ],
+   "start_week": "2025-07-21",
+   "window_end": "2025-10-27",
+   "expected_alert_type": "displacement",
+   "detected": true,
+   "type_matched": false,
+   "alert_ids": [
+    "ALR-20250728-42b9fca2"
+   ]
+  },
+  {
+   "type": "flood",
+   "counties": [
+    "Tana River"
+   ],
+   "start_week": "2026-04-27",
+   "window_end": "2026-05-25",
+   "expected_alert_type": "displacement",
+   "detected": false,
+   "type_matched": false,
+   "alert_ids": []
+  },
+  {
+   "type": "surge",
+   "counties": [
+    "Nairobi"
+   ],
+   "start_week": "2026-09-28",
+   "window_end": "2026-10-19",
+   "expected_alert_type": "surge",
+   "detected": true,
+   "type_matched": true,
+   "alert_ids": [
+    "ALR-20260928-2a0332a6"
+   ]
+  },
+  {
+   "type": "outage",
+   "counties": [
+    "Nakuru"
+   ],
+   "start_week": "2026-10-26",
+   "window_end": "2026-11-09",
+   "expected_alert_type": "outage",
+   "detected": true,
+   "type_matched": true,
+   "alert_ids": [
+    "ALR-20261026-0e798880"
+   ]
+  }
+ ],
+ "targets": {
+  "recall": "4/4",
+  "false_alerts_per_10_weeks": 3.0,
+  "met": false
+ }
+}
+
+Alerts (id, type, severity, weeks, counties, peak z):
+  ALR-20250728-42b9fca2 surge low ['2025-07-28'] ['Wajir'] 3.92
+  ALR-20251103-220b6f64 unclassified low ['2025-11-03'] ['Garissa'] -3.95
+  ALR-20260105-a61efd53 surge low ['2026-01-05'] ['Garissa'] 4.68
+  ALR-20260810-f4949a67 unclassified low ['2026-08-10'] ['Lamu'] -3.8
+  ALR-20260824-574e0b9a unclassified low ['2026-08-24'] ['Uasin Gishu'] -3.76
+  ALR-20260928-2a0332a6 surge high ['2026-09-28', '2026-10-05'] ['Nairobi'] 8.93
+  ALR-20261026-0e798880 outage medium ['2026-10-26'] ['Nakuru'] -5.46
+  ALR-20261102-5ccb3048 unclassified low ['2026-11-02'] ['Garissa'] -4.54
+Example explanation: Possible surge: presence rose in 1 release unit in Nairobi in the weeks of 2026-09-28 to 2026-10-05, then fell back. The largest gap from the one-step forecast was z = 8.93 (above forecast) in Langata. Computed from noisy DP releases of synthetic data; a single flag can be noise.
+
+--- Diagnosis (superpowers:systematic-debugging), backtest folds 1-4 only ---
+First run (normal robust z, factor 1.4826): recall 3/4, 157 false alerts, 22.43 per 10 weeks.
+Phase 1, z calibration on quiet weeks of folds 1-4 (weeks 56-87, injected-event windows removed):
+  quiet fold weeks 28 unit-weeks 8092
+  share |z|>=3.5: 0.0136 (normal: 0.0005)
+  quantiles |z| [0.72 1.95 3.68 5.29]
+  sd of z 1.22 kurtosis-ish share |z|>2: 0.093
+  k MAD | empirical | normal | laplace
+  2 0.22677 0.177343 0.25
+  3 0.08972 0.043024 0.125
+  4 0.03621 0.006977 0.0625
+  6 0.00655 5.2e-05 0.01563
+  8 0.00087 0.0 0.00391
+  10 0.00025 0.0 0.00098
+Root cause: residuals carry Laplace-like DP noise; the normal MAD factor puts the 3.5 threshold at 5.2 MAD, where 1.2-1.4% of quiet unit-weeks exceed it (nominal 0.05%). 289 units x 1.36% = about 4 flags a week.
+Fix (one change): z = normal-equivalent of the Laplace tail probability (config ai.alerts.residual_tail: laplace). The z threshold (3.5) and min population stay as configured.
+Check on folds 1-4 (quiet weeks):
+  normal quiet unit-week flag rate 0.01359 flags per 10 quiet weeks 39.3 (nominal normal rate 0.00047)
+  laplace quiet unit-week flag rate 0.00012 flags per 10 quiet weeks 0.4 (nominal normal rate 0.00047)
+Then one full run: recall 3/4, 5 false alerts, 0.71 per 10 weeks.
+
+Flood (2026-04-27, inside folds 1-4): why it is not detected
+  U-017 Bura pop 110936
+     2026-04-13 y 213.0 f 202.0 r 11.0 MAD 7.3 z 0.92
+     2026-04-20 y 202.0 f 207.6 r -5.6 MAD 7.0 z -0.63
+     2026-04-27 y 196.0 f 204.8 r -8.8 MAD 7.0 z -0.87
+     2026-05-04 y 192.0 f 200.4 r -8.4 MAD 7.0 z -0.84
+     2026-05-11 y 192.0 f 196.2 r -4.2 MAD 8.0 z -0.38
+     2026-05-18 y 211.0 f 194.0 r 17.0 MAD 8.1 z 1.24
+     2026-05-25 y 197.0 f 200.7 r -3.7 MAD 8.1 z -0.25
+  U-018 Galole pop 89075
+     2026-04-13 y 156.0 f 161.0 r -5.0 MAD 4.3 z -1.09
+     2026-04-20 y 167.0 f 159.5 r 7.5 MAD 5.2 z 0.60
+     2026-04-27 y 169.0 f 161.8 r 7.2 MAD 5.2 z 0.56
+     2026-05-04 y 159.0 f 164.0 r -5.0 MAD 4.4 z -1.07
+     2026-05-11 y 162.0 f 162.5 r -0.5 MAD 5.3 z -0.49
+     2026-05-18 y 169.0 f 162.4 r 6.6 MAD 4.8 z 0.58
+     2026-05-25 y 163.0 f 164.4 r -1.4 MAD 4.8 z -0.58
+  U-019 Garsen pop 110422
+     2026-04-13 y 218.0 f 195.4 r 22.6 MAD 8.1 z 1.41
+     2026-04-20 y 198.0 f 203.1 r -5.1 MAD 8.1 z -0.59
+     2026-04-27 y 192.0 f 201.6 r -9.6 MAD 8.1 z -0.84
+     2026-05-04 y 188.0 f 198.1 r -10.1 MAD 8.5 z -0.80
+     2026-05-11 y 195.0 f 196.1 r -1.1 MAD 9.3 z -0.12
+     2026-05-18 y 211.0 f 195.8 r 15.2 MAD 8.9 z 1.06
+     2026-05-25 y 207.0 f 198.1 r 8.9 MAD 8.9 z 0.71
+  2026-04-27 top neighbour z [('Dujis', np.float64(1.68), np.float64(17.6)), ('Dadaab', np.float64(1.61), np.float64(16.8))]
+  2026-05-04 top neighbour z [('Isiolo South', np.float64(2.37), np.float64(32.6)), ('Mwingi North', np.float64(2.19), np.float64(24.3))]
+  2026-05-11 top neighbour z [('Mwingi North', np.float64(-1.94), np.float64(-19.1)), ('Rabai', np.float64(1.74), np.float64(15.4))]
+  2026-05-18 top neighbour z [('Balambala', np.float64(2.37), np.float64(18.8)), ('Dujis', np.float64(-2.0), np.float64(-23.8))]
+  Tana River residuals are -9 to -10 against a MAD of 7-8 (under 1.5 MAD); the largest neighbour z is 2.4. An 8% move of about 200 SIMs per unit is below the noise of a single unit-week, under either tail model (the normal run also missed it). Not tuned further: lowering thresholds to reach it would be tuning against the evaluation.
+
+$ make verify (summary)
+All checks passed!
+Success: no issues found in 75 source files
+Contracts: 5 kept, 0 broken.
+======================= 213 passed, 1 warning in 54.67s ========================
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+artefact size: 11 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+ "ok": true,
+ "checked": 336,
+leak scan: {"files_scanned": 1005, "by_suffix": {".csv": 332, ".json": 337, ".jsonl": 1, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK
+EXIT=0
+
+$ ls -l data/artifacts/ai
+  7904 bytes  alerts_eval.json
+  14190 bytes  alerts.json
+  34002 bytes  calibration.json
+  15927 bytes  calibration_units.parquet
+  54109 bytes  forecast_backtests.parquet
+  24788 bytes  forecast_scorecard.json
+  38237 bytes  forecasts.parquet

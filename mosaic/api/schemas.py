@@ -100,13 +100,75 @@ class SeriesPoint(BaseModel):
     ci95_halfwidth: float
 
 
+class ForecastPoint(BaseModel):
+    week: str
+    yhat: float
+    model: str
+
+
+class IntervalPoint(BaseModel):
+    week: str
+    lo80: float
+    hi80: float
+
+
 class PresenceSeries(BaseModel):
     unit_id: str
     unit_name: str
     county_code: int
     points: list[SeriesPoint]
-    forecast: list[dict[str, Any]] | None = None
-    interval: list[dict[str, Any]] | None = None
+    forecast: list[ForecastPoint] | None = None
+    interval: list[IntervalPoint] | None = None
+    forecast_note: str | None = None
+    meta: Meta
+
+
+AlertType = Literal["displacement", "surge", "outage", "unclassified"]
+
+
+class Alert(BaseModel):
+    id: str
+    type: AlertType
+    severity: Literal["low", "medium", "high"]
+    weeks: list[str]
+    units: list[str]
+    unit_names: list[str]
+    counties: list[str]
+    county_codes: list[int]
+    n_units: int
+    drops: int
+    rises: int
+    z: float
+    peak_unit: str
+    peak_unit_name: str
+    peak_week: str
+    network_alert: bool
+    release_ids: list[str]
+    explanation: str
+
+
+class Alerts(BaseModel):
+    alerts: list[Alert]
+    method: dict[str, Any]
+    network_alerts: dict[str, Any]
+    meta: Meta
+
+
+class ForecastScorecard(BaseModel):
+    honesty_note: str
+    settings: dict[str, Any]
+    national: dict[str, Any]
+    counties: list[dict[str, Any]]
+    target: dict[str, Any]
+    meta: Meta
+
+
+class Calibration(BaseModel):
+    honesty_note: str
+    method: dict[str, Any]
+    national: dict[str, Any]
+    counties: list[dict[str, Any]]
+    ridge: dict[str, Any]
     meta: Meta
 
 

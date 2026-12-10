@@ -54,9 +54,52 @@ def write_presence_tree(root: Path, weeks: int = 104, seed: int = 3) -> Path:
     return root
 
 
+def write_network_tree(
+    root: Path, weeks: int = 104, seed: int = 5, outage_week: int | None = None
+) -> Path:
+    """data/releases/network_weekly toy releases (availability per unit)."""
+    rng = np.random.default_rng(seed)
+    folder = root / "network_weekly"
+    folder.mkdir(parents=True)
+    start = dt.date(2024, 12, 2)
+    for w in range(weeks):
+        ps = start + dt.timedelta(weeks=w)
+        rid = f"MOS-NET-{ps:%Y%m%d}-{w:06x}"
+        avail = np.round(99.5 + rng.normal(0, 0.05, 4), 2)
+        if outage_week is not None and w == outage_week:
+            avail[3] = 65.0
+        df = pd.DataFrame(
+            {
+                "unit_id": UNITS["unit_id"],
+                "availability_pct": avail,
+                "avg_throughput_mbps": 50.0,
+                "peak_load_pct": 40.0,
+                "sites": 5,
+            }
+        )
+        path = folder / f"{ps.isoformat()}__{rid}.parquet"
+        df.to_parquet(path, index=False)
+        manifest = {
+            "release_id": rid,
+            "dataset": "network_weekly",
+            "period_start": ps.isoformat(),
+            "period_end": (ps + dt.timedelta(days=6)).isoformat(),
+            "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "synthetic": True,
+        }
+        (folder / f"{rid}.manifest.json").write_text(json.dumps(manifest))
+    return root
+
+
 @pytest.fixture
 def toy_releases(tmp_path: Path) -> Path:
     return write_presence_tree(tmp_path / "releases")
+
+
+@pytest.fixture
+def toy_releases_with_network(tmp_path: Path) -> Path:
+    root = write_presence_tree(tmp_path / "releases")
+    return write_network_tree(root, outage_week=80)
 
 
 @pytest.fixture

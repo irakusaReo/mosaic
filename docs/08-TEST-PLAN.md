@@ -24,7 +24,7 @@
 
 ## Gate 3: AI
 - [x] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds) (P12: 91.7%; model choice on folds 1–4, chosen model scored on held-out folds 5–6)
-- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks
+- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks (P13: false alerts 0.71 per 10 weeks met; recall 3/4, flood below detection; reported honestly in alerts_eval.json)
 - [x] calibration: LOO R² reported with the honesty note (P12: 0.995 over 47 counties)
 - [ ] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected)
 

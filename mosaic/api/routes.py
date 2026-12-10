@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import datetime as dt
+import zlib
 from typing import Annotated, Any, Literal
 
+import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from mosaic.api import schemas as s
 from mosaic.api.events import RuntimeAudit
@@ -189,18 +191,29 @@ def presence(request: Request, week: dt.date) -> s.Presence:
 
 @router.get("/presence/series", response_model=s.PresenceSeries)
 def presence_series(request: Request, unit_id: str) -> s.PresenceSeries:
-    """Weekly series for one release unit. `forecast` and `interval` stay null until P11."""
+    """Weekly series for one release unit, with the 8-week forecast and 80% interval (04 §1)
+    when the AI artefacts exist."""
     repo = _repo(request)
     unit = repo.units[repo.units["unit_id"] == unit_id]
     if unit.empty:
         raise HTTPException(404, f"No release unit {unit_id}.")
     pts = repo.presence_all[repo.presence_all["unit_id"] == unit_id].sort_values("week")
     cols = list(s.SeriesPoint.model_fields)
+    forecast = interval = note = None
+    if repo.forecasts is not None:
+        fc = repo.forecasts[repo.forecasts["unit_id"] == unit_id].sort_values("week")
+        forecast = [s.ForecastPoint(**r) for r in _records(fc[["week", "yhat", "model"]])]
+        interval = [s.IntervalPoint(**r) for r in _records(fc[["week", "lo80", "hi80"]])]
+        card = repo.artifact("forecast_scorecard.json")
+        note = str(card["honesty_note"]) if card else None
     return s.PresenceSeries(
         unit_id=unit_id,
         unit_name=str(unit["unit_name"].iloc[0]),
         county_code=int(unit["county_code"].iloc[0]),
         points=[s.SeriesPoint(**r) for r in _records(pts[cols])],
+        forecast=forecast,
+        interval=interval,
+        forecast_note=note,
         meta=s.meta(pts["release_id"].tolist()),
     )
 
@@ -299,6 +312,104 @@ def mpesa(request: Request, preview: bool = False) -> s.Mpesa:
         note="Synthetic demo index. Restricted: not for operational use.",
         rows=rows,
         meta=s.meta([m["release_id"] for m in items]),
+    )
+
+
+# --- AI layer (04): pre-computed artefacts --------------------------------------------------
+
+
+def _ai(request: Request, name: str) -> dict[str, Any]:
+    doc = _repo(request).artifact(name)
+    if doc is None:
+        raise HTTPException(503, f"AI artefact {name} is not built yet (make ai).")
+    return doc
+
+
+@router.get("/ai/alerts", response_model=s.Alerts)
+def ai_alerts(
+    request: Request,
+    start: Annotated[dt.date | None, Query(alias="from")] = None,
+    end: Annotated[dt.date | None, Query(alias="to")] = None,
+    type: s.AlertType | None = None,
+) -> s.Alerts:
+    """Anomaly alerts from presence and network releases (04 §2); filter by week range and type."""
+    doc = _ai(request, "alerts.json")
+    items = doc["alerts"]
+    if type:
+        items = [a for a in items if a["type"] == type]
+    if start:
+        items = [a for a in items if a["weeks"][-1] >= start.isoformat()]
+    if end:
+        items = [a for a in items if a["weeks"][0] <= end.isoformat()]
+    ids = list(dict.fromkeys(r for a in items for r in a["release_ids"]))
+    return s.Alerts(
+        alerts=[s.Alert(**a) for a in items],
+        method=doc["method"],
+        network_alerts=doc["network_alerts"],
+        meta=s.meta(ids),
+    )
+
+
+@router.get("/ai/forecast-scorecard", response_model=s.ForecastScorecard)
+def ai_forecast_scorecard(request: Request) -> s.ForecastScorecard:
+    """Backtest metrics for the presence forecasts (04 §1)."""
+    doc = _ai(request, "forecast_scorecard.json")
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.ForecastScorecard(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+@router.get("/ai/calibration", response_model=s.Calibration)
+def ai_calibration(request: Request) -> s.Calibration:
+    """County population estimates, ridge leave-one-out validation and the honesty note (04 §3)."""
+    doc = _ai(request, "calibration.json")
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.Calibration(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+# --- research tier (04 §5) -------------------------------------------------------------------
+
+
+@router.get("/research/synthetic-trips", response_class=Response)
+def synthetic_trips(
+    request: Request,
+    release_id: str,
+    n: Annotated[int, Query(ge=1, le=get_config().api.research_trips_max)],
+) -> Response:
+    """CSV of n synthetic trips sampled in proportion to max(noisy_value, 0) of one OD release.
+
+    Post-processing of a published DP release: no new privacy cost. Labelled as a derived
+    product; the same request always returns the same file.
+    """
+    repo = _repo(request)
+    m = _manifest(request, release_id)
+    if m["dataset"] != "od_monthly":
+        raise HTTPException(400, "Synthetic trips are sampled from an od_monthly release only.")
+    df = repo.table(release_id)
+    weights = np.clip(df["noisy_value"].to_numpy(dtype=float), 0, None)
+    if weights.sum() <= 0:
+        raise HTTPException(400, "This release has no positive flows to sample from.")
+    seed = get_config().seed + zlib.crc32(f"synthetic-trips:{release_id}:{n}".encode())
+    pick = np.random.default_rng(seed).choice(len(df), size=n, p=weights / weights.sum())
+    o = df["origin_code"].to_numpy()[pick].astype(int)
+    d = df["dest_code"].to_numpy()[pick].astype(int)
+    trips = pd.DataFrame(
+        {
+            "trip": np.arange(1, n + 1),
+            "origin_code": o,
+            "origin_name": [repo.counties[int(c)] for c in o],
+            "dest_code": d,
+            "dest_name": [repo.counties[int(c)] for c in d],
+        }
+    )
+    label = f"# Derived from DP release {release_id}; not real trips. Synthetic demo data.\n"
+    _audit(request).record("access", release_id, {"route": "research/synthetic-trips", "n": n})
+    return Response(
+        label + trips.to_csv(index=False),
+        media_type="text/csv",
+        headers={
+            "X-Mosaic-Derived-From": release_id,
+            "Content-Disposition": f'attachment; filename="{release_id}-synthetic-trips.csv"',
+        },
     )
 
 

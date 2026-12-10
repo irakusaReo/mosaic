@@ -42,33 +42,48 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_presence_panel(releases_dir: Path = RELEASES_DIR) -> Panel:
-    folder = releases_dir / "presence_weekly"
+def load_releases(
+    dataset: str, columns: list[str], releases_dir: Path = RELEASES_DIR
+) -> tuple[pd.DataFrame, list[str]]:
+    """Every published release of `dataset`, hash-checked; long frame with week and release_id."""
+    folder = releases_dir / dataset
     manifests = sorted(folder.glob("*.manifest.json"))
     if not manifests:
-        raise FileNotFoundError(f"no presence releases in {folder}")
+        raise FileNotFoundError(f"no {dataset} releases in {folder}")
     frames = []
-    ids = []
     for mpath in manifests:
         m = json.loads(mpath.read_text(encoding="utf-8"))
         path = folder / f"{m['period_start']}__{m['release_id']}.parquet"
         if _sha256(path) != m["file_sha256"]:
             raise ValueError(f"SHA-256 of {path.name} does not match its manifest")
-        df = pd.read_parquet(
-            path, columns=["unit_id", "unit_name", "county_code", "merged", "value"]
-        )
+        df = pd.read_parquet(path, columns=columns)
         df.insert(0, "release_id", m["release_id"])
         df.insert(0, "week", dt.date.fromisoformat(m["period_start"]))
         frames.append(df)
-        ids.append(m["release_id"])
-    frame = pd.concat(frames, ignore_index=True)
+    frame = pd.concat(frames, ignore_index=True).sort_values(["week", "unit_id"], kind="stable")
+    frame = frame.reset_index(drop=True)
+    ids = frame.drop_duplicates("release_id")["release_id"].tolist()
+    return frame, ids
+
+
+def load_presence_panel(releases_dir: Path = RELEASES_DIR) -> Panel:
+    cols = ["unit_id", "unit_name", "county_code", "merged", "value"]
+    frame, ids = load_releases("presence_weekly", cols, releases_dir)
     frame["county_code"] = frame["county_code"].astype("int64")
     frame["value"] = frame["value"].astype("float64")
-    frame = frame.sort_values(["week", "unit_id"], kind="stable").reset_index(drop=True)[
-        PANEL_COLUMNS
-    ]
-    order = frame.drop_duplicates("release_id")["release_id"].tolist()
-    return Panel(frame=frame, release_ids=order if len(order) == len(ids) else ids)
+    return Panel(frame=frame[PANEL_COLUMNS], release_ids=ids)
+
+
+def load_network_panel(releases_dir: Path = RELEASES_DIR) -> Panel:
+    """Weekly network availability per release unit (non-personal releases, no DP)."""
+    frame, ids = load_releases("network_weekly", ["unit_id", "availability_pct"], releases_dir)
+    return Panel(frame=frame, release_ids=ids)
+
+
+def load_adjacency(geo_dir: Path = GEO_DIR) -> dict[int, set[int]]:
+    """County adjacency from the public geo build (03 §1)."""
+    raw = json.loads((geo_dir / "county_adjacency.json").read_text(encoding="utf-8"))
+    return {int(k): {int(v) for v in vs} for k, vs in raw["adjacency"].items()}
 
 
 def load_release_units(geo_dir: Path = GEO_DIR) -> pd.DataFrame:

@@ -1,0 +1,83 @@
+P20 deploy evidence (10 Dec 2026). Secrets are never printed here.
+
+== URLs ==
+API  https://mosaic-api-o2r5.onrender.com
+Web  https://mosaic-xi-three.vercel.app
+
+== render.yaml schema validation (https://render.com/schema/render.yaml.json) ==
+render.yaml schema errors: 0
+negative control (runtime: pythn) errors: 2
+
+== Runtime-only install (uv sync --frozen --no-dev) ==
+{'geopandas': False, 'opendp': False, 'statsmodels': False, 'sklearn': False, 'shapely': False, 'pytest': False, 'mesa': True}
+local boot to first healthy response: 10.0 s; VmHWM 307448 kB (300 MB) after health, geo, scenario, releases, presence, report, alerts, budget, twin, ask, audit verify
+
+== Production health ==
+{"status":"ok","version":"0.1.0","llm_mode":"extractive","audit_signing":true,"meta":{"synthetic":true,"generated_at":"2026-12-10T18:56:34+00:00","release_ids":[]}}
+access-control-allow-origin: https://mosaic-xi-three.vercel.app
+allow-origin headers for a foreign origin: 0
+
+== Cold start ==
+cold start: http 200, total 43.598982s (connect 0.109470s, first byte 43.598789s)
+2026-12-10T18:56:05Z
+warm after: 0.360188s
+
+== Twin scenarios on Render ==
+county 23 (Turkana) facility_placement: 0.397 s, 0.379 s
+county 47 (Nairobi) facility_placement: 0.337 s, 0.354 s
+
+== Vercel ==
+GET / 200
+GET /map 200
+GET /twin/backtest 200
+bundle API base: https://mosaic-api-o2r5.onrender.com/api/v1
+
+== Secrets in git ==
+tests/audit/test_key_handling.py: 3 passed; git grep private-key headers: no hits; no .keys/, .env or raw_synthetic tracked
+
+== Golden path against production: BASE_URL=https://mosaic-xi-three.vercel.app npx playwright test e2e/golden.spec.ts ==
+
+Running 27 tests using 1 worker
+
+  ✓   1 e2e/golden.spec.ts:39:1 › golden demo path: overview, map change, drought alert, Ask, twin, trust (43.4s)
+  ✓   2 e2e/golden.spec.ts:154:5 › axe: / (light) has no serious or critical violations (5.0s)
+  ✓   3 e2e/golden.spec.ts:154:5 › axe: /map (light) has no serious or critical violations (8.7s)
+  ✓   4 e2e/golden.spec.ts:154:5 › axe: /flows (light) has no serious or critical violations (54.6s)
+  ✓   5 e2e/golden.spec.ts:154:5 › axe: /catalogue (light) has no serious or critical violations (7.9s)
+  ✓   6 e2e/golden.spec.ts:154:5 › axe: /trust (light) has no serious or critical violations (6.1s)
+  ✓   7 e2e/golden.spec.ts:154:5 › axe: /forecasts (light) has no serious or critical violations (7.5s)
+  ✓   8 e2e/golden.spec.ts:154:5 › axe: /ask (light) has no serious or critical violations (5.1s)
+  ✓   9 e2e/golden.spec.ts:154:5 › axe: /twin (light) has no serious or critical violations (4.6s)
+  ✓  10 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (light) has no serious or critical violations (6.7s)
+  ✓  11 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (light) has no serious or critical violations (9.7s)
+  ✓  12 e2e/golden.spec.ts:154:5 › axe: /economic (light) has no serious or critical violations (4.6s)
+  ✓  13 e2e/golden.spec.ts:154:5 › axe: /report (light) has no serious or critical violations (8.0s)
+  ✓  14 e2e/golden.spec.ts:154:5 › axe: /about (light) has no serious or critical violations (5.7s)
+  ✓  15 e2e/golden.spec.ts:154:5 › axe: / (dark) has no serious or critical violations (6.3s)
+  ✓  16 e2e/golden.spec.ts:154:5 › axe: /map (dark) has no serious or critical violations (8.9s)
+  ✓  17 e2e/golden.spec.ts:154:5 › axe: /flows (dark) has no serious or critical violations (53.4s)
+  ✓  18 e2e/golden.spec.ts:154:5 › axe: /catalogue (dark) has no serious or critical violations (8.1s)
+  ✓  19 e2e/golden.spec.ts:154:5 › axe: /trust (dark) has no serious or critical violations (6.0s)
+  ✓  20 e2e/golden.spec.ts:154:5 › axe: /forecasts (dark) has no serious or critical violations (7.6s)
+  ✓  21 e2e/golden.spec.ts:154:5 › axe: /ask (dark) has no serious or critical violations (3.8s)
+  ✓  22 e2e/golden.spec.ts:154:5 › axe: /twin (dark) has no serious or critical violations (4.6s)
+  ✓  23 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (dark) has no serious or critical violations (7.1s)
+  ✓  24 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (dark) has no serious or critical violations (6.2s)
+  ✓  25 e2e/golden.spec.ts:154:5 › axe: /economic (dark) has no serious or critical violations (4.7s)
+  ✓  26 e2e/golden.spec.ts:154:5 › axe: /report (dark) has no serious or critical violations (5.9s)
+  ✓  27 e2e/golden.spec.ts:154:5 › axe: /about (dark) has no serious or critical violations (5.0s)
+
+  Slow test file: e2e/golden.spec.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  27 passed (5.2m)
+
+== make verify ==
+All checks passed!
+Contracts: 6 kept, 0 broken.
+========== 466 passed, 30 deselected, 1 warning in 235.25s (0:03:55) ===========
+ Test Files  13 passed (13)
+      Tests  93 passed (93)
+artefact size: 31 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

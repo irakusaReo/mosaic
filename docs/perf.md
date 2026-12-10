@@ -50,7 +50,7 @@ Turkana (459 cohorts) and Nairobi (the largest county, 1,200 cohorts), 10 replic
 | Turkana | network_capacity | 0.49 | 0.00 | 3.2 |
 | Turkana | road_change | 0.66 | 0.60 | 4.6 |
 
-`tests/twin/test_scenarios.py` checks both limits for every row on each `make test` (`test_each_scenario_is_fast_and_small`: cold timing and tracemalloc peak), and `test_scenario_benchmark` records pytest-benchmark statistics (3 warm rounds, max ≤ 3 s). The 15 s limit on Render free is not measured yet; that happens at deployment (P20).
+`tests/twin/test_scenarios.py` checks both limits for every row on each `make test` (`test_each_scenario_is_fast_and_small`: cold timing and tracemalloc peak), and `test_scenario_benchmark` records pytest-benchmark statistics (3 warm rounds, max ≤ 3 s). On Render free (P20) a facility_placement run takes 0.34 to 0.40 s, well under the 15 s limit; see "Deployment" below.
 
 **The one optimisation, with its profile.** cProfile of the agent step loop (Nairobi, 10 replications × 8 weeks, baseline kernel), before and after the change in `mosaic/twin/model.py`:
 
@@ -127,3 +127,17 @@ Final runs after the P19 follow-up (software WebGL / hardware GPU):
 - Accept about 70 for `/map` on Lighthouse's emulated phone.
 
 `docs/perf/lighthouse.json` holds the software-WebGL runs and `docs/perf/lighthouse-gpu.json` the GPU runs.
+
+## Deployment (P20, 10 Dec 2026)
+
+API on Render free (Frankfurt, 0.1 CPU, 512 MB) at https://mosaic-api-o2r5.onrender.com; web on Vercel at https://mosaic-xi-three.vercel.app.
+
+| Measure | Result |
+|---|---|
+| Cold start: first `/api/v1/health` after more than 15 minutes idle (18:56 UTC) | **43.6 s** to first byte (HTTP 200) |
+| `/health` once warm | 0.36 s |
+| Twin `facility_placement`, Turkana (2 sites) and Nairobi (1 site) | 0.34–0.40 s each, against the 15 s Render limit (05) |
+| API memory, runtime-only install booted locally with the production flags | 300 MB peak after health, scenario, Ask, report and audit verify (512 MB limit) |
+| Boot to first healthy response, local runtime-only install | 10 s |
+
+The UI shows "Waking the demo server…" once `/health` takes more than 3 s (07). On demo day, open the site at least a minute before presenting (09).

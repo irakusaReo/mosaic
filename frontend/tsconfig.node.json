@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.js", "eslint-rules", "scripts", "e2e"]
+  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.js", "eslint-rules", "scripts", "e2e", "playwright.rehearsal.config.ts", "rehearsal"]
 }

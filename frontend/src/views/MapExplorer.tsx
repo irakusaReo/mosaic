@@ -29,13 +29,14 @@ type NetworkRow = Schemas["NetworkRow"];
 const thresholdOf = (display: string) => (display.startsWith("<") ? Number(display.slice(1)) : undefined);
 const isSuppressed = (r: PresenceRow) => r.display_value.startsWith("<");
 
-function PresenceFigure({ row, release, note }: { row: PresenceRow; release: string; note?: string }) {
+/** `withCi={false}` where the ± half-width is printed next to the value, so the ± marker is not doubled. */
+function PresenceFigure({ row, release, note, withCi = true }: { row: PresenceRow; release: string; note?: string; withCi?: boolean }) {
   const t = thresholdOf(row.display_value);
   return (
     <Figure
       value={isSuppressed(row) ? null : row.value}
       source={release}
-      {...(isSuppressed(row) ? {} : { ci: [Math.max(0, row.value - row.ci95_halfwidth), row.value + row.ci95_halfwidth] as [number, number] })}
+      {...(isSuppressed(row) || !withCi ? {} : { ci: [Math.max(0, row.value - row.ci95_halfwidth), row.value + row.ci95_halfwidth] as [number, number] })}
       {...(t !== undefined ? { threshold: t } : {})}
       {...(note ? { note } : {})}
     />
@@ -230,8 +231,8 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
           release: cur.release_id,
           lines: [
             { label: "Change", value: c === undefined ? <span className="muted">Not available</span> : <Figure value={c} digits={1} unit="%" signed source={cur.release_id} note={`Against ${prev.release_id}`} /> },
-            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="95% CI half-width" /></> },
-            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="95% CI half-width" /></> : <span className="muted">Not available</span> },
+            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} withCi={false} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="95% CI half-width" /></> },
+            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} withCi={false} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="95% CI half-width" /></> : <span className="muted">Not available</span> },
           ],
         };
       },

@@ -15,7 +15,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "pip install uv && uv sync --frozen --no-dev"
-    startCommand: "uv run uvicorn mosaic.api.main:app --host 0.0.0.0 --port $PORT"
+    startCommand: "uv run uvicorn mosaic.api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'"  # P19: per-client rate limits need the client IP from Render's proxy
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION

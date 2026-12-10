@@ -370,8 +370,8 @@ class TwinUnit(BaseModel):
     merged: bool
     population: float | None = Field(description="weighted cohort population; null if suppressed")
     suppressed: bool
-    baseline_share: float
-    drought_share: float
+    baseline_share: float | None = Field(description="null if suppressed")
+    drought_share: float | None = Field(description="null if suppressed")
 
 
 class TwinCounty(BaseModel):

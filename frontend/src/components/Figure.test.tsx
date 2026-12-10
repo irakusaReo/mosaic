@@ -46,4 +46,9 @@ describe("<Figure>", () => {
     expect(container.querySelector("[data-figure]")).toHaveAttribute("data-suppressed", "true");
     expect(screen.getByRole("tooltip")).toHaveTextContent(/^Suppressed: fewer than 20 · Release MOS-ODM-20250801-bbbbbb$/);
   });
+
+  it("never puts an interval on a suppressed value, so it cannot be read back (P19 privacy review)", () => {
+    render(<Figure value={null} ci={[2, 26]} source="MOS-PRS-20250804-aaaaaa" />);
+    expect(screen.getByRole("tooltip")).not.toHaveTextContent("CI");
+  });
 });

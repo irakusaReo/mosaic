@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { ApiError } from "../api/client";
@@ -7,8 +7,11 @@ import { ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { SCENARIO_SOURCE } from "../components/twin/BandBar";
 import { DisplacementResults, FacilityTable, NetworkResults, RoadResults, SurgeResults } from "../components/twin/Results";
-import { TwinMap, type MapMode, type Pin } from "../components/twin/TwinMap";
+import type { MapMode, Pin } from "../components/twin/TwinMap";
 import type { RouteDef } from "../routes";
+
+// MapLibre (about 1 MB) loads after the page text, so the label and forms show at once.
+const TwinMap = lazy(() => import("../components/twin/TwinMap").then((m) => ({ default: m.TwinMap })));
 
 export const SCENARIO_LABEL = "Scenario, not prediction";
 const MAX_PINS = 3; // config.twin.scenario.max_sites, also enforced by the API (422)
@@ -235,6 +238,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                 <p className="muted">{active.hint}</p>
                 {twin.isError ? <ErrorState error={twin.error} what="this county's twin" onRetry={() => void twin.refetch()} /> : null}
                 {countyUnits && twin.data ? (
+                  <Suspense fallback={<Loading label="Loading the county map…" height={420} />}>
                   <TwinMap
                     key={code}
                     units={countyUnits}
@@ -263,6 +267,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                     }}
                     label={`Map of ${twin.data.county_name}'s release units. ${active.hint}`}
                   />
+                  </Suspense>
                 ) : (
                   <Loading label="Loading the county map…" height={420} />
                 )}

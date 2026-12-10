@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import type { Schemas } from "../api/client";
@@ -6,10 +6,12 @@ import { useAllReleases, useNetwork, usePresence, useUnits } from "../api/hooks"
 import { DivLegend, SeqLegend } from "../components/data/Legend";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
-import { UnitMap } from "../components/map/UnitMap";
 import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatDay, formatWeek } from "../lib/format";
 import type { RouteDef } from "../routes";
+
+// MapLibre (about 1 MB) loads after the controls and legend, so the page reads at once on a phone.
+const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
 
 export const LAYERS = [
   { id: "presence", label: "Presence", hint: "Synthetic SIMs seen at night in each unit" },
@@ -33,7 +35,7 @@ function PresenceFigure({ row, release, note }: { row: PresenceRow; release: str
     <Figure
       value={isSuppressed(row) ? null : row.value}
       source={release}
-      ci={[Math.max(0, row.value - row.ci95_halfwidth), row.value + row.ci95_halfwidth]}
+      {...(isSuppressed(row) ? {} : { ci: [Math.max(0, row.value - row.ci95_halfwidth), row.value + row.ci95_halfwidth] as [number, number] })}
       {...(t !== undefined ? { threshold: t } : {})}
       {...(note ? { note } : {})}
     />
@@ -135,6 +137,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
             <Loading label="Loading the map…" height={480} />
           ) : (
             <div className="map-layout">
+              <Suspense fallback={<Loading label="Loading the map…" height={480} />}>
               <UnitMap
                 units={units.data}
                 tokens={model.tokens}
@@ -143,6 +146,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 tooltip={(id) => <UnitDetail model={model} unitId={id} compact />}
                 label={`Map of units coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
               />
+              </Suspense>
               <aside className="map-side">
                 {model.legend}
                 <div className="unit-pick">

@@ -1,22 +1,36 @@
-import type { ReactElement } from "react";
+import { lazy, Suspense, type ReactElement } from "react";
 import { Route, Routes } from "react-router";
 
+import { Loading } from "./components/data/States";
 import { Layout } from "./components/Layout";
 import { ROUTES, type RouteDef } from "./routes";
-import { About } from "./views/About";
-import { Ask } from "./views/Ask";
-import { Catalogue } from "./views/Catalogue";
-import { Economic } from "./views/Economic";
-import { Flows } from "./views/Flows";
-import { Forecasts } from "./views/Forecasts";
-import { MapExplorer } from "./views/MapExplorer";
 import { NotFound } from "./views/NotFound";
 import { Overview } from "./views/Overview";
-import { Report } from "./views/Report";
 import { RouteStub } from "./views/RouteStub";
-import { Trust } from "./views/Trust";
-import { TwinBacktest } from "./views/TwinBacktest";
-import { TwinStudio } from "./views/TwinStudio";
+
+// Routes other than the overview load on demand, so the first screen does not download MapLibre or the charts.
+const About = lazy(() => import("./views/About").then((m) => ({ default: m.About })));
+const Ask = lazy(() => import("./views/Ask").then((m) => ({ default: m.Ask })));
+const Catalogue = lazy(() => import("./views/Catalogue").then((m) => ({ default: m.Catalogue })));
+const Economic = lazy(() => import("./views/Economic").then((m) => ({ default: m.Economic })));
+const Flows = lazy(() => import("./views/Flows").then((m) => ({ default: m.Flows })));
+const Forecasts = lazy(() => import("./views/Forecasts").then((m) => ({ default: m.Forecasts })));
+const MapExplorer = lazy(() => import("./views/MapExplorer").then((m) => ({ default: m.MapExplorer })));
+const Report = lazy(() => import("./views/Report").then((m) => ({ default: m.Report })));
+const Trust = lazy(() => import("./views/Trust").then((m) => ({ default: m.Trust })));
+const TwinBacktest = lazy(() => import("./views/TwinBacktest").then((m) => ({ default: m.TwinBacktest })));
+const TwinStudio = lazy(() => import("./views/TwinStudio").then((m) => ({ default: m.TwinStudio })));
+
+/** Shown while a route's code loads: its heading and summary at once, so the page reads straight away. */
+function PageFallback({ route }: { route: RouteDef }) {
+  return (
+    <section className="page page--wide" aria-labelledby="page-title">
+      <h1 id="page-title">{route.title}</h1>
+      <p className="lede">{route.summary}</p>
+      <Loading label="Loading the page…" height={320} />
+    </section>
+  );
+}
 
 const SCREENS: Record<string, (r: RouteDef) => ReactElement> = {
   "/": (r) => <Overview route={r} />,
@@ -38,7 +52,8 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         {ROUTES.map((r) => {
-          const element = SCREENS[r.path]?.(r) ?? <RouteStub route={r} />;
+          const screen = SCREENS[r.path]?.(r) ?? <RouteStub route={r} />;
+          const element = <Suspense fallback={<PageFallback route={r} />}>{screen}</Suspense>;
           return r.path === "/" ? <Route key={r.path} index element={element} /> : <Route key={r.path} path={r.path.slice(1)} element={element} />;
         })}
         <Route path="*" element={<NotFound />} />

@@ -6,7 +6,7 @@ import { IndexChart } from "../components/charts/IndexChart";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import type { RouteDef } from "../routes";
-import { LockIcon } from "./Catalogue";
+import { LockIcon } from "../components/LockIcon";
 
 export const RESTRICTED_COPY = "Restricted in this demo: a real launch would require consultation with CBK and KNBS.";
 

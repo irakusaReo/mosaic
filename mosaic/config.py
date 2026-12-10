@@ -158,6 +158,9 @@ class APIConfig(_Strict):
     table_cache_size: int = Field(ge=1)
     max_body_bytes: int = Field(ge=1)
     geo_cache_seconds: int = Field(ge=0)
+    gzip_min_bytes: int = Field(ge=0)
+    access_rate_limit_per_minute: int = Field(ge=1)
+    report_top_flows: int = Field(ge=1)
     rss_limit_mb: int = Field(ge=1)
     default_origins: list[str]
     research_trips_max: int = Field(ge=1)

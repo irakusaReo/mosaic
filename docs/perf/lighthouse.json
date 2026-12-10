@@ -1,0 +1,55 @@
+[
+ {
+  "route": "/",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   89,
+   90,
+   91
+  ],
+  "performance": 90,
+  "accessibility": 100,
+  "lcp_ms": 765,
+  "tbt_ms": 419,
+  "cls": 0.002,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/map",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   70,
+   70,
+   70
+  ],
+  "performance": 70,
+  "accessibility": 100,
+  "lcp_ms": 765,
+  "tbt_ms": 3201,
+  "cls": 0.037,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/twin",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   85,
+   86,
+   88
+  ],
+  "performance": 86,
+  "accessibility": 100,
+  "lcp_ms": 2517,
+  "tbt_ms": 438,
+  "cls": 0,
+  "failing_a11y": [],
+  "opportunities": [
+   "unused-javascript 300ms"
+  ]
+ }
+]

@@ -84,6 +84,9 @@ api:                                # V1 read-only API (06)
   table_cache_size: 64              # LRU of parsed release tables
   max_body_bytes: 16384             # 06: request bodies capped at 16 KB
   geo_cache_seconds: 86400          # 06: geo cache 1 day
+  report_top_flows: 10              # /report/national: the largest OD flows shown (07 Report)
+  access_rate_limit_per_minute: 60  # P19: downloads and synthetic trips append signed audit events
+  gzip_min_bytes: 1024              # P19: responses at least this large are gzipped (geo/units 0.9 MB)
   rss_limit_mb: 300                 # P09: RSS after warm-up must stay below this
   default_origins: ["http://localhost:5173"]
   research_trips_max: 10000         # 04 §5: n <= 10,000

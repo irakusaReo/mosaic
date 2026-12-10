@@ -120,7 +120,7 @@ test("choosing an alert highlights it and links to the Map explorer at its week"
   await expect(first).toBeVisible({ timeout: 30_000 });
   await first.click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("img", { name: /units of alert ALR-/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /units of alert ALR-/ })).toBeVisible();
   await page.getByRole("link", { name: "Open the Map explorer at this week" }).click();
   await expect(page).toHaveURL(/\/map\?week=\d{4}-\d{2}-\d{2}&unit=U-\d{3}/);
   await expect(page.locator(".map-side .unit-detail")).toContainText("Release", { timeout: 30_000 });

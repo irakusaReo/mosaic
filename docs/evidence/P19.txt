@@ -1,0 +1,153 @@
+P19 E2E/QA evidence (10 Dec 2026). Synthetic demo data only.
+
+== make verify (key lines)
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+103 files already formatted
+uv run mypy
+Success: no issues found in 103 source files
+uv run lint-imports --no-cache .importlinter
+Contracts
+Contracts: 6 kept, 0 broken.
+uv run pytest -m "not ollama"
+========== 456 passed, 30 deselected, 1 warning in 203.85s (0:03:23) ===========
+ Test Files  13 passed (13)
+      Tests  93 passed (93)
+artefact size: 31 MB of 60 MB
+uv run python -m mosaic.releases.check
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+ "ok": true,
+ "checked": 394,
+uv run python -m mosaic.releases.leakscan
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK
+EXIT 0
+
+== Lighthouse (mobile, median of 3) docs/perf/lighthouse.json
+[
+ {
+  "route": "/",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   89,
+   90,
+   91
+  ],
+  "performance": 90,
+  "accessibility": 100,
+  "lcp_ms": 765,
+  "tbt_ms": 419,
+  "cls": 0.002,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/map",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   70,
+   70,
+   70
+  ],
+  "performance": 70,
+  "accessibility": 100,
+  "lcp_ms": 765,
+  "tbt_ms": 3201,
+  "cls": 0.037,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/twin",
+  "formFactor": "mobile",
+  "lighthouse": "13.8.0",
+  "runs": [
+   85,
+   86,
+   88
+  ],
+  "performance": 86,
+  "accessibility": 100,
+  "lcp_ms": 2517,
+  "tbt_ms": 438,
+  "cls": 0,
+  "failing_a11y": [],
+  "opportunities": [
+   "unused-javascript 300ms"
+  ]
+ }
+]
+
+== Clean clone: git clone; rm -rf data/raw_synthetic data/releases data/artifacts; uv sync --extra pipeline; make all
+uv run mosaic geo build
+uv run mosaic synth build --stage all
+uv run mosaic releases build
+uv run mosaic ai build --stage calibrate
+uv run mosaic ai build --stage forecast
+uv run mosaic ai build --stage alerts
+uv run mosaic ai build --stage ask
+uv run mosaic twin build --stage all
+uv run mosaic ai build --stage ask   # re-index Ask with the twin back-test (04 §4.1)
+real	16m59.779s
+user	19m16.396s
+Comparison with the committed tree:
+  data/geo: 0 of 9 files differ
+  data/raw_synthetic: 6 data files byte-identical; SYNTH_MANIFEST.json differs only in config_sha256 (the working config has the new P19 api keys)
+  data/releases: 332 vs 332 release files, same datasets and periods; ledger totals per dataset-year equal
+  release values differ only by DP noise: presence 2025-08-04, 289 units, mean |diff| 5.7, max 31, against a 95% half-width of 12.0 (OpenDP draws noise from a secure RNG by design, so it is not seeded)
+  data/artifacts: all differ downstream of the new noise, as expected
+
+== make e2e
+  ✓   1 e2e/golden.spec.ts:39:1 › golden demo path: overview, map change, drought alert, Ask, twin, trust (38.1s)
+  ✓   2 e2e/golden.spec.ts:154:5 › axe: / (light) has no serious or critical violations (3.7s)
+  ✓   3 e2e/golden.spec.ts:154:5 › axe: /map (light) has no serious or critical violations (5.1s)
+  ✓   4 e2e/golden.spec.ts:154:5 › axe: /flows (light) has no serious or critical violations (42.3s)
+  ✓   5 e2e/golden.spec.ts:154:5 › axe: /catalogue (light) has no serious or critical violations (5.6s)
+  ✓   6 e2e/golden.spec.ts:154:5 › axe: /trust (light) has no serious or critical violations (4.9s)
+  ✓   7 e2e/golden.spec.ts:154:5 › axe: /forecasts (light) has no serious or critical violations (6.2s)
+  ✓   8 e2e/golden.spec.ts:154:5 › axe: /ask (light) has no serious or critical violations (3.4s)
+  ✓   9 e2e/golden.spec.ts:154:5 › axe: /twin (light) has no serious or critical violations (3.7s)
+  ✓  10 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (light) has no serious or critical violations (5.4s)
+  ✓  11 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (light) has no serious or critical violations (5.0s)
+  ✓  12 e2e/golden.spec.ts:154:5 › axe: /economic (light) has no serious or critical violations (3.6s)
+  ✓  13 e2e/golden.spec.ts:154:5 › axe: /report (light) has no serious or critical violations (4.7s)
+  ✓  14 e2e/golden.spec.ts:154:5 › axe: /about (light) has no serious or critical violations (3.4s)
+  ✓  15 e2e/golden.spec.ts:154:5 › axe: / (dark) has no serious or critical violations (3.2s)
+  ✓  16 e2e/golden.spec.ts:154:5 › axe: /map (dark) has no serious or critical violations (6.2s)
+  ✓  17 e2e/golden.spec.ts:154:5 › axe: /flows (dark) has no serious or critical violations (46.1s)
+  ✓  18 e2e/golden.spec.ts:154:5 › axe: /catalogue (dark) has no serious or critical violations (6.5s)
+  ✓  19 e2e/golden.spec.ts:154:5 › axe: /trust (dark) has no serious or critical violations (4.4s)
+  ✓  20 e2e/golden.spec.ts:154:5 › axe: /forecasts (dark) has no serious or critical violations (8.1s)
+  ✓  21 e2e/golden.spec.ts:154:5 › axe: /ask (dark) has no serious or critical violations (5.2s)
+  ✓  22 e2e/golden.spec.ts:154:5 › axe: /twin (dark) has no serious or critical violations (5.4s)
+  ✓  23 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (dark) has no serious or critical violations (6.9s)
+  ✓  24 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (dark) has no serious or critical violations (6.3s)
+  ✓  25 e2e/golden.spec.ts:154:5 › axe: /economic (dark) has no serious or critical violations (4.3s)
+  ✓  26 e2e/golden.spec.ts:154:5 › axe: /report (dark) has no serious or critical violations (6.4s)
+  ✓  27 e2e/golden.spec.ts:154:5 › axe: /about (dark) has no serious or critical violations (4.6s)
+  ✓  28 e2e/smoke.spec.ts:34:3 › / renders without console errors (1.4s)
+  ✓  29 e2e/smoke.spec.ts:34:3 › /map renders without console errors (4.3s)
+  ✓  30 e2e/smoke.spec.ts:34:3 › /flows renders without console errors (7.5s)
+  ✓  31 e2e/smoke.spec.ts:34:3 › /catalogue renders without console errors (1.8s)
+  ✓  32 e2e/smoke.spec.ts:34:3 › /trust renders without console errors (1.7s)
+  ✓  33 e2e/smoke.spec.ts:34:3 › /forecasts renders without console errors (4.2s)
+  ✓  34 e2e/smoke.spec.ts:34:3 › /ask renders without console errors (1.6s)
+  ✓  35 e2e/smoke.spec.ts:34:3 › /twin renders without console errors (2.2s)
+  ✓  36 e2e/smoke.spec.ts:34:3 › /twin/backtest renders without console errors (1.7s)
+  ✓  37 e2e/smoke.spec.ts:34:3 › /economic renders without console errors (2.1s)
+  ✓  38 e2e/smoke.spec.ts:34:3 › /report renders without console errors (1.5s)
+  ✓  39 e2e/smoke.spec.ts:34:3 › /about renders without console errors (1.5s)
+  ✓  40 e2e/smoke.spec.ts:47:1 › map layers and week slider work from the keyboard (3.1s)
+  ✓  41 e2e/smoke.spec.ts:69:1 › catalogue drawer opens, shows the error bound and closes with Escape (3.2s)
+  ✓  42 e2e/smoke.spec.ts:78:1 › audit chain verifies (1.8s)
+  ✓  43 e2e/smoke.spec.ts:85:1 › Ask Mosaic answers the golden-path question with a citation, then refuses the individual one (2.7s)
+  ✓  44 e2e/smoke.spec.ts:117:1 › choosing an alert highlights it and links to the Map explorer at its week (6.3s)
+  ✓  45 e2e/twin.spec.ts:25:1 › golden path: Turkana, three clinic sites, normal vs drought, best site with bands (25.2s)
+  ✓  46 e2e/twin.spec.ts:84:1 › a guardrail refusal is shown as a friendly message (9.3s)
+  ✓  47 e2e/twin.spec.ts:98:1 › the back-test page shows the result and its shortfall (2.6s)
+  47 passed (5.9m)
+EXIT 0

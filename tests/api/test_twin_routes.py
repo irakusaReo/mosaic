@@ -124,3 +124,28 @@ def test_backtest_report_is_served(client: TestClient) -> None:
     body = r.json()
     assert {"spearman_rho", "coverage", "targets", "calibration_cutoff"} <= set(body)
     assert body["meta"]["synthetic"] is True
+
+
+def test_twin_county_cannot_be_differenced_to_one_small_unit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P19 review: with exactly one unit under the floor, neither the hidden remainder, the county
+    total minus the shown units, nor the unit's shares may give its population back (10 A.3)."""
+    from mosaic.api import routes
+    from mosaic.config import get_config
+
+    units = client.get("/api/v1/twin/23").json()["units"]
+    sizes = sorted(u["population"] for u in units)
+    floor = int((sizes[0] + sizes[1]) / 2)  # exactly one unit falls below it
+    cfg = get_config()
+    patched = cfg.model_copy(
+        update={"twin": cfg.twin.model_copy(update={"min_population_for_any_output": floor})}
+    )
+    monkeypatch.setattr(routes, "get_config", lambda: patched)
+    body = client.get("/api/v1/twin/23").json()
+    hidden = [u for u in body["units"] if u["suppressed"]]
+    assert len(hidden) >= 2  # complementary suppression: one hidden unit is never alone
+    assert body["suppressed_population"] is None or body["suppressed_population"] >= floor
+    assert all(u["baseline_share"] is None and u["drought_share"] is None for u in hidden)
+    shown = sum(u["population"] for u in body["units"] if not u["suppressed"])
+    assert body["population"] - shown >= floor  # the differencing residue covers 2+ units

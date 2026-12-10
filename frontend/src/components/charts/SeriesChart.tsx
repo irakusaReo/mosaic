@@ -4,6 +4,7 @@ import type { Schemas } from "../../api/client";
 import { formatDay } from "../../lib/format";
 import { useDocumentTheme } from "../../lib/theme";
 import { Figure } from "../Figure";
+import { isSuppressedRow } from "../../lib/suppress";
 import { cssVar } from "../map/mapStyle";
 
 // Method labels (not data), kept as strings so the band width reads naturally.
@@ -31,7 +32,9 @@ export function seriesRows(s: Schemas["PresenceSeries"]): Row[] {
     }
     return r;
   };
-  for (const p of s.points) Object.assign(at(p.week), { observed: p.value, ci: p.ci95_halfwidth, release: p.release_id });
+  // a suppressed week ("<20") leaves a gap in the line rather than plotting the hidden count
+  for (const p of s.points)
+    Object.assign(at(p.week), isSuppressedRow(p) ? { release: p.release_id } : { observed: p.value, ci: p.ci95_halfwidth, release: p.release_id });
   for (const f of s.forecast ?? []) Object.assign(at(f.week), { forecast: f.yhat, model: f.model });
   for (const b of s.interval ?? []) at(b.week).band = [b.lo80, b.hi80];
   // join the dashed forecast to the last observed week so the two lines meet

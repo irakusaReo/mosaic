@@ -24,6 +24,7 @@ const ALL_PAGES = [
   { route: "/forecasts", name: "forecasts", map: true, full: true },
   { route: "/forecasts?alert=ALR-20261026-0e798880&unit=U-173", name: "forecasts-alert", map: true, full: true },
   { route: "/ask", name: "ask", ask: true, full: true },
+  { route: "/twin/backtest", name: "twin-backtest", full: true },
 ];
 // SCREENS_ONLY=forecasts,ask limits the run to pages whose name starts with one of the values.
 const ONLY = (process.env.SCREENS_ONLY ?? "").split(",").filter(Boolean);

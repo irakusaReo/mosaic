@@ -121,6 +121,7 @@ def test_displacement_outflows_by_destination_with_bands() -> None:
     r = _run(
         TURKANA, "displacement", {"affected_units": affected, "severity": 0.12, "type": "drought"}
     )
+    assert r["type"] == "displacement" and r["displacement_type"] == "drought"
     assert len(r["weeks"]) == CFG.horizon_weeks
     dests = {d["destination"] for w in r["weeks"] for d in w["destinations"]}
     assert not dests & set(affected)

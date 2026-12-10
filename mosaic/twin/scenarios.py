@@ -325,7 +325,7 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
             }
         )
     return {
-        "type": kind,
+        "displacement_type": kind,
         "weeks": out_weeks,
         "assumptions": [
             f"At week 0, {severity:.0%} of cohort weight homed in the affected units is displaced.",

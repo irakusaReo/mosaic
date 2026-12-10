@@ -10,6 +10,7 @@ import FX from "./test/fixtures.json";
 // jsdom has no WebGL: the map components are exercised in the browser (Playwright), not here.
 vi.mock("./components/map/UnitMap", () => ({ UnitMap: () => <div data-testid="unit-map" /> }));
 vi.mock("./components/map/FlowMap", () => ({ FlowMap: () => <div data-testid="flow-map" /> }));
+vi.mock("./components/twin/TwinMap", () => ({ TwinMap: () => <div data-testid="twin-map" /> }));
 
 const UNITS = {
   type: "FeatureCollection",
@@ -46,6 +47,9 @@ function mockApi() {
       if (p === "/ai/alerts") return FX.alerts;
       if (p === "/ai/forecast-scorecard") return FX.scorecard;
       if (p === "/od") return FX.od;
+      if (p === "/twin/counties") return FX["twin:counties"];
+      if (p === "/twin/backtest") return FX["twin:backtest"];
+      if (p === "/twin/23") return FX["twin:county"];
       if (p === "/mpesa") return q.get("preview") === "true" ? FX.mpesa : undefined;
       return undefined;
     })();
@@ -77,7 +81,7 @@ describe("app shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: route.title })).toBeInTheDocument();
     expect(screen.queryByText(/something went wrong/i)).not.toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const r of ROUTES.filter((x) => x.path !== "/")) {
+    for (const r of ROUTES.filter((x) => x.nav && x.path !== "/")) {
       expect(within(nav).getByRole("link", { name: r.label })).toHaveAttribute("href", r.path);
     }
   });

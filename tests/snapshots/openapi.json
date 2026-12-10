@@ -374,6 +374,141 @@
     "title": "AuditVerify",
     "type": "object"
    },
+   "BacktestHub": {
+    "properties": {
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "hub_observed_change": {
+      "title": "Hub Observed Change",
+      "type": "number"
+     },
+     "hub_simulated_p50": {
+      "title": "Hub Simulated P50",
+      "type": "number"
+     },
+     "hub_unit": {
+      "title": "Hub Unit",
+      "type": "string"
+     },
+     "other_units_observed_mean": {
+      "title": "Other Units Observed Mean",
+      "type": "number"
+     },
+     "other_units_simulated_p50_mean": {
+      "title": "Other Units Simulated P50 Mean",
+      "type": "number"
+     }
+    },
+    "required": [
+     "county_name",
+     "hub_unit",
+     "hub_observed_change",
+     "hub_simulated_p50",
+     "other_units_observed_mean",
+     "other_units_simulated_p50_mean"
+    ],
+    "title": "BacktestHub",
+    "type": "object"
+   },
+   "BacktestUnit": {
+    "properties": {
+     "affected": {
+      "title": "Affected",
+      "type": "boolean"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "inside_band": {
+      "title": "Inside Band",
+      "type": "boolean"
+     },
+     "observed_change": {
+      "title": "Observed Change",
+      "type": "number"
+     },
+     "simulated_change": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     },
+     "unit_name": {
+      "title": "Unit Name",
+      "type": "string"
+     },
+     "urban": {
+      "title": "Urban",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "unit_id",
+     "unit_name",
+     "county_code",
+     "county_name",
+     "urban",
+     "affected",
+     "observed_change",
+     "simulated_change",
+     "inside_band"
+    ],
+    "title": "BacktestUnit",
+    "type": "object"
+   },
+   "Band": {
+    "description": "5th, 50th and 95th percentiles over seeded replications; all null when suppressed.",
+    "properties": {
+     "p5": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P5"
+     },
+     "p50": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P50"
+     },
+     "p95": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P95"
+     }
+    },
+    "required": [
+     "p5",
+     "p50",
+     "p95"
+    ],
+    "title": "Band",
+    "type": "object"
+   },
    "Budget": {
     "properties": {
      "composition": {
@@ -539,6 +674,383 @@
     "title": "CountyPresence",
     "type": "object"
    },
+   "Destination": {
+    "properties": {
+     "destination": {
+      "title": "Destination",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "unit",
+       "county"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "p5": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P5"
+     },
+     "p50": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P50"
+     },
+     "p95": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P95"
+     }
+    },
+    "required": [
+     "p5",
+     "p50",
+     "p95",
+     "destination",
+     "kind",
+     "name"
+    ],
+    "title": "Destination",
+    "type": "object"
+   },
+   "DisplacementResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "displacement_type": {
+      "enum": [
+       "drought",
+       "flood"
+      ],
+      "title": "Displacement Type",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "type": {
+      "const": "displacement",
+      "title": "Type",
+      "type": "string"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/DisplacementWeek"
+      },
+      "title": "Weeks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "displacement_type",
+     "weeks"
+    ],
+    "title": "DisplacementResult",
+    "type": "object"
+   },
+   "DisplacementWeek": {
+    "properties": {
+     "destinations": {
+      "items": {
+       "$ref": "#/components/schemas/Destination"
+      },
+      "title": "Destinations",
+      "type": "array"
+     },
+     "suppressed_destinations": {
+      "title": "Suppressed Destinations",
+      "type": "integer"
+     },
+     "suppressed_p50": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suppressed P50"
+     },
+     "week": {
+      "title": "Week",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "week",
+     "destinations",
+     "suppressed_p50",
+     "suppressed_destinations"
+    ],
+    "title": "DisplacementWeek",
+    "type": "object"
+   },
+   "FacilityResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "best_site": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Site"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "combined": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "condition": {
+      "enum": [
+       "normal",
+       "drought"
+      ],
+      "title": "Condition",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "radius_km": {
+      "title": "Radius Km",
+      "type": "number"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "sites": {
+      "items": {
+       "$ref": "#/components/schemas/FacilitySite"
+      },
+      "title": "Sites",
+      "type": "array"
+     },
+     "type": {
+      "const": "facility_placement",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "condition",
+     "radius_km",
+     "sites",
+     "combined",
+     "best_site"
+    ],
+    "title": "FacilityResult",
+    "type": "object"
+   },
+   "FacilitySite": {
+    "properties": {
+     "marginal_gain": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "point": {
+      "$ref": "#/components/schemas/LatLon",
+      "description": "the caller's pin, rounded to 3 dp"
+     },
+     "population": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "site": {
+      "title": "Site",
+      "type": "integer"
+     },
+     "suppressed": {
+      "title": "Suppressed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "site",
+     "point",
+     "population",
+     "suppressed",
+     "marginal_gain"
+    ],
+    "title": "FacilitySite",
+    "type": "object"
+   },
    "Fact": {
     "properties": {
      "fact": {
@@ -635,6 +1147,22 @@
      "ci95_halfwidth"
     ],
     "title": "Flow",
+    "type": "object"
+   },
+   "FlowPair": {
+    "properties": {
+     "baseline": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "scenario": {
+      "$ref": "#/components/schemas/Band"
+     }
+    },
+    "required": [
+     "baseline",
+     "scenario"
+    ],
+    "title": "FlowPair",
     "type": "object"
    },
    "ForecastPoint": {
@@ -771,6 +1299,56 @@
      "hi80"
     ],
     "title": "IntervalPoint",
+    "type": "object"
+   },
+   "LatLon": {
+    "properties": {
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     }
+    },
+    "required": [
+     "lat",
+     "lon"
+    ],
+    "title": "LatLon",
+    "type": "object"
+   },
+   "LoadUnit": {
+    "properties": {
+     "band": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "current_peak_load_pct": {
+      "title": "Current Peak Load Pct",
+      "type": "number"
+     },
+     "projected_peak_load_pct": {
+      "title": "Projected Peak Load Pct",
+      "type": "number"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     },
+     "unit_name": {
+      "title": "Unit Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unit_id",
+     "unit_name",
+     "current_peak_load_pct",
+     "projected_peak_load_pct",
+     "band"
+    ],
+    "title": "LoadUnit",
     "type": "object"
    },
    "Matrix": {
@@ -1057,6 +1635,114 @@
      "meta"
     ],
     "title": "Network",
+    "type": "object"
+   },
+   "NetworkResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "threshold_pct": {
+      "title": "Threshold Pct",
+      "type": "number"
+     },
+     "type": {
+      "const": "network_capacity",
+      "title": "Type",
+      "type": "string"
+     },
+     "units_over_threshold": {
+      "items": {
+       "$ref": "#/components/schemas/LoadUnit"
+      },
+      "title": "Units Over Threshold",
+      "type": "array"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "threshold_pct",
+     "units_over_threshold"
+    ],
+    "title": "NetworkResult",
     "type": "object"
    },
    "NetworkRow": {
@@ -1436,6 +2122,161 @@
     "title": "ReleaseSummary",
     "type": "object"
    },
+   "RoadFlows": {
+    "properties": {
+     "a_to_b": {
+      "$ref": "#/components/schemas/FlowPair"
+     },
+     "b_to_a": {
+      "$ref": "#/components/schemas/FlowPair"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "a_to_b",
+     "b_to_a",
+     "unit"
+    ],
+    "title": "RoadFlows",
+    "type": "object"
+   },
+   "RoadResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "flows": {
+      "$ref": "#/components/schemas/RoadFlows"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "type": {
+      "const": "road_change",
+      "title": "Type",
+      "type": "string"
+     },
+     "units": {
+      "items": {
+       "$ref": "#/components/schemas/RoadUnit"
+      },
+      "title": "Units",
+      "type": "array"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "flows",
+     "units"
+    ],
+    "title": "RoadResult",
+    "type": "object"
+   },
+   "RoadUnit": {
+    "properties": {
+     "change": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "suppressed": {
+      "title": "Suppressed",
+      "type": "boolean"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     },
+     "unit_name": {
+      "title": "Unit Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unit_id",
+     "unit_name",
+     "suppressed",
+     "change"
+    ],
+    "title": "RoadUnit",
+    "type": "object"
+   },
    "SeriesPoint": {
     "properties": {
      "ci95_halfwidth": {
@@ -1469,54 +2310,298 @@
     "title": "SeriesPoint",
     "type": "object"
    },
-   "TwinBacktest": {
-    "additionalProperties": true,
+   "SurgeOrigin": {
     "properties": {
-     "calibration_cutoff": {
-      "title": "Calibration Cutoff",
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
       "type": "string"
      },
-     "coverage": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Coverage"
+     "share": {
+      "title": "Share",
+      "type": "number"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "share"
+    ],
+    "title": "SurgeOrigin",
+    "type": "object"
+   },
+   "SurgeResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
      },
      "label": {
+      "const": "Scenario, not prediction",
       "title": "Label",
       "type": "string"
      },
      "meta": {
       "$ref": "#/components/schemas/Meta"
      },
-     "spearman_rho": {
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "origins": {
+      "items": {
+       "$ref": "#/components/schemas/SurgeOrigin"
+      },
+      "title": "Origins",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "type": {
+      "const": "event_surge",
+      "title": "Type",
+      "type": "string"
+     },
+     "units": {
+      "items": {
+       "$ref": "#/components/schemas/SurgeUnit"
+      },
+      "title": "Units",
+      "type": "array"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "units",
+     "origins"
+    ],
+    "title": "SurgeResult",
+    "type": "object"
+   },
+   "SurgeUnit": {
+    "properties": {
+     "baseline_peak": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "peak": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "suppressed": {
+      "title": "Suppressed",
+      "type": "boolean"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     },
+     "unit_name": {
+      "title": "Unit Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unit_id",
+     "unit_name",
+     "peak",
+     "baseline_peak",
+     "suppressed"
+    ],
+    "title": "SurgeUnit",
+    "type": "object"
+   },
+   "TwinBacktest": {
+    "properties": {
+     "baseline_weeks": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Baseline Weeks",
+      "type": "array"
+     },
+     "calibration_cutoff": {
+      "title": "Calibration Cutoff",
+      "type": "string"
+     },
+     "calibration_release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Calibration Release Ids",
+      "type": "array"
+     },
+     "coverage": {
+      "title": "Coverage",
+      "type": "number"
+     },
+     "diagnostic": {
+      "items": {
+       "$ref": "#/components/schemas/BacktestHub"
+      },
+      "title": "Diagnostic",
+      "type": "array"
+     },
+     "drought_window_source": {
+      "title": "Drought Window Source",
+      "type": "string"
+     },
+     "hypothesis": {
       "anyOf": [
        {
-        "type": "number"
+        "type": "string"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Spearman Rho"
+      "title": "Hypothesis"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "met": {
+      "title": "Met",
+      "type": "boolean"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "n_units": {
+      "title": "N Units",
+      "type": "integer"
+     },
+     "observed_release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Observed Release Ids",
+      "type": "array"
+     },
+     "scenario": {
+      "additionalProperties": true,
+      "title": "Scenario",
+      "type": "object"
+     },
+     "scored_window": {
+      "additionalProperties": true,
+      "title": "Scored Window",
+      "type": "object"
+     },
+     "shortfall": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Shortfall",
+      "type": "array"
+     },
+     "spearman_rho": {
+      "title": "Spearman Rho",
+      "type": "number"
      },
      "targets": {
-      "additionalProperties": true,
+      "additionalProperties": {
+       "type": "number"
+      },
       "title": "Targets",
       "type": "object"
+     },
+     "units": {
+      "items": {
+       "$ref": "#/components/schemas/BacktestUnit"
+      },
+      "title": "Units",
+      "type": "array"
      }
     },
     "required": [
      "label",
+     "drought_window_source",
      "calibration_cutoff",
+     "calibration_release_ids",
+     "observed_release_ids",
+     "baseline_weeks",
+     "scored_window",
+     "scenario",
+     "method",
+     "targets",
      "spearman_rho",
      "coverage",
-     "targets",
+     "n_units",
+     "met",
+     "shortfall",
+     "hypothesis",
+     "diagnostic",
+     "units",
      "meta"
     ],
     "title": "TwinBacktest",
@@ -1742,101 +2827,6 @@
      "params"
     ],
     "title": "TwinScenarioRequest",
-    "type": "object"
-   },
-   "TwinScenarioResult": {
-    "additionalProperties": true,
-    "properties": {
-     "assumptions": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Assumptions",
-      "type": "array"
-     },
-     "backtest": {
-      "additionalProperties": true,
-      "title": "Backtest",
-      "type": "object"
-     },
-     "calibrated_at": {
-      "title": "Calibrated At",
-      "type": "string"
-     },
-     "county_code": {
-      "title": "County Code",
-      "type": "integer"
-     },
-     "county_name": {
-      "title": "County Name",
-      "type": "string"
-     },
-     "duration_ms": {
-      "title": "Duration Ms",
-      "type": "integer"
-     },
-     "horizon_weeks": {
-      "title": "Horizon Weeks",
-      "type": "integer"
-     },
-     "label": {
-      "const": "Scenario, not prediction",
-      "title": "Label",
-      "type": "string"
-     },
-     "meta": {
-      "$ref": "#/components/schemas/Meta"
-     },
-     "notes": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Notes",
-      "type": "array"
-     },
-     "params": {
-      "additionalProperties": true,
-      "title": "Params",
-      "type": "object"
-     },
-     "params_sha256": {
-      "title": "Params Sha256",
-      "type": "string"
-     },
-     "release_ids": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Release Ids",
-      "type": "array"
-     },
-     "replications": {
-      "title": "Replications",
-      "type": "integer"
-     },
-     "type": {
-      "title": "Type",
-      "type": "string"
-     }
-    },
-    "required": [
-     "type",
-     "county_code",
-     "county_name",
-     "label",
-     "params",
-     "params_sha256",
-     "replications",
-     "horizon_weeks",
-     "assumptions",
-     "notes",
-     "release_ids",
-     "calibrated_at",
-     "backtest",
-     "duration_ms",
-     "meta"
-    ],
-    "title": "TwinScenarioResult",
     "type": "object"
    },
    "TwinUnit": {
@@ -2928,7 +3918,34 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/TwinScenarioResult"
+         "discriminator": {
+          "mapping": {
+           "displacement": "#/components/schemas/DisplacementResult",
+           "event_surge": "#/components/schemas/SurgeResult",
+           "facility_placement": "#/components/schemas/FacilityResult",
+           "network_capacity": "#/components/schemas/NetworkResult",
+           "road_change": "#/components/schemas/RoadResult"
+          },
+          "propertyName": "type"
+         },
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/FacilityResult"
+          },
+          {
+           "$ref": "#/components/schemas/DisplacementResult"
+          },
+          {
+           "$ref": "#/components/schemas/SurgeResult"
+          },
+          {
+           "$ref": "#/components/schemas/RoadResult"
+          },
+          {
+           "$ref": "#/components/schemas/NetworkResult"
+          }
+         ],
+         "title": "Response Twin Scenario Api V1 Twin  County Code  Scenario Post"
         }
        }
       },

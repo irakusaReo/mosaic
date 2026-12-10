@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from mosaic.config import get_config
 
@@ -184,10 +184,15 @@ class TwinScenarioRequest(BaseModel):
     params: dict[str, Any]
 
 
-class TwinScenarioResult(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class Band(BaseModel):
+    """5th, 50th and 95th percentiles over seeded replications; all null when suppressed."""
 
-    type: str
+    p5: float | None
+    p50: float | None
+    p95: float | None
+
+
+class _ScenarioBase(BaseModel):
     county_code: int
     county_name: str
     label: Literal["Scenario, not prediction"]
@@ -204,14 +209,151 @@ class TwinScenarioResult(BaseModel):
     meta: Meta
 
 
-class TwinBacktest(BaseModel):
-    model_config = ConfigDict(extra="allow")
+class LatLon(BaseModel):
+    lat: float
+    lon: float
 
+
+class FacilitySite(BaseModel):
+    site: int
+    point: LatLon = Field(description="the caller's pin, rounded to 3 dp")
+    population: Band
+    suppressed: bool
+    marginal_gain: Band
+
+
+class FacilityResult(_ScenarioBase):
+    type: Literal["facility_placement"]
+    condition: Literal["normal", "drought"]
+    radius_km: float
+    sites: list[FacilitySite]
+    combined: Band
+    best_site: int | None
+
+
+class Destination(Band):
+    destination: str
+    kind: Literal["unit", "county"]
+    name: str
+
+
+class DisplacementWeek(BaseModel):
+    week: int
+    destinations: list[Destination]
+    suppressed_p50: float | None
+    suppressed_destinations: int
+
+
+class DisplacementResult(_ScenarioBase):
+    type: Literal["displacement"]
+    displacement_type: Literal["drought", "flood"]
+    weeks: list[DisplacementWeek]
+
+
+class SurgeUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    peak: Band
+    baseline_peak: Band
+    suppressed: bool
+
+
+class SurgeOrigin(BaseModel):
+    county_code: int
+    county_name: str
+    share: float
+
+
+class SurgeResult(_ScenarioBase):
+    type: Literal["event_surge"]
+    units: list[SurgeUnit]
+    origins: list[SurgeOrigin]
+
+
+class FlowPair(BaseModel):
+    baseline: Band
+    scenario: Band
+
+
+class RoadFlows(BaseModel):
+    a_to_b: FlowPair
+    b_to_a: FlowPair
+    unit: str
+
+
+class RoadUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    suppressed: bool
+    change: Band
+
+
+class RoadResult(_ScenarioBase):
+    type: Literal["road_change"]
+    flows: RoadFlows
+    units: list[RoadUnit]
+
+
+class LoadUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    current_peak_load_pct: float
+    projected_peak_load_pct: float
+    band: Band
+
+
+class NetworkResult(_ScenarioBase):
+    type: Literal["network_capacity"]
+    threshold_pct: float
+    units_over_threshold: list[LoadUnit]
+
+
+TwinScenarioResult = Annotated[
+    FacilityResult | DisplacementResult | SurgeResult | RoadResult | NetworkResult,
+    Field(discriminator="type"),
+]
+
+
+class BacktestUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    county_code: int
+    county_name: str
+    urban: bool
+    affected: bool
+    observed_change: float
+    simulated_change: Band
+    inside_band: bool
+
+
+class BacktestHub(BaseModel):
+    county_name: str
+    hub_unit: str
+    hub_observed_change: float
+    hub_simulated_p50: float
+    other_units_observed_mean: float
+    other_units_simulated_p50_mean: float
+
+
+class TwinBacktest(BaseModel):
     label: str
+    drought_window_source: str
     calibration_cutoff: str
-    spearman_rho: float | None
-    coverage: float | None
-    targets: dict[str, Any]
+    calibration_release_ids: list[str]
+    observed_release_ids: list[str]
+    baseline_weeks: list[str]
+    scored_window: dict[str, Any]
+    scenario: dict[str, Any]
+    method: str
+    targets: dict[str, float]
+    spearman_rho: float
+    coverage: float
+    n_units: int
+    met: bool
+    shortfall: list[str]
+    hypothesis: str | None
+    diagnostic: list[BacktestHub]
+    units: list[BacktestUnit]
     meta: Meta
 
 

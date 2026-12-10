@@ -175,11 +175,22 @@ class AskConfig(_Strict):
 
 
 class AIConfig(_Strict):
-    forecast_horizon_weeks: int
-    backtest_folds: int
+    forecast_horizon_weeks: int = Field(gt=0)
+    backtest_folds: int = Field(gt=0)
     anomaly_robust_z: float
     anomaly_min_population: int
+    seasonal_period_weeks: int = Field(gt=1)
+    forecast_interval: float = Field(gt=0, lt=1)
+    forecast_interval_sims: int = Field(gt=0)
+    forecast_selection_folds: int = Field(gt=0)
+    calibration_ridge_alpha: float = Field(gt=0)
     ask: AskConfig
+
+    @model_validator(mode="after")
+    def _selection_leaves_held_out_folds(self) -> AIConfig:
+        if self.forecast_selection_folds >= self.backtest_folds:
+            raise ValueError("forecast_selection_folds must leave at least one held-out fold")
+        return self
 
 
 class TwinConfig(_Strict):

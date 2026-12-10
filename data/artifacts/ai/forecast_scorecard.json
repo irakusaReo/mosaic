@@ -1,0 +1,1252 @@
+{
+ "meta": {
+  "synthetic": true,
+  "dataset": "presence_weekly",
+  "release_ids": [
+   "MOS-PRS-20241202-417411",
+   "MOS-PRS-20241209-50ed70",
+   "MOS-PRS-20241216-3b80ec",
+   "MOS-PRS-20241223-82ee07",
+   "MOS-PRS-20241230-81c632",
+   "MOS-PRS-20250106-9346a1",
+   "MOS-PRS-20250113-6fd870",
+   "MOS-PRS-20250120-82a353",
+   "MOS-PRS-20250127-cd28f9",
+   "MOS-PRS-20250203-214325",
+   "MOS-PRS-20250210-24b380",
+   "MOS-PRS-20250217-524f8c",
+   "MOS-PRS-20250224-b4e996",
+   "MOS-PRS-20250303-dee53f",
+   "MOS-PRS-20250310-a74373",
+   "MOS-PRS-20250317-9bcfe2",
+   "MOS-PRS-20250324-975ae3",
+   "MOS-PRS-20250331-d15af0",
+   "MOS-PRS-20250407-801e8b",
+   "MOS-PRS-20250414-25caac",
+   "MOS-PRS-20250421-49b4fc",
+   "MOS-PRS-20250428-53f81b",
+   "MOS-PRS-20250505-21e120",
+   "MOS-PRS-20250512-651566",
+   "MOS-PRS-20250519-420281",
+   "MOS-PRS-20250526-93395c",
+   "MOS-PRS-20250602-b6cde3",
+   "MOS-PRS-20250609-f54404",
+   "MOS-PRS-20250616-cf7b51",
+   "MOS-PRS-20250623-15debd",
+   "MOS-PRS-20250630-6fd5a0",
+   "MOS-PRS-20250707-27dc01",
+   "MOS-PRS-20250714-35efe2",
+   "MOS-PRS-20250721-617af1",
+   "MOS-PRS-20250728-b471c5",
+   "MOS-PRS-20250804-75d5ba",
+   "MOS-PRS-20250811-608295",
+   "MOS-PRS-20250818-3f4cb9",
+   "MOS-PRS-20250825-342ec2",
+   "MOS-PRS-20250901-6e0951",
+   "MOS-PRS-20250908-c2a476",
+   "MOS-PRS-20250915-375602",
+   "MOS-PRS-20250922-32ae87",
+   "MOS-PRS-20250929-d8dd7f",
+   "MOS-PRS-20251006-79a6d5",
+   "MOS-PRS-20251013-5c93e6",
+   "MOS-PRS-20251020-d32b2b",
+   "MOS-PRS-20251027-c547d0",
+   "MOS-PRS-20251103-f8d185",
+   "MOS-PRS-20251110-0e24cf",
+   "MOS-PRS-20251117-9edfc3",
+   "MOS-PRS-20251124-01d0c1",
+   "MOS-PRS-20251201-0a8832",
+   "MOS-PRS-20251208-f0a42a",
+   "MOS-PRS-20251215-6caeb3",
+   "MOS-PRS-20251222-ead90f",
+   "MOS-PRS-20251229-a9c6e0",
+   "MOS-PRS-20260105-10a833",
+   "MOS-PRS-20260112-47804c",
+   "MOS-PRS-20260119-ef091e",
+   "MOS-PRS-20260126-e4a3cb",
+   "MOS-PRS-20260202-1c7e50",
+   "MOS-PRS-20260209-8ff08f",
+   "MOS-PRS-20260216-c98fef",
+   "MOS-PRS-20260223-ce127a",
+   "MOS-PRS-20260302-2febab",
+   "MOS-PRS-20260309-647842",
+   "MOS-PRS-20260316-c915d2",
+   "MOS-PRS-20260323-afb470",
+   "MOS-PRS-20260330-9441a8",
+   "MOS-PRS-20260406-a7635f",
+   "MOS-PRS-20260413-6ef070",
+   "MOS-PRS-20260420-feeff5",
+   "MOS-PRS-20260427-762bb0",
+   "MOS-PRS-20260504-0c9d40",
+   "MOS-PRS-20260511-305db3",
+   "MOS-PRS-20260518-1c8eb2",
+   "MOS-PRS-20260525-e23120",
+   "MOS-PRS-20260601-851aa7",
+   "MOS-PRS-20260608-a60860",
+   "MOS-PRS-20260615-396178",
+   "MOS-PRS-20260622-0ecc8e",
+   "MOS-PRS-20260629-1628e8",
+   "MOS-PRS-20260706-5e0246",
+   "MOS-PRS-20260713-b831c9",
+   "MOS-PRS-20260720-ca0c51",
+   "MOS-PRS-20260727-20a6ab",
+   "MOS-PRS-20260803-9d7bd1",
+   "MOS-PRS-20260810-6fe316",
+   "MOS-PRS-20260817-f25b23",
+   "MOS-PRS-20260824-5140f8",
+   "MOS-PRS-20260831-9d1ea5",
+   "MOS-PRS-20260907-e7e054",
+   "MOS-PRS-20260914-ca6981",
+   "MOS-PRS-20260921-70aa6a",
+   "MOS-PRS-20260928-03f053",
+   "MOS-PRS-20261005-e1a144",
+   "MOS-PRS-20261012-e13a24",
+   "MOS-PRS-20261019-fe4d16",
+   "MOS-PRS-20261026-dc3ace",
+   "MOS-PRS-20261102-b40ae9",
+   "MOS-PRS-20261109-541f3f",
+   "MOS-PRS-20261116-7913d9",
+   "MOS-PRS-20261123-c178cb"
+  ],
+  "n_weeks": 104
+ },
+ "honesty_note": "forecasts are computed from noisy DP releases; interval includes model error, not DP noise alone",
+ "settings": {
+  "horizon_weeks": 8,
+  "folds": 6,
+  "selection_folds": 4,
+  "held_out_folds": 2,
+  "seasonal_period_weeks": 52,
+  "interval": 0.8,
+  "interval_paths": 500,
+  "models": [
+   "seasonal_naive",
+   "damped_ets"
+  ],
+  "mase_scale": "in-sample lag-1 MAE of each training window",
+  "beating_baseline": "damped ETS mean MASE over all backtest folds below seasonal-naive's, per unit",
+  "origins": [
+   "2025-12-29",
+   "2026-02-23",
+   "2026-04-20",
+   "2026-06-15",
+   "2026-08-10",
+   "2026-10-05"
+  ]
+ },
+ "national": {
+  "n_units": 289,
+  "pct_units_beating_baseline": 91.7,
+  "median": {
+   "seasonal_naive": {
+    "mase": 0.9817,
+    "smape": 2.7335,
+    "coverage80": 0.75
+   },
+   "damped_ets": {
+    "mase": 0.7295,
+    "smape": 2.0659,
+    "coverage80": 0.875
+   },
+   "selected_held_out": {
+    "mase": 0.7392,
+    "smape": 2.0795,
+    "coverage80": 0.75
+   }
+  },
+  "selected_counts": {
+   "seasonal_naive": 30,
+   "damped_ets": 259
+  },
+  "pct_units_selected_beating_baseline_held_out": 81.3,
+  "fit_failures": 0
+ },
+ "counties": [
+  {
+   "county_code": 1,
+   "county_name": "Mombasa",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0326,
+     "smape": 1.658,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.8162,
+     "smape": 1.2973,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.7947,
+     "smape": 1.3636,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 2,
+   "county_name": "Kwale",
+   "n_units": 4,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.8556,
+     "smape": 2.3294,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6209,
+     "smape": 1.4164,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.615,
+     "smape": 1.4316,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 3,
+   "county_name": "Kilifi",
+   "n_units": 7,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.927,
+     "smape": 2.3624,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6426,
+     "smape": 1.6832,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.6426,
+     "smape": 1.6832,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 4,
+   "county_name": "Tana River",
+   "n_units": 3,
+   "pct_units_beating_baseline": 0.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9635,
+     "smape": 4.4974,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.9134,
+     "smape": 4.3746,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 1.0512,
+     "smape": 4.6183,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 5,
+   "county_name": "Lamu",
+   "n_units": 2,
+   "pct_units_beating_baseline": 50.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0001,
+     "smape": 4.3899,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.8194,
+     "smape": 3.6358,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 1.011,
+     "smape": 4.3402,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 6,
+   "county_name": "Taita-Taveta",
+   "n_units": 3,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.8886,
+     "smape": 3.3298,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6831,
+     "smape": 2.6778,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.8484,
+     "smape": 3.1435,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 7,
+   "county_name": "Garissa",
+   "n_units": 6,
+   "pct_units_beating_baseline": 16.7,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9042,
+     "smape": 3.0131,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 1.1909,
+     "smape": 3.18,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.8651,
+     "smape": 3.4118,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 8,
+   "county_name": "Wajir",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.1307,
+     "smape": 4.2408,
+     "coverage80": 0.625
+    },
+    "damped_ets": {
+     "mase": 1.1208,
+     "smape": 4.1603,
+     "coverage80": 1.0
+    },
+    "selected_held_out": {
+     "mase": 1.5631,
+     "smape": 5.9522,
+     "coverage80": 0.6875
+    }
+   }
+  },
+  {
+   "county_code": 9,
+   "county_name": "Mandera",
+   "n_units": 6,
+   "pct_units_beating_baseline": 83.3,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.2502,
+     "smape": 3.4258,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.8431,
+     "smape": 2.6694,
+     "coverage80": 1.0
+    },
+    "selected_held_out": {
+     "mase": 0.8592,
+     "smape": 2.8093,
+     "coverage80": 1.0
+    }
+   }
+  },
+  {
+   "county_code": 10,
+   "county_name": "Marsabit",
+   "n_units": 4,
+   "pct_units_beating_baseline": 75.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.3015,
+     "smape": 5.2487,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 1.0018,
+     "smape": 3.6456,
+     "coverage80": 1.0
+    },
+    "selected_held_out": {
+     "mase": 0.8182,
+     "smape": 3.9624,
+     "coverage80": 1.0
+    }
+   }
+  },
+  {
+   "county_code": 11,
+   "county_name": "Isiolo",
+   "n_units": 2,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0677,
+     "smape": 3.6333,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.933,
+     "smape": 3.4398,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 1.1163,
+     "smape": 3.7652,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 12,
+   "county_name": "Meru",
+   "n_units": 9,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9911,
+     "smape": 2.5417,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6866,
+     "smape": 1.7606,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6935,
+     "smape": 1.8127,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 13,
+   "county_name": "Tharaka-Nithi",
+   "n_units": 3,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.8255,
+     "smape": 2.5381,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7281,
+     "smape": 2.1354,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.8374,
+     "smape": 2.687,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 14,
+   "county_name": "Embu",
+   "n_units": 4,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9724,
+     "smape": 3.0246,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6693,
+     "smape": 2.0088,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6457,
+     "smape": 2.0709,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 15,
+   "county_name": "Kitui",
+   "n_units": 8,
+   "pct_units_beating_baseline": 75.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0022,
+     "smape": 3.4401,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.789,
+     "smape": 2.7371,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.8335,
+     "smape": 2.5647,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 16,
+   "county_name": "Machakos",
+   "n_units": 8,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9903,
+     "smape": 2.6519,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7259,
+     "smape": 1.999,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.7001,
+     "smape": 2.0897,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 17,
+   "county_name": "Makueni",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0137,
+     "smape": 2.9149,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6647,
+     "smape": 1.9625,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6294,
+     "smape": 1.6989,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 18,
+   "county_name": "Nyandarua",
+   "n_units": 5,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.939,
+     "smape": 3.5492,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.706,
+     "smape": 2.6113,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.706,
+     "smape": 2.6113,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 19,
+   "county_name": "Nyeri",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0143,
+     "smape": 3.8533,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.7235,
+     "smape": 2.751,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.7648,
+     "smape": 2.8263,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 20,
+   "county_name": "Kirinyaga",
+   "n_units": 4,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9988,
+     "smape": 2.754,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6549,
+     "smape": 1.8592,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6413,
+     "smape": 1.8923,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 21,
+   "county_name": "Murang'a",
+   "n_units": 7,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9439,
+     "smape": 3.0611,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6044,
+     "smape": 1.9239,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6172,
+     "smape": 1.935,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 22,
+   "county_name": "Kiambu",
+   "n_units": 12,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9635,
+     "smape": 2.2709,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.742,
+     "smape": 1.698,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.7585,
+     "smape": 1.8759,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 23,
+   "county_name": "Turkana",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.2368,
+     "smape": 3.576,
+     "coverage80": 0.625
+    },
+    "damped_ets": {
+     "mase": 0.8336,
+     "smape": 2.646,
+     "coverage80": 1.0
+    },
+    "selected_held_out": {
+     "mase": 0.6952,
+     "smape": 2.2574,
+     "coverage80": 1.0
+    }
+   }
+  },
+  {
+   "county_code": 24,
+   "county_name": "West Pokot",
+   "n_units": 4,
+   "pct_units_beating_baseline": 50.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9025,
+     "smape": 2.9922,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.8736,
+     "smape": 2.2845,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.9715,
+     "smape": 3.4294,
+     "coverage80": 0.6875
+    }
+   }
+  },
+  {
+   "county_code": 25,
+   "county_name": "Samburu",
+   "n_units": 3,
+   "pct_units_beating_baseline": 66.7,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0708,
+     "smape": 4.0579,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.981,
+     "smape": 3.9885,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 1.2893,
+     "smape": 5.6443,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 26,
+   "county_name": "Trans-Nzoia",
+   "n_units": 5,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0424,
+     "smape": 2.1123,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.8058,
+     "smape": 1.6316,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.771,
+     "smape": 1.6835,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 27,
+   "county_name": "Uasin Gishu",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.001,
+     "smape": 2.3645,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.7538,
+     "smape": 1.6952,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.7351,
+     "smape": 1.7189,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 28,
+   "county_name": "Elgeyo-Marakwet",
+   "n_units": 4,
+   "pct_units_beating_baseline": 25.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9742,
+     "smape": 3.6473,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.9995,
+     "smape": 3.5607,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 1.0164,
+     "smape": 3.932,
+     "coverage80": 0.6875
+    }
+   }
+  },
+  {
+   "county_code": 29,
+   "county_name": "Nandi",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0533,
+     "smape": 3.1264,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.6741,
+     "smape": 2.1787,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.7008,
+     "smape": 2.1897,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 30,
+   "county_name": "Baringo",
+   "n_units": 6,
+   "pct_units_beating_baseline": 50.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.942,
+     "smape": 3.7983,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.8072,
+     "smape": 3.8482,
+     "coverage80": 0.8125
+    },
+    "selected_held_out": {
+     "mase": 0.8192,
+     "smape": 3.7441,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 31,
+   "county_name": "Laikipia",
+   "n_units": 3,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.95,
+     "smape": 2.5206,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7089,
+     "smape": 1.9052,
+     "coverage80": 0.8125
+    },
+    "selected_held_out": {
+     "mase": 0.637,
+     "smape": 1.8675,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 32,
+   "county_name": "Nakuru",
+   "n_units": 11,
+   "pct_units_beating_baseline": 90.9,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0665,
+     "smape": 2.3826,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.8027,
+     "smape": 1.9192,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 1.1826,
+     "smape": 2.9934,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 33,
+   "county_name": "Narok",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9813,
+     "smape": 2.1343,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7029,
+     "smape": 1.5428,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6885,
+     "smape": 1.6299,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 34,
+   "county_name": "Kajiado",
+   "n_units": 5,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9779,
+     "smape": 2.0245,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6871,
+     "smape": 1.4042,
+     "coverage80": 0.8125
+    },
+    "selected_held_out": {
+     "mase": 0.6777,
+     "smape": 1.5721,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 35,
+   "county_name": "Kericho",
+   "n_units": 5,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.023,
+     "smape": 2.6164,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7543,
+     "smape": 1.9855,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.7514,
+     "smape": 2.0513,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 36,
+   "county_name": "Bomet",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9725,
+     "smape": 3.2304,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7398,
+     "smape": 2.3876,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6516,
+     "smape": 2.3154,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 37,
+   "county_name": "Kakamega",
+   "n_units": 12,
+   "pct_units_beating_baseline": 91.7,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9531,
+     "smape": 2.7494,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.6763,
+     "smape": 2.1095,
+     "coverage80": 0.8125
+    },
+    "selected_held_out": {
+     "mase": 0.6763,
+     "smape": 2.0045,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 38,
+   "county_name": "Vihiga",
+   "n_units": 5,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0203,
+     "smape": 3.2822,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6744,
+     "smape": 2.0365,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.637,
+     "smape": 2.0186,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 39,
+   "county_name": "Bungoma",
+   "n_units": 9,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.8766,
+     "smape": 2.4085,
+     "coverage80": 0.8125
+    },
+    "damped_ets": {
+     "mase": 0.6849,
+     "smape": 1.8059,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6886,
+     "smape": 1.8211,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 40,
+   "county_name": "Busia",
+   "n_units": 7,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9926,
+     "smape": 3.5095,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6941,
+     "smape": 2.4328,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6322,
+     "smape": 2.0757,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 41,
+   "county_name": "Siaya",
+   "n_units": 6,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9401,
+     "smape": 2.4384,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.7373,
+     "smape": 1.9634,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.8026,
+     "smape": 2.0219,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 42,
+   "county_name": "Kisumu",
+   "n_units": 7,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9446,
+     "smape": 2.4132,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.7336,
+     "smape": 2.0095,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.6422,
+     "smape": 1.72,
+     "coverage80": 0.875
+    }
+   }
+  },
+  {
+   "county_code": 43,
+   "county_name": "Homa Bay",
+   "n_units": 8,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 1.0331,
+     "smape": 3.1461,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6742,
+     "smape": 1.8107,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.6951,
+     "smape": 1.8071,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 44,
+   "county_name": "Migori",
+   "n_units": 8,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9555,
+     "smape": 3.2106,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.6621,
+     "smape": 2.3027,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.6861,
+     "smape": 2.1864,
+     "coverage80": 0.75
+    }
+   }
+  },
+  {
+   "county_code": 45,
+   "county_name": "Kisii",
+   "n_units": 9,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9938,
+     "smape": 2.5921,
+     "coverage80": 0.875
+    },
+    "damped_ets": {
+     "mase": 0.7149,
+     "smape": 1.8054,
+     "coverage80": 0.8125
+    },
+    "selected_held_out": {
+     "mase": 0.6539,
+     "smape": 1.7294,
+     "coverage80": 0.8125
+    }
+   }
+  },
+  {
+   "county_code": 46,
+   "county_name": "Nyamira",
+   "n_units": 4,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.9706,
+     "smape": 2.8047,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7766,
+     "smape": 2.18,
+     "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.7977,
+     "smape": 2.4696,
+     "coverage80": 0.625
+    }
+   }
+  },
+  {
+   "county_code": 47,
+   "county_name": "Nairobi",
+   "n_units": 17,
+   "pct_units_beating_baseline": 100.0,
+   "median": {
+    "seasonal_naive": {
+     "mase": 0.97,
+     "smape": 1.5098,
+     "coverage80": 0.75
+    },
+    "damped_ets": {
+     "mase": 0.7149,
+     "smape": 1.1593,
+     "coverage80": 0.875
+    },
+    "selected_held_out": {
+     "mase": 0.794,
+     "smape": 1.2425,
+     "coverage80": 0.75
+    }
+   }
+  }
+ ],
+ "target": {
+  "pct_units_beating_baseline": 60.0,
+  "met": true,
+  "note": "91.7% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."
+ }
+}

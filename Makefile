@@ -30,8 +30,10 @@ releases:
 releases-rebuild:
 	$(UV) mosaic releases build --rebuild
 
+# AI layer (04): reads data/releases, data/seed and data/geo only. Alerts and Ask join in P13-P14.
 ai:
-	@echo "not implemented (P12)"; exit 1
+	$(UV) mosaic ai build --stage calibrate
+	$(UV) mosaic ai build --stage forecast
 
 twin:
 	@echo "not implemented (P16)"; exit 1

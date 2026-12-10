@@ -46,3 +46,16 @@ source_modules =
 forbidden_modules =
     mosaic.dp
     mosaic.releases
+
+[importlinter:contract:ai-reads-releases-only]
+name = AI and calibration read published releases, seed and geo files only: no DP engine, no release engine, no API (04 hard rule)
+type = forbidden
+source_modules =
+    mosaic.ai
+    mosaic.calibration
+forbidden_modules =
+    mosaic.synth
+    mosaic.dp
+    mosaic.releases
+    mosaic.api
+    mosaic.twin

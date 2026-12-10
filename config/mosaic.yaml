@@ -95,6 +95,11 @@ ai:
   backtest_folds: 6
   anomaly_robust_z: 3.5
   anomaly_min_population: 5000      # alerts suppressed below this calibrated population
+  seasonal_period_weeks: 52         # 04 §1: seasonal-naive uses lag 52 when the history allows, else lag 1
+  forecast_interval: 0.80           # 04 §1: 80% prediction intervals
+  forecast_interval_sims: 500       # ASSUMPTION: simulated paths per damped-ETS interval
+  forecast_selection_folds: 4       # ASSUMPTION: per-unit model choice uses the first 4 backtest folds; the last 2 are held out for the reported score
+  calibration_ridge_alpha: 1.0      # ASSUMPTION: fixed before fitting, never tuned (04 §3 ridge)
   ask:
     provider_default: ollama        # ollama | extractive
     ollama_base_url: "http://localhost:11434"

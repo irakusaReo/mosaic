@@ -71,14 +71,12 @@ Gate 5 targets (08): Performance ≥ 80 and Accessibility ≥ 95 on `/`, `/map` 
 - Script: `frontend/scripts/lighthouse.mjs`. Raw summary: `docs/perf/lighthouse.json`.
 - Date: 2026-12-10.
 
-| Route | Performance (runs) | Accessibility | LCP | TBT | CLS | Gate 5 |
-|---|---|---|---|---|---|---|
 Final runs after the P19 follow-up (software WebGL / hardware GPU):
 
 | Route | Performance (runs) | Accessibility | LCP | TBT | CLS | Gate 5 |
 |---|---|---|---|---|---|---|
 | `/` | **87** (81, 87, 93) / **90** (89, 90, 91) | **100** | 0.77 s | 0.53 / 0.40 s | 0.002 | met |
-| `/map` | **69** (68, 69, 70) / **71** (70, 71, 71) | **100** | 0.77 s | 12.7 / 2.4 s | 0.037 | Performance **not met** (below the 75 floor) |
+| `/map` | **69** (68, 69, 70) / **71** (70, 71, 71) | **100** | 0.77 s | 12.7 / 2.4 s | 0.037 | Performance **accepted at about 70** (decision below) |
 | `/twin` | **85** (82, 85, 86) / **89** (85, 89, 91) | **100** | 2.3 / 2.5 s | 0.54 / 0.37 s | 0 | met |
 
 ### Before the P19 fixes
@@ -122,11 +120,45 @@ Final runs after the P19 follow-up (software WebGL / hardware GPU):
 - A thinned basemap (water, boundaries and place names only): 69 to 71.
 - No label fade.
 
-**Options left, each a product decision:**
-- Draw the national map as static SVG on small screens and keep MapLibre for desktop and for zooming in.
-- Accept about 70 for `/map` on Lighthouse's emulated phone.
+### Decision: accept about 70 for `/map` on mobile (Andre, 10 Dec 2026)
+**What was decided:**
+- `/map` on Lighthouse mobile is **accepted at about 70**. No static mobile fallback will be built.
+- Every other route keeps the original targets: mobile Performance ≥ 80 and Accessibility ≥ 95.
+- Desktop must reach Performance ≥ 90.
 
-`docs/perf/lighthouse.json` holds the software-WebGL runs and `docs/perf/lighthouse-gpu.json` the GPU runs.
+**Mobile scores per run (Lighthouse 13.8.0, median of 3):**
+
+| WebGL | Run 1 | Run 2 | Run 3 | Median |
+|---|---|---|---|---|
+| Software (SwiftShader) | 68 | 69 | 70 | **69** |
+| Laptop GPU (`LH_GPU=1`) | 70 | 71 | 71 | **71** |
+
+**Why the score is lower:** MapLibre draws the map with WebGL. Lighthouse's mobile mode simulates a mid-range phone, with 4× CPU slowdown and a throttled slow-4G network. On that simulated phone, MapLibre's first render and shader compilation block the main thread for about 2 to 2.5 s even with a real GPU. Total Blocking Time is the only metric that fails; LCP is 0.77 s.
+
+**Optimisations already applied:**
+- Display-only simplified geometry: 289 units, 263 kB on disk, 61 kB gzipped, coordinates to 4 dp. The full file stays for the twin and point-in-polygon checks.
+- The map route and MapLibre are lazy-loaded.
+- Gzip and cache headers on `/geo/units` (`Cache-Control: public, max-age=86400`).
+- Route code-splitting, which cut the first-screen script from 1.9 MB to 326 kB.
+
+## Lighthouse, desktop (P20 follow-up, 10 Dec 2026)
+**How measured:**
+- Lighthouse 13.8.0 with its own desktop config (`LH_DESKTOP=1`: desktop screen and desktop throttling).
+- Same production build and local API as the mobile runs.
+- Each score is the median of 3 runs.
+- Raw summaries: `docs/perf/lighthouse-desktop-gpu.json` and `docs/perf/lighthouse-desktop.json`.
+
+| Route | Performance, laptop GPU (runs) | Performance, software WebGL (runs) | Accessibility | LCP | TBT, GPU / software | CLS | Desktop ≥ 90 |
+|---|---|---|---|---|---|---|---|
+| `/` | **100** (99, 100, 100) | 100 (100, 100, 100) | **100** | 0.21 s | 0.00 / 0.06 s | 0.003 | met |
+| `/map` | **98** (97, 98, 98) | 68 (65, 68, 70) | **100** | 0.22 s | 0.08 / 2.5 s | 0.054 | met with the GPU |
+| `/twin` | **100** (99, 100, 100) | 100 (100, 100, 100) | **100** | 0.72 s | 0.02 / 0.02 s | 0 | met |
+
+The GPU column is the one that counts, because desktop browsers draw WebGL on the GPU.
+
+The software column is a limitation of headless Chrome, not of the page. Without a GPU it draws WebGL in SwiftShader and copies every map frame back to the CPU, which costs about 2.5 s of blocking time on `/map`. The other two routes draw no WebGL until later, which is why they score the same either way.
+
+`docs/perf/lighthouse.json` holds the mobile software-WebGL runs and `docs/perf/lighthouse-gpu.json` the mobile GPU runs.
 
 ## Deployment (P20, 10 Dec 2026)
 

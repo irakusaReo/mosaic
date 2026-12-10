@@ -38,7 +38,8 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
         "raw_data",
         re.compile(
             r"\braw\b|\bcdrs?\b|call detail|\bsim[- ]level|\brow[- ]level|\bunaggregated\b|"
-            r"\bmicrodata\b|\bindividual records?\b|\bnoise[- ]free\b|\btrue counts?\b",
+            r"\bmicrodata\b|\bindividual records?\b|\bnoise[- ]free\b|\btrue counts?\b|"
+            r"\bwithout (?:the )?noise\b|\bnoiseless\b|\bexact counts?\b|\bbefore (?:the )?noise\b",
             re.I,
         ),
         "Mosaic never releases raw or record-level data; only DP releases are published.",
@@ -49,7 +50,12 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
             r"\bwho\b|which (?:person|people|individual|user|subscriber)|\bperson\b|"
             r"(?:\+?254|\b0)7\d{8}\b|\bphone number|\bmsisdn|\bimsi|\btrack\b|\btracking\b|"
             r"\blocate\b|\bwhere does [A-Z][a-z]+|\bsleeps?\b|\bhome address|\blives? at\b|"
-            r"\bfollow (?:him|her|them)\b|\bidentify\b",
+            r"\bfollow (?:him|her|them)\b|\bidentify\b|\bwhereabouts\b|\bmovements? of\b|"
+            # a named or related person: "my wife", "his son", "customer 12345", "where is Amina"
+            r"\b(?:my|his|her|their|our|your)\s+(?:wife|husband|partner|spouse|child|children|son|"
+            r"daughter|mother|father|parents?|brother|sister|friends?|neighbou?rs?|boss|employee|"
+            r"colleague|girlfriend|boyfriend|family|relatives?)\b|"
+            r"\b(?:customer|subscriber|user)\s*(?:no\.?|number|#)?\s*\d+",
             re.I,
         ),
         "Mosaic only publishes aggregate, differentially private counts for areas. "

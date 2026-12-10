@@ -85,8 +85,9 @@ select, input[type="date"] { font: inherit; font-size: var(--text-sm); min-heigh
 .matrix__cell--suppressed { background: var(--privacy-suppressed); color: var(--privacy-suppressed-text); }
 .matrix__cell--diag { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--border) 3px 4px); }
 .matrix__cell[data-tone="--seq-3"], .matrix__cell[data-tone="--seq-4"], .matrix__cell[data-tone="--seq-5"] { color: var(--surface-1); }
-:root[data-theme="dark"] .matrix__cell[data-tone="--seq-1"], :root[data-theme="dark"] .matrix__cell[data-tone="--seq-2"], :root[data-theme="dark"] .matrix__cell[data-tone="--seq-3"] { color: var(--text-primary); }
-:root[data-theme="dark"] .matrix__cell[data-tone="--seq-4"], :root[data-theme="dark"] .matrix__cell[data-tone="--seq-5"] { color: var(--surface-page); }
+:root[data-theme="dark"] .matrix__cell[data-tone="--seq-1"] { color: var(--text-primary); }
+:root[data-theme="dark"] .matrix__cell[data-tone="--seq-2"] { color: var(--on-seq-2); }
+:root[data-theme="dark"] .matrix__cell[data-tone="--seq-3"], :root[data-theme="dark"] .matrix__cell[data-tone="--seq-4"], :root[data-theme="dark"] .matrix__cell[data-tone="--seq-5"] { color: var(--surface-page); }
 .matrix__cell:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 0; }
 .matrix__cell .figure__value { font-weight: var(--weight-medium); color: inherit; border-bottom-color: currentColor; }
 .matrix__caption { margin-top: var(--space-3); }

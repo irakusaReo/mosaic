@@ -1575,10 +1575,16 @@ export interface components {
             population: number | null;
             /** Suppressed */
             suppressed: boolean;
-            /** Baseline Share */
-            baseline_share: number;
-            /** Drought Share */
-            drought_share: number;
+            /**
+             * Baseline Share
+             * @description null if suppressed
+             */
+            baseline_share: number | null;
+            /**
+             * Drought Share
+             * @description null if suppressed
+             */
+            drought_share: number | null;
         };
         /** Uncapped */
         Uncapped: {

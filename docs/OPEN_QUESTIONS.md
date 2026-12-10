@@ -70,3 +70,14 @@ Calls C1–C7 above stand (no objection raised).
 ## Open
 - Q16: are Render and Vercel accounts set up and linked to `irakusaReo/mosaic`?
 - `.claude/commands/` (`/verify`, `/privacy-review`, `/fact-check`, `/resume`) is referenced by BUILD-PROMPTS but is not in the repo; first needed in P05.
+
+## P19 review triage: not fixed in P19, with reasons (10 Dec 2026)
+Fixed items are listed in `docs/evidence/P19-review.md`. These remain open.
+
+- **R5 / `make all` on a full ledger.** On the committed tree the 2025 ledger is at its caps, so `make all` stops at `releases` with `BudgetExceeded`. That is the guardrail working, and it is not weakened. `make all` reproduces end to end only from an empty `data/releases` (shown in P19 from a clean clone). A deliberate redraw on a full tree is `make releases-rebuild`. **Decision for Andre:** should `all` call `releases-rebuild`, or should CLAUDE.md §6 say "from a clean tree"?
+- **Lighthouse `/map` Performance is 70 (target 80).** See `docs/perf.md`. **Decision for Andre:** pick one of (a) simplify unit geometry further, (b) draw the map only after a tap or when it scrolls into view, or (c) accept 70 for the map route.
+- **R6 (part) / M-PESA bias note.** It says "clipped to 20 transactions" as text inside the committed release manifests. The number matches `contributions` today. Changing the template changes the manifests, which needs a ledger redraw, so it waits for the next `releases-rebuild`. `MAX_PINS` and `MAX_CHARS` in the frontend mirror config per 07 "Data and state"; the API enforces the real limits.
+- **R7 + A4 / committed `ask_index.pkl`.** The API loads a pickle from the repo, and the leak scanner does not read pickles. The index is rebuilt from `ask_docs.jsonl`, which is scanned, and only this repo writes it. Proposal for P20: store BM25 as JSON or rebuild it at start-up (measure cold-start cost on Render first).
+- **R4 (part) / audit log size.** Downloads are now rate-limited (60 per minute per client) and appends no longer re-read the log. `/privacy/audit` still loads the whole runtime file per request. Render's disk is ephemeral, so the file resets on every deploy or spin-down. Page it from the file if it ever matters.
+- **A6 / `mosaic audit keygen` prints the private key.** This is what BUILD-PROMPTS asks for, so the key can be pasted into Render. Proposal: write it to a 0600 file and print only the path. **Decision for Andre** before P20.
+- **Ask eval set.** The new person-level refusal wordings are unit tests (`tests/ai/ask/test_ask_units.py`). They are not added to the 30-question eval, whose split is fixed by 04 §4.4.

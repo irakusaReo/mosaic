@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -290,3 +291,58 @@ def test_memory_after_warm_up_is_bounded() -> None:
     ).stdout
     rss = json.loads(out.splitlines()[-1])
     assert rss["peak_rss_mb"] < get_config().api.rss_limit_mb, rss
+
+
+def test_large_responses_are_gzipped(client: TestClient) -> None:
+    """P19 Lighthouse: the unit GeoJSON (about 0.9 MB) dominated mobile load time uncompressed."""
+    r = client.get("/api/v1/geo/units", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200
+    assert r.headers.get("content-encoding") == "gzip"
+    assert r.json()["type"] == "FeatureCollection"  # the client decodes it transparently
+    small = client.get("/api/v1/health", headers={"Accept-Encoding": "gzip"})
+    assert "content-encoding" not in small.headers  # below config.api.gzip_min_bytes
+
+
+def test_body_cap_holds_without_content_length(client: TestClient) -> None:
+    """P19 review: a chunked body (no Content-Length) is counted as it arrives and refused."""
+    cap = get_config().api.max_body_bytes
+
+    def chunks() -> Iterator[bytes]:
+        for _ in range(4):
+            yield b"x" * cap
+
+    r = client.post(
+        f"{BASE}/ai/ask", content=chunks(), headers={"Content-Type": "application/json"}
+    )
+    _problem(r, 413)
+
+
+def test_access_routes_are_rate_limited(client: TestClient) -> None:
+    """P19 review: downloads append signed audit events, so they share a per-client limit."""
+    rid = client.get(f"{BASE}/releases", params={"dataset": "presence_weekly"}).json()["items"][0][
+        "release_id"
+    ]
+    limit = get_config().api.access_rate_limit_per_minute
+    codes = [client.get(f"{BASE}/releases/{rid}/download").status_code for _ in range(limit + 1)]
+    assert codes[:limit] == [200] * limit
+    assert codes[-1] == 429
+
+
+def test_runtime_audit_reads_the_log_once(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P19 review: appending must not re-read the whole runtime log on every event."""
+    from mosaic.api import events
+
+    calls = {"n": 0}
+    real = events.runtime_log
+
+    def counted(*a: Any, **k: Any) -> Any:
+        calls["n"] += 1
+        return real(*a, **k)
+
+    monkeypatch.setattr(events, "runtime_log", counted)
+    audit = client.app.state.audit  # type: ignore[attr-defined]
+    for _ in range(3):
+        audit.record("access", "TEST", {"route": "test"})
+    assert calls["n"] <= 1

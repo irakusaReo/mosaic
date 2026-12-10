@@ -60,3 +60,38 @@ Turkana (459 cohorts) and Nairobi (the largest county, 1,200 cohorts), 10 replic
 | After | 1.72 s | `position_in` 0.29 s, `step` 0.23 s, `uniform` 0.15 s (block draws) |
 
 The change draws uniforms in blocks of 4,096 from the model's own seeded generator and uses `bisect` on list kernels, so per-agent numpy calls go away. Results stay deterministic per seed (the determinism tests pass); the random stream differs from the P16 build. Nothing else was optimised.
+
+## Lighthouse, mobile (P19)
+
+Gate 5 targets (08): Performance ≥ 80 and Accessibility ≥ 95 on `/`, `/map` and `/twin`.
+
+**How measured:** Lighthouse 13.8.0, default mobile form factor (simulated slow 4G, 4× CPU slowdown), headless Chrome.
+- Target: a production build (`npm run build`, then `vite preview` on :4173) against the local API (`MOSAIC_LLM_PROVIDER=extractive`).
+- Each score is the median of 3 runs.
+- Script: `frontend/scripts/lighthouse.mjs`. Raw summary: `docs/perf/lighthouse.json`.
+- Date: 2026-12-10.
+
+| Route | Performance (runs) | Accessibility | LCP | TBT | CLS | Gate 5 |
+|---|---|---|---|---|---|---|
+| `/` | **90** (89, 90, 91) | **100** | 0.77 s | 0.42 s | 0.002 | met |
+| `/map` | **70** (70, 70, 70) | **100** | 0.77 s | 3.2 s | 0.037 | Performance **not met** |
+| `/twin` | **86** (85, 86, 88) | **100** | 2.5 s | 0.44 s | 0 | met |
+
+### Before the P19 fixes
+- `/` scored 75, `/map` 70 and `/twin` 81, with a single 1.9 MB script bundle.
+- Accessibility was already 100 on all three.
+
+### What changed
+1. **Route splitting.** Every screen except the overview loads on demand (`React.lazy` in `App.tsx`). A fallback shows the page heading and summary at once. The first-screen script went from 1.9 MB to 326 kB.
+2. **Lazy maps.** MapLibre (about 1 MB) loads after the page text and controls, on both `/map` and `/twin`.
+3. **API gzip.** Responses of at least `config.api.gzip_min_bytes` (1,024 bytes) are gzipped. `geo/units` went from 928 kB to 244 kB over the wire. Test: `tests/api/test_api.py::test_large_responses_are_gzipped`.
+
+### Why `/map` is still below 80
+- `/map` loses its score on Total Blocking Time (about 3.2 s). Its LCP is already 0.77 s.
+- **The basemap is not the cause.** A run with OpenFreeMap requests blocked was no better (TBT 6.1 s, score 69).
+- **Where the time goes.** A CPU profile at 4× slowdown puts about 3.7 s in native "(program)" time during MapLibre's first renders of the 289 unit polygons. That is WebGL drawing, which headless Chrome runs in software (SwiftShader). A real phone draws with its GPU.
+- **Tried and dropped.** Turning off the label fade (`fadeDuration: 0`) made no difference, so it was reverted.
+- **Options left**, each a product change, so they are logged in `docs/OPEN_QUESTIONS.md` for a decision:
+  - simplify the unit geometry further;
+  - draw the map only after the first tap;
+  - accept 70 for the map route.

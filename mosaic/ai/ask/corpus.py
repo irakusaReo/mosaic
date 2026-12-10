@@ -309,7 +309,7 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
         f"Ridge regression of log census population on log presence, log area and urban share, "
         f"leave-one-out R² {r['loo_r2']:g} across {r['n']} counties. National people estimate "
         f"{fmt_int(cal['national']['pop_est'])} against census 2019 total "
-        f"{fmt_int(cal['national']['census_pop_2019'])}. "
+        f"{fmt_int(cal['national']['census_pop_2019'])} [F-05]. "
         "People figures are model estimates from synthetic data."
     )
     yield _doc(
@@ -324,7 +324,8 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
             f"Calibration for {c['county_name']} county (04 §3): mean people estimate over all "
             f"published weeks "
             f"{fmt_int(c['pop_est'])} people (model estimate from synthetic data), census 2019 "
-            f"{fmt_int(c['census_pop_2019'])}, ratio {c['ratio_to_census']:g}. {c['bias_note']}"
+            f"{fmt_int(c['census_pop_2019'])} [F-05], ratio {c['ratio_to_census']:g}. "
+            f"{c['bias_note']}"
         )
         yield _doc(
             f"artifact:calibration#c{c['county_code']:02d}",

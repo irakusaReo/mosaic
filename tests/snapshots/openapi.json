@@ -2832,12 +2832,28 @@
    "TwinUnit": {
     "properties": {
      "baseline_share": {
-      "title": "Baseline Share",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null if suppressed",
+      "title": "Baseline Share"
      },
      "drought_share": {
-      "title": "Drought Share",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null if suppressed",
+      "title": "Drought Share"
      },
      "merged": {
       "title": "Merged",

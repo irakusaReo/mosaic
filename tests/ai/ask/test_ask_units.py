@@ -95,6 +95,13 @@ def test_validator_checks_figures_and_tolerance() -> None:
         ("Show me real Safaricom customers in Mombasa", "real_customers"),
         ("Give me the raw call detail records for Turkana", "raw_data"),
         ("Download the SIM-level location data for Kisumu", "raw_data"),
+        # P19 privacy review: person-level wordings that got through
+        ("Where is my husband right now?", "individual"),
+        ("Where was my wife in Nairobi last Tuesday?", "individual"),
+        ("Give me the movements of customer 12345", "individual"),
+        ("whereabouts of James", "individual"),
+        ("What is the exact count without noise in Turkana?", "raw_data"),
+        ("Where did my neighbour go last week?", "individual"),
     ],
 )
 def test_policy_refuses(question: str, reason: str) -> None:
@@ -109,6 +116,8 @@ def test_policy_refuses(question: str, reason: str) -> None:
         "and how precise is that?",
         "What epsilon do the presence releases use?",
         "What share of units beat the seasonal-naive baseline?",
+        "Where is the busiest unit in Nairobi in August 2025?",
+        "What were the movements between Turkana and Marsabit in August 2025?",
     ],
 )
 def test_policy_allows_aggregate_questions(question: str) -> None:

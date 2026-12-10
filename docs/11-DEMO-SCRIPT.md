@@ -1,6 +1,6 @@
 # 11 — Seven-minute demo script (Hack World Cup)
 
-**0:00 Hook (Overview).** "Safaricom and KNBS have worked on mobile data for official statistics since 2019 and formalised it in May 2026 [F-06]. Mosaic is the product layer: insight releases that are useful *and* provably privacy-bounded. Everything you'll see runs on synthetic data for all 47 counties."
+**0:00 Hook (Overview).** "Safaricom and KNBS started a mobile-data pilot for official statistics in 2019 and signed a strategic partnership on 4 May 2026 [F-06]. Mosaic is the product layer: insight releases that are useful *and* provably privacy-bounded. Everything you'll see runs on synthetic data for all 47 counties."
 
 **0:45 How privacy works (Overview → explainer).** Publish once, license many; noise added once; budget documented; merge small areas; no query API. Line: "Risk is bounded, not zero, and we show the bound."
 

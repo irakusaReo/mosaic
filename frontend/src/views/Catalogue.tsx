@@ -8,6 +8,8 @@ import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { API_BASE_URL } from "../config";
 import { datasetLabel, DATASET_LABEL, formatDay, formatStamp } from "../lib/format";
+import { LockIcon } from "../components/LockIcon";
+import { previewValue } from "../lib/suppress";
 import type { RouteDef } from "../routes";
 
 type Dataset = NonNullable<ReleaseQuery["dataset"]>;
@@ -160,15 +162,6 @@ function ReleaseDetail({ id }: { id: string }) {
   return <Manifest data={detail.data} preview={preview} />;
 }
 
-export function LockIcon() {
-  return (
-    <svg className="lock-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-      <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-    </svg>
-  );
-}
-
 const str = (v: unknown) => (typeof v === "string" ? v : v === null || v === undefined ? "" : JSON.stringify(v));
 const num = (v: unknown) => (typeof v === "number" ? v : null);
 
@@ -281,10 +274,10 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
               {data.preview.slice(0, 20).map((row, i) => (
                 <tr key={i}>
                   {cols.map((c) => {
-                    const v = row[c];
+                    const v = previewValue(row, c);
                     return (
                       <td key={c} className={typeof v === "number" ? "num" : undefined}>
-                        {typeof v === "number" ? <Figure value={v} digits={Number.isInteger(v) ? 0 : 2} source={id} focusable={false} /> : <span data-source={id}>{str(v)}</span>}
+                        {v === null && row[c] !== null ? <Figure value={null} {...(threshold !== null ? { threshold } : {})} source={id} focusable={false} /> : typeof v === "number" ? <Figure value={v} digits={Number.isInteger(v) ? 0 : 2} source={id} focusable={false} /> : <span data-source={id}>{str(v)}</span>}
                       </td>
                     );
                   })}

@@ -158,6 +158,7 @@ def download(
     preview: bool = False,
 ) -> FileResponse:
     """The committed file, byte for byte; `X-Content-SHA256` equals the manifest hash."""
+    _limit_access(request)
     m = _manifest(request, release_id)
     _gate(m, preview)
     sha = m["csv_sha256"] if format == "csv" else m["file_sha256"]
@@ -298,6 +299,8 @@ def mpesa(request: Request, preview: bool = False) -> s.Mpesa:
         raise HTTPException(403, "The M-PESA index is restricted: add preview=true to view it.")
     repo = _repo(request)
     items = repo.of("mpesa_index_weekly")
+    if not items:
+        raise HTTPException(503, "No M-PESA index releases are published yet (make releases).")
     rows: list[s.MpesaRow] = []
     for m in items:
         for r in _records(repo.table(m["release_id"])):
@@ -385,6 +388,8 @@ def _rate_limited(request: Request, bucket: str = "ask", limit: int | None = Non
     key = f"{id(request.app)}:{bucket}:{ip}"
     now = time.monotonic()
     with _ASK_LOCK:
+        for k in [k for k, h in _ASK_HITS.items() if not h or now - h[-1] > 60]:
+            del _ASK_HITS[k]  # idle clients are forgotten, so the table stays small
         hits = _ASK_HITS.setdefault(key, deque())
         while hits and now - hits[0] > 60:
             hits.popleft()
@@ -392,6 +397,13 @@ def _rate_limited(request: Request, bucket: str = "ask", limit: int | None = Non
             return True
         hits.append(now)
     return False
+
+
+def _limit_access(request: Request) -> None:
+    """Downloads append signed audit events, so they share one per-client limit (P19 review)."""
+    limit = get_config().api.access_rate_limit_per_minute
+    if _rate_limited(request, "access", limit):
+        raise HTTPException(429, f"Too many downloads: the limit is {limit} per minute per client.")
 
 
 def _asker(request: Request) -> Asker:
@@ -414,7 +426,8 @@ def ai_ask(request: Request, body: s.AskRequest) -> s.AskResponse:
     The audit log records a SHA-256 of the question, never its text.
     """
     if _rate_limited(request):
-        raise HTTPException(429, "Too many questions: the limit is 20 per minute per client.")
+        limit = get_config().ai.ask.rate_limit_per_minute
+        raise HTTPException(429, f"Too many questions: the limit is {limit} per minute per client.")
     try:
         res = _asker(request).ask(body.question)
     except ModelMissingError as exc:
@@ -460,6 +473,7 @@ def synthetic_trips(
     Post-processing of a published DP release: no new privacy cost. Labelled as a derived
     product; the same request always returns the same file.
     """
+    _limit_access(request)
     repo = _repo(request)
     m = _manifest(request, release_id)
     if m["dataset"] != "od_monthly":
@@ -567,6 +581,8 @@ def audit_verify(request: Request) -> s.AuditVerify:
 def report_national(request: Request) -> s.NationalReport:
     """Data for the public report page: the latest week and month of each public dataset."""
     repo = _repo(request)
+    if not repo.of("presence_weekly") or not repo.of("od_monthly"):
+        raise HTTPException(503, "No releases are published yet (make releases).")
     p = repo.of("presence_weekly")[-1]
     pres = repo.table(p["release_id"]).groupby("county_code")["value"].sum()
     counties = [
@@ -583,7 +599,9 @@ def report_national(request: Request) -> s.NationalReport:
             total=sum(c.presence for c in counties),
         ),
         counties=counties,
-        top_flows=_flows(repo, _top(repo.table(o["release_id"]), 10)),
+        top_flows=_flows(
+            repo, _top(repo.table(o["release_id"]), get_config().api.report_top_flows)
+        ),
         od_month=o["period_start"][:7],
         network=s.NationalNetwork(
             release_id=n["release_id"],
@@ -641,7 +659,7 @@ def twin_scenario(request: Request, county_code: int, body: s.TwinScenarioReques
     The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
     3 dp) and the duration, never the parameters themselves.
     """
-    if not 1 <= county_code <= 47:
+    if not 1 <= county_code <= 47 or _repo(request).twin(county_code) is None:
         raise HTTPException(404, f"No twin calibration for county {county_code}.")
     if _rate_limited(request, "twin", get_config().twin.scenario.rate_limit_per_minute):
         raise HTTPException(429, "Too many scenario runs: please wait a minute.")
@@ -675,10 +693,18 @@ def twin_county(request: Request, county_code: int) -> s.TwinCounty:
     floor = get_config().twin.min_population_for_any_output
     cohorts = doc["cohorts"]
     totals = np.bincount(cohorts["unit"], weights=cohorts["weight"], minlength=len(doc["units"]))
+    hidden = {i for i, t in enumerate(totals) if t < floor}
+    # complementary suppression (10 A.3): while the hidden units sum to less than the floor, also
+    # hide the smallest shown unit, so neither the remainder nor P_c minus the shown units gives
+    # one small unit back
+    for i in sorted(range(len(totals)), key=lambda j: float(totals[j])):
+        if not hidden or sum(float(totals[j]) for j in hidden) >= floor:
+            break
+        hidden.add(i)
     units = []
     suppressed = 0.0
-    for u, total in zip(doc["units"], totals, strict=True):
-        hide = bool(total < floor)
+    for i, (u, total) in enumerate(zip(doc["units"], totals, strict=True)):
+        hide = i in hidden
         suppressed += float(total) if hide else 0.0
         units.append(
             s.TwinUnit(
@@ -688,8 +714,8 @@ def twin_county(request: Request, county_code: int) -> s.TwinCounty:
                 merged=u["merged"],
                 population=None if hide else round(float(total), 1),
                 suppressed=hide,
-                baseline_share=u["baseline_share"],
-                drought_share=u["drought_share"],
+                baseline_share=None if hide else u["baseline_share"],
+                drought_share=None if hide else u["drought_share"],
             )
         )
     k = doc["kernel"]

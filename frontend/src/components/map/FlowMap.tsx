@@ -82,7 +82,7 @@ export function FlowMap({ counties, arcs, tooltip, label }: { counties: CountyCo
 
   return (
     <div className="map-wrap">
-      <div ref={el} className="map" role="img" aria-label={label} />
+      <div ref={el} className="map" role="group" aria-roledescription="map" aria-label={label} />
       {hover ? (
         <div className="map-tip" style={{ left: hover.x, top: hover.y }} role="presentation">
           {tooltip(hover.id)}

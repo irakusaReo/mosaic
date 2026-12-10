@@ -154,6 +154,7 @@
   --seq-3: #338ced;
   --seq-4: #6aabf1;
   --seq-5: #b6d5f8;
+  --on-seq-2: #ffffff;         /* 4.9:1 on --seq-2; light and dark inks both fail there */
   --div-neg-3: #9dc8f7;
   --div-neg-2: #338ced;
   --div-neg-1: #1757ac;

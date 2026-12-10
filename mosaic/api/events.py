@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from mosaic.api.repository import Repository
 from mosaic.audit import load_signing_key, runtime_log
+from mosaic.audit.log import AuditLog
 
 log = logging.getLogger("mosaic.api")
 
@@ -21,6 +22,7 @@ class RuntimeAudit:
     def __init__(self, repo: Repository) -> None:
         self.repo = repo
         self._lock = threading.Lock()
+        self._writer: AuditLog | None = None  # opened once: it keeps the chain head in memory
         self.key: Ed25519PrivateKey | None
         try:
             self.key = load_signing_key()
@@ -36,6 +38,8 @@ class RuntimeAudit:
         if self.key is None:
             return
         with self._lock:
-            runtime_log(self.repo.committed_audit, self.repo.s.runtime_audit_path, self.key).append(
-                event, subject, payload
-            )
+            if self._writer is None:
+                self._writer = runtime_log(
+                    self.repo.committed_audit, self.repo.s.runtime_audit_path, self.key
+                )
+            self._writer.append(event, subject, payload)

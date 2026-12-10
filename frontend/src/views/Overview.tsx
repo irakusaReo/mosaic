@@ -5,7 +5,7 @@ import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { formatDay } from "../lib/format";
 import type { RouteDef } from "../routes";
-import { LockIcon } from "./Catalogue";
+import { LockIcon } from "../components/LockIcon";
 
 export const PRIVACY_STEPS = [
   {

@@ -95,7 +95,7 @@ export function MatrixHeatmap({ names, values, releaseId, threshold, ci95, capti
                       role="gridcell"
                       data-cell={`${String(r)}-${String(c)}`}
                       tabIndex={isActive ? 0 : -1}
-                      aria-label={label}
+                      // the name is the visible value (WCAG 2.5.3); row and column headers give the pair
                       className={suppressed ? "matrix__cell matrix__cell--suppressed" : "matrix__cell"}
                       style={tone ? { background: `var(${tone})` } : undefined}
                       data-tone={tone}

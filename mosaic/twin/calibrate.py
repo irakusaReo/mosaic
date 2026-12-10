@@ -26,10 +26,10 @@ AI_DIR = inputs.DATA / "artifacts" / "ai"
 OUT_DIR = inputs.DATA / "artifacts" / "twin"
 EARTH_KM = 6371.0088
 TRANSFER_NOTE = (
-    "Transfer assumption: this pastoral county had no injected drought, so its drought shares "
-    "apply the pattern observed in the drought counties (hub unit and other units, relative to "
-    "baseline), scaled by its pastoral share (share of its prior population in rural "
-    "release units)."
+    "Transfer assumption: this pastoral county is not in the detected drought, so its "
+    "drought shares apply the pattern observed in the detected drought counties (hub unit "
+    "and other units, relative to baseline), scaled by its pastoral share (share of its "
+    "prior population in rural release units)."
 )
 
 
@@ -78,10 +78,65 @@ def _sample_points(geom: Any, n: int, rng: np.random.Generator) -> tuple[np.ndar
     return np.concatenate(xs)[:n], np.concatenate(ys)[:n]
 
 
-def _drought_window(cfg: Any) -> tuple[list[str], dt.date, dt.date]:
-    ev = next(e for e in cfg.synth.events if e.type == "drought")
-    start = dt.date.fromisoformat(str(ev.start_week))
-    return list(ev.counties), start, start + dt.timedelta(weeks=int(ev.weeks))
+PASTORAL_CLASSIFICATION = "public ASAL classification (assumption), list from config"
+
+
+def drought_window(ai_dir: Path = AI_DIR) -> dict[str, Any]:
+    """Drought window and counties: the P13 detection in alerts.json, else config (fallback).
+
+    The alert(s) are the ones P13's evaluation linked to the drought event. Their weeks and
+    counties define the window; the configured window is only a cross-check (they must
+    overlap) and the fallback. Only dates and county names come from here: drought VALUES
+    always come from DP presence releases.
+    """
+    ev = next(e for e in get_config().synth.events if e.type == "drought")
+    c_start = dt.date.fromisoformat(str(ev.start_week))
+    c_end = c_start + dt.timedelta(weeks=int(ev.weeks))  # exclusive
+    alerts = json.loads((ai_dir / "alerts.json").read_text(encoding="utf-8"))["alerts"]
+    evaluation = json.loads((ai_dir / "alerts_eval.json").read_text(encoding="utf-8"))
+    linked: list[str] = next(
+        (e["alert_ids"] for e in evaluation["events"] if e["type"] == "drought"), []
+    )
+    found = [a for a in alerts if a["id"] in set(linked)]
+    config = {
+        "counties": list(ev.counties),
+        "start_week": c_start.isoformat(),
+        "window_end": (c_end - dt.timedelta(weeks=1)).isoformat(),
+        "weeks": int(ev.weeks),
+    }
+    if not found:
+        return {
+            "source": "config_fallback",
+            "counties": list(ev.counties),
+            "start": c_start,
+            "end": c_end,
+            "alert_ids": [],
+            "config": config,
+            "difference": None,
+        }
+    weeks = sorted({dt.date.fromisoformat(w) for a in found for w in a["weeks"]})
+    start, end = weeks[0], weeks[-1] + dt.timedelta(weeks=1)
+    if not (start < c_end and c_start < end):
+        raise ValueError(
+            f"drought alert window {start}..{end} does not overlap config {c_start}..{c_end}"
+        )
+    counties = sorted({c for a in found for c in a["counties"]})
+    difference = {
+        "start_weeks_after_config": (start - c_start).days // 7,
+        "end_weeks_after_config": (end - c_end).days // 7,
+        "length_weeks_alert": (end - start).days // 7,
+        "length_weeks_config": int(ev.weeks),
+        "config_counties_not_in_alert": sorted(set(ev.counties) - set(counties)),
+    }
+    return {
+        "source": "alerts",
+        "counties": counties,
+        "start": start,
+        "end": end,
+        "alert_ids": [a["id"] for a in found],
+        "config": config,
+        "difference": difference,
+    }
 
 
 def _hub_pattern(base: pd.Series, drought: pd.Series) -> tuple[float, float]:
@@ -123,8 +178,21 @@ def build(
     od_end = dt.date.fromisoformat(od_manifest["period_end"])
     od_weeks = ((od_end - od_start).days + 1) / 7
 
-    d_names, d_start, d_end = _drought_window(cfg)
-    d_codes = {codes_by_name[n] for n in d_names}
+    window = drought_window(ai_dir)
+    d_start, d_end = window["start"], window["end"]
+    d_codes = {codes_by_name[n] for n in window["counties"]}
+    window_doc = {
+        "drought_window_source": window["source"],
+        "pastoral_classification": PASTORAL_CLASSIFICATION,
+        "drought_window": {
+            "start_week": d_start.isoformat(),
+            "window_end": (d_end - dt.timedelta(weeks=1)).isoformat(),
+            "counties": window["counties"],
+            "alert_ids": window["alert_ids"],
+            "config": window["config"],
+            "difference": window["difference"],
+        },
+    }
     pastoral = {codes_by_name[n] for n in cfg.synth.pastoral_counties} - d_codes
     in_base = frame["week"].isin(base_weeks)
     in_drought = (frame["week"] >= d_start) & (frame["week"] < d_end)
@@ -160,12 +228,7 @@ def build(
         if code in d_codes:
             d = drought_mean.reindex(ids).fillna(0.0)
             d_shares = (d / d.sum()).to_numpy()
-            drought_doc = {
-                "method": "observed",
-                "start_week": d_start.isoformat(),
-                "window_end": (d_end - dt.timedelta(weeks=1)).isoformat(),
-                "release_ids": drought_ids,
-            }
+            drought_doc = {"method": "observed", "release_ids": drought_ids}
         elif code in pastoral:
             rural = float(u.loc[~u["urban"], "prior_pop"].sum() / u["prior_pop"].sum())
             hub = int(np.argmax(shares))
@@ -187,6 +250,8 @@ def build(
                 "method": "baseline",
                 "note": "Not a pastoral county: drought = baseline.",
             }
+
+        drought_doc = {**drought_doc, **window_doc}
 
         # agents and cohorts (05 §1.3-4)
         p_c = pop[code]
@@ -249,7 +314,6 @@ def build(
                     "unit_name": str(u.at[uid, "unit_name"]),
                     "urban": bool(u.at[uid, "urban"]),
                     "merged": bool(u.at[uid, "merged"]),
-                    "centroid": [round(float(lon[i]), 4), round(float(lat[i]), 4)],
                     "baseline_share": round(float(shares[i]), 6),
                     "drought_share": round(float(d_shares[i]), 6),
                 }

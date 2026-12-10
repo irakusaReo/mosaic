@@ -39,12 +39,21 @@ SCAN_ROOTS = ("data/releases", "data/artifacts")
 SUFFIXES = {".parquet", ".csv", ".json", ".jsonl"}
 FORBIDDEN_NAME = re.compile(r"(^|[^a-z])sims?([^a-z]|$)|sim_?idx|msisdn|imsi|imei", re.I)
 COORD_NAME = re.compile(
-    r"^(lat|lon|lng|latitude|longitude|x|y|x_m|y_m|easting|northing|geometry)$", re.I
+    r"^(lat|lon|lng|latitude|longitude|x|y|x_m|y_m|easting|northing|geometry"
+    r"|centroid|centroids|coord|coords|coordinates|point|points|position|location)$",
+    re.I,
 )
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 METADATA_TIME_KEYS = {"created_at", "ts", "calibrated_at"}
-SEEDED_COORD_FILE = re.compile(r"data/artifacts/twin/\d+\.json$")
-SEEDED_COORD_KEYS = {"x", "y"}
+# The ONE coordinate exemption (05 §1.4, approved by the project owner on 10 Dec 2026; see
+# docs/privacy-redteam.md "Twin cohort coordinates"). Twin cohorts are seeded uniform draws
+# inside each release-unit polygon, so they hold nothing finer than the per-unit cohort counts;
+# tests/twin rebuilds every point from the seed and the public unit geometry, and checks each
+# lies in its own unit. Scope: files data/artifacts/twin/{county_code}.json, and only the
+# top-level paths cohorts.x and cohorts.y. Any other x/y, lat/lon or coordinate field, in
+# these files or anywhere else, is still a finding.
+SEEDED_COORD_FILE = re.compile(r"(^|/)data/artifacts/twin/\d+\.json$")
+SEEDED_COORD_PATHS = {("cohorts", "x"), ("cohorts", "y")}
 # Keys and columns that hold the Monday a published week starts on (AI artefacts, 04).
 WEEK_START_KEYS = {
     "week",
@@ -110,16 +119,17 @@ def _period_ok(key: str, value: str) -> bool:
     return False
 
 
-def _walk(obj: Any, key: str = "") -> Iterator[tuple[str, Any]]:
+def _walk(obj: Any, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Any]]:
+    """(key path, value) for every node; list items keep their parent's path."""
     if isinstance(obj, dict):
         for k, v in obj.items():
-            yield str(k), v
-            yield from _walk(v, str(k))
+            yield (*path, str(k)), v
+            yield from _walk(v, (*path, str(k)))
     elif isinstance(obj, list):
         for v in obj:
-            yield from _walk(v, key)
+            yield from _walk(v, path)
     else:
-        yield key, obj
+        yield path, obj
 
 
 class _Scan:
@@ -170,7 +180,9 @@ class _Scan:
                     self.add(path, "sim_id_overlap", name, f"{shared} shared sim_idx values")
 
     def document(self, path: Path, doc: Any, where: str) -> None:
-        for key, value in _walk(doc):
+        seeded_file = bool(SEEDED_COORD_FILE.search(path.as_posix()))
+        for key_path, value in _walk(doc):
+            key = key_path[-1] if key_path else ""
             if key and FORBIDDEN_NAME.search(key):
                 self.add(path, "forbidden_name", f"{where}{key}", "SIM-level identifier key")
             if isinstance(value, str) and DATE_RE.search(value):
@@ -184,7 +196,7 @@ class _Scan:
             if (
                 key
                 and COORD_NAME.match(key)
-                and not (key in SEEDED_COORD_KEYS and SEEDED_COORD_FILE.search(path.as_posix()))
+                and not (seeded_file and key_path in SEEDED_COORD_PATHS)
                 and isinstance(value, int | float)
                 and round(float(value), 5) not in self.centroids()
             ):

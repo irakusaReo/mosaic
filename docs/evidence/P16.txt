@@ -32,3 +32,17 @@ Contracts: 6 kept, 0 broken.
       Tests  82 passed (82)
 leak scan: {"files_scanned": 1053, "by_suffix": {".csv": 332, ".json": 384, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
 verify: OK
+
+## P16 follow-up (fix: tighten leak exemption, alert-sourced drought window), 2026-12-10T11:14:11Z
+$ uv run python -c "drought_window()"
+{"source": "alerts", "counties": ["Wajir"], "start": "2025-07-28", "end": "2025-08-04", "alert_ids": ["ALR-20250728-42b9fca2"], "config": {"counties": ["Turkana", "Marsabit", "Wajir", "Mandera"], "start_week": "2025-07-21", "window_end": "2025-09-22", "weeks": 10}, "difference": {"start_weeks_after_config": 1, "end_weeks_after_config": -8, "length_weeks_alert": 1, "length_weeks_config": 10, "config_counties_not_in_alert": ["Mandera", "Marsabit", "Turkana"]}}
+$ make verify (summary lines)
+All checks passed!
+96 files already formatted
+Success: no issues found in 96 source files
+Contracts: 6 kept, 0 broken.
+===== 361 passed, 1 skipped, 30 deselected, 1 warning in 154.36s (0:02:34) =====
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+leak scan: {"files_scanned": 1053, "by_suffix": {".csv": 332, ".json": 384, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

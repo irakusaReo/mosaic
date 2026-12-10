@@ -141,15 +141,46 @@ def test_corpus_text_dates_must_be_period_bounds(tmp_path: Path) -> None:
     assert kinds == {"day_timestamp"}
 
 
-def test_seeded_cohort_coordinates_are_exempt_only_in_twin_calibrations(tmp_path: Path) -> None:
-    twin = tmp_path / "data" / "artifacts" / "twin"
-    twin.mkdir(parents=True)
+def _twin_file(root: Path, doc: object, name: str = "23.json") -> Path:
+    twin = root / "data" / "artifacts" / "twin"
+    twin.mkdir(parents=True, exist_ok=True)
+    (twin / name).write_text(json.dumps(doc), encoding="utf-8")
+    return twin
+
+
+def test_cohort_x_y_in_a_twin_calibration_is_the_only_exemption(tmp_path: Path) -> None:
+    doc = {"cohorts": {"unit": [0], "x": [36.123456], "y": [0.654321], "weight": [2000.0]}}
+    assert scan([_twin_file(tmp_path, doc)])["findings"] == []
+
+
+@pytest.mark.parametrize(
+    "doc",
+    [
+        {"units": [{"unit_id": "U-1", "x": 36.123456, "y": 0.654321}]},  # x/y outside cohorts
+        {"x": 36.123456},  # top-level x
+        {"cohorts": {"lat": [0.654321], "lon": [36.123456]}},  # lat/lon inside cohorts
+        {"units": [{"centroid": [36.123456, 0.654321]}]},  # a centroid field
+        {"meta": {"cohorts": {"x": [36.123456]}}},  # cohorts.x nested deeper
+        {"kernel": {"coordinates": [36.123456, 0.654321]}},
+    ],
+)
+def test_coordinates_elsewhere_in_a_twin_file_are_rejected(tmp_path: Path, doc: object) -> None:
+    assert "coordinates" in _kinds(scan([_twin_file(tmp_path, doc)]))
+
+
+@pytest.mark.parametrize("name", ["backtest.json", "23.jsonl", "23a.json"])
+def test_other_twin_folder_files_get_no_exemption(tmp_path: Path, name: str) -> None:
     doc = {"cohorts": {"x": [36.123456], "y": [0.654321]}}
-    (twin / "23.json").write_text(json.dumps(doc), encoding="utf-8")
-    assert "coordinates" not in _kinds(scan([twin]))
-    (twin / "23.json").write_text(json.dumps({"cohorts": {"lat": [0.654321]}}), encoding="utf-8")
+    text = json.dumps(doc)
+    twin = _twin_file(tmp_path, {}, "placeholder.json")
+    (twin / "placeholder.json").unlink()
+    (twin / name).write_text(text, encoding="utf-8")
     assert "coordinates" in _kinds(scan([twin]))
+
+
+def test_cohort_coordinates_in_a_non_twin_artefact_are_rejected(tmp_path: Path) -> None:
     other = tmp_path / "data" / "artifacts" / "ai"
     other.mkdir(parents=True)
+    doc = {"cohorts": {"x": [36.123456], "y": [0.654321]}}
     (other / "23.json").write_text(json.dumps(doc), encoding="utf-8")
     assert "coordinates" in _kinds(scan([other]))

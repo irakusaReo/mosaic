@@ -83,6 +83,28 @@ The leak scanner is `python -m mosaic.releases.leakscan`, which `make verify` ru
 
 **Result:** 998 files scanned (332 Parquet, 332 CSV, 333 JSON, 1 JSONL), 1,528 integer columns checked, **0 findings**. A test file plants each kind of leak once, so we know the scanner can see it.
 
+### Twin cohort coordinates: the one scanner exemption (P16, approved 10 Dec 2026)
+
+05 §1.4 stores each county twin as a cohort table (`unit`, `x`, `y`, `weight`). The leak
+scanner normally rejects any coordinate finer than a unit centroid, so it has **one** exemption:
+
+- **Scope:** files matching `data/artifacts/twin/<county_code>.json` only, and in them only the
+  top-level paths `cohorts.x` and `cohorts.y`. Any other `x`/`y`, `lat`/`lon`, `centroid`,
+  `coordinates`, `point` or `position` field, in these files or in any other file, is still a
+  finding. `tests/test_leakscan.py` plants coordinates outside `cohorts`, nested deeper, as
+  lat/lon inside `cohorts`, in other files in the twin folder and in a non-twin artefact, and
+  checks that every one is rejected.
+- **Why it is safe:** the points are not derived from any SIM. Each county's cohorts are a
+  multinomial draw of unit counts from the DP baseline shares, then uniform points inside the
+  public release-unit polygon, all from the seed `seed + twin.seed_offset + county_code`. They
+  carry nothing finer than the per-unit cohort counts. `tests/twin` rebuilds every point from
+  the seed and the public geometry and checks it matches exactly, and checks that each point
+  lies inside its own release unit (to the 4 dp rounding).
+- **Never served:** `tests/api/test_no_cohort_coordinates.py` crawls every GET route, all 47
+  `/twin/{county}` responses and one CSV download per dataset, and fails if any cohort (x, y)
+  pair appears. Scenario responses (P17) are added to the same test; facility placement
+  reports populations and distances only, with input points rounded to 3 dp (05 §4).
+
 ## 5. Repeated query: API surface (re-run after P09)
 
 `uv run python scripts/redteam.py --api-only` reads the generated OpenAPI spec and calls the API in-process. It refreshes only the `api_surface` section of `redteam.json`.

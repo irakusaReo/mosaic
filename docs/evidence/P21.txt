@@ -1,0 +1,298 @@
+P21 final polish and handover evidence (10 Dec 2026)
+
+== Demo rehearsal (docs/evidence/P21-rehearsal.json) ==
+{
+ "site": "https://mosaic-xi-three.vercel.app",
+ "ask_site": "https://mosaic-xi-three.vercel.app",
+ "api_wake_up_s": 0.9,
+ "total_system_s": 39.5,
+ "beats": [
+  {
+   "beat": "Hook (Overview)",
+   "at": "0:00",
+   "box_s": 45,
+   "system_s": 3.8,
+   "status": "ok"
+  },
+  {
+   "beat": "How privacy works",
+   "at": "0:45",
+   "box_s": 60,
+   "system_s": 0.3,
+   "status": "ok"
+  },
+  {
+   "beat": "Map: August 2025, Change, Turkana",
+   "at": "1:45",
+   "box_s": 45,
+   "system_s": 12.1,
+   "status": "ok"
+  },
+  {
+   "beat": "Alerts and forecasts",
+   "at": "2:30",
+   "box_s": 45,
+   "system_s": 4.8,
+   "status": "ok"
+  },
+  {
+   "beat": "Ask Mosaic: grounded answer, then refusal",
+   "at": "3:15",
+   "box_s": 60,
+   "system_s": 4.9,
+   "status": "ok",
+   "note": "grounded answer 2.3s (mode badge: Extractive), refusal 0.9s, on https://mosaic-xi-three.vercel.app"
+  },
+  {
+   "beat": "Twin Studio: Turkana, 3 pins, normal vs drought",
+   "at": "4:15",
+   "box_s": 75,
+   "system_s": 11.3,
+   "status": "ok"
+  },
+  {
+   "beat": "Trust: budget gauges, Verify chain",
+   "at": "5:30",
+   "box_s": 45,
+   "system_s": 2.1,
+   "status": "ok"
+  },
+  {
+   "beat": "Close: public report",
+   "at": "6:15",
+   "box_s": 45,
+   "system_s": 0.2,
+   "status": "ok"
+  }
+ ],
+ "ollama_local_ask": {
+  "machine": "demo laptop (CPU, 11 GB RAM, llama3.2:3b Q4_K_M, model already loaded)",
+  "answer_times_s": [
+   164.6,
+   113.7,
+   158.7
+  ],
+  "note": "The first run overlapped a browser request. The 113.7 s run fell back to extractive after the LLM step. Every run exceeds the 60 s Ask box, so the script runs Ask on the deployed app (extractive)."
+ }
+}
+
+== Final make verify ==
+uv run ruff check .
+All checks passed!
+uv run ruff format --check .
+106 files already formatted
+uv run mypy
+pyproject.toml: note: unused section(s): module = ['geopandas.*', 'mesa.*', 'pyproj', 'pyproj.*', 'rank_bm25.*', 'sklearn', 'statsmodels']
+Success: no issues found in 106 source files
+uv run lint-imports --no-cache .importlinter
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 59 files, 120 dependencies.
+------------------------------------
+
+AI, twin, API and calibration must never import the synthetic raw generator KEPT
+DP core depends only on config KEPT
+Geo, audit and releases must never import the synthetic raw generator (releases 
+reads raw files only) KEPT
+API serves pre-computed files only: no DP engine, no release engine (no fresh 
+noise per request, 02 §9.4) KEPT
+AI and calibration read published releases, seed and geo files only: no DP 
+engine, no release engine, no API (04 hard rule) KEPT
+Twin reads published releases, AI artefacts, geo and config only: no generator, 
+DP engine, release engine or API (05) KEPT
+
+Contracts: 6 kept, 0 broken.
+uv run pytest -m "not ollama"
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/andre-owano/Projects/mosaic
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.35, anyio-4.16.0, platformdirs-4.14.10, benchmark-5.3.1
+collected 496 items / 30 deselected / 466 selected
+
+tests/ai/ask/test_ask_eval.py ...............................            [  6%]
+tests/ai/ask/test_ask_units.py .......................................   [ 15%]
+tests/ai/ask/test_corpus_twin.py .                                       [ 15%]
+tests/ai/test_alerts.py ..........                                       [ 17%]
+tests/ai/test_boundaries_ai.py ..                                        [ 17%]
+tests/ai/test_calibration.py ......                                      [ 19%]
+tests/ai/test_forecast.py .......                                        [ 20%]
+tests/api/test_ai_routes.py .........                                    [ 22%]
+tests/api/test_api.py ...............................                    [ 29%]
+tests/api/test_fastapi_probe.py .                                        [ 29%]
+tests/api/test_no_cohort_coordinates.py ........                         [ 31%]
+tests/api/test_twin_routes.py ...............                            [ 34%]
+tests/audit/test_audit.py .............                                  [ 37%]
+tests/audit/test_key_handling.py ...                                     [ 37%]
+tests/dp/test_dp.py ........................                             [ 42%]
+tests/geo/test_display.py .....                                          [ 43%]
+tests/geo/test_names.py ............                                     [ 46%]
+tests/geo/test_outputs.py .............                                  [ 49%]
+tests/geo/test_prior_and_units.py ........                               [ 51%]
+tests/releases/test_releases.py ....................                     [ 55%]
+tests/synth/test_dynamics.py .............                               [ 58%]
+tests/synth/test_population.py ................                          [ 61%]
+tests/test_boundaries.py .......                                         [ 63%]
+tests/test_cli.py ..                                                     [ 63%]
+tests/test_config.py ........                                            [ 65%]
+tests/test_leakscan.py .................................                 [ 72%]
+tests/test_seed.py ...                                                   [ 72%]
+tests/twin/test_backtest.py .......                                      [ 74%]
+tests/twin/test_boundaries_twin.py ..                                    [ 74%]
+tests/twin/test_calibration.py ......................................... [ 83%]
+.................                                                        [ 87%]
+tests/twin/test_model.py ....                                            [ 88%]
+tests/twin/test_scenarios.py ........................................... [ 97%]
+............                                                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/andre-owano/Projects/mosaic/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+----------------------------------------------------------------------------------------------------------- benchmark: 10 tests -----------------------------------------------------------------------------------------------------------
+Name (time in ms)                                                 Min                   Max                  Mean              StdDev                Median                 IQR            Outliers       OPS            Rounds  Iterations
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_scenario_benchmark[23-network_capacity-params9]           3.9728 (1.0)          4.8379 (1.0)          4.4016 (1.0)        0.4326 (1.0)          4.3942 (1.0)        0.6488 (1.0)           1;0  227.1894 (1.0)           3           1
+test_scenario_benchmark[47-network_capacity-params4]           5.2774 (1.33)         7.7134 (1.59)         6.7218 (1.53)       1.2795 (2.96)         7.1745 (1.63)       1.8270 (2.82)          1;0  148.7706 (0.65)          3           1
+test_scenario_benchmark[23-facility_placement-params5]        13.8469 (3.49)        15.0945 (3.12)        14.2679 (3.24)       0.7160 (1.66)        13.8622 (3.15)       0.9358 (1.44)          1;0   70.0876 (0.31)          3           1
+test_scenario_benchmark[47-facility_placement-params0]        15.6290 (3.93)        18.4914 (3.82)        17.0064 (3.86)       1.4342 (3.32)        16.8988 (3.85)       2.1467 (3.31)          1;0   58.8013 (0.26)          3           1
+test_scenario_benchmark[23-event_surge-params7]              251.8375 (63.39)      262.8796 (54.34)      258.0102 (58.62)      5.6353 (13.03)      259.3135 (59.01)      8.2816 (12.76)         1;0    3.8758 (0.02)          3           1
+test_scenario_benchmark[23-displacement-params6]             333.4177 (83.93)      398.0464 (82.28)      356.8732 (81.08)     35.7723 (82.69)      339.1554 (77.18)     48.4715 (74.71)         1;0    2.8021 (0.01)          3           1
+test_scenario_benchmark[23-road_change-params8]              509.9724 (128.37)     530.0939 (109.57)     519.4065 (118.00)    10.1191 (23.39)      518.1531 (117.92)    15.0911 (23.26)         1;0    1.9253 (0.01)          3           1
+test_scenario_benchmark[47-event_surge-params2]              693.2643 (174.50)   1,803.8830 (372.87)   1,091.3276 (247.94)   618.5042 (>1000.0)    776.8355 (176.79)   832.9640 (>1000.0)       1;0    0.9163 (0.00)          3           1
+test_scenario_benchmark[47-displacement-params1]             898.3446 (226.12)     965.9047 (199.65)     940.2481 (213.61)    36.5932 (84.59)      956.4948 (217.67)    50.6701 (78.10)         1;0    1.0635 (0.00)          3           1
+test_scenario_benchmark[47-road_change-params3]            1,359.0898 (342.10)   1,680.3123 (347.32)   1,472.4032 (334.51)   180.2977 (416.79)   1,377.8075 (313.55)   240.9169 (371.33)        1;0    0.6792 (0.00)          3           1
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+========== 466 passed, 30 deselected, 1 warning in 263.96s (0:04:23) ===========
+cd frontend && npm run lint && npm run typecheck && npm run test
+
+> mosaic-web@0.1.0 lint
+> eslint .
+
+
+> mosaic-web@0.1.0 typecheck
+> tsc -b --noEmit
+
+
+> mosaic-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/andre-owano/Projects/mosaic/frontend
+
+
+ Test Files  13 passed (13)
+      Tests  93 passed (93)
+   Start at  23:05:37
+   Duration  24.90s (tests 49%, environment 36%, setup 9%, import 3%, transform 2%, worker 1%)
+
+Environment  jsdom was created 13 times · 24.06s total, 36% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+artefact size: 31 MB of 60 MB
+uv run python -m mosaic.releases.check
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+{
+ "ok": true,
+ "checked": 421,
+ "first_bad_seq": null,
+ "files": [
+  "data/releases/audit.log.jsonl",
+  "data/runtime/audit_runtime.jsonl"
+ ]
+}
+uv run python -m mosaic.releases.leakscan
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK
+
+== Final make e2e ==
+cd frontend && npm run e2e
+
+> mosaic-web@0.1.0 e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [449667]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+Running 47 tests using 1 worker
+
+  ✓   1 e2e/golden.spec.ts:39:1 › golden demo path: overview, map change, drought alert, Ask, twin, trust (55.8s)
+  ✓   2 e2e/golden.spec.ts:154:5 › axe: / (light) has no serious or critical violations (4.5s)
+[WebServer] 11:13:06 PM [vite] (client) [console.warn] Image "circle-11" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.
+  ✓   3 e2e/golden.spec.ts:154:5 › axe: /map (light) has no serious or critical violations (8.9s)
+  ✓   4 e2e/golden.spec.ts:154:5 › axe: /flows (light) has no serious or critical violations (56.4s)
+  ✓   5 e2e/golden.spec.ts:154:5 › axe: /catalogue (light) has no serious or critical violations (7.4s)
+  ✓   6 e2e/golden.spec.ts:154:5 › axe: /trust (light) has no serious or critical violations (5.4s)
+  ✓   7 e2e/golden.spec.ts:154:5 › axe: /forecasts (light) has no serious or critical violations (8.0s)
+  ✓   8 e2e/golden.spec.ts:154:5 › axe: /ask (light) has no serious or critical violations (3.4s)
+  ✓   9 e2e/golden.spec.ts:154:5 › axe: /twin (light) has no serious or critical violations (3.7s)
+  ✓  10 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (light) has no serious or critical violations (6.3s)
+  ✓  11 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (light) has no serious or critical violations (5.9s)
+  ✓  12 e2e/golden.spec.ts:154:5 › axe: /economic (light) has no serious or critical violations (4.0s)
+  ✓  13 e2e/golden.spec.ts:154:5 › axe: /report (light) has no serious or critical violations (5.7s)
+  ✓  14 e2e/golden.spec.ts:154:5 › axe: /about (light) has no serious or critical violations (4.1s)
+  ✓  15 e2e/golden.spec.ts:154:5 › axe: / (dark) has no serious or critical violations (3.4s)
+[WebServer] 11:15:13 PM [vite] (client) [console.warn] Image "circle-11" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.
+  ✓  16 e2e/golden.spec.ts:154:5 › axe: /map (dark) has no serious or critical violations (6.4s)
+[WebServer] 11:15:21 PM [vite] (client) [console.warn] Image "circle-11" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.
+  ✓  17 e2e/golden.spec.ts:154:5 › axe: /flows (dark) has no serious or critical violations (42.1s)
+  ✓  18 e2e/golden.spec.ts:154:5 › axe: /catalogue (dark) has no serious or critical violations (4.5s)
+  ✓  19 e2e/golden.spec.ts:154:5 › axe: /trust (dark) has no serious or critical violations (3.6s)
+  ✓  20 e2e/golden.spec.ts:154:5 › axe: /forecasts (dark) has no serious or critical violations (3.9s)
+  ✓  21 e2e/golden.spec.ts:154:5 › axe: /ask (dark) has no serious or critical violations (2.3s)
+  ✓  22 e2e/golden.spec.ts:154:5 › axe: /twin (dark) has no serious or critical violations (2.8s)
+[WebServer] 11:16:18 PM [vite] (client) [console.warn] Image "circle-11" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.
+  ✓  23 e2e/golden.spec.ts:154:5 › axe: /twin?county=23 (dark) has no serious or critical violations (3.4s)
+  ✓  24 e2e/golden.spec.ts:154:5 › axe: /twin/backtest (dark) has no serious or critical violations (3.3s)
+  ✓  25 e2e/golden.spec.ts:154:5 › axe: /economic (dark) has no serious or critical violations (2.2s)
+  ✓  26 e2e/golden.spec.ts:154:5 › axe: /report (dark) has no serious or critical violations (3.2s)
+  ✓  27 e2e/golden.spec.ts:154:5 › axe: /about (dark) has no serious or critical violations (2.5s)
+  ✓  28 e2e/smoke.spec.ts:34:3 › / renders without console errors (705ms)
+  ✓  29 e2e/smoke.spec.ts:34:3 › /map renders without console errors (2.5s)
+  ✓  30 e2e/smoke.spec.ts:34:3 › /flows renders without console errors (3.1s)
+  ✓  31 e2e/smoke.spec.ts:34:3 › /catalogue renders without console errors (1.0s)
+  ✓  32 e2e/smoke.spec.ts:34:3 › /trust renders without console errors (1.1s)
+  ✓  33 e2e/smoke.spec.ts:34:3 › /forecasts renders without console errors (2.0s)
+  ✓  34 e2e/smoke.spec.ts:34:3 › /ask renders without console errors (1.0s)
+  ✓  35 e2e/smoke.spec.ts:34:3 › /twin renders without console errors (983ms)
+  ✓  36 e2e/smoke.spec.ts:34:3 › /twin/backtest renders without console errors (993ms)
+  ✓  37 e2e/smoke.spec.ts:34:3 › /economic renders without console errors (929ms)
+  ✓  38 e2e/smoke.spec.ts:34:3 › /report renders without console errors (1.0s)
+  ✓  39 e2e/smoke.spec.ts:34:3 › /about renders without console errors (942ms)
+  ✓  40 e2e/smoke.spec.ts:47:1 › map layers and week slider work from the keyboard (1.9s)
+  ✓  41 e2e/smoke.spec.ts:69:1 › catalogue drawer opens, shows the error bound and closes with Escape (2.3s)
+  ✓  42 e2e/smoke.spec.ts:78:1 › audit chain verifies (2.0s)
+  ✓  43 e2e/smoke.spec.ts:85:1 › Ask Mosaic answers the golden-path question with a citation, then refuses the individual one (2.9s)
+  ✓  44 e2e/smoke.spec.ts:117:1 › choosing an alert highlights it and links to the Map explorer at its week (2.8s)
+[WebServer] 11:17:08 PM [vite] (client) [console.warn] Image "circle-11" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.
+  ✓  45 e2e/twin.spec.ts:25:1 › golden path: Turkana, three clinic sites, normal vs drought, best site with bands (12.0s)
+  ✓  46 e2e/twin.spec.ts:84:1 › a guardrail refusal is shown as a friendly message (5.2s)
+  ✓  47 e2e/twin.spec.ts:98:1 › the back-test page shows the result and its shortfall (1.7s)
+
+  47 passed (5.8m)

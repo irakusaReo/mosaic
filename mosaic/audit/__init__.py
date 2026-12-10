@@ -3,6 +3,7 @@
 from mosaic.audit.keys import (
     COMMITTED_LOG,
     KEY_ENV,
+    PRIVATE_KEY_PATH,
     PUBLIC_KEY_PATH,
     RUNTIME_LOG,
     KeyExistsError,
@@ -16,6 +17,7 @@ __all__ = [
     "COMMITTED_LOG",
     "GENESIS",
     "KEY_ENV",
+    "PRIVATE_KEY_PATH",
     "PUBLIC_KEY_PATH",
     "RUNTIME_LOG",
     "AuditLog",

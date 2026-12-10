@@ -73,7 +73,9 @@ class BudgetLedger:
             if spent_m + eps_m > cap_m:
                 raise BudgetExceeded(
                     f"{dataset} {year}: spent {spent_m / MILLI} + {eps_m / MILLI} "
-                    f"> cap {cap_m / MILLI}"
+                    f"> cap {cap_m / MILLI}. The budget is spent: `make all` only runs from a "
+                    "clean tree. To redraw every release (new DP noise), run `make rebuild-all` "
+                    "and commit releases, AI artefacts and twin calibrations together."
                 )
         self._entries.append(
             {

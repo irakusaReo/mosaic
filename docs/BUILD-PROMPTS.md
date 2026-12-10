@@ -154,7 +154,7 @@ Acceptance: `make releases` then `make test` are green. Paste: release counts, l
 ```
 Implement mosaic/audit per docs/02-DP-SPEC.md §8.
 
-- `mosaic audit keygen` writes .keys/audit_ed25519 (gitignored) and data/releases/audit_pubkey.pem, and prints the base64 private key for MOSAIC_AUDIT_SIGNING_KEY.
+- `mosaic audit keygen` writes .keys/audit_ed25519 (gitignored) and data/releases/audit_pubkey.pem, and prints only the public key path (P19 decision: the private key is printed only by an explicit `mosaic audit export-key --base64`, for MOSAIC_AUDIT_SIGNING_KEY).
 - append(event, subject, payload) with canonical JSON (sorted keys, no spaces), prev_hash chaining, and an Ed25519 signature over the hash. verify(path_or_paths) → {ok, checked, first_bad_seq}.
 - The release engine (P06) must append one `release` event per release; regenerate releases so the committed log is complete.
 - Runtime events go to data/runtime/audit_runtime.jsonl, chained from the head of the committed log.

@@ -8,31 +8,19 @@
 Use the skills: `vercel:deploy` / `vercel:deployments-cicd` / `vercel:env` for Vercel; read Render's docs with Firecrawl `read-docs` before writing `render.yaml`.
 
 ## Render (`render.yaml`, Blueprint)
-```yaml
-services:
-  - type: web
-    name: mosaic-api
-    runtime: python
-    plan: free
-    buildCommand: "pip install uv && uv sync --frozen --no-dev"
-    startCommand: "uv run uvicorn mosaic.api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'"  # P19: per-client rate limits need the client IP from Render's proxy
-    healthCheckPath: /api/v1/health
-    envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.8"          # verify a supported version in Render docs
-      - key: MOSAIC_LLM_PROVIDER
-        value: extractive
-      - key: MOSAIC_ALLOWED_ORIGINS
-        sync: false               # set to https://<your-app>.vercel.app
-      - key: MOSAIC_AUDIT_SIGNING_KEY
-        sync: false               # base64 Ed25519 private key; never commit
-```
-Verify every key above against current Render docs before use (they change). Runtime install must **exclude** the `pipeline` extra (geopandas, statsmodels, opendp, scikit-learn).
+The Blueprint is the committed [`render.yaml`](../render.yaml). Its keys were checked against Render's docs on 10 Dec 2026 and the file validates against Render's JSON schema (ADR-0010). How it differs from the earlier draft:
+- **Python:** comes from `.python-version` (`3.12`, latest patch), not `PYTHON_VERSION`.
+- **uv:** Render installs it because `uv.lock` exists. Build: `uv sync --frozen --no-dev`, so no `pipeline` extra and no dev group.
+- **Start:** `uv run --no-sync uvicorn mosaic.api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'`.
+- **Service settings:** `region: frankfurt` (fixed after creation), `branch: main`, `autoDeployTrigger: commit`, and a `buildFilter` that ignores `frontend/**`, `docs/**` and `tests/**`.
+- **Secrets, entered in the Render dashboard when the Blueprint is created (`sync: false`):**
+  - `MOSAIC_ALLOWED_ORIGINS`: the Vercel URL.
+  - `MOSAIC_AUDIT_SIGNING_KEY`: run `uv run mosaic audit export-key --base64` locally and paste the output yourself. Never commit it or put it in a log.
 
 ## Vercel
 - Project root: `frontend/`. Framework preset: Vite. Build `npm run build`, output `dist`.
 - Env: `VITE_API_BASE_URL=https://mosaic-api.onrender.com/api/v1` (use your actual URL).
-- `vercel.json`: SPA rewrite of all routes to `/index.html`.
+- `frontend/vercel.json`: SPA rewrite of all routes to `/index.html` (as in Vercel's Vite guide, checked 10 Dec 2026).
 
 ## Release checklist
 1. `make all && make verify` locally → commit artefacts (≤ 60 MB).

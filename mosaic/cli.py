@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo = sub.add_parser("geo", help="boundaries, census join and release units (03 §1)")
     geo_sub = geo.add_subparsers(dest="action", metavar="<action>", required=True)
     geo_sub.add_parser("build", help="download pinned boundaries and build data/geo")
+    geo_sub.add_parser("display", help="rebuild only the display-only unit geometry (web maps)")
     synth = sub.add_parser(
         "synth", help="synthetic world (03 §2); writes only the gitignored raw folder"
     )
@@ -43,8 +44,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     audit = sub.add_parser("audit", help="signed hash-chained audit log (02 §8)")
     audit_sub = audit.add_subparsers(dest="action", metavar="<action>", required=True)
-    keygen = audit_sub.add_parser("keygen", help="new Ed25519 key pair; prints the private key")
+    keygen = audit_sub.add_parser(
+        "keygen", help="new Ed25519 key pair in .keys/ (600); prints only the public key path"
+    )
     keygen.add_argument("--force", action="store_true", help="replace an existing key")
+    export = audit_sub.add_parser(
+        "export-key", help="print the private key (only with --base64), for Render's environment"
+    )
+    export.add_argument("--base64", action="store_true", help="really print the private key")
     audit_sub.add_parser("verify", help="verify the committed log, then the runtime log")
     ai = sub.add_parser("ai", help="AI layer from DP releases, seed and geo only (04)")
     ai_sub = ai.add_subparsers(dest="action", metavar="<action>", required=True)
@@ -102,6 +109,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 2
     if args.command == "geo":
+        if args.action == "display":
+            from mosaic.config import REPO_ROOT
+            from mosaic.geo.display import DISPLAY_NAME, build_display
+
+            geo_dir = REPO_ROOT / "data" / "geo"
+            out = build_display(geo_dir / "release_units.geojson", geo_dir / DISPLAY_NAME)
+            print(f"wrote {out.relative_to(REPO_ROOT)} ({out.stat().st_size} bytes)")
+            return 0
         return _geo_build()
     if args.command == "synth":
         return _synth_build(args.stage)
@@ -112,7 +127,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "twin":
         return _twin_build(args.stage)
     if args.command == "audit":
-        return _audit(args.action, getattr(args, "force", False))
+        return _audit(args.action, getattr(args, "force", False), getattr(args, "base64", False))
     return 0
 
 
@@ -203,18 +218,24 @@ def _ai_build(stage: str) -> int:
     return 0
 
 
-def _audit(action: str, force: bool) -> int:
+def _audit(action: str, force: bool, b64: bool = False) -> int:
     from mosaic import audit
+    from mosaic.audit.keys import export_key
 
     if action == "keygen":
         try:
-            b64 = audit.keygen(force=force)
+            public = audit.keygen(audit.PRIVATE_KEY_PATH, audit.PUBLIC_KEY_PATH, force=force)
         except audit.KeyExistsError as exc:
             print(exc)
             return 1
-        print(f"wrote .keys/audit_ed25519 (gitignored) and {audit.PUBLIC_KEY_PATH.name}")
-        print(f"{audit.KEY_ENV}={b64}")
-        print("Keep this secret: paste it into Render's environment, never into git or chat.")
+        print(f"private key written to .keys/ (mode 600, gitignored); public key: {public}")
+        print("For Render, run `mosaic audit export-key --base64` yourself and paste it there.")
+        return 0
+    if action == "export-key":
+        if not b64:
+            print("Refusing to print the private key: add --base64 if you really mean it.")
+            return 2
+        print(export_key(audit.PRIVATE_KEY_PATH))
         return 0
     paths = [audit.COMMITTED_LOG] + ([audit.RUNTIME_LOG] if audit.RUNTIME_LOG.exists() else [])
     result = audit.verify(paths, audit.load_public_key())

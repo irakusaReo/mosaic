@@ -28,14 +28,18 @@ class KeyExistsError(FileExistsError):
 
 def keygen(
     private_path: Path = PRIVATE_KEY_PATH, public_path: Path = PUBLIC_KEY_PATH, force: bool = False
-) -> str:
-    """Write a new key pair; return the base64 private key for MOSAIC_AUDIT_SIGNING_KEY."""
+) -> Path:
+    """Write a new key pair (private key mode 600); return the public key path. The private key
+    is never returned or printed here: `mosaic audit export-key --base64` prints it on request."""
     if private_path.exists() and not force:
         raise KeyExistsError(f"{private_path} exists; use --force to rotate (then re-sign the log)")
     key = Ed25519PrivateKey.generate()
     b64 = base64.b64encode(key.private_bytes_raw()).decode("ascii")
     private_path.parent.mkdir(parents=True, exist_ok=True)
-    private_path.write_text(b64 + "\n", encoding="ascii")
+    # created 600 from the start, so the key is never readable by others even briefly
+    fd = os.open(private_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as fh:
+        fh.write(b64 + "\n")
     private_path.chmod(0o600)
     public_path.parent.mkdir(parents=True, exist_ok=True)
     public_path.write_bytes(
@@ -43,7 +47,14 @@ def keygen(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
         )
     )
-    return b64
+    return public_path
+
+
+def export_key(private_path: Path = PRIVATE_KEY_PATH) -> str:
+    """The base64 private key, for the operator to paste into Render's environment."""
+    if not private_path.exists():
+        raise FileNotFoundError(f"no audit key at {private_path}: run `mosaic audit keygen`")
+    return private_path.read_text(encoding="ascii").strip()
 
 
 def load_signing_key(private_path: Path = PRIVATE_KEY_PATH) -> Ed25519PrivateKey:

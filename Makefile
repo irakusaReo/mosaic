@@ -6,10 +6,10 @@ SHELL := /bin/bash
 UV := uv run
 SIZE_BUDGET_MB := 60
 
-.PHONY: help setup geo synth releases ai twin all api web test e2e verify size-check releases-rebuild budget-check
+.PHONY: help setup geo synth releases ai twin all rebuild-all api web test e2e verify size-check releases-rebuild budget-check
 
 help:
-	@echo "make setup | geo | synth | releases | ai | twin | all | api | web | test | e2e | verify"
+	@echo "make setup | geo | synth | releases | ai | twin | all | rebuild-all | api | web | test | e2e | verify"
 
 setup:
 	uv sync --extra pipeline
@@ -42,6 +42,14 @@ twin:
 	$(UV) mosaic ai build --stage ask   # re-index Ask with the twin back-test (04 §4.1)
 
 all: geo synth releases ai twin
+
+# Full regeneration (P19): wipes releases and artefacts, redraws DP noise, rebuilds AI and twin.
+# A rebuild changes every release ID, so commit releases, AI artefacts and twin calibrations together.
+rebuild-all:
+	find data/releases -mindepth 1 -maxdepth 1 ! -name audit_pubkey.pem -exec rm -rf {} +  # keep the public key
+	rm -rf data/artifacts
+	$(UV) mosaic releases build --rebuild
+	$(MAKE) ai twin
 
 api:
 	$(UV) uvicorn mosaic.api.main:app --reload --port 8000

@@ -73,9 +73,13 @@ Gate 5 targets (08): Performance ≥ 80 and Accessibility ≥ 95 on `/`, `/map` 
 
 | Route | Performance (runs) | Accessibility | LCP | TBT | CLS | Gate 5 |
 |---|---|---|---|---|---|---|
-| `/` | **90** (89, 90, 91) | **100** | 0.77 s | 0.42 s | 0.002 | met |
-| `/map` | **70** (70, 70, 70) | **100** | 0.77 s | 3.2 s | 0.037 | Performance **not met** |
-| `/twin` | **86** (85, 86, 88) | **100** | 2.5 s | 0.44 s | 0 | met |
+Final runs after the P19 follow-up (software WebGL / hardware GPU):
+
+| Route | Performance (runs) | Accessibility | LCP | TBT | CLS | Gate 5 |
+|---|---|---|---|---|---|---|
+| `/` | **87** (81, 87, 93) / **90** (89, 90, 91) | **100** | 0.77 s | 0.53 / 0.40 s | 0.002 | met |
+| `/map` | **69** (68, 69, 70) / **71** (70, 71, 71) | **100** | 0.77 s | 12.7 / 2.4 s | 0.037 | Performance **not met** (below the 75 floor) |
+| `/twin` | **85** (82, 85, 86) / **89** (85, 89, 91) | **100** | 2.3 / 2.5 s | 0.54 / 0.37 s | 0 | met |
 
 ### Before the P19 fixes
 - `/` scored 75, `/map` 70 and `/twin` 81, with a single 1.9 MB script bundle.
@@ -95,3 +99,31 @@ Gate 5 targets (08): Performance ≥ 80 and Accessibility ≥ 95 on `/`, `/map` 
   - simplify the unit geometry further;
   - draw the map only after the first tap;
   - accept 70 for the map route.
+
+### P19 follow-up: Andre's decision (10 Dec 2026)
+**The decision:** no tap gate; build display-only geometry; keep gzip and caching. The target is ≥ 80, and ≥ 75 is accepted with the reason recorded.
+
+**What was done:**
+- `data/geo/release_units.display.geojson` (`mosaic geo display`, also built by `make geo`) uses `shapely.coverage_simplify`, which keeps shared edges shared, at `geo.display_tolerance_deg` = 0.01°. Coordinates are quantised to 4 dp.
+- The file went from 928 kB to 263 kB on disk and from 244 kB to 61 kB gzipped. It has the same 289 units and properties and is still a valid coverage. Tests: `tests/geo/test_display.py`, plus `tests/api/test_api.py::test_geo_units_is_the_display_file_gzipped_and_cached`.
+- `/geo/units` serves the display file, gzipped, with `Cache-Control: public, max-age=86400`. The twin and every point-in-polygon check still read the full file, and a test enforces this.
+- MapLibre and the map route were already loaded on demand (`React.lazy`).
+
+**Result:** `/map` stays at 69 to 71, below even the 75 floor, so **Gate 5 is not met for `/map`**.
+
+**Why the smaller geometry did not move the score:**
+- A Chrome trace shows the long tasks are not data handling.
+- In headless Chrome, WebGL runs in software (SwiftShader), and each MapLibre frame is read back to the CPU (`GLES2::ReadPixels` inside `Commit`). That costs 0.4 to 1.3 s per frame at 4× slowdown.
+- With the laptop's GPU (`LH_GPU=1`: ANGLE with Vulkan on Intel HD 520), TBT drops from about 3 to 13 s to about 2 to 2.5 s. The score is still about 71.
+- What remains is MapLibre's first render and shader compilation (`_render`, `getProgram`: about 1.3 s at 4×) plus React's first render of the page (about 0.7 s at 4×).
+
+**Tried and reverted, because they made no difference:**
+- `pixelRatio: 1`: 71.
+- A thinned basemap (water, boundaries and place names only): 69 to 71.
+- No label fade.
+
+**Options left, each a product decision:**
+- Draw the national map as static SVG on small screens and keep MapLibre for desktop and for zooming in.
+- Accept about 70 for `/map` on Lighthouse's emulated phone.
+
+`docs/perf/lighthouse.json` holds the software-WebGL runs and `docs/perf/lighthouse-gpu.json` the GPU runs.

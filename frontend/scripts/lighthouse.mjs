@@ -11,9 +11,12 @@ const BASE = process.env.WEB_URL ?? "http://localhost:4173";
 const ROUTES = (process.env.LH_ROUTES ?? "/,/map,/twin").split(",");
 const OUT = path.resolve(import.meta.dirname, "../../docs/perf");
 const RUNS = Number(process.env.LH_RUNS ?? 3); // median of 3, as Lighthouse recommends for variance
+// Headless Chrome draws WebGL in software (SwiftShader) and reads every map frame back to the CPU,
+// which no phone does. LH_GPU=1 uses the machine's GPU through ANGLE/Vulkan instead (P19, docs/perf.md).
+const GPU_FLAGS = process.env.LH_GPU === "1" ? ["--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan", "--enable-gpu"] : [];
 
 await mkdir(OUT, { recursive: true });
-const chrome = await chromeLauncher.launch({ chromePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome", chromeFlags: ["--headless=new"] });
+const chrome = await chromeLauncher.launch({ chromePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome", chromeFlags: ["--headless=new", ...GPU_FLAGS] });
 const rows = [];
 let lhrVersion = "";
 try {
@@ -35,10 +38,10 @@ try {
     }
     runs.sort((a, b) => a.performance - b.performance);
     const med = runs[Math.floor(runs.length / 2)];
-    rows.push({ route, formFactor: "mobile", lighthouse: lhrVersion, runs: runs.map((r) => r.performance), ...med });
+    rows.push({ route, formFactor: "mobile", lighthouse: lhrVersion, webgl: GPU_FLAGS.length ? "hardware GPU" : "software (SwiftShader)", runs: runs.map((r) => r.performance), ...med });
     console.log(JSON.stringify(rows.at(-1)));
   }
 } finally {
   chrome.kill();
 }
-await writeFile(path.join(OUT, "lighthouse.json"), JSON.stringify(rows, null, 1) + "\n");
+await writeFile(path.join(OUT, GPU_FLAGS.length ? "lighthouse-gpu.json" : "lighthouse.json"), JSON.stringify(rows, null, 1) + "\n");

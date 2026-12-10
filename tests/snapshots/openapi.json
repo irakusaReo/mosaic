@@ -3166,7 +3166,7 @@
   },
   "/api/v1/geo/units": {
    "get": {
-    "description": "Release units (GeoJSON); `merged` flags units built from several sub-counties.",
+    "description": "Release units (GeoJSON, display-simplified to 4 dp); `merged` flags merged units.\n\nDisplay only: the twin and every point-in-polygon check use the full-detail file.",
     "operationId": "geo_units_api_v1_geo_units_get",
     "responses": {
      "200": {

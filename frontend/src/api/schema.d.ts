@@ -67,7 +67,9 @@ export interface paths {
         };
         /**
          * Geo Units
-         * @description Release units (GeoJSON); `merged` flags units built from several sub-counties.
+         * @description Release units (GeoJSON, display-simplified to 4 dp); `merged` flags merged units.
+         *
+         *     Display only: the twin and every point-in-polygon check use the full-detail file.
          */
         get: operations["geo_units_api_v1_geo_units_get"];
         put?: never;

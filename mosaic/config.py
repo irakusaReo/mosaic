@@ -29,6 +29,9 @@ class GeoConfig(_Strict):
     expected_county_count: int
     expected_population_total: int
     urban_density_per_km2: float
+    display_tolerance_deg: float = Field(gt=0)
+    display_decimals: int = Field(ge=1, le=6)
+    display_max_bytes: int = Field(ge=1)
 
 
 class SynthEvent(_Strict):

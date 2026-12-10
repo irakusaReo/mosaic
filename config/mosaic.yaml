@@ -13,6 +13,10 @@ geo:
   expected_county_count: 47
   expected_population_total: 47564296                # [F-05]
   urban_density_per_km2: 1000                         # ASSUMPTION: ADM2 above this = urban
+  # P19: display-only copy of the release units for the web maps (full detail stays for PIP)
+  display_tolerance_deg: 0.01                         # coverage simplification (Visvalingam-Whyatt), about 1 km
+  display_decimals: 4                                 # coordinates quantised to 4 dp (about 11 m)
+  display_max_bytes: 300000
 
 synth:
   scale: 250                     # ASSUMPTION: 1 synthetic SIM represents 250 real subscriptions

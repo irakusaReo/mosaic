@@ -160,6 +160,113 @@
     "title": "Alerts",
     "type": "object"
    },
+   "AskFigure": {
+    "properties": {
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "number"
+     }
+    },
+    "required": [
+     "value",
+     "unit",
+     "source_id"
+    ],
+    "title": "AskFigure",
+    "type": "object"
+   },
+   "AskRequest": {
+    "properties": {
+     "question": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "title": "AskRequest",
+    "type": "object"
+   },
+   "AskResponse": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "citations": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "confidence": {
+      "title": "Confidence",
+      "type": "string"
+     },
+     "figures": {
+      "items": {
+       "$ref": "#/components/schemas/AskFigure"
+      },
+      "title": "Figures",
+      "type": "array"
+     },
+     "grounded": {
+      "title": "Grounded",
+      "type": "boolean"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "mode": {
+      "enum": [
+       "ollama",
+       "extractive"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "refusal_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refusal Reason"
+     },
+     "refused": {
+      "title": "Refused",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "answer",
+     "citations",
+     "figures",
+     "grounded",
+     "mode",
+     "refused",
+     "refusal_reason",
+     "confidence",
+     "meta"
+    ],
+    "title": "AskResponse",
+    "type": "object"
+   },
    "AuditEntry": {
     "properties": {
      "event": {
@@ -1519,6 +1626,55 @@
      }
     },
     "summary": "Ai Alerts"
+   }
+  },
+  "/api/v1/ai/ask": {
+   "post": {
+    "description": "Retrieval-only answers grounded in published releases and artefacts (04 \u00a74).\n\nThe audit log records a SHA-256 of the question, never its text.",
+    "operationId": "ai_ask_api_v1_ai_ask_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "summary": "Ai Ask"
    }
   },
   "/api/v1/ai/calibration": {

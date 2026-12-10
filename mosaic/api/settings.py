@@ -20,6 +20,7 @@ class Settings:
     runtime_audit_path: Path = DATA / "runtime" / "audit_runtime.jsonl"
     allowed_origins: tuple[str, ...] = ()
     llm_mode: str = "extractive"
+    ollama_base_url: str = ""
     version: str = "0"
     extra: dict[str, str] = field(default_factory=dict)
 
@@ -34,6 +35,7 @@ class Settings:
         values: dict[str, object] = {
             "allowed_origins": tuple(origins),
             "llm_mode": env.get("MOSAIC_LLM_PROVIDER", cfg.ai.ask.provider_default),
+            "ollama_base_url": env.get("MOSAIC_OLLAMA_BASE_URL", cfg.ai.ask.ollama_base_url),
             "version": _version(),
         }
         if "MOSAIC_DATA_DIR" in env:

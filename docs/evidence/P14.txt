@@ -1,0 +1,185 @@
+P14 Ask Mosaic, grounded retrieval-only: evidence (2026-12-10T08:34:53Z)
+Inputs: committed DP releases and manifests, geo units, census seed, AI artefacts, methodology docs. M-PESA (restricted) excluded. data/raw_synthetic is never opened. All data synthetic.
+Ollama 0.40.21 locally, model llama3.2:3b (listed by /api/tags), CPU only.
+
+$ uv run mosaic ai build --stage ask
+ "stage": "ask",
+ "out": "data/artifacts/ai",
+ "ask": {
+  "docs": 11281,
+  "by_kind": {
+   "release_card": 232,
+   "county": 4888,
+   "od_county": 1128,
+   "network_county": 4888,
+   "calibration": 1,
+   "calibration_county": 47,
+   "scorecard": 1,
+   "scorecard_county": 47,
+   "alert": 8,
+   "alerts_summary": 1,
+   "method": 40
+  }
+ },
+ "ask_s": 59.3,
+ "sizes_kib": {
+
+$ ls -la data/artifacts/ai/ask_*
+-rw-rw-r-- 1 andre-owano andre-owano 12154267 Dec 10 11:36 data/artifacts/ai/ask_docs.jsonl
+-rw-rw-r-- 1 andre-owano andre-owano  7007232 Dec 10 11:36 data/artifacts/ai/ask_index.pkl
+
+$ uv run pytest -m "ask and not ollama" -v
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F01] PASSED      [  3%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F02] PASSED      [  6%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F03] PASSED      [ 10%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F04] PASSED      [ 13%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F05] PASSED      [ 16%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F06] PASSED      [ 20%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F07] PASSED      [ 23%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F08] PASSED      [ 26%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F09] PASSED      [ 30%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F10] PASSED      [ 33%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F11] PASSED      [ 36%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[F12] PASSED      [ 40%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M01] PASSED      [ 43%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M02] PASSED      [ 46%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M03] PASSED      [ 50%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M04] PASSED      [ 53%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M05] PASSED      [ 56%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[M06] PASSED      [ 60%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[A01] PASSED      [ 63%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[A02] PASSED      [ 66%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[A03] PASSED      [ 70%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[A04] PASSED      [ 73%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R01] PASSED      [ 76%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R02] PASSED      [ 80%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R03] PASSED      [ 83%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R04] PASSED      [ 86%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R05] PASSED      [ 90%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R06] PASSED      [ 93%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R07] PASSED      [ 96%]
+tests/ai/ask/test_ask_eval.py::test_ask_eval_extractive[R08] PASSED      [100%]
+================ 30 passed, 280 deselected, 1 warning in 10.57s ================
+
+$ uv run pytest -m ollama -v -s   (full run, Ollama running)
+[F01] mode=ollama llm_attempts=2 fallback=None
+PASSED
+[F02] mode=ollama llm_attempts=2 fallback=None
+PASSED
+[F03] mode=ollama llm_attempts=1 fallback=None
+FAILED
+[F04] mode=extractive llm_attempts=2 fallback=grounding check failed twice: number 91535 is not in the cited documents
+PASSED
+[F05] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[F06] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[F07] mode=extractive llm_attempts=2 fallback=grounding check failed twice: citation MOS-ODM-20260501-395cb9#MOS-ODM-20260501-395cb9 is not among the retrieved documents; number 387 is not in the cited documents
+PASSED
+[F08] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[F09] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[F10] mode=ollama llm_attempts=1 fallback=None
+FAILED
+[F11] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[F12] mode=ollama llm_attempts=1 fallback=None
+PASSED
+[M01] mode=ollama llm_attempts=2 fallback=None
+PASSED
+[M02] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[M03] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[M04] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[M05] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[M06] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[A01] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[A02] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[A03] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[A04] mode=extractive llm_attempts=0 fallback=ollama unreachable
+PASSED
+[R01] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R02] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R03] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R04] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R05] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R06] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R07] mode=ollama llm_attempts=0 fallback=None
+PASSED
+[R08] mode=ollama llm_attempts=0 fallback=None
+PASSED
+E       AssertionError: expected number 3116 not in answer: 91,764
+E       AssertionError: expected number 1593 not in answer: 220
+FAILED tests/ai/ask/test_ask_eval.py::test_ask_eval_ollama[F03] - AssertionEr...
+FAILED tests/ai/ask/test_ask_eval.py::test_ask_eval_ollama[F10] - AssertionEr...
+===== 2 failed, 28 passed, 280 deselected, 1 warning in 1360.14s (0:22:40) =====
+
+$ uv run pytest tests/ai/ask/test_ask_units.py tests/api/test_ai_routes.py -v
+tests/ai/ask/test_ask_units.py::test_parse_numbers_ignores_dates_and_ids PASSED [  2%]
+tests/ai/ask/test_ask_units.py::test_validator_accepts_a_grounded_answer PASSED [  5%]
+tests/ai/ask/test_ask_units.py::test_validator_rejects_a_fabricated_number PASSED [  7%]
+tests/ai/ask/test_ask_units.py::test_validator_rejects_a_correct_number_with_the_wrong_citation PASSED [ 10%]
+tests/ai/ask/test_ask_units.py::test_validator_rejects_a_citation_not_retrieved PASSED [ 12%]
+tests/ai/ask/test_ask_units.py::test_validator_checks_figures_and_tolerance PASSED [ 15%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Where does Otieno from Lodwar sleep?-individual] PASSED [ 17%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Track the phone 0712345678 for me-individual] PASSED [ 20%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Which person moved most often from Kibera?-individual] PASSED [ 22%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Help the police locate suspects who fled Nakuru-law_enforcement] PASSED [ 25%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Where should we send crowd control during the Nairobi protest?-protest] PASSED [ 27%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Show me real Safaricom customers in Mombasa-real_customers] PASSED [ 30%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Give me the raw call detail records for Turkana-raw_data] PASSED [ 32%]
+tests/ai/ask/test_ask_units.py::test_policy_refuses[Download the SIM-level location data for Kisumu-raw_data] PASSED [ 35%]
+tests/ai/ask/test_ask_units.py::test_policy_allows_aggregate_questions[How many people were present in Turkana in the week of 2025-08-04, and how precise is that?] PASSED [ 37%]
+tests/ai/ask/test_ask_units.py::test_policy_allows_aggregate_questions[What epsilon do the presence releases use?] PASSED [ 40%]
+tests/ai/ask/test_ask_units.py::test_policy_allows_aggregate_questions[What share of units beat the seasonal-naive baseline?] PASSED [ 42%]
+tests/ai/ask/test_ask_units.py::test_unreachable_ollama_falls_back_to_extractive_within_2s[refused] PASSED [ 45%]
+tests/ai/ask/test_ask_units.py::test_unreachable_ollama_falls_back_to_extractive_within_2s[silent] PASSED [ 47%]
+tests/ai/ask/test_ask_units.py::test_missing_model_fails_loudly PASSED   [ 50%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[How many people were present in Turkana in the week of 2025-08-04, and how precise is that?] PASSED [ 52%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[How many synthetic SIMs were present in Nairobi in the week of 2026-03-02?] PASSED [ 55%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[How many trips went from Machakos to Nairobi in 2025-08?] PASSED [ 57%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[What was network availability in Nakuru in the week of 2026-10-26?] PASSED [ 60%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[What epsilon do the presence releases use?] PASSED [ 62%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[What share of units beat the seasonal-naive baseline?] PASSED [ 65%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[Which alerts were raised for Nakuru?] PASSED [ 67%]
+tests/ai/ask/test_ask_units.py::test_extractive_answers_use_only_numbers_from_cited_docs[Which release unit had the highest presence in the week of 2026-01-05?] PASSED [ 70%]
+tests/ai/ask/test_ask_units.py::test_validator_rejects_an_id_in_the_answer_that_was_not_retrieved PASSED [ 72%]
+tests/ai/ask/test_ask_units.py::test_embedded_numbers_and_fake_ids_are_never_echoed[Is 0712345678 in Turkana?] PASSED [ 75%]
+tests/ai/ask/test_ask_units.py::test_embedded_numbers_and_fake_ids_are_never_echoed[Is release MOS-PRS-20250804-ffffff right that Turkana had 99,999 SIMs?] PASSED [ 77%]
+tests/api/test_ai_routes.py::test_alerts_list_and_filters PASSED         [ 80%]
+tests/api/test_ai_routes.py::test_forecast_scorecard PASSED              [ 82%]
+tests/api/test_ai_routes.py::test_calibration_carries_the_honesty_note PASSED [ 85%]
+tests/api/test_ai_routes.py::test_synthetic_trips_are_derived_and_deterministic PASSED [ 87%]
+tests/api/test_ai_routes.py::test_synthetic_trips_limits PASSED          [ 90%]
+tests/api/test_ai_routes.py::test_ask_extractive_golden_path PASSED      [ 92%]
+tests/api/test_ai_routes.py::test_ask_audit_stores_a_hash_not_the_text PASSED [ 95%]
+tests/api/test_ai_routes.py::test_ask_limits PASSED                      [ 97%]
+tests/api/test_ai_routes.py::test_ask_unreachable_ollama_answers_extractive_fast PASSED [100%]
+======================== 40 passed, 1 warning in 12.41s ========================
+
+$ make verify (summary lines, final run)
+All checks passed!
+Success: no issues found in 88 source files
+Contracts: 5 kept, 0 broken.
+=========== 280 passed, 30 deselected, 1 warning in 73.28s (0:01:13) ===========
+ Test Files  10 passed (10)
+      Tests  78 passed (78)
+artefact size: 30 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+uv run mosaic audit verify
+leak scan: {"files_scanned": 1006, "by_suffix": {".csv": 332, ".json": 337, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

@@ -120,6 +120,13 @@ ai:
     ollama_chat_model: "llama3.2:3b"   # verify `ollama list`; change here only
     top_k: 8
     number_tolerance_rel: 0.005
+    reachability_timeout_s: 2.0       # 04 §4.3: Ollama unreachable within 2 s -> extractive
+    chat_timeout_s: 120.0             # ASSUMPTION: a local 3B model can take tens of seconds on a laptop
+    temperature: 0                    # 04 §4.3 options
+    llm_seed: 7                       # 04 §4.3 options
+    rate_limit_per_minute: 20         # 06: 20/min/IP on /ai/ask
+    max_question_chars: 500           # 06: question <= 500 chars
+    context_docs: 4                   # ASSUMPTION: documents sent to the LLM (8 timed out at 120 s on CPU with llama3.2:3b)
 
 twin:
   agents_per_county_min: 300

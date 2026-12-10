@@ -7,6 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from mosaic.config import get_config
+
 Dataset = Literal["presence_weekly", "od_monthly", "mpesa_index_weekly", "network_weekly"]
 
 
@@ -309,4 +311,26 @@ class NationalReport(BaseModel):
     od_month: str
     network: NationalNetwork
     budget: list[BudgetDataset]
+    meta: Meta
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=get_config().ai.ask.max_question_chars)
+
+
+class AskFigure(BaseModel):
+    value: float
+    unit: str
+    source_id: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    citations: list[str]
+    figures: list[AskFigure]
+    grounded: bool
+    mode: Literal["ollama", "extractive"]
+    refused: bool
+    refusal_reason: str | None
+    confidence: str
     meta: Meta

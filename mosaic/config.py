@@ -171,8 +171,15 @@ class AskConfig(_Strict):
     provider_default: Literal["ollama", "extractive"]
     ollama_base_url: str
     ollama_chat_model: str
-    top_k: int
-    number_tolerance_rel: float
+    top_k: int = Field(ge=1)
+    number_tolerance_rel: float = Field(gt=0)
+    reachability_timeout_s: float = Field(gt=0)
+    chat_timeout_s: float = Field(gt=0)
+    temperature: float = Field(ge=0)
+    llm_seed: int
+    rate_limit_per_minute: int = Field(ge=1)
+    max_question_chars: int = Field(ge=1)
+    context_docs: int = Field(ge=1)
 
 
 class ETSGrid(_Strict):

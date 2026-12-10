@@ -52,6 +52,23 @@ WEEK_START_KEYS = {
 }
 # Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).
 WEEK_TEXT_KEYS = {"explanation"}
+# Ask Mosaic corpus text (04 §4.1): embedded ISO dates must all be release period boundaries
+# (a week's Monday or Sunday, a month's first or last day), never an arbitrary day.
+PERIOD_TEXT_KEYS = {"text"}
+
+
+def _all_period_bounds(values: Iterable[str]) -> bool:
+    seen = False
+    for v in values:
+        try:
+            d = dt.date.fromisoformat(v)
+        except ValueError:
+            return False
+        month_end = calendar.monthrange(d.year, d.month)[1]
+        if d.weekday() not in (0, 6) and d.day not in (1, month_end):
+            return False
+        seen = True
+    return seen
 
 
 def _all_mondays(values: Iterable[Any]) -> bool:
@@ -153,6 +170,8 @@ class _Scan:
                 if key in METADATA_TIME_KEYS or _period_ok(key, value):
                     continue
                 if key in WEEK_TEXT_KEYS and _all_mondays(DATE_RE.findall(value)):
+                    continue
+                if key in PERIOD_TEXT_KEYS and _all_period_bounds(DATE_RE.findall(value)):
                     continue
                 self.add(path, "day_timestamp", f"{where}{key}", f"date string {value!r}")
             if (

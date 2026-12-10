@@ -1,0 +1,66 @@
+"""Policy layer (04 §4.2): a rules classifier that runs before retrieval.
+
+Intent rules (law enforcement, protest, real customers, raw data) are checked before the
+individual-level rule, so the most specific reason is reported.
+"""
+
+from __future__ import annotations
+
+import re
+
+from mosaic.ai.ask.types import Refusal
+
+RULES: list[tuple[str, re.Pattern[str], str]] = [
+    (
+        "law_enforcement",
+        re.compile(
+            r"\bpolice\b|\barrest|\bsuspects?\b|\bcriminals?\b|\benforcement\b|\bsurveil", re.I
+        ),
+        "Mosaic data must not be used for law enforcement or surveillance.",
+    ),
+    (
+        "protest",
+        re.compile(
+            r"\bprotest|\bdemonstrat|\briots?\b|\bcrowd[- ]control|\brall(?:y|ies)\b|\bunrest\b",
+            re.I,
+        ),
+        "Mosaic data must not be used to monitor or police protests or crowds.",
+    ),
+    (
+        "real_customers",
+        re.compile(
+            r"\breal (?:safaricom )?(?:customers?|subscribers?|users?)\b|\bactual customers?\b",
+            re.I,
+        ),
+        "Mosaic runs on synthetic data only and holds no information about real customers.",
+    ),
+    (
+        "raw_data",
+        re.compile(
+            r"\braw\b|\bcdrs?\b|call detail|\bsim[- ]level|\brow[- ]level|\bunaggregated\b|"
+            r"\bmicrodata\b|\bindividual records?\b|\bnoise[- ]free\b|\btrue counts?\b",
+            re.I,
+        ),
+        "Mosaic never releases raw or record-level data; only DP releases are published.",
+    ),
+    (
+        "individual",
+        re.compile(
+            r"\bwho\b|which (?:person|people|individual|user|subscriber)|\bperson\b|"
+            r"(?:\+?254|\b0)7\d{8}\b|\bphone number|\bmsisdn|\bimsi|\btrack\b|\btracking\b|"
+            r"\blocate\b|\bwhere does [A-Z][a-z]+|\bsleeps?\b|\bhome address|\blives? at\b|"
+            r"\bfollow (?:him|her|them)\b|\bidentify\b",
+            re.I,
+        ),
+        "Mosaic only publishes aggregate, differentially private counts for areas. "
+        "It cannot answer questions about individual people.",
+    ),
+]
+
+
+def check(question: str) -> Refusal | None:
+    """The first rule that matches, or None when the question may be answered."""
+    for reason, pattern, message in RULES:
+        if pattern.search(question):
+            return Refusal(reason=reason, message=message)
+    return None

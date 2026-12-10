@@ -129,3 +129,13 @@ def test_sim_id_overlap(tmp_path: Path) -> None:
     report = scan([tmp_path], sim_ids=ids)
     assert [f["file"].rsplit("/", 1)[-1] for f in report["findings"]] == ["a.parquet"]
     assert _kinds(report) == {"sim_id_overlap"}
+
+
+def test_corpus_text_dates_must_be_period_bounds(tmp_path: Path) -> None:
+    ok = {"text": "week 2025-08-04 to 2025-08-10; month 2025-08-01 to 2025-08-31"}
+    bad = {"text": "seen on Wednesday 2025-08-06"}
+    (tmp_path / "ok.jsonl").write_text(json.dumps(ok) + "\n")
+    assert scan([tmp_path])["findings"] == []
+    (tmp_path / "bad.jsonl").write_text(json.dumps(bad) + "\n")
+    kinds = {f["kind"] for f in scan([tmp_path])["findings"]}
+    assert kinds == {"day_timestamp"}

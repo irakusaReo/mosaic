@@ -1,6 +1,6 @@
 """05 §1.4 + leak exemption: cohort coordinates live only in data/artifacts/twin/*.json and
 are never served. Crawls every GET route (new ones are picked up automatically), every twin
-county, and one download per dataset; P17 adds the scenario responses to SCENARIOS."""
+county, and one download per dataset; and every scenario type."""
 
 from __future__ import annotations
 
@@ -17,8 +17,39 @@ from mosaic.config import REPO_ROOT
 
 TWIN = REPO_ROOT / "data" / "artifacts" / "twin"
 FLOAT = re.compile(r"-?\d+\.\d+")
-# POST bodies that return twin results; filled in by P17 (scenario library, 05 §3).
-SCENARIOS: list[tuple[str, dict[str, Any]]] = []
+# One POST per scenario type (05 §3); facility placement echoes only the caller's pins.
+SCENARIOS: list[tuple[str, dict[str, Any]]] = [
+    (
+        "/api/v1/twin/23/scenario",
+        {
+            "type": "facility_placement",
+            "params": {
+                "points": [{"lat": 3.119, "lon": 35.597}, {"lat": 3.712, "lon": 34.861}],
+                "radius_km": 40,
+                "condition": "normal",
+            },
+        },
+    ),
+    (
+        "/api/v1/twin/23/scenario",
+        {
+            "type": "displacement",
+            "params": {"affected_units": ["U-122", "U-123"], "severity": 0.2, "type": "drought"},
+        },
+    ),
+    (
+        "/api/v1/twin/47/scenario",
+        {"type": "event_surge", "params": {"unit_id": "U-274", "inflow": 5000, "weeks": 2}},
+    ),
+    (
+        "/api/v1/twin/47/scenario",
+        {
+            "type": "road_change",
+            "params": {"unit_a": "U-274", "unit_b": "U-279", "friction_reduction_pct": 40},
+        },
+    ),
+    ("/api/v1/twin/47/scenario", {"type": "network_capacity", "params": {"growth_pct": 25}}),
+]
 
 
 def _cohort_pairs() -> set[tuple[float, float]]:

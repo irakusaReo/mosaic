@@ -38,7 +38,8 @@ ai:
 	$(UV) mosaic ai build --stage ask
 
 twin:
-	$(UV) mosaic twin build --stage calibrate
+	$(UV) mosaic twin build --stage all
+	$(UV) mosaic ai build --stage ask   # re-index Ask with the twin back-test (04 §4.1)
 
 all: geo synth releases ai twin
 

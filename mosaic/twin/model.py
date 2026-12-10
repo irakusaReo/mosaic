@@ -7,6 +7,7 @@ Each agent is a cohort of `weight` people; it never stands for a real or synthet
 from __future__ import annotations
 
 import json
+from bisect import bisect_right
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -75,7 +76,16 @@ def load_calibration(path: Path) -> TwinCalibration:
 class CohortAgent(mesa.Agent):
     """A cohort of `weight` people with a home unit; `unit` is where it spends the week."""
 
-    def __init__(self, model: CountyTwin, home: int, x: float, y: float, weight: float) -> None:
+    def __init__(
+        self,
+        model: CountyTwin,
+        home: int,
+        x: float,
+        y: float,
+        weight: float,
+        *,
+        pinned_until: int | None = None,
+    ) -> None:
         super().__init__(model)
         self.home = home
         self.unit = home
@@ -83,6 +93,9 @@ class CohortAgent(mesa.Agent):
         self.y: float | None = y
         self.weight = weight
         self.displaced = False
+        self.away_to: int | None = None  # county code while away
+        # temporary cohorts (event surge): stay put, then leave after this many steps
+        self.pinned_until = pinned_until
 
     @property
     def unit_id(self) -> str | None:
@@ -90,23 +103,50 @@ class CohortAgent(mesa.Agent):
 
     def step(self) -> None:
         m: CountyTwin = self.model
-        origin = self.unit if (self.displaced and self.unit != AWAY) else self.home
-        j = int(np.searchsorted(m.kernel[origin], m.rng.random(), side="right"))
-        if j >= len(m.cal.unit_ids):
-            self.unit, self.x, self.y = AWAY, None, None
+        if self.pinned_until is not None:
+            if m.steps > self.pinned_until:
+                self.remove()
+            return
+        if self.displaced:
+            if self.unit == AWAY:
+                return  # displaced out of the county: stays away over the horizon
+            kernel, origin = m.displaced_kernel, self.unit
         else:
-            self.unit = j
+            kernel, origin = m.kernel, self.home
+        j = bisect_right(kernel[origin], m.uniform())
+        if j >= m.n_units:
+            self.unit, self.x, self.y = AWAY, None, None
+            self.away_to = m.draw_destination_county()
+        else:
+            self.unit, self.away_to = j, None
             self.x, self.y = m.position_in(j)
 
 
 class CountyTwin(mesa.Model):
     """Agents built from a calibration; `step()` = `self.agents.shuffle_do("step")` (05 §2)."""
 
-    def __init__(self, cal: TwinCalibration, seed: int, kernel: np.ndarray | None = None) -> None:
+    def __init__(
+        self,
+        cal: TwinCalibration,
+        seed: int,
+        kernel: np.ndarray | None = None,
+        displaced_kernel: np.ndarray | None = None,
+    ) -> None:
         super().__init__(rng=seed)
         self.cal = cal
-        self.kernel = cal.cumulative_kernel() if kernel is None else kernel
-        self._pool = [np.flatnonzero(cal.cohort_unit == i) for i in range(len(cal.unit_ids))]
+        # Vectorised helpers (05 §2 allows them): kernels as Python lists for bisect, and uniforms
+        # drawn in blocks from the model's seeded generator. Agents remain the unit of state.
+        cum = cal.cumulative_kernel() if kernel is None else kernel
+        self.kernel: list[list[float]] = cum.tolist()
+        self.displaced_kernel: list[list[float]] = (
+            self.kernel if displaced_kernel is None else displaced_kernel.tolist()
+        )
+        self.n_units = len(cal.unit_ids)
+        dest = np.cumsum(cal.dest_probs) if len(cal.dest_probs) else np.array([])
+        self._dest_cum: list[float] = (dest / dest[-1]).tolist() if len(dest) else []
+        self._pool = [np.flatnonzero(cal.cohort_unit == i).tolist() for i in range(self.n_units)]
+        self._block: list[float] = []
+        self._next = 0
         for i in range(cal.n_agents):
             CohortAgent(
                 self,
@@ -123,12 +163,28 @@ class CountyTwin(mesa.Model):
         )
         self.datacollector.collect(self)
 
+    def uniform(self) -> float:
+        """Next U(0, 1) from the model's seeded generator, drawn 4,096 at a time."""
+        if self._next >= len(self._block):
+            self._block = self.rng.random(4096).tolist()
+            self._next = 0
+        u = self._block[self._next]
+        self._next += 1
+        return u
+
+    def draw_destination_county(self) -> int | None:
+        """Away cohorts go to another county ∝ this county's row in the latest OD release."""
+        if not self._dest_cum:
+            return None
+        k = bisect_right(self._dest_cum, self.uniform())
+        return self.cal.dest_codes[min(k, len(self.cal.dest_codes) - 1)]
+
     def position_in(self, unit: int) -> tuple[float, float]:
         """Coordinates of a calibrated cohort homed in `unit` (no polygons needed at runtime)."""
         pool = self._pool[unit]
-        if len(pool) == 0:
+        if not pool:
             return float("nan"), float("nan")
-        k = int(pool[int(self.rng.integers(len(pool)))])
+        k = pool[int(self.uniform() * len(pool))]
         return float(self.cal.cohort_x[k]), float(self.cal.cohort_y[k])
 
     def _state(self) -> tuple[np.ndarray, np.ndarray]:

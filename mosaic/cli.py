@@ -60,9 +60,10 @@ def build_parser() -> argparse.ArgumentParser:
     twin_build = twin_sub.add_parser("build", help="build twin artefacts into data/artifacts/twin")
     twin_build.add_argument(
         "--stage",
-        choices=["calibrate"],
-        default="calibrate",
-        help="calibrate = per-county cohorts, kernels and drought shares (05 §1)",
+        choices=["calibrate", "backtest", "all"],
+        default="all",
+        help="calibrate = per-county cohorts, kernels and drought shares (05 §1); "
+        "backtest = drought back-test (05 §5)",
     )
     return parser
 
@@ -70,17 +71,26 @@ def build_parser() -> argparse.ArgumentParser:
 def _twin_build(stage: str) -> int:
     import time
 
-    from mosaic.twin import calibrate  # pipeline extra (shapely)
+    from mosaic.twin import backtest, calibrate  # pipeline extra (shapely)
 
     start = time.perf_counter()
-    result = calibrate.build()
-    summary = {
-        "synthetic": True,
-        "stage": stage,
-        "out": "data/artifacts/twin",
-        **result,
-        "seconds": round(time.perf_counter() - start, 1),
-    }
+    summary: dict[str, object] = {"synthetic": True, "stage": stage, "out": "data/artifacts/twin"}
+    if stage in ("calibrate", "all"):
+        summary["calibrate"] = calibrate.build()
+    if stage in ("backtest", "all"):
+        bt = backtest.run()
+        summary["backtest"] = {
+            k: bt[k]
+            for k in (
+                "calibration_cutoff",
+                "spearman_rho",
+                "coverage",
+                "n_units",
+                "met",
+                "shortfall",
+            )
+        }
+    summary["seconds"] = round(time.perf_counter() - start, 1)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

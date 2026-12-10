@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from mosaic.config import get_config
 
@@ -177,6 +177,42 @@ class TwinCountyRow(BaseModel):
     n_units: int | None = None
     population: float | None = None
     drought_method: DroughtMethod | None = None
+
+
+class TwinScenarioRequest(BaseModel):
+    type: str = Field(max_length=64, description="a scenario type from the library (05 §3)")
+    params: dict[str, Any]
+
+
+class TwinScenarioResult(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: str
+    county_code: int
+    county_name: str
+    label: Literal["Scenario, not prediction"]
+    params: dict[str, Any]
+    params_sha256: str
+    replications: int
+    horizon_weeks: int
+    assumptions: list[str]
+    notes: list[str]
+    release_ids: list[str]
+    calibrated_at: str
+    backtest: dict[str, Any]
+    duration_ms: int
+    meta: Meta
+
+
+class TwinBacktest(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    label: str
+    calibration_cutoff: str
+    spearman_rho: float | None
+    coverage: float | None
+    targets: dict[str, Any]
+    meta: Meta
 
 
 class TwinCounties(BaseModel):

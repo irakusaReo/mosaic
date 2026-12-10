@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import threading
 import time
 import zlib
@@ -21,6 +22,7 @@ from mosaic.api.events import RuntimeAudit
 from mosaic.api.repository import Repository
 from mosaic.audit import verify
 from mosaic.config import get_config
+from mosaic.twin.scenarios import ScenarioError, context_for, run_scenario
 
 router = APIRouter(prefix="/api/v1")
 RESTRICTED = {"mpesa_index_weekly"}
@@ -375,11 +377,11 @@ _ASK_HITS: dict[str, deque[float]] = {}
 _ASK_LOCK = threading.Lock()
 
 
-def _rate_limited(request: Request) -> bool:
-    """In-memory sliding window per client IP (06: 20 per minute on /ai/ask)."""
-    limit = get_config().ai.ask.rate_limit_per_minute
+def _rate_limited(request: Request, bucket: str = "ask", limit: int | None = None) -> bool:
+    """In-memory sliding window per client IP (06: /ai/ask and /twin/*/scenario)."""
+    limit = get_config().ai.ask.rate_limit_per_minute if limit is None else limit
     ip = request.client.host if request.client else "unknown"
-    key = f"{id(request.app)}:{ip}"
+    key = f"{id(request.app)}:{bucket}:{ip}"
     now = time.monotonic()
     with _ASK_LOCK:
         hits = _ASK_HITS.setdefault(key, deque())
@@ -611,6 +613,52 @@ def twin_counties(request: Request) -> s.TwinCounties:
         ],
         meta=s.meta(ids),
     )
+
+
+@router.get("/twin/backtest", response_model=s.TwinBacktest, responses={503: {"model": s.Problem}})
+def twin_backtest(request: Request) -> s.TwinBacktest:
+    """Drought back-test of the twin (05 §5): calibrated before the detected drought start."""
+    path = _repo(request).s.artifacts_dir / "twin" / "backtest.json"
+    if not path.exists():
+        raise HTTPException(503, "The twin back-test is not built yet (make twin).")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.TwinBacktest(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+@router.post(
+    "/twin/{county_code}/scenario",
+    response_model=s.TwinScenarioResult,
+    responses={404: {"model": s.Problem}, 422: {"model": s.Problem}, 429: {"model": s.Problem}},
+)
+def twin_scenario(
+    request: Request, county_code: int, body: s.TwinScenarioRequest
+) -> s.TwinScenarioResult:
+    """Run one library scenario on a county twin (05 §3); 422 for prohibited or invalid input.
+
+    The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
+    3 dp) and the duration, never the parameters themselves.
+    """
+    if not 1 <= county_code <= 47:
+        raise HTTPException(404, f"No twin calibration for county {county_code}.")
+    if _rate_limited(request, "twin", get_config().twin.scenario.rate_limit_per_minute):
+        raise HTTPException(429, "Too many scenario runs: please wait a minute.")
+    data_dir = _repo(request).s.artifacts_dir.parent
+    try:
+        result = run_scenario(context_for(county_code, data_dir), body.type, body.params)
+    except ScenarioError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    _audit(request).record(
+        "scenario",
+        f"county:{county_code}",
+        {
+            "type": result["type"],
+            "county": county_code,
+            "params_sha256": result["params_sha256"],
+            "duration_ms": result["duration_ms"],
+        },
+    )
+    return s.TwinScenarioResult(**result, meta=s.meta(result["release_ids"]))
 
 
 @router.get(

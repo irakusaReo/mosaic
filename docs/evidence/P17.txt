@@ -1,0 +1,63 @@
+P17 Twin: scenarios, back-test and guardrails (05 §3-6): evidence (2026-12-10T12:03:27Z)
+Inputs: twin calibrations (DP-derived), DP releases, data/geo, config. All data synthetic.
+
+$ make twin   (calibrate 47 counties, back-test, Ask re-index; output trimmed to the back-test)
+$ uv run mosaic twin build --stage backtest
+{"calibration_cutoff": "2025-07-28", "spearman_rho": 0.0751, "coverage": 0.4545, "n_units": 22, "met": false, "shortfall": ["Spearman rho 0.08 is below the target 0.60.", "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."]}
+
+Back-test units (calibration cutoff 2025-07-28, baseline weeks 2025-05-05 to 2025-07-21, scored window 2025-07-21 + 10 weeks):
+| County | Unit | Observed change | Simulated p5 / p50 / p95 | Inside band |
+|---|---|---|---|---|
+| Wajir | Eldas | -0.085 | -0.190 / -0.148 / -0.105 | no |
+| Wajir | Tarbaj | -0.080 | -0.130 / -0.051 / -0.009 | yes |
+| Wajir | Wajir East | -0.178 | -0.203 / -0.138 / -0.094 | yes |
+| Wajir | Wajir North | -0.091 | -0.235 / -0.179 / -0.148 | no |
+| Wajir | Wajir South | +0.332 | -0.240 / -0.205 / -0.157 | no |
+| Wajir | Wajir West | -0.010 | -0.184 / -0.153 / -0.118 | no |
+| Mandera | Banissa | -0.085 | -0.189 / -0.141 / -0.102 | no |
+| Mandera | Lafey | -0.028 | -0.222 / -0.157 / -0.133 | no |
+| Mandera | Mandera East | -0.140 | -0.211 / -0.134 / -0.086 | yes |
+| Mandera | Mandera North | +0.276 | -0.166 / -0.136 / -0.095 | no |
+| Mandera | Mandera South | -0.120 | -0.227 / -0.187 / -0.117 | yes |
+| Mandera | Mandera West | -0.105 | -0.190 / -0.159 / -0.123 | no |
+| Marsabit | Laisamis | -0.157 | -0.231 / -0.189 / -0.157 | yes |
+| Marsabit | Moyale | -0.117 | -0.270 / -0.209 / -0.163 | no |
+| Marsabit | North Horr | +0.167 | -0.218 / -0.153 / -0.120 | no |
+| Marsabit | Saku | +0.017 | -0.127 / +0.009 / +0.095 | yes |
+| Turkana | Loima | -0.084 | -0.206 / -0.153 / -0.099 | no |
+| Turkana | Turkana Central | -0.063 | -0.138 / -0.107 / -0.059 | yes |
+| Turkana | Turkana East | -0.139 | -0.205 / -0.121 / -0.093 | yes |
+| Turkana | Turkana North | +0.228 | -0.192 / -0.174 / -0.133 | no |
+| Turkana | Turkana South | -0.126 | -0.189 / -0.119 / -0.086 | yes |
+| Turkana | Turkana West | -0.156 | -0.214 / -0.191 / -0.145 | yes |
+
+$ curl POST /api/v1/twin/23/scenario (facility_placement, pin given at 7 dp)
+{"label": "Scenario, not prediction", "params": {"points": [{"lat": 3.119, "lon": 35.597}, {"lat": 3.712, "lon": 34.861}], "radius_km": 40.0, "condition": "drought"}, "sites": [{"site": 1, "point": {"lat": 3.119, "lon": 35.597}, "population": {"p5": 71345.4, "p50": 86933.4, "p95": 96126.4}, "suppressed": false, "marginal_gain": {"p5": 71345.4, "p50": 86933.4, "p95": 96126.4}}, {"site": 2, "point": {"lat": 3.712, "lon": 34.861}, "population": {"p5": 25380.6, "p50": 42967.1, "p95": 53958.7}, "suppressed": false, "marginal_gain": {"p5": 25380.6, "p50": 42967.1, "p95": 53958.7}}], "combined": {"p5": 106618.3, "p50": 127902.0, "p95": 146288.0}, "best_site": 1, "notes": [], "duration_ms": 12}
+
+$ curl POST /api/v1/twin/23/scenario {"type":"crowd_control"}
+{"type":"about:blank","title":"Invalid request","status":422,"detail":"crowd_control is a prohibited use of Mosaic and is refused (10 §A.4)","meta":{"synthetic":true,"generated_at":"2026-12-10T12:05:07+00:00","release_ids":[]}} HTTP 422
+
+$ performance, Nairobi (cold / warm seconds, tracemalloc peak MB)
+| Scenario | Cold (s) | Warm (s) | Peak memory (MB) |
+|---|---|---|---|
+| facility_placement | 0.16 | 0.02 | 3.3 |
+| displacement | 1.14 | 1.03 | 3.7 |
+| event_surge | 1.95 | 0.70 | 5.9 |
+| road_change | 1.98 | 1.88 | 5.8 |
+| network_capacity | 1.13 | 0.02 | 3.6 |
+
+$ uv run pytest tests/twin tests/api/test_twin_routes.py tests/api/test_no_cohort_coordinates.py tests/test_leakscan.py tests/ai/ask/test_corpus_twin.py -q
+160 passed, 1 warning in 101.04s (0:01:41)
+
+$ make verify (summary lines)
+All checks passed!
+102 files already formatted
+Success: no issues found in 102 source files
+Contracts: 6 kept, 0 broken.
+========== 419 passed, 30 deselected, 1 warning in 247.93s (0:04:07) ===========
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+artefact size: 31 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

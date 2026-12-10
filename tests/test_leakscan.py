@@ -184,3 +184,12 @@ def test_cohort_coordinates_in_a_non_twin_artefact_are_rejected(tmp_path: Path) 
     doc = {"cohorts": {"x": [36.123456], "y": [0.654321]}}
     (other / "23.json").write_text(json.dumps(doc), encoding="utf-8")
     assert "coordinates" in _kinds(scan([other]))
+
+
+def test_backtest_week_keys_pass_only_on_mondays(tmp_path: Path) -> None:
+    ok = {"calibration_cutoff": "2025-07-28", "baseline_weeks": ["2025-05-05", "2025-07-21"]}
+    (tmp_path / "ok.json").write_text(json.dumps(ok))
+    (tmp_path / "bad.json").write_text(json.dumps({"calibration_cutoff": "2025-07-29"}))
+    (tmp_path / "bad2.json").write_text(json.dumps({"baseline_weeks": ["2025-05-06"]}))
+    report = scan([tmp_path])
+    assert {f["file"].rsplit("/", 1)[-1] for f in report["findings"]} == {"bad.json", "bad2.json"}

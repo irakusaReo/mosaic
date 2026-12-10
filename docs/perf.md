@@ -32,3 +32,17 @@ Most of the memory comes from the imports. The caches add about 60 MB: 332 manif
 - It uses one process, as on Render free.
 - uvicorn with `--workers N` would multiply the figure.
 - `--reload` (used by `make api` for development) adds a watcher process that does not run on Render.
+
+## Twin scenarios (P17, 05 §6)
+
+Largest county (Nairobi, 1,200 cohorts, 10 replications, 8-week horizon), laptop, Python 3.12, Mesa 3.5.4. "Cold" rebuilds the county context (calibration JSON, polygons, cached baseline runs); "warm" reuses the LRU entry (≤ 10 counties). Memory is the tracemalloc peak of a cold run.
+
+| Scenario | Cold (s) | Warm (s) | Peak memory (MB) |
+|---|---|---|---|
+| facility_placement | 0.16 | 0.02 | 3.3 |
+| displacement | 1.14 | 1.03 | 3.7 |
+| event_surge | 1.95 | 0.70 | 5.9 |
+| road_change | 1.98 | 1.88 | 5.8 |
+| network_capacity | 1.13 | 0.02 | 3.6 |
+
+The limit is 3 s locally and 150 MB. `tests/twin/test_scenarios.py` checks both on every `make test` (cold timing, tracemalloc peak), and `test_scenario_benchmark` records pytest-benchmark statistics (3 warm rounds, max ≤ 3 s). The step loop draws uniforms in blocks of 4,096 from the model's seeded generator and uses `bisect` on list kernels; this cut road change from 4.0 s to 1.7 s with the same seeds. The 15 s limit on Render free is not measured yet; that happens at deployment (P20).

@@ -425,6 +425,36 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
     )
 
 
+def twin_docs(twin_dir: Path) -> Iterable[Doc]:
+    """The twin back-test summary (05 §5), read as a published artefact file."""
+    path = twin_dir / "backtest.json"
+    if not path.exists():
+        return
+    bt = json.loads(path.read_text(encoding="utf-8"))
+    t = bt["targets"]
+    verdict = "met" if bt["met"] else "not met"
+    text = (
+        f"Twin back-test (05 §5): the drought counties were calibrated only on releases ending "
+        f"before {bt['calibration_cutoff']}, then the displacement scenario (severity "
+        f"{bt['scenario']['severity']:g}, all rural units) ran over the drought window. Across "
+        f"{bt['n_units']} release units, Spearman rho of unit changes {bt['spearman_rho']:g} "
+        f"(target {t['spearman_rho']:g}); observed changes inside the p5-p95 band "
+        f"{round(bt['coverage'] * 100, 1):g}% (target {round(t['coverage'] * 100, 1):g}%). "
+        f"Targets {verdict}. Twin outputs are scenarios, not predictions."
+    )
+    yield _doc(
+        "artifact:twin_backtest",
+        None,
+        text,
+        "twin_backtest",
+        fields={
+            "rho": f"{bt['spearman_rho']:g}",
+            "coverage": f"{round(bt['coverage'] * 100, 1):g}",
+            "n_units": str(bt["n_units"]),
+        },
+    )
+
+
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60]
 
@@ -475,6 +505,7 @@ def build(
         *od_docs(releases_dir, counties),
         *network_docs(releases_dir, units, counties),
         *artefact_docs(ai_dir),
+        *twin_docs(ai_dir.parent / "twin"),
         *method_docs(docs_dir),
     ]
     with (ai_dir / "ask_docs.jsonl").open("w", encoding="utf-8") as fh:

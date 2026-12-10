@@ -65,6 +65,8 @@ WEEK_START_KEYS = {
     "start_week",
     "window_end",
     "first_week_scored",
+    "calibration_cutoff",  # twin back-test (05 §5): the Monday the detected drought starts
+    "baseline_weeks",  # twin back-test: first and last Monday of the pre-event baseline
 }
 # Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).
 WEEK_TEXT_KEYS = {"explanation"}

@@ -51,9 +51,19 @@ def _haversine_km(
     return out
 
 
-def _latest_od(releases_dir: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
+def _latest_od(
+    releases_dir: Path, before: dt.date | None = None
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """The latest OD month (ending strictly before `before`, when given), SHA-checked."""
     folder = releases_dir / "od_monthly"
-    m = json.loads(sorted(folder.glob("*.manifest.json"))[-1].read_text(encoding="utf-8"))
+    manifests = [
+        json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.manifest.json"))
+    ]
+    if before is not None:
+        manifests = [m for m in manifests if dt.date.fromisoformat(m["period_end"]) < before]
+    if not manifests:
+        raise ValueError(f"no OD release ends before {before}")
+    m = manifests[-1]
     path = folder / f"{m['period_start']}__{m['release_id']}.parquet"
     if hashlib.sha256(path.read_bytes()).hexdigest() != m["file_sha256"]:
         raise ValueError(f"SHA-256 of {path.name} does not match its manifest")
@@ -152,12 +162,23 @@ def build(
     geo_dir: Path = inputs.GEO_DIR,
     ai_dir: Path = AI_DIR,
     out_dir: Path = OUT_DIR,
+    before: dt.date | None = None,
+    only: set[int] | None = None,
 ) -> dict[str, Any]:
+    """Write one calibration per county to `out_dir`.
+
+    `before` (back-test, 05 §5) keeps only releases whose period ends strictly before that
+    date and calibrates no drought distribution (it would need the test window); `only`
+    limits the counties written.
+    """
     cfg = get_config()
     t = cfg.twin
     panel = inputs.load_presence_panel(releases_dir)
     frame = panel.frame
     weeks = panel.weeks
+    if before is not None:
+        frame = frame[frame["week"] < before]
+        weeks = [w for w in weeks if w < before]
     base_weeks = weeks[-t.baseline_weeks :]
     census = inputs.load_census()
     names = {
@@ -173,14 +194,14 @@ def build(
             "features"
         ]
     }
-    od, od_manifest = _latest_od(releases_dir)
+    od, od_manifest = _latest_od(releases_dir, before)
     od_start = dt.date.fromisoformat(od_manifest["period_start"])
     od_end = dt.date.fromisoformat(od_manifest["period_end"])
     od_weeks = ((od_end - od_start).days + 1) / 7
 
     window = drought_window(ai_dir)
     d_start, d_end = window["start"], window["end"]
-    d_codes = {codes_by_name[n] for n in window["counties"]}
+    d_codes = {codes_by_name[n] for n in window["counties"]} if before is None else set()
     window_doc = {
         "drought_window_source": window["source"],
         "pastoral_classification": PASTORAL_CLASSIFICATION,
@@ -194,6 +215,8 @@ def build(
         },
     }
     pastoral = {codes_by_name[n] for n in cfg.synth.pastoral_counties} - d_codes
+    if before is not None:
+        pastoral = set()  # back-test: no drought information before the event
     in_base = frame["week"].isin(base_weeks)
     in_drought = (frame["week"] >= d_start) & (frame["week"] < d_end)
     base_mean = frame[in_base].groupby("unit_id")["value"].mean().clip(lower=0)
@@ -209,14 +232,16 @@ def build(
         hub_r.append(h)
         rest_r.append(r)
     pattern = {
-        "hub_ratio": round(float(np.mean(hub_r)), 4),
-        "rest_ratio": round(float(np.mean(rest_r)), 4),
+        "hub_ratio": round(float(np.mean(hub_r)), 4) if hub_r else 1.0,
+        "rest_ratio": round(float(np.mean(rest_r)), 4) if rest_r else 1.0,
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)
     calibrated_at = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
     summary: dict[str, Any] = {}
     for code in sorted(pop):
+        if only is not None and code not in only:
+            continue
         rng = np.random.default_rng(cfg.seed + t.seed_offset + code)
         ids = sorted(str(x) for x in units.index[units["county_code"] == code])
         u = units.loc[ids]
@@ -248,7 +273,9 @@ def build(
             d_shares = shares
             drought_doc = {
                 "method": "baseline",
-                "note": "Not a pastoral county: drought = baseline.",
+                "note": "Not a pastoral county: drought = baseline."
+                if before is None
+                else f"Back-test calibration before {before}: no drought information.",
             }
 
         drought_doc = {**drought_doc, **window_doc}
@@ -304,7 +331,7 @@ def build(
                 "population_source": "data/artifacts/ai/calibration.json (04 §3 pop_est)",
                 "backtest": {
                     "ref": "data/artifacts/twin/backtest.json",
-                    "status": "pending (P17, 05 §5)",
+                    "status": "drought counties back-tested (05 §5); see the report",
                 },
             },
             "population": {"P_c": round(p_c, 1), "n_agents": n, "weight": round(weight, 4)},

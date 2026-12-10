@@ -1469,6 +1469,59 @@
     "title": "SeriesPoint",
     "type": "object"
    },
+   "TwinBacktest": {
+    "additionalProperties": true,
+    "properties": {
+     "calibration_cutoff": {
+      "title": "Calibration Cutoff",
+      "type": "string"
+     },
+     "coverage": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coverage"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "spearman_rho": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spearman Rho"
+     },
+     "targets": {
+      "additionalProperties": true,
+      "title": "Targets",
+      "type": "object"
+     }
+    },
+    "required": [
+     "label",
+     "calibration_cutoff",
+     "spearman_rho",
+     "coverage",
+     "targets",
+     "meta"
+    ],
+    "title": "TwinBacktest",
+    "type": "object"
+   },
    "TwinCounties": {
     "properties": {
      "counties": {
@@ -1668,6 +1721,122 @@
      "status"
     ],
     "title": "TwinCountyRow",
+    "type": "object"
+   },
+   "TwinScenarioRequest": {
+    "properties": {
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "type": {
+      "description": "a scenario type from the library (05 \u00a73)",
+      "maxLength": 64,
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "params"
+    ],
+    "title": "TwinScenarioRequest",
+    "type": "object"
+   },
+   "TwinScenarioResult": {
+    "additionalProperties": true,
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta"
+    ],
+    "title": "TwinScenarioResult",
     "type": "object"
    },
    "TwinUnit": {
@@ -2631,6 +2800,35 @@
     "summary": "Synthetic Trips"
    }
   },
+  "/api/v1/twin/backtest": {
+   "get": {
+    "description": "Drought back-test of the twin (05 \u00a75): calibrated before the detected drought start.",
+    "operationId": "twin_backtest_api_v1_twin_backtest_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinBacktest"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Twin Backtest"
+   }
+  },
   "/api/v1/twin/counties": {
    "get": {
     "description": "The 47 county twins with their calibration status (05 \u00a71).",
@@ -2698,6 +2896,76 @@
      }
     },
     "summary": "Twin County"
+   }
+  },
+  "/api/v1/twin/{county_code}/scenario": {
+   "post": {
+    "description": "Run one library scenario on a county twin (05 \u00a73); 422 for prohibited or invalid input.\n\nThe audit event records the type, county, a SHA-256 of the cleaned parameters (pins at\n3 dp) and the duration, never the parameters themselves.",
+    "operationId": "twin_scenario_api_v1_twin__county_code__scenario_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "county_code",
+      "required": true,
+      "schema": {
+       "title": "County Code",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TwinScenarioRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinScenarioResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "summary": "Twin Scenario"
    }
   }
  }

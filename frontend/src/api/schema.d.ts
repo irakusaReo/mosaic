@@ -435,6 +435,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/twin/backtest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Twin Backtest
+         * @description Drought back-test of the twin (05 §5): calibrated before the detected drought start.
+         */
+        get: operations["twin_backtest_api_v1_twin_backtest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/{county_code}/scenario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Twin Scenario
+         * @description Run one library scenario on a county twin (05 §3); 422 for prohibited or invalid input.
+         *
+         *     The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
+         *     3 dp) and the duration, never the parameters themselves.
+         */
+        post: operations["twin_scenario_api_v1_twin__county_code__scenario_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/twin/{county_code}": {
         parameters: {
             query?: never;
@@ -1003,6 +1046,24 @@ export interface components {
             /** Ci95 Halfwidth */
             ci95_halfwidth: number;
         };
+        /** TwinBacktest */
+        TwinBacktest: {
+            /** Label */
+            label: string;
+            /** Calibration Cutoff */
+            calibration_cutoff: string;
+            /** Spearman Rho */
+            spearman_rho: number | null;
+            /** Coverage */
+            coverage: number | null;
+            /** Targets */
+            targets: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        } & {
+            [key: string]: unknown;
+        };
         /** TwinCounties */
         TwinCounties: {
             /** Label */
@@ -1068,6 +1129,59 @@ export interface components {
             population?: number | null;
             /** Drought Method */
             drought_method?: ("observed" | "transfer_assumption" | "baseline") | null;
+        };
+        /** TwinScenarioRequest */
+        TwinScenarioRequest: {
+            /**
+             * Type
+             * @description a scenario type from the library (05 §3)
+             */
+            type: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+        };
+        /** TwinScenarioResult */
+        TwinScenarioResult: {
+            /** Type */
+            type: string;
+            /** County Code */
+            county_code: number;
+            /** County Name */
+            county_name: string;
+            /**
+             * Label
+             * @constant
+             */
+            label: "Scenario, not prediction";
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Params Sha256 */
+            params_sha256: string;
+            /** Replications */
+            replications: number;
+            /** Horizon Weeks */
+            horizon_weeks: number;
+            /** Assumptions */
+            assumptions: string[];
+            /** Notes */
+            notes: string[];
+            /** Release Ids */
+            release_ids: string[];
+            /** Calibrated At */
+            calibrated_at: string;
+            /** Backtest */
+            backtest: {
+                [key: string]: unknown;
+            };
+            /** Duration Ms */
+            duration_ms: number;
+            meta: components["schemas"]["Meta"];
+        } & {
+            [key: string]: unknown;
         };
         /** TwinUnit */
         TwinUnit: {
@@ -1720,6 +1834,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TwinCounties"];
+                };
+            };
+        };
+    };
+    twin_backtest_api_v1_twin_backtest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinBacktest"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    twin_scenario_api_v1_twin__county_code__scenario_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                county_code: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinScenarioResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

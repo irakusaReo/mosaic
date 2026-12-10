@@ -220,6 +220,26 @@ class AIConfig(_Strict):
         return self
 
 
+class TwinScenarioConfig(_Strict):
+    max_sites: int
+    radius_km: tuple[float, float]
+    severity: tuple[float, float]
+    surge_max_inflow_share: float
+    surge_weeks: tuple[int, int]
+    friction_reduction_pct: tuple[float, float]
+    growth_pct: tuple[float, float]
+    network_load_threshold_pct: float
+    pin_decimals: int
+    surge_cohorts: int
+    rate_limit_per_minute: int
+
+
+class TwinBacktestConfig(_Strict):
+    severity: float
+    target_spearman: float
+    target_coverage: float
+
+
 class TwinConfig(_Strict):
     agents_per_county_min: int
     agents_per_county_max: int
@@ -237,6 +257,8 @@ class TwinConfig(_Strict):
     coord_decimals: int
     max_calibration_kib: int
     seed_offset: int
+    scenario: TwinScenarioConfig
+    backtest: TwinBacktestConfig
 
 
 class MosaicConfig(_Strict):

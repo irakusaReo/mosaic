@@ -30,9 +30,9 @@
 
 ## Gate 4: twin
 - [x] all 47 county calibrations exist and load (P16: 47 files, largest 40 KiB; weights within 0.5% of the 04 §3 estimate; seeded replications deterministic; cohort coordinates rebuilt exactly from the seed)
-- [ ] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed
-- [ ] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated
-- [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)
+- [x] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed (P17: tests/twin/test_scenarios.py, tests/api/test_twin_routes.py)
+- [x] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated (P17: ρ 0.08, coverage 45%, shortfall stated in backtest.json)
+- [x] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc) (P17: Nairobi, slowest cold 2.0 s, peak 6 MB; docs/perf.md)
 
 ## Gate 5: API and UI
 - [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)

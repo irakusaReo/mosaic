@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { useNationalReport } from "../api/hooks";
+import { useAlerts, useNationalReport } from "../api/hooks";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { formatDay } from "../lib/format";
@@ -85,7 +85,7 @@ export function Overview({ route }: { route: RouteDef }) {
       </div>
 
       <h2 className="section-title">Latest alerts</h2>
-      <Empty title="No alerts yet">Anomaly alerts arrive with the forecasting layer in a later release of this demo.</Empty>
+      <LatestAlerts />
 
       <section aria-labelledby="privacy-title" className="block">
         <h2 id="privacy-title" className="section-title">
@@ -134,5 +134,25 @@ function StepIcon({ index }: { index: number }) {
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
       {paths[index]}
     </svg>
+  );
+}
+
+/** 07 Overview: the three newest alerts, each linking to the feed on /forecasts. */
+function LatestAlerts() {
+  const alerts = useAlerts();
+  if (alerts.isError) return <ErrorState error={alerts.error} what="the alerts" onRetry={() => void alerts.refetch()} />;
+  if (alerts.isPending) return <Loading label="Loading alerts…" />;
+  const list = [...alerts.data.alerts].sort((a, b) => b.peak_week.localeCompare(a.peak_week)).slice(0, 3);
+  if (list.length === 0) return <Empty title="No alerts">No week stood out from its forecast.</Empty>;
+  return (
+    <ul className="latest-alerts">
+      {list.map((a) => (
+        <li key={a.id}>
+          <Link to={`/forecasts?alert=${a.id}&unit=${a.peak_unit}`}>
+            <span className="badge">{a.type}</span> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -10,7 +10,7 @@ import { chromium } from "@playwright/test";
 const BASE = process.env.WEB_URL ?? "http://localhost:5173";
 const OUT = path.resolve(import.meta.dirname, "../../docs/screens");
 const PREFIX = process.env.SCREENS_PREFIX ?? "p11";
-const PAGES = [
+const ALL_PAGES = [
   { route: "/", name: "overview" },
   { route: "/map", name: "map", map: true },
   { route: "/map?layer=change", name: "map-change", map: true },
@@ -21,7 +21,13 @@ const PAGES = [
   { route: "/economic", name: "economic", preview: true },
   { route: "/report", name: "report", full: true },
   { route: "/about", name: "about", full: true },
+  { route: "/forecasts", name: "forecasts", map: true, full: true },
+  { route: "/forecasts?alert=ALR-20261026-0e798880&unit=U-173", name: "forecasts-alert", map: true, full: true },
+  { route: "/ask", name: "ask", ask: true, full: true },
 ];
+// SCREENS_ONLY=forecasts,ask limits the run to pages whose name starts with one of the values.
+const ONLY = (process.env.SCREENS_ONLY ?? "").split(",").filter(Boolean);
+const PAGES = ONLY.length ? ALL_PAGES.filter((p) => ONLY.some((o) => p.name.startsWith(o))) : ALL_PAGES;
 
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -30,13 +36,20 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
     await ctx.addInitScript((t) => localStorage.setItem("mosaic-theme", t), theme);
     const page = await ctx.newPage();
-    for (const { route, name, map, full, drawer, preview } of PAGES) {
+    for (const { route, name, map, full, drawer, preview, ask } of PAGES) {
       await page.goto(BASE + route, { waitUntil: "networkidle" });
       await page.getByRole("heading", { level: 1 }).waitFor();
       await page.waitForFunction(() => !document.querySelector("[aria-busy='true']"), null, { timeout: 30_000 });
       if (map) {
         await page.locator(".maplibregl-canvas").first().waitFor({ timeout: 20_000 });
         await page.waitForTimeout(2500); // let basemap tiles settle
+      }
+      if (ask) {
+        // 07 golden path step 4: the grounded answer, then the refusal (extractive API)
+        for (const q of ["How many people were present in Turkana", "Where does Otieno from Lodwar sleep?"]) {
+          await page.getByRole("button", { name: new RegExp(q) }).click();
+          await page.getByRole("article", { name: new RegExp(q) }).waitFor({ timeout: 30_000 });
+        }
       }
       if (drawer) {
         await page.locator(".link-button").first().click();

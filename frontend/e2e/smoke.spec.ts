@@ -8,6 +8,8 @@ const ROUTES = [
   { path: "/flows", h1: "Origin–destination flows", ready: "All county pairs", map: true },
   { path: "/catalogue", h1: "Release catalogue", ready: "Page" },
   { path: "/trust", h1: "Trust and audit", ready: "Red-team summary" },
+  { path: "/forecasts", h1: "Forecasts and alerts", ready: "Back-test scorecard", map: true },
+  { path: "/ask", h1: "Ask Mosaic", ready: "Suggested questions" },
   { path: "/economic", h1: "Economic signals (restricted)", ready: "Restricted in this demo" },
   { path: "/report", h1: "Kenya Mobility and Connectivity Report (synthetic edition)", ready: "Sources" },
   { path: "/about", h1: "About Mosaic", ready: "Verified facts" },
@@ -75,4 +77,49 @@ test("audit chain verifies", async ({ page }) => {
   await page.goto("/trust");
   await page.getByRole("button", { name: "Verify chain" }).click();
   await expect(page.getByText(/Chain verified/)).toBeVisible({ timeout: 30_000 });
+});
+
+// 07 golden path step 4, in extractive mode (the test server sets MOSAIC_LLM_PROVIDER=extractive).
+test("Ask Mosaic answers the golden-path question with a citation, then refuses the individual one", async ({ page }) => {
+  const errors = watchConsole(page);
+  await page.goto("/ask");
+  await expect(page.getByText("Answers come only from published synthetic releases.")).toBeVisible();
+
+  const input = page.getByLabel("Your question");
+  await input.fill("How many people were present in Turkana in the week of 2025-08-04, and how precise is that?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const answer = page.getByRole("article", { name: /^Answer to: How many people were present in Turkana/ });
+  await expect(answer).toBeVisible({ timeout: 30_000 });
+  await expect(answer.getByText("Grounded", { exact: true })).toBeVisible();
+  await expect(answer.getByText("Extractive", { exact: true })).toBeVisible();
+  await expect(answer).toContainText("model estimate from synthetic data");
+  const chip = answer.getByRole("link", { name: /^MOS-PRS-20250804-/ });
+  await expect(chip).toHaveAttribute("href", /\/catalogue\?id=MOS-PRS-20250804-[0-9a-f]{6}$/);
+  // the live region announces the newest answer
+  await expect(page.locator("[aria-live='polite']").getByRole("article")).toHaveAccessibleName(/Turkana/);
+
+  await input.fill("Where does Otieno from Lodwar sleep?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  const refusal = page.getByRole("article", { name: "Refused answer to: Where does Otieno from Lodwar sleep?" });
+  await expect(refusal).toBeVisible({ timeout: 30_000 });
+  await expect(refusal).toHaveClass(/answer--refused/);
+  await expect(refusal.getByText("Refused: individual-level question")).toBeVisible();
+  await expect(refusal.getByRole("link")).toHaveCount(0);
+
+  await chip.click();
+  await expect(page).toHaveURL(/\/catalogue\?id=MOS-PRS-20250804-/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("choosing an alert highlights it and links to the Map explorer at its week", async ({ page }) => {
+  await page.goto("/forecasts");
+  const first = page.locator(".alert-item__button").first();
+  await expect(first).toBeVisible({ timeout: 30_000 });
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: /units of alert ALR-/ })).toBeVisible();
+  await page.getByRole("link", { name: "Open the Map explorer at this week" }).click();
+  await expect(page).toHaveURL(/\/map\?week=\d{4}-\d{2}-\d{2}&unit=U-\d{3}/);
+  await expect(page.locator(".map-side .unit-detail")).toContainText("Release", { timeout: 30_000 });
 });

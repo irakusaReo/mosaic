@@ -36,7 +36,7 @@
 
 ## Gate 5: API and UI
 - [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
-- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19)
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode)
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 
 ## Gate 6: deployment

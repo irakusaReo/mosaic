@@ -33,11 +33,16 @@ audit = get("/privacy/audit?limit=20&offset=0"); audit["items"] = audit["items"]
 mp = get("/mpesa?preview=true")
 counties = sorted({r["county_code"] for r in mp["rows"]})[:2]
 mp["rows"] = [r for r in mp["rows"] if r["county_code"] in counties][-24:]
+series = get(f"/presence/series?unit_id={pres['rows'][0]['unit_id']}")
+series["points"] = series["points"][-20:]
+alerts = get("/ai/alerts"); alerts["alerts"] = alerts["alerts"][-3:]; alerts["meta"]["release_ids"] = alerts["meta"]["release_ids"][-5:]
+card = get("/ai/forecast-scorecard"); card["counties"] = card["counties"][:3]
 fixtures = {
     "releases:presence_weekly": prs, "releases:od_monthly": odm, "releases:all": all_rel,
     "presence:current": pres, "presence:previous": pres_prev, "network": net, "od": od, "release:od": od_detail,
     "budget": get("/privacy/budget"), "audit": audit, "verify": {"ok": True, "checked": 332, "first_bad_seq": None},
     "facts": get("/meta/facts"), "report": get("/report/national"), "mpesa": mp,
+    "series": series, "alerts": alerts, "scorecard": card,
 }
 OUT.write_text(json.dumps(fixtures, indent=1) + "\n")
 print(OUT, OUT.stat().st_size, "bytes")

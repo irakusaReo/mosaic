@@ -1,0 +1,56 @@
+[
+ {
+  "route": "/",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
+  "runs": [
+   100,
+   100,
+   100
+  ],
+  "performance": 100,
+  "accessibility": 100,
+  "lcp_ms": 251,
+  "tbt_ms": 62,
+  "cls": 0.003,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/map",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
+  "runs": [
+   65,
+   68,
+   70
+  ],
+  "performance": 68,
+  "accessibility": 100,
+  "lcp_ms": 216,
+  "tbt_ms": 2468,
+  "cls": 0.054,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/twin",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "software (SwiftShader)",
+  "runs": [
+   100,
+   100,
+   100
+  ],
+  "performance": 100,
+  "accessibility": 100,
+  "lcp_ms": 714,
+  "tbt_ms": 16,
+  "cls": 0,
+  "failing_a11y": [],
+  "opportunities": []
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "route": "/",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "hardware GPU",
+  "runs": [
+   99,
+   100,
+   100
+  ],
+  "performance": 100,
+  "accessibility": 100,
+  "lcp_ms": 214,
+  "tbt_ms": 2,
+  "cls": 0.003,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/map",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "hardware GPU",
+  "runs": [
+   97,
+   98,
+   98
+  ],
+  "performance": 98,
+  "accessibility": 100,
+  "lcp_ms": 219,
+  "tbt_ms": 79,
+  "cls": 0.054,
+  "failing_a11y": [],
+  "opportunities": []
+ },
+ {
+  "route": "/twin",
+  "formFactor": "desktop",
+  "lighthouse": "13.8.0",
+  "webgl": "hardware GPU",
+  "runs": [
+   99,
+   100,
+   100
+  ],
+  "performance": 100,
+  "accessibility": 100,
+  "lcp_ms": 717,
+  "tbt_ms": 15,
+  "cls": 0,
+  "failing_a11y": [],
+  "opportunities": []
+ }
+]

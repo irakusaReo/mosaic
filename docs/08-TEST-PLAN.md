@@ -37,7 +37,7 @@
 ## Gate 5: API and UI
 - [x] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes in P09; AI routes in P12–P15, `tests/api/test_ai_routes.py`; twin routes and typed scenario responses in P17–P18; P19: chunked body cap, download rate limit, twin complementary suppression)
 - [x] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P19: `e2e/golden.spec.ts` runs all 6 steps in one test, and axe (WCAG 2.1 A/AA) finds no serious or critical violation on 13 routes in light and dark; P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode; P18: golden-path step 5, Twin Studio with Turkana, 3 pins and normal vs drought, passes, plus the friendly 422 and the back-test link)
-- [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95 (P19: Accessibility 100 on `/`, `/map` and `/twin`; Performance 90 and 86 on `/` and `/twin`, but **70 on `/map`**. The cause is MapLibre's first render, measured in docs/perf.md. Left unticked; options are in OPEN_QUESTIONS for a decision)
+- [x] Lighthouse: mobile ≥ 80 on all routes except /map (accepted ~70, documented in perf.md); desktop ≥ 90 (Accessibility ≥ 95 everywhere). Mobile: `/` 87 (90 with the GPU), `/twin` 85 (89), `/map` 69–71, accepted by Andre on 10 Dec 2026. Desktop with the GPU: `/` 100, `/map` 98, `/twin` 100. Accessibility 100 on all three in both modes. Runs and reasons are in docs/perf.md
 
 ## Gate 6: deployment
 - [x] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured (P20: 43.6 s after more than 15 minutes idle, 0.36 s warm; docs/perf.md)

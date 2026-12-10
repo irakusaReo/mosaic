@@ -38,7 +38,8 @@ ai:
 	$(UV) mosaic ai build --stage ask
 
 twin:
-	@echo "not implemented (P16)"; exit 1
+	$(UV) mosaic twin build --stage all
+	$(UV) mosaic ai build --stage ask   # re-index Ask with the twin back-test (04 §4.1)
 
 all: geo synth releases ai twin
 

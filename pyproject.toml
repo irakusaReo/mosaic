@@ -77,7 +77,7 @@ check_untyped_defs = true
 
 # Libraries that ship without type stubs (geospatial is pipeline-only; pyarrow has no py.typed).
 [[tool.mypy.overrides]]
-module = ["geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*", "pyarrow", "pyarrow.*", "statsmodels", "statsmodels.*", "sklearn", "sklearn.*", "scipy", "scipy.*", "rank_bm25", "rank_bm25.*"]
+module = ["mesa", "mesa.*", "geopandas", "geopandas.*", "shapely", "shapely.*", "pyproj", "pyproj.*", "pyarrow", "pyarrow.*", "statsmodels", "statsmodels.*", "sklearn", "sklearn.*", "scipy", "scipy.*", "rank_bm25", "rank_bm25.*"]
 ignore_missing_imports = true
 
 # Strict on the privacy-critical modules (CLAUDE.md §2, 08 Gate 0).

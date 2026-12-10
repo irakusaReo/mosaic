@@ -42,6 +42,9 @@ function mockApi() {
       if (p === `/releases/${FX.od.release_id}`) return FX["release:od"];
       if (p === "/presence") return q.get("week") === FX["presence:current"].week_start ? FX["presence:current"] : FX["presence:previous"];
       if (p === "/network") return FX.network;
+      if (p === "/presence/series") return FX.series;
+      if (p === "/ai/alerts") return FX.alerts;
+      if (p === "/ai/forecast-scorecard") return FX.scorecard;
       if (p === "/od") return FX.od;
       if (p === "/mpesa") return q.get("preview") === "true" ? FX.mpesa : undefined;
       return undefined;

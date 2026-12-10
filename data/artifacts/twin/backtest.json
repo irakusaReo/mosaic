@@ -1,0 +1,426 @@
+{
+  "meta": {
+    "synthetic": true,
+    "release_ids": [
+      "MOS-PRS-20250505-21e120",
+      "MOS-PRS-20250512-651566",
+      "MOS-PRS-20250519-420281",
+      "MOS-PRS-20250526-93395c",
+      "MOS-PRS-20250602-b6cde3",
+      "MOS-PRS-20250609-f54404",
+      "MOS-PRS-20250616-cf7b51",
+      "MOS-PRS-20250623-15debd",
+      "MOS-PRS-20250630-6fd5a0",
+      "MOS-PRS-20250707-27dc01",
+      "MOS-PRS-20250714-35efe2",
+      "MOS-PRS-20250721-617af1",
+      "MOS-ODM-20250601-fcc47f",
+      "MOS-PRS-20250728-b471c5",
+      "MOS-PRS-20250804-75d5ba",
+      "MOS-PRS-20250811-608295",
+      "MOS-PRS-20250818-3f4cb9",
+      "MOS-PRS-20250825-342ec2",
+      "MOS-PRS-20250901-6e0951",
+      "MOS-PRS-20250908-c2a476",
+      "MOS-PRS-20250915-375602",
+      "MOS-PRS-20250922-32ae87"
+    ]
+  },
+  "label": "Twin back-test (synthetic, DP-derived). Scenario skill check, not a forecast.",
+  "drought_window_source": "alerts",
+  "calibration_cutoff": "2025-07-28",
+  "calibration_release_ids": [
+    "MOS-PRS-20250505-21e120",
+    "MOS-PRS-20250512-651566",
+    "MOS-PRS-20250519-420281",
+    "MOS-PRS-20250526-93395c",
+    "MOS-PRS-20250602-b6cde3",
+    "MOS-PRS-20250609-f54404",
+    "MOS-PRS-20250616-cf7b51",
+    "MOS-PRS-20250623-15debd",
+    "MOS-PRS-20250630-6fd5a0",
+    "MOS-PRS-20250707-27dc01",
+    "MOS-PRS-20250714-35efe2",
+    "MOS-PRS-20250721-617af1",
+    "MOS-ODM-20250601-fcc47f"
+  ],
+  "observed_release_ids": [
+    "MOS-PRS-20250721-617af1",
+    "MOS-PRS-20250728-b471c5",
+    "MOS-PRS-20250804-75d5ba",
+    "MOS-PRS-20250811-608295",
+    "MOS-PRS-20250818-3f4cb9",
+    "MOS-PRS-20250825-342ec2",
+    "MOS-PRS-20250901-6e0951",
+    "MOS-PRS-20250908-c2a476",
+    "MOS-PRS-20250915-375602",
+    "MOS-PRS-20250922-32ae87"
+  ],
+  "baseline_weeks": [
+    "2025-05-05",
+    "2025-07-21"
+  ],
+  "scored_window": {
+    "start_week": "2025-07-21",
+    "weeks": 10,
+    "counties": [
+      "Turkana",
+      "Marsabit",
+      "Wajir",
+      "Mandera"
+    ],
+    "note": "Scored on the configured drought window and counties, the same public truth the P13 alert evaluation uses; the alert-detected window is a single week in one county and too thin to score."
+  },
+  "scenario": {
+    "type": "displacement",
+    "drought_type": "drought",
+    "severity": 0.12,
+    "affected": "all rural units",
+    "replications": 10
+  },
+  "method": "Unit change = mean presence over the window / mean presence over the 12 weeks before the cutoff - 1 (observed); mean simulated population over the window / week-0 population - 1 (simulated, per replication).",
+  "targets": {
+    "spearman_rho": 0.6,
+    "coverage": 0.7
+  },
+  "spearman_rho": 0.0751,
+  "coverage": 0.4545,
+  "n_units": 22,
+  "met": false,
+  "shortfall": [
+    "Spearman rho 0.08 is below the target 0.60.",
+    "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
+  ],
+  "units": [
+    {
+      "unit_id": "U-032",
+      "unit_name": "Eldas",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0845,
+      "simulated_change": {
+        "p5": -0.1904,
+        "p50": -0.1481,
+        "p95": -0.1054
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-033",
+      "unit_name": "Tarbaj",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0799,
+      "simulated_change": {
+        "p5": -0.1297,
+        "p50": -0.0511,
+        "p95": -0.0086
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-034",
+      "unit_name": "Wajir East",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1777,
+      "simulated_change": {
+        "p5": -0.2032,
+        "p50": -0.1382,
+        "p95": -0.0938
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-035",
+      "unit_name": "Wajir North",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0908,
+      "simulated_change": {
+        "p5": -0.2351,
+        "p50": -0.1786,
+        "p95": -0.1479
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-036",
+      "unit_name": "Wajir South",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": 0.3317,
+      "simulated_change": {
+        "p5": -0.2399,
+        "p50": -0.2054,
+        "p95": -0.1568
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-037",
+      "unit_name": "Wajir West",
+      "county_code": 8,
+      "county_name": "Wajir",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.01,
+      "simulated_change": {
+        "p5": -0.1841,
+        "p50": -0.153,
+        "p95": -0.1176
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-038",
+      "unit_name": "Banissa",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0854,
+      "simulated_change": {
+        "p5": -0.1892,
+        "p50": -0.1407,
+        "p95": -0.1015
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-039",
+      "unit_name": "Lafey",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0276,
+      "simulated_change": {
+        "p5": -0.2222,
+        "p50": -0.1573,
+        "p95": -0.1328
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-040",
+      "unit_name": "Mandera East",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1402,
+      "simulated_change": {
+        "p5": -0.2109,
+        "p50": -0.134,
+        "p95": -0.0856
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-041",
+      "unit_name": "Mandera North",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": 0.2756,
+      "simulated_change": {
+        "p5": -0.1662,
+        "p50": -0.1361,
+        "p95": -0.0952
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-042",
+      "unit_name": "Mandera South",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1202,
+      "simulated_change": {
+        "p5": -0.2265,
+        "p50": -0.1868,
+        "p95": -0.1172
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-043",
+      "unit_name": "Mandera West",
+      "county_code": 9,
+      "county_name": "Mandera",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1055,
+      "simulated_change": {
+        "p5": -0.1903,
+        "p50": -0.1592,
+        "p95": -0.123
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-044",
+      "unit_name": "Laisamis",
+      "county_code": 10,
+      "county_name": "Marsabit",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.157,
+      "simulated_change": {
+        "p5": -0.2306,
+        "p50": -0.1892,
+        "p95": -0.1566
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-045",
+      "unit_name": "Moyale",
+      "county_code": 10,
+      "county_name": "Marsabit",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1175,
+      "simulated_change": {
+        "p5": -0.2697,
+        "p50": -0.2086,
+        "p95": -0.1627
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-046",
+      "unit_name": "North Horr",
+      "county_code": 10,
+      "county_name": "Marsabit",
+      "urban": false,
+      "affected": true,
+      "observed_change": 0.1674,
+      "simulated_change": {
+        "p5": -0.2178,
+        "p50": -0.153,
+        "p95": -0.1205
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-047",
+      "unit_name": "Saku",
+      "county_code": 10,
+      "county_name": "Marsabit",
+      "urban": false,
+      "affected": true,
+      "observed_change": 0.0172,
+      "simulated_change": {
+        "p5": -0.1274,
+        "p50": 0.0088,
+        "p95": 0.0947
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-122",
+      "unit_name": "Loima",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.0837,
+      "simulated_change": {
+        "p5": -0.2056,
+        "p50": -0.1529,
+        "p95": -0.0989
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-123",
+      "unit_name": "Turkana Central",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.063,
+      "simulated_change": {
+        "p5": -0.138,
+        "p50": -0.1075,
+        "p95": -0.0592
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-124",
+      "unit_name": "Turkana East",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1391,
+      "simulated_change": {
+        "p5": -0.2052,
+        "p50": -0.1214,
+        "p95": -0.0935
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-125",
+      "unit_name": "Turkana North",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": 0.2284,
+      "simulated_change": {
+        "p5": -0.1918,
+        "p50": -0.1738,
+        "p95": -0.1333
+      },
+      "inside_band": false
+    },
+    {
+      "unit_id": "U-126",
+      "unit_name": "Turkana South",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1257,
+      "simulated_change": {
+        "p5": -0.189,
+        "p50": -0.1191,
+        "p95": -0.0859
+      },
+      "inside_band": true
+    },
+    {
+      "unit_id": "U-127",
+      "unit_name": "Turkana West",
+      "county_code": 23,
+      "county_name": "Turkana",
+      "urban": false,
+      "affected": true,
+      "observed_change": -0.1558,
+      "simulated_change": {
+        "p5": -0.2143,
+        "p50": -0.191,
+        "p95": -0.1453
+      },
+      "inside_band": true
+    }
+  ]
+}

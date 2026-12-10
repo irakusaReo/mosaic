@@ -138,3 +138,26 @@ twin:
   facility_radius_km_default: 5
   min_population_for_any_output: 5000
   prohibited_scenario_types: [law_enforcement, protest_monitoring, individual_tracking, crowd_control]
+  people_per_agent: 2000              # 05 §1.4: N_c = clamp(round(P_c / 2000), min, max)
+  baseline_weeks: 12                  # 05 §1.1: last 12 presence releases
+  gravity_distance_decay: 1.6         # ASSUMPTION: same exponent as the synthetic generator (05 §1.5 "decay from config")
+  within_county_move_share: 0.70      # ASSUMPTION: 03 §2.3 "70% within county"; within-county moves = outflow x 0.70 / 0.30
+  coord_decimals: 4                   # cohort coordinates in the calibration JSON (about 11 m)
+  max_calibration_kib: 120            # 05 §1.6
+  seed_offset: 1600                   # stable offset: replication r uses seed + seed_offset + r
+  scenario:                           # 05 §3 input ranges and thresholds
+    max_sites: 3
+    radius_km: [1, 50]
+    severity: [0.05, 0.5]
+    surge_max_inflow_share: 0.20      # inflow <= 20% of the unit population
+    surge_weeks: [1, 2]
+    friction_reduction_pct: [10, 60]
+    growth_pct: [0, 50]
+    network_load_threshold_pct: 85    # 05 §3: projected peak_load > 0.85
+    pin_decimals: 3                   # 05 §4: coordinates rounded to 3 dp
+    surge_cohorts: 20                 # ASSUMPTION: temporary cohorts added for a surge
+    rate_limit_per_minute: 20         # 06: simple per-IP limit on /twin/*/scenario
+  backtest:                           # 05 §5
+    severity: 0.12
+    target_spearman: 0.6
+    target_coverage: 0.70

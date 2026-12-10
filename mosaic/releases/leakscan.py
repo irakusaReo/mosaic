@@ -11,6 +11,11 @@ Scans every Parquet, CSV, JSON and JSONL file under data/releases and data/artif
 - sim_id_overlap: an integer column sharing at least dp.redteam.leakscan_min_sim_overlap
   distinct values with the synthetic sim_idx set (only when the caller passes sim_ids;
   sim_idx is 0..N-1, so small counts always overlap a little; only a large overlap matters).
+
+One narrow exemption: the cohort `x`/`y` in data/artifacts/twin/{county_code}.json (05 §1.4).
+They are seeded uniform draws inside each release-unit polygon, so they hold nothing finer
+than the unit counts; tests/twin rebuilds them from the seed and polygons and checks that
+they match exactly.
 """
 
 from __future__ import annotations
@@ -34,10 +39,21 @@ SCAN_ROOTS = ("data/releases", "data/artifacts")
 SUFFIXES = {".parquet", ".csv", ".json", ".jsonl"}
 FORBIDDEN_NAME = re.compile(r"(^|[^a-z])sims?([^a-z]|$)|sim_?idx|msisdn|imsi|imei", re.I)
 COORD_NAME = re.compile(
-    r"^(lat|lon|lng|latitude|longitude|x|y|x_m|y_m|easting|northing|geometry)$", re.I
+    r"^(lat|lon|lng|latitude|longitude|x|y|x_m|y_m|easting|northing|geometry"
+    r"|centroid|centroids|coord|coords|coordinates|point|points|position|location)$",
+    re.I,
 )
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-METADATA_TIME_KEYS = {"created_at", "ts"}
+METADATA_TIME_KEYS = {"created_at", "ts", "calibrated_at"}
+# The ONE coordinate exemption (05 §1.4, approved by the project owner on 10 Dec 2026; see
+# docs/privacy-redteam.md "Twin cohort coordinates"). Twin cohorts are seeded uniform draws
+# inside each release-unit polygon, so they hold nothing finer than the per-unit cohort counts;
+# tests/twin rebuilds every point from the seed and the public unit geometry, and checks each
+# lies in its own unit. Scope: files data/artifacts/twin/{county_code}.json, and only the
+# top-level paths cohorts.x and cohorts.y. Any other x/y, lat/lon or coordinate field, in
+# these files or anywhere else, is still a finding.
+SEEDED_COORD_FILE = re.compile(r"(^|/)data/artifacts/twin/\d+\.json$")
+SEEDED_COORD_PATHS = {("cohorts", "x"), ("cohorts", "y")}
 # Keys and columns that hold the Monday a published week starts on (AI artefacts, 04).
 WEEK_START_KEYS = {
     "week",
@@ -49,6 +65,8 @@ WEEK_START_KEYS = {
     "start_week",
     "window_end",
     "first_week_scored",
+    "calibration_cutoff",  # twin back-test (05 §5): the Monday the detected drought starts
+    "baseline_weeks",  # twin back-test: first and last Monday of the pre-event baseline
 }
 # Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).
 WEEK_TEXT_KEYS = {"explanation"}
@@ -103,16 +121,17 @@ def _period_ok(key: str, value: str) -> bool:
     return False
 
 
-def _walk(obj: Any, key: str = "") -> Iterator[tuple[str, Any]]:
+def _walk(obj: Any, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Any]]:
+    """(key path, value) for every node; list items keep their parent's path."""
     if isinstance(obj, dict):
         for k, v in obj.items():
-            yield str(k), v
-            yield from _walk(v, str(k))
+            yield (*path, str(k)), v
+            yield from _walk(v, (*path, str(k)))
     elif isinstance(obj, list):
         for v in obj:
-            yield from _walk(v, key)
+            yield from _walk(v, path)
     else:
-        yield key, obj
+        yield path, obj
 
 
 class _Scan:
@@ -163,7 +182,9 @@ class _Scan:
                     self.add(path, "sim_id_overlap", name, f"{shared} shared sim_idx values")
 
     def document(self, path: Path, doc: Any, where: str) -> None:
-        for key, value in _walk(doc):
+        seeded_file = bool(SEEDED_COORD_FILE.search(path.as_posix()))
+        for key_path, value in _walk(doc):
+            key = key_path[-1] if key_path else ""
             if key and FORBIDDEN_NAME.search(key):
                 self.add(path, "forbidden_name", f"{where}{key}", "SIM-level identifier key")
             if isinstance(value, str) and DATE_RE.search(value):
@@ -177,6 +198,7 @@ class _Scan:
             if (
                 key
                 and COORD_NAME.match(key)
+                and not (seeded_file and key_path in SEEDED_COORD_PATHS)
                 and isinstance(value, int | float)
                 and round(float(value), 5) not in self.centroids()
             ):

@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from mosaic.config import get_config
 
@@ -162,6 +162,90 @@ class ForecastScorecard(BaseModel):
     national: dict[str, Any]
     counties: list[dict[str, Any]]
     target: dict[str, Any]
+    meta: Meta
+
+
+DroughtMethod = Literal["observed", "transfer_assumption", "baseline"]
+
+
+class TwinCountyRow(BaseModel):
+    county_code: int
+    county_name: str | None = None
+    status: Literal["calibrated", "not built"]
+    calibrated_at: str | None = None
+    n_agents: int | None = None
+    n_units: int | None = None
+    population: float | None = None
+    drought_method: DroughtMethod | None = None
+
+
+class TwinScenarioRequest(BaseModel):
+    type: str = Field(max_length=64, description="a scenario type from the library (05 §3)")
+    params: dict[str, Any]
+
+
+class TwinScenarioResult(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: str
+    county_code: int
+    county_name: str
+    label: Literal["Scenario, not prediction"]
+    params: dict[str, Any]
+    params_sha256: str
+    replications: int
+    horizon_weeks: int
+    assumptions: list[str]
+    notes: list[str]
+    release_ids: list[str]
+    calibrated_at: str
+    backtest: dict[str, Any]
+    duration_ms: int
+    meta: Meta
+
+
+class TwinBacktest(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    label: str
+    calibration_cutoff: str
+    spearman_rho: float | None
+    coverage: float | None
+    targets: dict[str, Any]
+    meta: Meta
+
+
+class TwinCounties(BaseModel):
+    label: str
+    counties: list[TwinCountyRow]
+    meta: Meta
+
+
+class TwinUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    urban: bool
+    merged: bool
+    population: float | None = Field(description="weighted cohort population; null if suppressed")
+    suppressed: bool
+    baseline_share: float
+    drought_share: float
+
+
+class TwinCounty(BaseModel):
+    label: str
+    county_code: int
+    county_name: str
+    calibrated_at: str
+    population: float
+    n_agents: int
+    agent_weight: float
+    suppressed_population: float
+    min_population_for_any_output: int
+    units: list[TwinUnit]
+    drought: dict[str, Any]
+    kernel: dict[str, Any]
+    backtest: dict[str, Any]
     meta: Meta
 
 

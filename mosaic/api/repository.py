@@ -81,6 +81,43 @@ class Repository:
             return None
         return dict(json.loads(path.read_text(encoding="utf-8")))
 
+    # --- twin calibrations (05 §1), read-only; LRU of 10 counties (05 §6) --------------
+
+    def twin(self, county_code: int) -> dict[str, Any] | None:
+        return self._twin(county_code)
+
+    @lru_cache(maxsize=10)  # noqa: B019  (one Repository per app)
+    def _twin(self, county_code: int) -> dict[str, Any] | None:
+        path = self.s.artifacts_dir / "twin" / f"{county_code}.json"
+        if not path.exists():
+            return None
+        return dict(json.loads(path.read_text(encoding="utf-8")))
+
+    @cached_property
+    def twin_index(self) -> list[dict[str, Any]]:
+        """One small row per county: read each file once at first use, keep no cohorts."""
+        rows = []
+        for code in range(1, 48):
+            path = self.s.artifacts_dir / "twin" / f"{code}.json"
+            if not path.exists():
+                rows.append({"county_code": code, "status": "not built"})
+                continue
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            rows.append(
+                {
+                    "county_code": code,
+                    "county_name": doc["meta"]["county_name"],
+                    "status": "calibrated",
+                    "calibrated_at": doc["meta"]["calibrated_at"],
+                    "n_agents": doc["population"]["n_agents"],
+                    "n_units": len(doc["units"]),
+                    "population": doc["population"]["P_c"],
+                    "drought_method": doc["drought"]["method"],
+                    "release_ids": doc["meta"]["release_ids"],
+                }
+            )
+        return rows
+
     @cached_property
     def forecasts(self) -> pd.DataFrame | None:
         path = self.s.artifacts_dir / "ai" / "forecasts.parquet"

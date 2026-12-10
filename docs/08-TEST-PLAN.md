@@ -29,14 +29,14 @@
 - [x] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected) (P14: extractive 30/30, Ollama llama3.2:3b 28/30)
 
 ## Gate 4: twin
-- [ ] all 47 county calibrations exist and load
-- [ ] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed
-- [ ] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated
-- [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)
+- [x] all 47 county calibrations exist and load (P16: 47 files, largest 40 KiB; weights within 0.5% of the 04 §3 estimate; seeded replications deterministic; cohort coordinates rebuilt exactly from the seed)
+- [x] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed (P17: tests/twin/test_scenarios.py, tests/api/test_twin_routes.py)
+- [x] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated (P17: ρ 0.08, coverage 45%, shortfall stated in backtest.json)
+- [x] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc) (P17: Nairobi, slowest cold 2.0 s, peak 6 MB; docs/perf.md)
 
 ## Gate 5: API and UI
 - [ ] API contract tests (httpx TestClient) for every route in 06; OpenAPI snapshot test (V1 routes done in P09; AI and twin routes pending)
-- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19)
+- [ ] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode)
 - [ ] Lighthouse (local, mobile): Performance ≥ 80, Accessibility ≥ 95
 
 ## Gate 6: deployment

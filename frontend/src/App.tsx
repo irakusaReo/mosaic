@@ -4,9 +4,11 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { ROUTES, type RouteDef } from "./routes";
 import { About } from "./views/About";
+import { Ask } from "./views/Ask";
 import { Catalogue } from "./views/Catalogue";
 import { Economic } from "./views/Economic";
 import { Flows } from "./views/Flows";
+import { Forecasts } from "./views/Forecasts";
 import { MapExplorer } from "./views/MapExplorer";
 import { NotFound } from "./views/NotFound";
 import { Overview } from "./views/Overview";
@@ -20,6 +22,8 @@ const SCREENS: Record<string, (r: RouteDef) => ReactElement> = {
   "/flows": (r) => <Flows route={r} />,
   "/catalogue": (r) => <Catalogue route={r} />,
   "/trust": (r) => <Trust route={r} />,
+  "/forecasts": (r) => <Forecasts route={r} />,
+  "/ask": (r) => <Ask route={r} />,
   "/economic": (r) => <Economic route={r} />,
   "/report": (r) => <Report route={r} />,
   "/about": (r) => <About route={r} />,

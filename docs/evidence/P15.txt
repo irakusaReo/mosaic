@@ -1,0 +1,48 @@
+P15 Forecasts, alerts and Ask Mosaic screens (07): evidence (2026-12-10T08:57:39Z)
+API on :8000 in extractive mode (MOSAIC_LLM_PROVIDER=extractive), Vite on :5173, system Chrome. All data synthetic.
+
+$ npx vitest run src/components/ask
+ ✓ src/components/ask/Answer.test.tsx > citation chips > link a release or a county document to its release in the catalogue 116ms
+ ✓ src/components/ask/Answer.test.tsx > citation chips > show artefacts and methodology sections as labelled chips without a catalogue link 19ms
+ ✓ src/components/ask/Answer.test.tsx > citation chips > are deduplicated per release in an answer, with every number in a <Figure> 74ms
+ ✓ src/components/ask/Answer.test.tsx > refusals > render in a distinct style that states the reason, with no citations or grounded badge 10ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+$ npx playwright test
+  ✓   1 e2e/smoke.spec.ts:32:3 › / renders without console errors (1.3s)
+  ✓   2 e2e/smoke.spec.ts:32:3 › /map renders without console errors (2.2s)
+  ✓   3 e2e/smoke.spec.ts:32:3 › /flows renders without console errors (3.1s)
+  ✓   4 e2e/smoke.spec.ts:32:3 › /catalogue renders without console errors (1.2s)
+  ✓   5 e2e/smoke.spec.ts:32:3 › /trust renders without console errors (1.2s)
+  ✓   6 e2e/smoke.spec.ts:32:3 › /forecasts renders without console errors (2.0s)
+  ✓   7 e2e/smoke.spec.ts:32:3 › /ask renders without console errors (1.0s)
+  ✓   8 e2e/smoke.spec.ts:32:3 › /economic renders without console errors (1.0s)
+  ✓   9 e2e/smoke.spec.ts:32:3 › /report renders without console errors (1.1s)
+  ✓  10 e2e/smoke.spec.ts:32:3 › /about renders without console errors (1.1s)
+  ✓  11 e2e/smoke.spec.ts:45:1 › map layers and week slider work from the keyboard (1.5s)
+  ✓  12 e2e/smoke.spec.ts:67:1 › catalogue drawer opens, shows the error bound and closes with Escape (2.6s)
+  ✓  13 e2e/smoke.spec.ts:76:1 › audit chain verifies (1.3s)
+  ✓  14 e2e/smoke.spec.ts:83:1 › Ask Mosaic answers the golden-path question with a citation, then refuses the individual one (1.7s)
+  ✓  15 e2e/smoke.spec.ts:115:1 › choosing an alert highlights it and links to the Map explorer at its week (2.0s)
+  15 passed (26.3s)
+
+$ ls docs/screens/p15-*
+docs/screens/p15-ask-dark.png
+docs/screens/p15-ask-light.png
+docs/screens/p15-forecasts-alert-dark.png
+docs/screens/p15-forecasts-alert-light.png
+docs/screens/p15-forecasts-dark.png
+docs/screens/p15-forecasts-light.png
+
+$ make verify (summary lines)
+All checks passed!
+Success: no issues found in 88 source files
+Contracts: 5 kept, 0 broken.
+=========== 280 passed, 30 deselected, 1 warning in 79.07s (0:01:19) ===========
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+artefact size: 30 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+leak scan: {"files_scanned": 1006, "by_suffix": {".csv": 332, ".json": 337, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

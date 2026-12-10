@@ -4,18 +4,15 @@
  */
 
 export interface paths {
-    "/api/v1/ai/alerts": {
+    "/api/v1/health": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Ai Alerts
-         * @description Anomaly alerts from presence and network releases (04 §2); filter by week range and type.
-         */
-        get: operations["ai_alerts_api_v1_ai_alerts_get"];
+        /** Health */
+        get: operations["health_api_v1_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,60 +21,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/ai/ask": {
+    "/api/v1/meta/facts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /**
-         * Ai Ask
-         * @description Retrieval-only answers grounded in published releases and artefacts (04 §4).
-         *
-         *     The audit log records a SHA-256 of the question, never its text.
-         */
-        post: operations["ai_ask_api_v1_ai_ask_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/calibration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Ai Calibration
-         * @description County population estimates, ridge leave-one-out validation and the honesty note (04 §3).
-         */
-        get: operations["ai_calibration_api_v1_ai_calibration_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ai/forecast-scorecard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Ai Forecast Scorecard
-         * @description Backtest metrics for the presence forecasts (04 §1).
-         */
-        get: operations["ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get"];
+        /** Facts */
+        get: operations["facts_api_v1_meta_facts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -118,198 +70,6 @@ export interface paths {
          * @description Release units (GeoJSON); `merged` flags units built from several sub-counties.
          */
         get: operations["geo_units_api_v1_geo_units_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_api_v1_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/meta/facts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Facts */
-        get: operations["facts_api_v1_meta_facts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/mpesa": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Mpesa
-         * @description 403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted).
-         */
-        get: operations["mpesa_api_v1_mpesa_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/network": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Network
-         * @description Network KPIs by release unit (non-personal, no DP noise; epsilon 0 in the ledger).
-         */
-        get: operations["network_api_v1_network_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/od": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Od
-         * @description Top county-to-county flows for the month, plus the full 47 x 47 matrix (diagonal null).
-         */
-        get: operations["od_api_v1_od_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/presence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Presence
-         * @description The presence release whose week contains `week` (any day of the week resolves).
-         */
-        get: operations["presence_api_v1_presence_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/presence/series": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Presence Series
-         * @description Weekly series for one release unit, with the 8-week forecast and 80% interval (04 §1)
-         *     when the AI artefacts exist.
-         */
-        get: operations["presence_series_api_v1_presence_series_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/privacy/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Audit
-         * @description Audit entries in chain order: the committed log, then this server's runtime log.
-         */
-        get: operations["audit_api_v1_privacy_audit_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/privacy/audit/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Audit Verify
-         * @description Verify the hash chain and signatures (committed then runtime), then log the check.
-         */
-        post: operations["audit_verify_api_v1_privacy_audit_verify_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/privacy/budget": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Budget */
-        get: operations["budget_api_v1_privacy_budget_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -372,7 +132,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/report/national": {
+    "/api/v1/presence": {
         parameters: {
             query?: never;
             header?: never;
@@ -380,12 +140,175 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Report National
-         * @description Data for the public report page: the latest week and month of each public dataset.
+         * Presence
+         * @description The presence release whose week contains `week` (any day of the week resolves).
          */
-        get: operations["report_national_api_v1_report_national_get"];
+        get: operations["presence_api_v1_presence_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/presence/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Presence Series
+         * @description Weekly series for one release unit, with the 8-week forecast and 80% interval (04 §1)
+         *     when the AI artefacts exist.
+         */
+        get: operations["presence_series_api_v1_presence_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/od": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Od
+         * @description Top county-to-county flows for the month, plus the full 47 x 47 matrix (diagonal null).
+         */
+        get: operations["od_api_v1_od_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Network
+         * @description Network KPIs by release unit (non-personal, no DP noise; epsilon 0 in the ledger).
+         */
+        get: operations["network_api_v1_network_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mpesa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mpesa
+         * @description 403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted).
+         */
+        get: operations["mpesa_api_v1_mpesa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Alerts
+         * @description Anomaly alerts from presence and network releases (04 §2); filter by week range and type.
+         */
+        get: operations["ai_alerts_api_v1_ai_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/forecast-scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Forecast Scorecard
+         * @description Backtest metrics for the presence forecasts (04 §1).
+         */
+        get: operations["ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ai Calibration
+         * @description County population estimates, ridge leave-one-out validation and the honesty note (04 §3).
+         */
+        get: operations["ai_calibration_api_v1_ai_calibration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Ask
+         * @description Retrieval-only answers grounded in published releases and artefacts (04 §4).
+         *
+         *     The audit log records a SHA-256 of the question, never its text.
+         */
+        post: operations["ai_ask_api_v1_ai_ask_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -415,60 +338,219 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/privacy/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Budget */
+        get: operations["budget_api_v1_privacy_budget_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit
+         * @description Audit entries in chain order: the committed log, then this server's runtime log.
+         */
+        get: operations["audit_api_v1_privacy_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/audit/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit Verify
+         * @description Verify the hash chain and signatures (committed then runtime), then log the check.
+         */
+        post: operations["audit_verify_api_v1_privacy_audit_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/report/national": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Report National
+         * @description Data for the public report page: the latest week and month of each public dataset.
+         */
+        get: operations["report_national_api_v1_report_national_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/counties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Twin Counties
+         * @description The 47 county twins with their calibration status (05 §1).
+         */
+        get: operations["twin_counties_api_v1_twin_counties_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/backtest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Twin Backtest
+         * @description Drought back-test of the twin (05 §5): calibrated before the detected drought start.
+         */
+        get: operations["twin_backtest_api_v1_twin_backtest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/{county_code}/scenario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Twin Scenario
+         * @description Run one library scenario on a county twin (05 §3); 422 for prohibited or invalid input.
+         *
+         *     The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
+         *     3 dp) and the duration, never the parameters themselves.
+         */
+        post: operations["twin_scenario_api_v1_twin__county_code__scenario_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/{county_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Twin County
+         * @description Cohort summary for one county: weighted unit totals (small ones suppressed), kernel meta.
+         */
+        get: operations["twin_county_api_v1_twin__county_code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** Alert */
         Alert: {
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "displacement" | "surge" | "outage" | "unclassified";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "low" | "medium" | "high";
+            /** Weeks */
+            weeks: string[];
+            /** Units */
+            units: string[];
+            /** Unit Names */
+            unit_names: string[];
             /** Counties */
             counties: string[];
             /** County Codes */
             county_codes: number[];
-            /** Drops */
-            drops: number;
-            /** Explanation */
-            explanation: string;
-            /** Id */
-            id: string;
             /** N Units */
             n_units: number;
-            /** Network Alert */
-            network_alert: boolean;
+            /** Drops */
+            drops: number;
+            /** Rises */
+            rises: number;
+            /** Z */
+            z: number;
             /** Peak Unit */
             peak_unit: string;
             /** Peak Unit Name */
             peak_unit_name: string;
             /** Peak Week */
             peak_week: string;
+            /** Network Alert */
+            network_alert: boolean;
             /** Release Ids */
             release_ids: string[];
-            /** Rises */
-            rises: number;
-            /**
-             * Severity
-             * @enum {string}
-             */
-            severity: "low" | "medium" | "high";
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "displacement" | "surge" | "outage" | "unclassified";
-            /** Unit Names */
-            unit_names: string[];
-            /** Units */
-            units: string[];
-            /** Weeks */
-            weeks: string[];
-            /** Z */
-            z: number;
+            /** Explanation */
+            explanation: string;
         };
         /** Alerts */
         Alerts: {
             /** Alerts */
             alerts: components["schemas"]["Alert"][];
-            meta: components["schemas"]["Meta"];
             /** Method */
             method: {
                 [key: string]: unknown;
@@ -477,15 +559,16 @@ export interface components {
             network_alerts: {
                 [key: string]: unknown;
             };
+            meta: components["schemas"]["Meta"];
         };
         /** AskFigure */
         AskFigure: {
-            /** Source Id */
-            source_id: string;
-            /** Unit */
-            unit: string;
             /** Value */
             value: number;
+            /** Unit */
+            unit: string;
+            /** Source Id */
+            source_id: string;
         };
         /** AskRequest */
         AskRequest: {
@@ -498,104 +581,99 @@ export interface components {
             answer: string;
             /** Citations */
             citations: string[];
-            /** Confidence */
-            confidence: string;
             /** Figures */
             figures: components["schemas"]["AskFigure"][];
             /** Grounded */
             grounded: boolean;
-            meta: components["schemas"]["Meta"];
             /**
              * Mode
              * @enum {string}
              */
             mode: "ollama" | "extractive";
-            /** Refusal Reason */
-            refusal_reason: string | null;
             /** Refused */
             refused: boolean;
+            /** Refusal Reason */
+            refusal_reason: string | null;
+            /** Confidence */
+            confidence: string;
+            meta: components["schemas"]["Meta"];
         };
         /** AuditEntry */
         AuditEntry: {
+            /** Seq */
+            seq: number;
+            /** Ts */
+            ts: string;
             /** Event */
             event: string;
-            /** Hash */
-            hash: string;
+            /** Subject */
+            subject: string;
             /** Payload Sha256 */
             payload_sha256: string;
             /** Prev Hash */
             prev_hash: string;
-            /** Seq */
-            seq: number;
+            /** Hash */
+            hash: string;
             /** Sig */
             sig: string;
-            /** Subject */
-            subject: string;
-            /** Ts */
-            ts: string;
         };
         /** AuditPage */
         AuditPage: {
+            /** Total */
+            total: number;
             /** Items */
             items: components["schemas"]["AuditEntry"][];
             meta: components["schemas"]["Meta"];
-            /** Total */
-            total: number;
         };
         /** AuditVerify */
         AuditVerify: {
+            /** Ok */
+            ok: boolean;
             /** Checked */
             checked: number;
             /** First Bad Seq */
             first_bad_seq: number | null;
             meta: components["schemas"]["Meta"];
-            /** Ok */
-            ok: boolean;
         };
         /** Budget */
         Budget: {
+            /** Privacy Unit */
+            privacy_unit: string;
             /** Composition */
             composition: string;
             /** Datasets */
             datasets: components["schemas"]["BudgetDataset"][];
-            meta: components["schemas"]["Meta"];
-            /** Privacy Unit */
-            privacy_unit: string;
             /** Uncapped */
             uncapped: components["schemas"]["Uncapped"][];
+            meta: components["schemas"]["Meta"];
         };
         /** BudgetDataset */
         BudgetDataset: {
-            /** Annual Cap */
-            annual_cap: number;
             /**
              * Dataset
              * @enum {string}
              */
             dataset: "presence_weekly" | "od_monthly" | "mpesa_index_weekly" | "network_weekly";
+            /** Annual Cap */
+            annual_cap: number;
             /** Years */
             years: components["schemas"]["BudgetYear"][];
         };
         /** BudgetYear */
         BudgetYear: {
+            /** Year */
+            year: number;
+            /** Spent */
+            spent: number;
             /** Releases */
             releases: number;
             /** Remaining */
             remaining: number;
-            /** Spent */
-            spent: number;
-            /** Year */
-            year: number;
         };
         /** Calibration */
         Calibration: {
-            /** Counties */
-            counties: {
-                [key: string]: unknown;
-            }[];
             /** Honesty Note */
             honesty_note: string;
-            meta: components["schemas"]["Meta"];
             /** Method */
             method: {
                 [key: string]: unknown;
@@ -604,10 +682,15 @@ export interface components {
             national: {
                 [key: string]: unknown;
             };
+            /** Counties */
+            counties: {
+                [key: string]: unknown;
+            }[];
             /** Ridge */
             ridge: {
                 [key: string]: unknown;
             };
+            meta: components["schemas"]["Meta"];
         };
         /** CountyPresence */
         CountyPresence: {
@@ -620,68 +703,68 @@ export interface components {
         };
         /** Fact */
         Fact: {
-            /** Fact */
-            fact: string;
             /** Id */
             id: string;
+            /** Fact */
+            fact: string;
             /** Source */
             source: string;
         };
         /** Facts */
         Facts: {
-            /** Facts */
-            facts: components["schemas"]["Fact"][];
             /** Last Verified */
             last_verified: string | null;
+            /** Facts */
+            facts: components["schemas"]["Fact"][];
             meta: components["schemas"]["Meta"];
         };
         /** Flow */
         Flow: {
-            /** Ci95 Halfwidth */
-            ci95_halfwidth: number;
-            /** Dest Code */
-            dest_code: number;
-            /** Dest Name */
-            dest_name: string;
-            /** Display Value */
-            display_value: string;
             /** Origin Code */
             origin_code: number;
             /** Origin Name */
             origin_name: string;
+            /** Dest Code */
+            dest_code: number;
+            /** Dest Name */
+            dest_name: string;
             /** Value */
             value: number;
+            /** Display Value */
+            display_value: string;
+            /** Ci95 Halfwidth */
+            ci95_halfwidth: number;
         };
         /** ForecastPoint */
         ForecastPoint: {
-            /** Model */
-            model: string;
             /** Week */
             week: string;
             /** Yhat */
             yhat: number;
+            /** Model */
+            model: string;
         };
         /** ForecastScorecard */
         ForecastScorecard: {
-            /** Counties */
-            counties: {
-                [key: string]: unknown;
-            }[];
             /** Honesty Note */
             honesty_note: string;
-            meta: components["schemas"]["Meta"];
-            /** National */
-            national: {
-                [key: string]: unknown;
-            };
             /** Settings */
             settings: {
                 [key: string]: unknown;
             };
+            /** National */
+            national: {
+                [key: string]: unknown;
+            };
+            /** Counties */
+            counties: {
+                [key: string]: unknown;
+            }[];
             /** Target */
             target: {
                 [key: string]: unknown;
             };
+            meta: components["schemas"]["Meta"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -690,11 +773,6 @@ export interface components {
         };
         /** Health */
         Health: {
-            /** Audit Signing */
-            audit_signing: boolean;
-            /** Llm Mode */
-            llm_mode: string;
-            meta: components["schemas"]["Meta"];
             /**
              * Status
              * @constant
@@ -702,15 +780,20 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+            /** Llm Mode */
+            llm_mode: string;
+            /** Audit Signing */
+            audit_signing: boolean;
+            meta: components["schemas"]["Meta"];
         };
         /** IntervalPoint */
         IntervalPoint: {
-            /** Hi80 */
-            hi80: number;
-            /** Lo80 */
-            lo80: number;
             /** Week */
             week: string;
+            /** Lo80 */
+            lo80: number;
+            /** Hi80 */
+            hi80: number;
         };
         /** Matrix */
         Matrix: {
@@ -723,186 +806,186 @@ export interface components {
         };
         /** Meta */
         Meta: {
-            /** Generated At */
-            generated_at: string;
-            /** Release Ids */
-            release_ids?: string[];
             /**
              * Synthetic
              * @default true
              * @constant
              */
             synthetic: true;
+            /** Generated At */
+            generated_at: string;
+            /** Release Ids */
+            release_ids?: string[];
         };
         /** Mpesa */
         Mpesa: {
-            /** Index Base */
-            index_base: unknown;
-            /** Lag Weeks */
-            lag_weeks: number;
-            meta: components["schemas"]["Meta"];
-            /** Note */
-            note: string;
             /**
              * Restricted
              * @constant
              */
             restricted: true;
+            /** Lag Weeks */
+            lag_weeks: number;
+            /** Index Base */
+            index_base: unknown;
+            /** Note */
+            note: string;
             /** Rows */
             rows: components["schemas"]["MpesaRow"][];
+            meta: components["schemas"]["Meta"];
         };
         /** MpesaRow */
         MpesaRow: {
-            /** Ci95 Halfwidth */
-            ci95_halfwidth: number;
+            /** Week */
+            week: string;
+            /** Release Id */
+            release_id: string;
             /** County Code */
             county_code: number;
             /** County Name */
             county_name: string;
             /** Index Value */
             index_value: number;
-            /** Release Id */
-            release_id: string;
-            /** Week */
-            week: string;
+            /** Ci95 Halfwidth */
+            ci95_halfwidth: number;
         };
         /** NationalNetwork */
         NationalNetwork: {
+            /** Release Id */
+            release_id: string;
+            /** Week Start */
+            week_start: string;
+            /** Units */
+            units: number;
             /** Mean Availability Pct */
             mean_availability_pct: number;
             /** Mean Throughput Mbps */
             mean_throughput_mbps: number;
-            /** Release Id */
-            release_id: string;
-            /** Units */
-            units: number;
-            /** Week Start */
-            week_start: string;
         };
         /** NationalPresence */
         NationalPresence: {
             /** Release Id */
             release_id: string;
-            /** Total */
-            total: number;
             /** Week Start */
             week_start: string;
+            /** Total */
+            total: number;
         };
         /** NationalReport */
         NationalReport: {
-            /** Budget */
-            budget: components["schemas"]["BudgetDataset"][];
+            presence: components["schemas"]["NationalPresence"];
             /** Counties */
             counties: components["schemas"]["CountyPresence"][];
-            meta: components["schemas"]["Meta"];
-            network: components["schemas"]["NationalNetwork"];
-            /** Od Month */
-            od_month: string;
-            presence: components["schemas"]["NationalPresence"];
             /** Top Flows */
             top_flows: components["schemas"]["Flow"][];
+            /** Od Month */
+            od_month: string;
+            network: components["schemas"]["NationalNetwork"];
+            /** Budget */
+            budget: components["schemas"]["BudgetDataset"][];
+            meta: components["schemas"]["Meta"];
         };
         /** Network */
         Network: {
-            meta: components["schemas"]["Meta"];
             /** Release Id */
             release_id: string;
-            /** Rows */
-            rows: components["schemas"]["NetworkRow"][];
-            /** Week End */
-            week_end: string;
             /** Week Start */
             week_start: string;
+            /** Week End */
+            week_end: string;
+            /** Rows */
+            rows: components["schemas"]["NetworkRow"][];
+            meta: components["schemas"]["Meta"];
         };
         /** NetworkRow */
         NetworkRow: {
+            /** Unit Id */
+            unit_id: string;
+            /** Unit Name */
+            unit_name: string;
+            /** County Code */
+            county_code: number;
             /** Availability Pct */
             availability_pct: number;
             /** Avg Throughput Mbps */
             avg_throughput_mbps: number;
-            /** County Code */
-            county_code: number;
             /** Peak Load Pct */
             peak_load_pct: number;
             /** Sites */
             sites: number;
-            /** Unit Id */
-            unit_id: string;
-            /** Unit Name */
-            unit_name: string;
         };
         /** OD */
         OD: {
-            matrix: components["schemas"]["Matrix"];
-            meta: components["schemas"]["Meta"];
-            /** Month */
-            month: string;
             /** Release Id */
             release_id: string;
+            /** Month */
+            month: string;
             /** Top */
             top: components["schemas"]["Flow"][];
+            matrix: components["schemas"]["Matrix"];
+            meta: components["schemas"]["Meta"];
         };
         /** Presence */
         Presence: {
-            meta: components["schemas"]["Meta"];
             /** Release Id */
             release_id: string;
-            /** Rows */
-            rows: components["schemas"]["PresenceRow"][];
-            /** Week End */
-            week_end: string;
             /** Week Start */
             week_start: string;
+            /** Week End */
+            week_end: string;
+            /** Rows */
+            rows: components["schemas"]["PresenceRow"][];
+            meta: components["schemas"]["Meta"];
         };
         /** PresenceRow */
         PresenceRow: {
-            /** Ci95 Halfwidth */
-            ci95_halfwidth: number;
-            /** County Code */
-            county_code: number;
-            /** Display Value */
-            display_value: string;
-            /** Merged */
-            merged: boolean;
             /** Unit Id */
             unit_id: string;
             /** Unit Name */
             unit_name: string;
+            /** County Code */
+            county_code: number;
             /** Value */
             value: number;
+            /** Display Value */
+            display_value: string;
+            /** Ci95 Halfwidth */
+            ci95_halfwidth: number;
+            /** Merged */
+            merged: boolean;
         };
         /** PresenceSeries */
         PresenceSeries: {
-            /** County Code */
-            county_code: number;
-            /** Forecast */
-            forecast?: components["schemas"]["ForecastPoint"][] | null;
-            /** Forecast Note */
-            forecast_note?: string | null;
-            /** Interval */
-            interval?: components["schemas"]["IntervalPoint"][] | null;
-            meta: components["schemas"]["Meta"];
-            /** Points */
-            points: components["schemas"]["SeriesPoint"][];
             /** Unit Id */
             unit_id: string;
             /** Unit Name */
             unit_name: string;
+            /** County Code */
+            county_code: number;
+            /** Points */
+            points: components["schemas"]["SeriesPoint"][];
+            /** Forecast */
+            forecast?: components["schemas"]["ForecastPoint"][] | null;
+            /** Interval */
+            interval?: components["schemas"]["IntervalPoint"][] | null;
+            /** Forecast Note */
+            forecast_note?: string | null;
+            meta: components["schemas"]["Meta"];
         };
         /** Problem */
         Problem: {
-            /** Detail */
-            detail: string;
-            meta: components["schemas"]["Meta"];
-            /** Status */
-            status: number;
-            /** Title */
-            title: string;
             /**
              * Type
              * @default about:blank
              */
             type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail: string;
+            meta: components["schemas"]["Meta"];
         };
         /** ReleaseDetail */
         ReleaseDetail: {
@@ -910,58 +993,217 @@ export interface components {
             manifest: {
                 [key: string]: unknown;
             };
-            meta: components["schemas"]["Meta"];
             /** Preview */
             preview: {
                 [key: string]: unknown;
             }[];
+            meta: components["schemas"]["Meta"];
         };
         /** ReleasePage */
         ReleasePage: {
             /** Items */
             items: components["schemas"]["ReleaseSummary"][];
-            meta: components["schemas"]["Meta"];
             /** Page */
             page: number;
             /** Page Size */
             page_size: number;
             /** Total */
             total: number;
+            meta: components["schemas"]["Meta"];
         };
         /** ReleaseSummary */
         ReleaseSummary: {
+            /** Release Id */
+            release_id: string;
             /**
              * Dataset
              * @enum {string}
              */
             dataset: "presence_weekly" | "od_monthly" | "mpesa_index_weekly" | "network_weekly";
-            /** Epsilon */
-            epsilon: number;
-            /** File Sha256 */
-            file_sha256: string;
-            /** Period End */
-            period_end: string;
             /** Period Start */
             period_start: string;
-            /** Release Id */
-            release_id: string;
-            /** Restricted */
-            restricted: boolean;
+            /** Period End */
+            period_end: string;
+            /** Epsilon */
+            epsilon: number;
             /** Rows */
             rows: number;
+            /** Restricted */
+            restricted: boolean;
+            /** File Sha256 */
+            file_sha256: string;
         };
         /** SeriesPoint */
         SeriesPoint: {
-            /** Ci95 Halfwidth */
-            ci95_halfwidth: number;
-            /** Display Value */
-            display_value: string;
+            /** Week */
+            week: string;
             /** Release Id */
             release_id: string;
             /** Value */
             value: number;
-            /** Week */
-            week: string;
+            /** Display Value */
+            display_value: string;
+            /** Ci95 Halfwidth */
+            ci95_halfwidth: number;
+        };
+        /** TwinBacktest */
+        TwinBacktest: {
+            /** Label */
+            label: string;
+            /** Calibration Cutoff */
+            calibration_cutoff: string;
+            /** Spearman Rho */
+            spearman_rho: number | null;
+            /** Coverage */
+            coverage: number | null;
+            /** Targets */
+            targets: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** TwinCounties */
+        TwinCounties: {
+            /** Label */
+            label: string;
+            /** Counties */
+            counties: components["schemas"]["TwinCountyRow"][];
+            meta: components["schemas"]["Meta"];
+        };
+        /** TwinCounty */
+        TwinCounty: {
+            /** Label */
+            label: string;
+            /** County Code */
+            county_code: number;
+            /** County Name */
+            county_name: string;
+            /** Calibrated At */
+            calibrated_at: string;
+            /** Population */
+            population: number;
+            /** N Agents */
+            n_agents: number;
+            /** Agent Weight */
+            agent_weight: number;
+            /** Suppressed Population */
+            suppressed_population: number;
+            /** Min Population For Any Output */
+            min_population_for_any_output: number;
+            /** Units */
+            units: components["schemas"]["TwinUnit"][];
+            /** Drought */
+            drought: {
+                [key: string]: unknown;
+            };
+            /** Kernel */
+            kernel: {
+                [key: string]: unknown;
+            };
+            /** Backtest */
+            backtest: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["Meta"];
+        };
+        /** TwinCountyRow */
+        TwinCountyRow: {
+            /** County Code */
+            county_code: number;
+            /** County Name */
+            county_name?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "calibrated" | "not built";
+            /** Calibrated At */
+            calibrated_at?: string | null;
+            /** N Agents */
+            n_agents?: number | null;
+            /** N Units */
+            n_units?: number | null;
+            /** Population */
+            population?: number | null;
+            /** Drought Method */
+            drought_method?: ("observed" | "transfer_assumption" | "baseline") | null;
+        };
+        /** TwinScenarioRequest */
+        TwinScenarioRequest: {
+            /**
+             * Type
+             * @description a scenario type from the library (05 §3)
+             */
+            type: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+        };
+        /** TwinScenarioResult */
+        TwinScenarioResult: {
+            /** Type */
+            type: string;
+            /** County Code */
+            county_code: number;
+            /** County Name */
+            county_name: string;
+            /**
+             * Label
+             * @constant
+             */
+            label: "Scenario, not prediction";
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Params Sha256 */
+            params_sha256: string;
+            /** Replications */
+            replications: number;
+            /** Horizon Weeks */
+            horizon_weeks: number;
+            /** Assumptions */
+            assumptions: string[];
+            /** Notes */
+            notes: string[];
+            /** Release Ids */
+            release_ids: string[];
+            /** Calibrated At */
+            calibrated_at: string;
+            /** Backtest */
+            backtest: {
+                [key: string]: unknown;
+            };
+            /** Duration Ms */
+            duration_ms: number;
+            meta: components["schemas"]["Meta"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** TwinUnit */
+        TwinUnit: {
+            /** Unit Id */
+            unit_id: string;
+            /** Unit Name */
+            unit_name: string;
+            /** Urban */
+            urban: boolean;
+            /** Merged */
+            merged: boolean;
+            /**
+             * Population
+             * @description weighted cohort population; null if suppressed
+             */
+            population: number | null;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Baseline Share */
+            baseline_share: number;
+            /** Drought Share */
+            drought_share: number;
         };
         /** Uncapped */
         Uncapped: {
@@ -975,16 +1217,16 @@ export interface components {
         };
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -995,161 +1237,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    ai_alerts_api_v1_ai_alerts_get: {
-        parameters: {
-            query?: {
-                from?: string | null;
-                to?: string | null;
-                type?: ("displacement" | "surge" | "outage" | "unclassified") | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Alerts"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ai_ask_api_v1_ai_ask_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AskRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AskResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    ai_calibration_api_v1_ai_calibration_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Calibration"];
-                };
-            };
-        };
-    };
-    ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ForecastScorecard"];
-                };
-            };
-        };
-    };
-    geo_counties_api_v1_geo_counties_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    geo_units_api_v1_geo_units_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -1190,204 +1277,7 @@ export interface operations {
             };
         };
     };
-    mpesa_api_v1_mpesa_get: {
-        parameters: {
-            query?: {
-                preview?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Mpesa"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    network_api_v1_network_get: {
-        parameters: {
-            query: {
-                week: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Network"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    od_api_v1_od_get: {
-        parameters: {
-            query: {
-                month: string;
-                top?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OD"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    presence_api_v1_presence_get: {
-        parameters: {
-            query: {
-                week: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Presence"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    presence_series_api_v1_presence_series_get: {
-        parameters: {
-            query: {
-                unit_id: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PresenceSeries"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    audit_api_v1_privacy_audit_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    audit_verify_api_v1_privacy_audit_verify_post: {
+    geo_counties_api_v1_geo_counties_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1402,12 +1292,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditVerify"];
+                    "application/json": unknown;
                 };
             };
         };
     };
-    budget_api_v1_privacy_budget_get: {
+    geo_units_api_v1_geo_units_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1422,7 +1312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Budget"];
+                    "application/json": unknown;
                 };
             };
         };
@@ -1526,7 +1416,205 @@ export interface operations {
             };
         };
     };
-    report_national_api_v1_report_national_get: {
+    presence_api_v1_presence_get: {
+        parameters: {
+            query: {
+                week: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Presence"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    presence_series_api_v1_presence_series_get: {
+        parameters: {
+            query: {
+                unit_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenceSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    od_api_v1_od_get: {
+        parameters: {
+            query: {
+                month: string;
+                top?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OD"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    network_api_v1_network_get: {
+        parameters: {
+            query: {
+                week: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Network"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mpesa_api_v1_mpesa_get: {
+        parameters: {
+            query?: {
+                preview?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mpesa"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_alerts_api_v1_ai_alerts_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                type?: ("displacement" | "surge" | "outage" | "unclassified") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alerts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_forecast_scorecard_api_v1_ai_forecast_scorecard_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1541,7 +1629,69 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NationalReport"];
+                    "application/json": components["schemas"]["ForecastScorecard"];
+                };
+            };
+        };
+    };
+    ai_calibration_api_v1_ai_calibration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calibration"];
+                };
+            };
+        };
+    };
+    ai_ask_api_v1_ai_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
@@ -1564,6 +1714,240 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    budget_api_v1_privacy_budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    audit_api_v1_privacy_audit_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_verify_api_v1_privacy_audit_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditVerify"];
+                };
+            };
+        };
+    };
+    report_national_api_v1_report_national_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NationalReport"];
+                };
+            };
+        };
+    };
+    twin_counties_api_v1_twin_counties_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinCounties"];
+                };
+            };
+        };
+    };
+    twin_backtest_api_v1_twin_backtest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinBacktest"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    twin_scenario_api_v1_twin__county_code__scenario_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                county_code: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwinScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinScenarioResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    twin_county_api_v1_twin__county_code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                county_code: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinCounty"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
             };
             /** @description Validation Error */
             422: {

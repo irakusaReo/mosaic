@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+
+import type { Schemas } from "../../api/client";
+import { Figure } from "../Figure";
+import { CitationChip, uniqueCitations } from "./CitationChip";
+
+export type AskResult = Schemas["AskResponse"];
+
+export const REFUSAL_LABEL: Record<string, string> = {
+  individual: "individual-level question",
+  law_enforcement: "law-enforcement use",
+  protest: "protest or crowd monitoring",
+  real_customers: "real customer data",
+  raw_data: "raw or record-level data",
+};
+
+export const MODE_LABEL: Record<string, string> = { ollama: "Local LLM", extractive: "Extractive" };
+
+// Dates, months and IDs stay text; everything else that looks like a quantity becomes a <Figure>.
+const TOKEN =
+  /(MOS-[A-Z]{3}-\d{8}-[0-9a-f]{6}(?:#c\d+)?|ALR-\d{8}-[0-9a-f]{8}|U-\d{3}|\d{4}-\d{2}-\d{2}|\d{4}-\d{2}\b|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g;
+const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+
+/** Answer prose with each number wrapped in <Figure> (07: every number goes through Figure). */
+export function AnswerText({ text, source }: { text: string; source: string }): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let k = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    const tok = m[0];
+    const at = m.index;
+    if (!NUMBER.test(tok)) continue;
+    // a number glued to a word or a section sign (e.g. "04 §3", "1.96·sqrt") is left as text
+    const before = text[at - 1] ?? " ";
+    if (/[\w§·]/.test(before) || /^\d/.test(text[at + tok.length] ?? "")) continue;
+    // section references such as "04 §3" and zero-padded codes stay as written
+    if (/^0\d/.test(tok) || text.startsWith(" §", at + tok.length)) continue;
+    out.push(text.slice(last, at));
+    const digits = tok.includes(".") ? (tok.split(".")[1]?.length ?? 0) : 0;
+    out.push(<Figure key={k++} value={Number(tok.replaceAll(",", ""))} digits={digits} source={source} />);
+    last = at + tok.length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
+const releaseOf = (id: string) => /^MOS-[A-Z]{3}-\d{8}-[0-9a-f]{6}/.exec(id)?.[0] ?? id;
+
+export function AnswerBubble({ question, result }: { question: string; result: AskResult }) {
+  const primary = releaseOf(result.citations[0] ?? "synthetic");
+  if (result.refused) {
+    const reason = REFUSAL_LABEL[result.refusal_reason ?? ""] ?? "outside what Mosaic answers";
+    return (
+      <article className="answer answer--refused" aria-label={`Refused answer to: ${question}`}>
+        <p className="answer__q" data-source="question">{question}</p>
+        <p className="answer__refusal">
+          <span aria-hidden="true">⊘ </span>Refused: {reason}
+        </p>
+        <p className="answer__text">{result.answer}</p>
+      </article>
+    );
+  }
+  return (
+    <article className="answer" aria-label={`Answer to: ${question}`}>
+      <p className="answer__q" data-source="question">{question}</p>
+      <div className="answer__badges">
+        <span className={result.grounded ? "badge badge--good" : "badge badge--warn"}>{result.grounded ? "Grounded" : "Not grounded"}</span>
+        <span className="badge">{MODE_LABEL[result.mode] ?? result.mode}</span>
+      </div>
+      <p className="answer__text">{AnswerText({ text: result.answer, source: primary })}</p>
+      {result.figures.length > 0 ? (
+        <ul className="answer__figures" aria-label="Figures">
+          {result.figures.map((f, i) => (
+            <li key={i}>
+              <Figure value={f.value} source={releaseOf(f.source_id)} digits={Number.isInteger(f.value) ? 0 : 2} /> <span className="muted">{f.unit}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {result.citations.length > 0 ? (
+        <div className="answer__cites">
+          <span className="muted">Sources:</span>
+          {uniqueCitations(result.citations).map((c) => (
+            <CitationChip key={c} id={c} />
+          ))}
+        </div>
+      ) : null}
+    </article>
+  );
+}

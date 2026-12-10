@@ -59,3 +59,14 @@ forbidden_modules =
     mosaic.releases
     mosaic.api
     mosaic.twin
+
+[importlinter:contract:twin-reads-releases-only]
+name = Twin reads published releases, AI artefacts, geo and config only: no generator, DP engine, release engine or API (05)
+type = forbidden
+source_modules =
+    mosaic.twin
+forbidden_modules =
+    mosaic.synth
+    mosaic.dp
+    mosaic.releases
+    mosaic.api

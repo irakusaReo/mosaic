@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import threading
 import time
 import zlib
@@ -21,6 +22,7 @@ from mosaic.api.events import RuntimeAudit
 from mosaic.api.repository import Repository
 from mosaic.audit import verify
 from mosaic.config import get_config
+from mosaic.twin.scenarios import ScenarioError, context_for, run_scenario
 
 router = APIRouter(prefix="/api/v1")
 RESTRICTED = {"mpesa_index_weekly"}
@@ -375,11 +377,11 @@ _ASK_HITS: dict[str, deque[float]] = {}
 _ASK_LOCK = threading.Lock()
 
 
-def _rate_limited(request: Request) -> bool:
-    """In-memory sliding window per client IP (06: 20 per minute on /ai/ask)."""
-    limit = get_config().ai.ask.rate_limit_per_minute
+def _rate_limited(request: Request, bucket: str = "ask", limit: int | None = None) -> bool:
+    """In-memory sliding window per client IP (06: /ai/ask and /twin/*/scenario)."""
+    limit = get_config().ai.ask.rate_limit_per_minute if limit is None else limit
     ip = request.client.host if request.client else "unknown"
-    key = f"{id(request.app)}:{ip}"
+    key = f"{id(request.app)}:{bucket}:{ip}"
     now = time.monotonic()
     with _ASK_LOCK:
         hits = _ASK_HITS.setdefault(key, deque())
@@ -591,4 +593,129 @@ def report_national(request: Request) -> s.NationalReport:
         ),
         budget=_budget(repo),
         meta=s.meta([p["release_id"], o["release_id"], n["release_id"]]),
+    )
+
+
+# --- twin (05 §1-2): calibration summaries; unit totals only, never cohort coordinates ------
+
+TWIN_LABEL = "Scenario, not prediction. Synthetic, derived from DP releases."
+
+
+@router.get("/twin/counties", response_model=s.TwinCounties)
+def twin_counties(request: Request) -> s.TwinCounties:
+    """The 47 county twins with their calibration status (05 §1)."""
+    rows = _repo(request).twin_index
+    ids = list(dict.fromkeys(r for row in rows for r in row.get("release_ids", [])))
+    return s.TwinCounties(
+        label=TWIN_LABEL,
+        counties=[
+            s.TwinCountyRow(**{k: v for k, v in r.items() if k != "release_ids"}) for r in rows
+        ],
+        meta=s.meta(ids),
+    )
+
+
+@router.get("/twin/backtest", response_model=s.TwinBacktest, responses={503: {"model": s.Problem}})
+def twin_backtest(request: Request) -> s.TwinBacktest:
+    """Drought back-test of the twin (05 §5): calibrated before the detected drought start."""
+    path = _repo(request).s.artifacts_dir / "twin" / "backtest.json"
+    if not path.exists():
+        raise HTTPException(503, "The twin back-test is not built yet (make twin).")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    body = {k: v for k, v in doc.items() if k != "meta"}
+    return s.TwinBacktest(**body, meta=s.meta(doc["meta"]["release_ids"]))
+
+
+@router.post(
+    "/twin/{county_code}/scenario",
+    response_model=s.TwinScenarioResult,
+    responses={404: {"model": s.Problem}, 422: {"model": s.Problem}, 429: {"model": s.Problem}},
+)
+def twin_scenario(
+    request: Request, county_code: int, body: s.TwinScenarioRequest
+) -> s.TwinScenarioResult:
+    """Run one library scenario on a county twin (05 §3); 422 for prohibited or invalid input.
+
+    The audit event records the type, county, a SHA-256 of the cleaned parameters (pins at
+    3 dp) and the duration, never the parameters themselves.
+    """
+    if not 1 <= county_code <= 47:
+        raise HTTPException(404, f"No twin calibration for county {county_code}.")
+    if _rate_limited(request, "twin", get_config().twin.scenario.rate_limit_per_minute):
+        raise HTTPException(429, "Too many scenario runs: please wait a minute.")
+    data_dir = _repo(request).s.artifacts_dir.parent
+    try:
+        result = run_scenario(context_for(county_code, data_dir), body.type, body.params)
+    except ScenarioError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    _audit(request).record(
+        "scenario",
+        f"county:{county_code}",
+        {
+            "type": result["type"],
+            "county": county_code,
+            "params_sha256": result["params_sha256"],
+            "duration_ms": result["duration_ms"],
+        },
+    )
+    return s.TwinScenarioResult(**result, meta=s.meta(result["release_ids"]))
+
+
+@router.get(
+    "/twin/{county_code}", response_model=s.TwinCounty, responses={404: {"model": s.Problem}}
+)
+def twin_county(request: Request, county_code: int) -> s.TwinCounty:
+    """Cohort summary for one county: weighted unit totals (small ones suppressed), kernel meta."""
+    repo = _repo(request)
+    doc = repo.twin(county_code) if 1 <= county_code <= 47 else None
+    if doc is None:
+        raise HTTPException(404, f"No twin calibration for county {county_code}.")
+    floor = get_config().twin.min_population_for_any_output
+    cohorts = doc["cohorts"]
+    totals = np.bincount(cohorts["unit"], weights=cohorts["weight"], minlength=len(doc["units"]))
+    units = []
+    suppressed = 0.0
+    for u, total in zip(doc["units"], totals, strict=True):
+        hide = bool(total < floor)
+        suppressed += float(total) if hide else 0.0
+        units.append(
+            s.TwinUnit(
+                unit_id=u["unit_id"],
+                unit_name=u["unit_name"],
+                urban=u["urban"],
+                merged=u["merged"],
+                population=None if hide else round(float(total), 1),
+                suppressed=hide,
+                baseline_share=u["baseline_share"],
+                drought_share=u["drought_share"],
+            )
+        )
+    k = doc["kernel"]
+    names = {r["county_code"]: r.get("county_name") for r in repo.twin_index}
+    top = sorted(zip(k["dest_codes"], k["dest_probs"], strict=True), key=lambda d: -d[1])[:5]
+    kernel = {
+        "n_units": len(doc["units"]),
+        "method": k["method"],
+        "gravity_distance_decay": k["gravity_distance_decay"],
+        "within_county_move_share": k["within_county_move_share"],
+        "out_share_weekly": k["out_share"],
+        "top_destinations": [
+            {"county_code": c, "county_name": names.get(c), "share": p} for c, p in top
+        ],
+    }
+    return s.TwinCounty(
+        label=TWIN_LABEL,
+        county_code=county_code,
+        county_name=doc["meta"]["county_name"],
+        calibrated_at=doc["meta"]["calibrated_at"],
+        population=doc["population"]["P_c"],
+        n_agents=doc["population"]["n_agents"],
+        agent_weight=doc["population"]["weight"],
+        suppressed_population=round(suppressed, 1),
+        min_population_for_any_output=floor,
+        units=units,
+        drought=doc["drought"],
+        kernel=kernel,
+        backtest=doc["meta"]["backtest"],
+        meta=s.meta(doc["meta"]["release_ids"]),
     )

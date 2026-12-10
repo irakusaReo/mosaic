@@ -23,6 +23,8 @@ export const queryKeys = {
   budget: ["privacy", "budget"] as const,
   audit: (limit?: number, offset?: number) => ["privacy", "audit", limit, offset] as const,
   report: ["report", "national"] as const,
+  alerts: ["ai", "alerts"] as const,
+  scorecard: ["ai", "forecast-scorecard"] as const,
 };
 
 export type ReleaseQuery = NonNullable<paths["/api/v1/releases"]["get"]["parameters"]["query"]>;
@@ -185,4 +187,25 @@ export const useNationalReport = () =>
   useQuery({
     queryKey: queryKeys.report,
     queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/report/national", { signal })),
+  });
+
+/** Published anomaly alerts (04 §2), newest last as served. */
+export const useAlerts = () =>
+  useQuery({
+    queryKey: queryKeys.alerts,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/alerts", { signal })),
+    staleTime: Infinity,
+  });
+
+export const useScorecard = () =>
+  useQuery({
+    queryKey: queryKeys.scorecard,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/forecast-scorecard", { signal })),
+    staleTime: Infinity,
+  });
+
+/** Ask Mosaic (04 §4): retrieval-only answers; never retried (rate-limited on the server). */
+export const useAsk = () =>
+  useMutation<Schemas["AskResponse"], Error, string>({
+    mutationFn: async (question) => unwrap(await api.POST("/api/v1/ai/ask", { body: { question } })),
   });

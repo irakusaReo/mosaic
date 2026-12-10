@@ -1,0 +1,18 @@
+# P17 privacy review: `mosaic/twin` (scenarios, back-test, API routes)
+
+The `/privacy-review` command named in BUILD-PROMPTS is not in the repo (docs/OPEN_QUESTIONS.md), so this review was done by hand against CLAUDE.md §4, 05 §4 and 10-GUARDRAILS. Scope: `mosaic/twin/{calibrate,model,geometry,params,scenarios,backtest}.py`, the two new routes in `mosaic/api/routes.py`, and `data/artifacts/twin/`. All data is synthetic.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | No import of `mosaic.synth` (or `dp`, `releases`, `api`) from `mosaic.twin` | Pass | import-linter: "AI, twin, API and calibration must never import the synthetic raw generator KEPT"; "Twin reads published releases, AI artefacts, geo and config only" KEPT. `tests/twin/test_boundaries_twin.py` (AST, no "raw_synthetic" string). |
+| 2 | No file under `data/raw_synthetic` is opened | Pass | Audit-hook traces: `test_calibration_never_reads_raw_synthetic` (calibration) and the new `test_backtest_and_scenarios_never_read_raw_synthetic` (back-test plus a request-time scenario). Reads are limited to `data/releases`, `data/geo`, `data/seed` and `data/artifacts`. |
+| 3 | No endpoint returns cohort coordinates | Pass | `tests/api/test_no_cohort_coordinates.py` crawls every GET route, all 47 twin counties, release downloads, and one POST per scenario type, looking for cohort (x, y) pairs. Facility placement echoes only the caller's pins, rounded to 3 dp. |
+| 4 | `backtest.json` has no cohorts or coordinates; the scanner exemption stays narrow | Pass | `test_report_has_no_cohorts_or_coordinates`; the leak scanner still rejects x/y outside `cohorts` in `data/artifacts/twin/N.json` and in every other file (including `backtest.json`). The new Monday-only keys `calibration_cutoff` and `baseline_weeks` are tested both ways. |
+| 5 | Small outputs are suppressed (< 5,000) | Pass after one fix | Sites, combined coverage, marginal gain, unit peaks, unit changes, flows, destinations and network units all use `min_population_for_any_output`. **Finding, fixed:** displacement reported `suppressed_p50` (the sum of the hidden destinations) for every week. With one hidden destination, that sum was the hidden value. It is now shown only when the sum itself is ≥ 5,000, plus a count of hidden destinations. A test checks this. |
+| 6 | Inputs validated; prohibited uses refused | Pass | Pydantic models (`mosaic/twin/params.py`, strict types, no unknown keys, ranges from config). Context rules (point inside the county, unit of the county, inflow ≤ 20%) raise `ScenarioError`. The API answers 422 with the reason, and prohibited types are named as prohibited. |
+| 7 | Audit trail without raw parameters | Pass | Event `scenario`: type, county, `params_sha256` of the cleaned parameters (pins at 3 dp) and `duration_ms`. The signed log stores only the payload SHA-256. The test checks that the 7 dp pin never appears in the log. |
+| 8 | No free-form querying of data | Pass | The scenario route runs a fixed library on DP-derived calibrations; there is a per-IP limit of 20 runs per minute. |
+| 9 | Differencing across queries (for example radius r and r + 1 km) | Accepted, documented | Cohort positions are seeded uniform points inside each release unit (docs/privacy-redteam.md, "Twin cohort coordinates"). A thin ring therefore holds only a share of a published DP unit total, never information about where anyone is. Twin outputs are post-processing of DP releases. |
+| 10 | Back-test temporary calibrations | Pass | Written to a `tempfile.TemporaryDirectory` and deleted; not committed or served. |
+
+No other findings.

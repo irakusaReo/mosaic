@@ -61,3 +61,130 @@ artefact size: 31 MB of 60 MB
 budget check: OK (332 releases, every charge within its cap)
 leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
 verify: OK
+
+
+==== Follow-up to the full P17 brief (2026-12-10T12:43:39Z) ====
+
+$ curl POST /api/v1/twin/23/scenario  (Pydantic and county checks -> 422)
+{"type":"network_capacity","params":{"growth_pct":"lots"}} -> 422 "growth_pct: Input should be a valid number"
+{"type":"facility_placement","params":{"points":[{"lat":-1.286,"lon":36.817}]}} -> 422 "points: site 1 must lie inside Turkana"
+
+$ backtest.json summary (units table omitted; see the file)
+{
+ "calibration_cutoff": "2025-07-28",
+ "baseline_weeks": [
+  "2025-05-05",
+  "2025-07-21"
+ ],
+ "scored_window": {
+  "start_week": "2025-07-21",
+  "weeks": 10,
+  "counties": [
+   "Turkana",
+   "Marsabit",
+   "Wajir",
+   "Mandera"
+  ]
+ },
+ "scenario": {
+  "type": "displacement",
+  "drought_type": "drought",
+  "severity": 0.12,
+  "affected": "all rural units",
+  "replications": 10
+ },
+ "targets": {
+  "spearman_rho": 0.6,
+  "coverage": 0.7
+ },
+ "spearman_rho": 0.0751,
+ "coverage": 0.4545,
+ "n_units": 22,
+ "met": false,
+ "shortfall": [
+  "Spearman rho 0.08 is below the target 0.60.",
+  "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
+ ],
+ "hypothesis": "Every release unit in the four drought counties is classed rural, so the spec's affected set ('all rural units') also displaces people from, and blocks moves into, each county's hub unit (its highest pre-event share). In the observed releases the hub gains population during the drought while the other units lose some (see diagnostic), which fits displaced people moving to the county hub rather than out of the county. The scenario sends every displaced cohort out of the county instead, so the hubs rank wrongly (low rho) and fall outside the bands (low coverage). A second, smaller cause: the p5-p95 bands hold seed noise only, not DP noise or model error. Testing this would need a scenario variant that leaves the hub open, judged on a different event, not on this window.",
+ "diagnostic": [
+  {
+   "county_name": "Wajir",
+   "hub_unit": "Wajir South",
+   "hub_observed_change": 0.3317,
+   "hub_simulated_p50": -0.2054,
+   "other_units_observed_mean": -0.0886,
+   "other_units_simulated_p50_mean": -0.1338
+  },
+  {
+   "county_name": "Mandera",
+   "hub_unit": "Mandera North",
+   "hub_observed_change": 0.2756,
+   "hub_simulated_p50": -0.1361,
+   "other_units_observed_mean": -0.0958,
+   "other_units_simulated_p50_mean": -0.1556
+  },
+  {
+   "county_name": "Marsabit",
+   "hub_unit": "North Horr",
+   "hub_observed_change": 0.1674,
+   "hub_simulated_p50": -0.153,
+   "other_units_observed_mean": -0.0858,
+   "other_units_simulated_p50_mean": -0.1297
+  },
+  {
+   "county_name": "Turkana",
+   "hub_unit": "Turkana North",
+   "hub_observed_change": 0.2284,
+   "hub_simulated_p50": -0.1738,
+   "other_units_observed_mean": -0.1135,
+   "other_units_simulated_p50_mean": -0.1384
+  }
+ ]
+}
+
+$ perf table (docs/perf.md)
+| County | Scenario | Cold (s) | Warm, best of 3 (s) | Peak memory, cold (MB) |
+|---|---|---|---|---|
+| Nairobi | displacement | 1.40 | 0.82 | 3.7 |
+| Nairobi | event_surge | 1.53 | 0.69 | 6.0 |
+| Nairobi | facility_placement | 0.06 | 0.01 | 3.3 |
+| Nairobi | network_capacity | 0.84 | 0.01 | 3.7 |
+| Nairobi | road_change | 1.93 | 1.42 | 5.8 |
+| Turkana | displacement | 0.38 | 0.42 | 3.2 |
+| Turkana | event_surge | 0.56 | 0.28 | 4.0 |
+| Turkana | facility_placement | 0.06 | 0.01 | 3.2 |
+| Turkana | network_capacity | 0.49 | 0.00 | 3.2 |
+| Turkana | road_change | 0.66 | 0.60 | 4.6 |
+
+$ cProfile, step loop before/after the one optimisation
+== before (631a91b): 10 replications x 8 weeks, Nairobi, 3.65 s (under cProfile)
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    94020    1.054    0.000    1.104    0.000 /tmp/claude-1000/s/860924861531/scratchpad/model_old.py:126(position_in)
+    96000    0.759    0.000    2.622    0.000 /tmp/claude-1000/s/860924861531/scratchpad/model_old.py:91(step)
+    96000    0.395    0.000    0.395    0.000 {method 'searchsorted' of 'numpy.ndarray' objects}
+       80    0.194    0.002    3.093    0.039 /home/andre-owano/Projects/mosaic/.venv/lib/python3.12/site-packages/mesa/agentset.py:797(shuffle_do)
+      400    0.149    0.000    0.262    0.001 {built-in method numpy.fromiter}
+    96000    0.143    0.000    0.704    0.000 /home/andre-owano/Projects/mosaic/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:1459(searchsorted)
+== after: 10 replications x 8 weeks, Nairobi, 1.72 s (under cProfile)
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    93965    0.289    0.000    0.397    0.000 /home/andre-owano/Projects/mosaic/mosaic/twin/model.py:182(position_in)
+    96000    0.233    0.000    0.810    0.000 /home/andre-owano/Projects/mosaic/mosaic/twin/model.py:104(step)
+       80    0.152    0.002    1.220    0.015 /home/andre-owano/Projects/mosaic/.venv/lib/python3.12/site-packages/mesa/agentset.py:797(shuffle_do)
+   192000    0.149    0.000    0.202    0.000 /home/andre-owano/Projects/mosaic/mosaic/twin/model.py:166(uniform)
+      400    0.126    0.000    0.227    0.001 {built-in method numpy.fromiter}
+    95920    0.094    0.000    0.150    0.000 /home/andre-owano/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/random.py:242(_randbelow_with_getrandbits)
+
+$ privacy review: docs/evidence/P17-privacy-review.md (one finding, fixed: displacement suppressed remainder)
+
+$ make verify (summary lines)
+All checks passed!
+103 files already formatted
+Success: no issues found in 103 source files
+Contracts: 6 kept, 0 broken.
+========== 441 passed, 30 deselected, 1 warning in 311.54s (0:05:11) ===========
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+artefact size: 31 MB of 60 MB
+budget check: OK (332 releases, every charge within its cap)
+leak scan: {"files_scanned": 1054, "by_suffix": {".csv": 332, ".json": 385, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

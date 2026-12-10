@@ -35,14 +35,28 @@ Most of the memory comes from the imports. The caches add about 60 MB: 332 manif
 
 ## Twin scenarios (P17, 05 §6)
 
-Largest county (Nairobi, 1,200 cohorts, 10 replications, 8-week horizon), laptop, Python 3.12, Mesa 3.5.4. "Cold" rebuilds the county context (calibration JSON, polygons, cached baseline runs); "warm" reuses the LRU entry (≤ 10 counties). Memory is the tracemalloc peak of a cold run.
+Turkana (459 cohorts) and Nairobi (the largest county, 1,200 cohorts), 10 replications, 8-week horizon, laptop, Python 3.12, Mesa 3.5.4. "Cold" rebuilds the county context (calibration JSON, polygons, cached baseline runs); "warm" reuses the LRU entry (≤ 10 counties). Memory is the tracemalloc peak of a cold run. Limits: 3 s locally and 150 MB.
 
-| Scenario | Cold (s) | Warm (s) | Peak memory (MB) |
-|---|---|---|---|
-| facility_placement | 0.16 | 0.02 | 3.3 |
-| displacement | 1.14 | 1.03 | 3.7 |
-| event_surge | 1.95 | 0.70 | 5.9 |
-| road_change | 1.98 | 1.88 | 5.8 |
-| network_capacity | 1.13 | 0.02 | 3.6 |
+| County | Scenario | Cold (s) | Warm, best of 3 (s) | Peak memory, cold (MB) |
+|---|---|---|---|---|
+| Nairobi | displacement | 1.40 | 0.82 | 3.7 |
+| Nairobi | event_surge | 1.53 | 0.69 | 6.0 |
+| Nairobi | facility_placement | 0.06 | 0.01 | 3.3 |
+| Nairobi | network_capacity | 0.84 | 0.01 | 3.7 |
+| Nairobi | road_change | 1.93 | 1.42 | 5.8 |
+| Turkana | displacement | 0.38 | 0.42 | 3.2 |
+| Turkana | event_surge | 0.56 | 0.28 | 4.0 |
+| Turkana | facility_placement | 0.06 | 0.01 | 3.2 |
+| Turkana | network_capacity | 0.49 | 0.00 | 3.2 |
+| Turkana | road_change | 0.66 | 0.60 | 4.6 |
 
-The limit is 3 s locally and 150 MB. `tests/twin/test_scenarios.py` checks both on every `make test` (cold timing, tracemalloc peak), and `test_scenario_benchmark` records pytest-benchmark statistics (3 warm rounds, max ≤ 3 s). The step loop draws uniforms in blocks of 4,096 from the model's seeded generator and uses `bisect` on list kernels; this cut road change from 4.0 s to 1.7 s with the same seeds. The 15 s limit on Render free is not measured yet; that happens at deployment (P20).
+`tests/twin/test_scenarios.py` checks both limits for every row on each `make test` (`test_each_scenario_is_fast_and_small`: cold timing and tracemalloc peak), and `test_scenario_benchmark` records pytest-benchmark statistics (3 warm rounds, max ≤ 3 s). The 15 s limit on Render free is not measured yet; that happens at deployment (P20).
+
+**The one optimisation, with its profile.** cProfile of the agent step loop (Nairobi, 10 replications × 8 weeks, baseline kernel), before and after the change in `mosaic/twin/model.py`:
+
+| Version | Time under cProfile | Top cost (tottime) |
+|---|---|---|
+| Before (631a91b) | 3.65 s | `position_in` 1.05 s (one `rng.integers` call per move), `step` 0.76 s, `ndarray.searchsorted` 0.40 s (one call per agent-step) |
+| After | 1.72 s | `position_in` 0.29 s, `step` 0.23 s, `uniform` 0.15 s (block draws) |
+
+The change draws uniforms in blocks of 4,096 from the model's own seeded generator and uses `bisect` on list kernels, so per-agent numpy calls go away. Results stay deterministic per seed (the determinism tests pass); the random stream differs from the P16 build. Nothing else was optimised.

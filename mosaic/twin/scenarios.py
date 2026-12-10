@@ -20,10 +20,12 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from pydantic import ValidationError
 
 from mosaic.config import REPO_ROOT, get_config
 from mosaic.twin.geometry import contains, haversine_km, polygons_of
 from mosaic.twin.model import AWAY, CohortAgent, CountyTwin, TwinCalibration
+from mosaic.twin.params import MODELS
 
 LABEL = "Scenario, not prediction"
 LIBRARY = ("facility_placement", "displacement", "event_surge", "road_change", "network_capacity")
@@ -134,26 +136,13 @@ def _floor() -> float:
     return float(get_config().twin.min_population_for_any_output)
 
 
-def _number(params: dict[str, Any], key: str, lo: float, hi: float) -> float:
-    v = params.get(key)
-    if isinstance(v, bool) or not isinstance(v, int | float):
-        raise ScenarioError(f"{key} must be a number from {lo:g} to {hi:g}")
-    if not lo <= float(v) <= hi:
-        raise ScenarioError(f"{key} must be from {lo:g} to {hi:g}, got {v}")
-    return float(v)
-
-
-def _choice(params: dict[str, Any], key: str, options: tuple[str, ...]) -> str:
-    v = params.get(key)
-    if v not in options:
-        raise ScenarioError(f"{key} must be one of {', '.join(options)}")
-    return str(v)
-
-
-def _keys(params: dict[str, Any], allowed: set[str]) -> None:
-    extra = sorted(set(params) - allowed)
-    if extra:
-        raise ScenarioError(f"unknown parameter(s): {', '.join(extra)}")
+def _reason(exc: ValidationError) -> str:
+    """Pydantic errors as one readable line: `field: message; field: message`."""
+    parts = []
+    for e in exc.errors():
+        loc = ".".join(str(x) for x in e["loc"]) or "params"
+        parts.append(f"{loc}: {e['msg']}")
+    return "; ".join(parts)
 
 
 def _unit(ctx: ScenarioContext, uid: Any, key: str) -> int:
@@ -189,21 +178,15 @@ def _baseline_runs(ctx: ScenarioContext) -> np.ndarray:
 
 def _facility(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
     sc = get_config().twin.scenario
-    _keys(params, {"points", "radius_km", "condition"})
-    pts = params.get("points")
-    if not isinstance(pts, list) or not 1 <= len(pts) <= sc.max_sites:
-        raise ScenarioError(f"points must hold 1 to {sc.max_sites} sites")
     pins = []
-    for i, p in enumerate(pts, 1):
-        if not isinstance(p, dict) or set(p) != {"lat", "lon"}:
-            raise ScenarioError("each of the points must be {lat, lon}")
-        lat = round(_number(p, "lat", -90, 90), sc.pin_decimals)
-        lon = round(_number(p, "lon", -180, 180), sc.pin_decimals)
+    for i, p in enumerate(params["points"], 1):
+        lat = round(float(p["lat"]), sc.pin_decimals)
+        lon = round(float(p["lon"]), sc.pin_decimals)
         if not contains(ctx.polygons, lon, lat):
-            raise ScenarioError(f"site {i} must lie inside {ctx.county_name}")
+            raise ScenarioError(f"points: site {i} must lie inside {ctx.county_name}")
         pins.append({"lat": lat, "lon": lon})
-    radius = _number(params, "radius_km", *sc.radius_km)
-    condition = _choice(params, "condition", ("normal", "drought"))
+    radius = float(params["radius_km"])
+    condition = str(params["condition"])
     shares = ctx.cal.drought_share if condition == "drought" else ctx.cal.baseline_share
     pools = [np.flatnonzero(ctx.cal.cohort_unit == i) for i in range(len(ctx.cal.unit_ids))]
     weight = float(ctx.cal.cohort_weight.mean())
@@ -287,14 +270,9 @@ def blocked_kernel(cal: TwinCalibration, affected: set[int]) -> np.ndarray:
 
 
 def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
-    sc = get_config().twin.scenario
-    _keys(params, {"affected_units", "severity", "type"})
-    raw = params.get("affected_units")
-    if not isinstance(raw, list) or not raw:
-        raise ScenarioError("affected_units must list at least one release unit")
-    affected = {_unit(ctx, u, "affected unit") for u in raw}
-    severity = _number(params, "severity", *sc.severity)
-    kind = _choice(params, "type", ("drought", "flood"))
+    affected = {_unit(ctx, u, "affected unit") for u in params["affected_units"]}
+    severity = float(params["severity"])
+    kind = str(params["type"])
     weeks = get_config().twin.horizon_weeks
     kernel = blocked_kernel(ctx.cal, affected)
     per_rep: list[list[dict[str, float]]] = []
@@ -337,7 +315,14 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
             )
         dests.sort(key=lambda d: -float(d["p50"] or 0))
         out_weeks.append(
-            {"week": w + 1, "destinations": dests, "suppressed_p50": round(sum(hidden), 1)}
+            {
+                "week": w + 1,
+                "destinations": dests,
+                # the hidden remainder is shown only when it is itself above the floor, so a
+                # single small destination cannot be read back as total minus shown
+                "suppressed_p50": round(sum(hidden), 1) if sum(hidden) >= floor else None,
+                "suppressed_destinations": len(hidden),
+            }
         )
     return {
         "type": kind,
@@ -361,16 +346,15 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
 
 def _surge(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
     sc = get_config().twin.scenario
-    _keys(params, {"unit_id", "inflow", "weeks"})
-    u = _unit(ctx, params.get("unit_id"), "unit_id")
+    u = _unit(ctx, params["unit_id"], "unit_id")
     unit_pop = ctx.units[u]["population"]
     limit = sc.surge_max_inflow_share * unit_pop
-    inflow = params.get("inflow")
-    if isinstance(inflow, bool) or not isinstance(inflow, int | float) or not 0 < inflow <= limit:
+    inflow = float(params["inflow"])
+    if inflow > limit:
         raise ScenarioError(
-            f"inflow must be from 1 to {limit:,.0f} people (20% of the unit population)"
+            f"inflow must be at most {limit:,.0f} people (20% of the unit population)"
         )
-    weeks = int(_number(params, "weeks", *sc.surge_weeks))
+    weeks = int(params["weeks"])
     codes = [c for c in ctx.cal.dest_codes if c in ctx.adjacent]
     probs = np.array(
         [
@@ -435,13 +419,11 @@ def _surge(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
 
 
 def _road(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
-    sc = get_config().twin.scenario
-    _keys(params, {"unit_a", "unit_b", "friction_reduction_pct"})
-    a = _unit(ctx, params.get("unit_a"), "unit_a")
-    b = _unit(ctx, params.get("unit_b"), "unit_b")
+    a = _unit(ctx, params["unit_a"], "unit_a")
+    b = _unit(ctx, params["unit_b"], "unit_b")
     if a == b:
         raise ScenarioError("unit_a and unit_b must be different units")
-    pct = _number(params, "friction_reduction_pct", *sc.friction_reduction_pct)
+    pct = float(params["friction_reduction_pct"])
     rows = ctx.cal.rows.copy()
     for i, j in ((a, b), (b, a)):
         within = rows[i].sum() - rows[i, i]
@@ -514,8 +496,7 @@ def _road(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
 
 def _network(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
     sc = get_config().twin.scenario
-    _keys(params, {"growth_pct"})
-    growth = _number(params, "growth_pct", *sc.growth_pct)
+    growth = float(params["growth_pct"])
     if not ctx.peak_load:
         raise ScenarioError("no network release is published")
     runs = _baseline_runs(ctx)
@@ -572,10 +553,12 @@ def run_scenario(ctx: ScenarioContext, kind: str, params: dict[str, Any]) -> dic
         raise ScenarioError(f"{kind} is a prohibited use of Mosaic and is refused (10 §A.4)")
     if kind not in RUNNERS:
         raise ScenarioError(f"{kind!r} is not in the scenario library ({', '.join(LIBRARY)})")
-    if not isinstance(params, dict):
-        raise ScenarioError("params must be an object")
+    try:
+        valid = MODELS[kind].model_validate(params).model_dump()
+    except ValidationError as exc:
+        raise ScenarioError(_reason(exc)) from exc
     start = time.perf_counter()
-    body = RUNNERS[kind](ctx, params)
+    body = RUNNERS[kind](ctx, valid)
     extra_ids = body.pop("extra_release_ids", [])
     assumptions = body.pop("assumptions") + COMMON_ASSUMPTIONS
     clean = body.pop("params")

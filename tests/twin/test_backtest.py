@@ -64,7 +64,8 @@ def test_scores_are_reported_honestly_against_the_targets(report: dict[str, Any]
     met = report["spearman_rho"] >= b.target_spearman and report["coverage"] >= b.target_coverage
     assert report["met"] is met
     if not met:
-        assert report["shortfall"]
+        assert report["shortfall"] and report["hypothesis"]
+        assert report["diagnostic"]  # the evidence behind the hypothesis
     for u in units:
         s = u["simulated_change"]
         assert s["p5"] <= s["p50"] <= s["p95"]
@@ -80,3 +81,37 @@ def test_backtest_is_deterministic(tmp_path: Path, report: dict[str, Any]) -> No
     again = backtest.run(out_path=tmp_path / "bt.json")
     assert again["spearman_rho"] == report["spearman_rho"]
     assert again["coverage"] == report["coverage"]
+
+
+def test_backtest_and_scenarios_never_read_raw_synthetic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Trace every file the back-test and a scenario open (Python and pyarrow)."""
+    import sys
+
+    import pandas as pd
+
+    from mosaic.twin.scenarios import context_for, run_scenario
+
+    opened: list[str] = []
+
+    def hook(event: str, args: tuple[object, ...]) -> None:
+        if event == "open" and args and isinstance(args[0], str | Path):
+            opened.append(str(args[0]))
+
+    real = pd.read_parquet
+
+    def traced(path: Any, *a: Any, **k: Any) -> pd.DataFrame:
+        opened.append(str(path))
+        return real(path, *a, **k)
+
+    monkeypatch.setattr(pd, "read_parquet", traced)
+    sys.addaudithook(hook)
+    backtest.run(out_path=tmp_path / "bt.json")
+    context_for.cache_clear()
+    run_scenario(context_for(23), "network_capacity", {"growth_pct": 10})
+    data_reads = {p for p in opened if "/data/" in p}
+    assert data_reads
+    assert not [p for p in data_reads if "raw_synthetic" in p]
+    allowed = ("/data/releases/", "/data/geo/", "/data/seed/", "/data/artifacts/")
+    assert [p for p in data_reads if not any(a in p for a in allowed)] == []

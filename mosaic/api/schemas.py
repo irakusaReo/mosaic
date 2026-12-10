@@ -165,6 +165,54 @@ class ForecastScorecard(BaseModel):
     meta: Meta
 
 
+DroughtMethod = Literal["observed", "transfer_assumption", "baseline"]
+
+
+class TwinCountyRow(BaseModel):
+    county_code: int
+    county_name: str | None = None
+    status: Literal["calibrated", "not built"]
+    calibrated_at: str | None = None
+    n_agents: int | None = None
+    n_units: int | None = None
+    population: float | None = None
+    drought_method: DroughtMethod | None = None
+
+
+class TwinCounties(BaseModel):
+    label: str
+    counties: list[TwinCountyRow]
+    meta: Meta
+
+
+class TwinUnit(BaseModel):
+    unit_id: str
+    unit_name: str
+    urban: bool
+    merged: bool
+    population: float | None = Field(description="weighted cohort population; null if suppressed")
+    suppressed: bool
+    baseline_share: float
+    drought_share: float
+
+
+class TwinCounty(BaseModel):
+    label: str
+    county_code: int
+    county_name: str
+    calibrated_at: str
+    population: float
+    n_agents: int
+    agent_weight: float
+    suppressed_population: float
+    min_population_for_any_output: int
+    units: list[TwinUnit]
+    drought: dict[str, Any]
+    kernel: dict[str, Any]
+    backtest: dict[str, Any]
+    meta: Meta
+
+
 class Calibration(BaseModel):
     honesty_note: str
     method: dict[str, Any]

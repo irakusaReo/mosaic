@@ -11,6 +11,11 @@ Scans every Parquet, CSV, JSON and JSONL file under data/releases and data/artif
 - sim_id_overlap: an integer column sharing at least dp.redteam.leakscan_min_sim_overlap
   distinct values with the synthetic sim_idx set (only when the caller passes sim_ids;
   sim_idx is 0..N-1, so small counts always overlap a little; only a large overlap matters).
+
+One narrow exemption: the cohort `x`/`y` in data/artifacts/twin/{county_code}.json (05 §1.4).
+They are seeded uniform draws inside each release-unit polygon, so they hold nothing finer
+than the unit counts; tests/twin rebuilds them from the seed and polygons and checks that
+they match exactly.
 """
 
 from __future__ import annotations
@@ -37,7 +42,9 @@ COORD_NAME = re.compile(
     r"^(lat|lon|lng|latitude|longitude|x|y|x_m|y_m|easting|northing|geometry)$", re.I
 )
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-METADATA_TIME_KEYS = {"created_at", "ts"}
+METADATA_TIME_KEYS = {"created_at", "ts", "calibrated_at"}
+SEEDED_COORD_FILE = re.compile(r"data/artifacts/twin/\d+\.json$")
+SEEDED_COORD_KEYS = {"x", "y"}
 # Keys and columns that hold the Monday a published week starts on (AI artefacts, 04).
 WEEK_START_KEYS = {
     "week",
@@ -177,6 +184,7 @@ class _Scan:
             if (
                 key
                 and COORD_NAME.match(key)
+                and not (key in SEEDED_COORD_KEYS and SEEDED_COORD_FILE.search(path.as_posix()))
                 and isinstance(value, int | float)
                 and round(float(value), 5) not in self.centroids()
             ):

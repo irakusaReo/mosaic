@@ -11,6 +11,14 @@ For each county `c`:
 5. **Mobility kernel:** an intra-county unit-to-unit transition matrix from a gravity model on unit centroids (decay from config), rescaled so the outflow share matches the county's DP OD outflow rate (sum of outflows / P_c); inter-county destinations ∝ that county's row in the latest OD release.
 6. Write `data/artifacts/twin/{county_code}.json` (≤ 120 KB each): cohorts, units, kernels, release_ids, calibration timestamp, back-test reference, and the drought-distribution method (`observed`, `transfer_assumption` with its pastoral share, or `baseline`).
 
+**Implementation notes (P16):**
+- The drought window and the drought and pastoral county lists come from `config.synth.events` and `config.synth.pastoral_counties` (config, not the generator module); the drought shares themselves come from DP presence releases.
+- Transfer pattern: in each drought county, the drought/baseline ratio of the hub (highest baseline unit) and of the other units; averaged over the 4 counties. A pastoral county's drought shares are baseline × (1 + pastoral_share × (ratio − 1)), renormalised.
+- Outflow share is computed in SIM units, consistently: weekly OD outflow of the latest month (sum / weeks in month) divided by the county's mean presence over the last 12 weeks, rather than divided by P_c (people), which is on another scale.
+- Kernel row for home unit h: stay 1 − m, within-county moves m × 0.70 by gravity, away `out_share`, where m = out_share / (1 − `twin.within_county_move_share`). Agents draw from their home row each week (as in 03 §2.3); displaced agents (P17) draw from their current unit.
+- Cohort coordinates are uniform in lon/lat within the unit polygon by rejection sampling (seed `seed + twin.seed_offset + county_code`). At runtime a moving cohort takes the position of a random calibrated cohort of its destination unit, so the model needs no polygons or shapely.
+- The leak scanner exempts only `x`/`y` in `data/artifacts/twin/{code}.json`; `tests/twin` rebuilds them from the seed and checks they match exactly.
+
 ## 2. Model (`mosaic.twin.model`, Mesa 3.x; read the docs before coding)
 - `CohortAgent(mesa.Agent)`: attributes `unit_id, x, y, weight, displaced:boolean`; `step()` samples its next unit from the kernel row under the current scenario modifiers (vectorised helpers are allowed; keep Mesa agents as the unit of state).
 - `CountyTwin(mesa.Model)`: builds agents from the calibration JSON; `step()` = `self.agents.shuffle_do("step")`; a `DataCollector` gathers per-unit weighted population each step.

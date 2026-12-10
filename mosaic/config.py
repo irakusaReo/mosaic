@@ -230,6 +230,13 @@ class TwinConfig(_Strict):
     facility_radius_km_default: float
     min_population_for_any_output: int
     prohibited_scenario_types: list[str]
+    people_per_agent: int
+    baseline_weeks: int
+    gravity_distance_decay: float
+    within_county_move_share: float
+    coord_decimals: int
+    max_calibration_kib: int
+    seed_offset: int
 
 
 class MosaicConfig(_Strict):

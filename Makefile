@@ -38,7 +38,7 @@ ai:
 	$(UV) mosaic ai build --stage ask
 
 twin:
-	@echo "not implemented (P16)"; exit 1
+	$(UV) mosaic twin build --stage calibrate
 
 all: geo synth releases ai twin
 

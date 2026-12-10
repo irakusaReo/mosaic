@@ -1,0 +1,302 @@
+"""County twin calibration (05 §1), pipeline-time: `make twin` (stage calibrate).
+
+Inputs are published DP releases (presence, OD), the AI calibration artefact (04 §3), geo files
+and config only. No agent corresponds to a real or synthetic SIM: a cohort is `P_c / N_c` people
+placed in a release unit with seeded coordinates.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import shapely
+from shapely.geometry import shape
+
+from mosaic.calibration import inputs
+from mosaic.config import get_config
+
+AI_DIR = inputs.DATA / "artifacts" / "ai"
+OUT_DIR = inputs.DATA / "artifacts" / "twin"
+EARTH_KM = 6371.0088
+TRANSFER_NOTE = (
+    "Transfer assumption: this pastoral county had no injected drought, so its drought shares "
+    "apply the pattern observed in the drought counties (hub unit and other units, relative to "
+    "baseline), scaled by its pastoral share (share of its prior population in rural "
+    "release units)."
+)
+
+
+def n_agents(pop: float) -> int:
+    """05 §1.4: N_c = clamp(round(P_c / people_per_agent), min, max)."""
+    t = get_config().twin
+    return int(
+        min(max(round(pop / t.people_per_agent), t.agents_per_county_min), t.agents_per_county_max)
+    )
+
+
+def _haversine_km(
+    lon1: np.ndarray, lat1: np.ndarray, lon2: np.ndarray, lat2: np.ndarray
+) -> np.ndarray:
+    p1, p2 = np.radians(lat1), np.radians(lat2)
+    dp, dl = p2 - p1, np.radians(lon2 - lon1)
+    a = np.sin(dp / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2) ** 2
+    out: np.ndarray = 2 * EARTH_KM * np.arcsin(np.sqrt(a))
+    return out
+
+
+def _latest_od(releases_dir: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
+    folder = releases_dir / "od_monthly"
+    m = json.loads(sorted(folder.glob("*.manifest.json"))[-1].read_text(encoding="utf-8"))
+    path = folder / f"{m['period_start']}__{m['release_id']}.parquet"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != m["file_sha256"]:
+        raise ValueError(f"SHA-256 of {path.name} does not match its manifest")
+    return pd.read_parquet(path, columns=["origin_code", "dest_code", "value"]), m
+
+
+def _sample_points(geom: Any, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """n points uniform in lon/lat within the polygon (rejection sampling in its bounding box)."""
+    if n == 0:
+        return np.empty(0), np.empty(0)
+    minx, miny, maxx, maxy = geom.bounds
+    xs: list[np.ndarray] = []
+    ys: list[np.ndarray] = []
+    got = 0
+    while got < n:
+        x = rng.uniform(minx, maxx, 4 * n)
+        y = rng.uniform(miny, maxy, 4 * n)
+        ok = shapely.contains_xy(geom, x, y)
+        xs.append(x[ok])
+        ys.append(y[ok])
+        got += int(ok.sum())
+    return np.concatenate(xs)[:n], np.concatenate(ys)[:n]
+
+
+def _drought_window(cfg: Any) -> tuple[list[str], dt.date, dt.date]:
+    ev = next(e for e in cfg.synth.events if e.type == "drought")
+    start = dt.date.fromisoformat(str(ev.start_week))
+    return list(ev.counties), start, start + dt.timedelta(weeks=int(ev.weeks))
+
+
+def _hub_pattern(base: pd.Series, drought: pd.Series) -> tuple[float, float]:
+    """Ratio drought / baseline for the hub (highest baseline unit) and for the other units."""
+    hub = str(base.idxmax())
+    rest_b = base.drop(hub).sum()
+    rest_d = drought.drop(hub).sum()
+    return float(drought[hub] / base[hub]), float(rest_d / rest_b) if rest_b > 0 else 1.0
+
+
+def build(
+    releases_dir: Path = inputs.RELEASES_DIR,
+    geo_dir: Path = inputs.GEO_DIR,
+    ai_dir: Path = AI_DIR,
+    out_dir: Path = OUT_DIR,
+) -> dict[str, Any]:
+    cfg = get_config()
+    t = cfg.twin
+    panel = inputs.load_presence_panel(releases_dir)
+    frame = panel.frame
+    weeks = panel.weeks
+    base_weeks = weeks[-t.baseline_weeks :]
+    census = inputs.load_census()
+    names = {
+        int(c): str(n) for c, n in zip(census["county_code"], census["county_name"], strict=True)
+    }
+    codes_by_name = {v: k for k, v in names.items()}
+    units = inputs.load_release_units(geo_dir).set_index("unit_id")
+    calib = json.loads((ai_dir / "calibration.json").read_text(encoding="utf-8"))
+    pop = {c["county_code"]: float(c["pop_est"]) for c in calib["counties"]}
+    geoms = {
+        f["properties"]["unit_id"]: shape(f["geometry"])
+        for f in json.loads((geo_dir / "release_units.geojson").read_text(encoding="utf-8"))[
+            "features"
+        ]
+    }
+    od, od_manifest = _latest_od(releases_dir)
+    od_start = dt.date.fromisoformat(od_manifest["period_start"])
+    od_end = dt.date.fromisoformat(od_manifest["period_end"])
+    od_weeks = ((od_end - od_start).days + 1) / 7
+
+    d_names, d_start, d_end = _drought_window(cfg)
+    d_codes = {codes_by_name[n] for n in d_names}
+    pastoral = {codes_by_name[n] for n in cfg.synth.pastoral_counties} - d_codes
+    in_base = frame["week"].isin(base_weeks)
+    in_drought = (frame["week"] >= d_start) & (frame["week"] < d_end)
+    base_mean = frame[in_base].groupby("unit_id")["value"].mean().clip(lower=0)
+    drought_mean = frame[in_drought].groupby("unit_id")["value"].mean().clip(lower=0)
+    base_ids = frame[in_base].drop_duplicates("release_id")["release_id"].tolist()
+    drought_ids = frame[in_drought].drop_duplicates("release_id")["release_id"].tolist()
+
+    # the observed drought pattern, averaged over the drought counties (05 §1.2)
+    hub_r, rest_r = [], []
+    for code in sorted(d_codes):
+        d_ids = units.index[units["county_code"] == code]
+        h, r = _hub_pattern(base_mean[d_ids], drought_mean[d_ids])
+        hub_r.append(h)
+        rest_r.append(r)
+    pattern = {
+        "hub_ratio": round(float(np.mean(hub_r)), 4),
+        "rest_ratio": round(float(np.mean(rest_r)), 4),
+    }
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    calibrated_at = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
+    summary: dict[str, Any] = {}
+    for code in sorted(pop):
+        rng = np.random.default_rng(cfg.seed + t.seed_offset + code)
+        ids = sorted(str(x) for x in units.index[units["county_code"] == code])
+        u = units.loc[ids]
+        b = base_mean.reindex(ids).fillna(0.0)
+        shares = (b / b.sum()).to_numpy()
+
+        # drought distribution (05 §1.2)
+        drought_doc: dict[str, Any]
+        if code in d_codes:
+            d = drought_mean.reindex(ids).fillna(0.0)
+            d_shares = (d / d.sum()).to_numpy()
+            drought_doc = {
+                "method": "observed",
+                "start_week": d_start.isoformat(),
+                "window_end": (d_end - dt.timedelta(weeks=1)).isoformat(),
+                "release_ids": drought_ids,
+            }
+        elif code in pastoral:
+            rural = float(u.loc[~u["urban"], "prior_pop"].sum() / u["prior_pop"].sum())
+            hub = int(np.argmax(shares))
+            factor = np.full(len(ids), 1 + rural * (pattern["rest_ratio"] - 1))
+            factor[hub] = 1 + rural * (pattern["hub_ratio"] - 1)
+            raw = shares * factor
+            d_shares = raw / raw.sum()
+            drought_doc = {
+                "method": "transfer_assumption",
+                "flag": "ASSUMPTION",
+                "pastoral_share": round(rural, 4),
+                "pattern": pattern,
+                "source_counties": sorted(d_codes),
+                "note": TRANSFER_NOTE,
+            }
+        else:
+            d_shares = shares
+            drought_doc = {
+                "method": "baseline",
+                "note": "Not a pastoral county: drought = baseline.",
+            }
+
+        # agents and cohorts (05 §1.3-4)
+        p_c = pop[code]
+        n = n_agents(p_c)
+        weight = p_c / n
+        counts = rng.multinomial(n, shares)
+        unit_idx, xs, ys = [], [], []
+        for i, uid in enumerate(ids):
+            x, y = _sample_points(geoms[uid], int(counts[i]), rng)
+            unit_idx += [i] * int(counts[i])
+            xs += np.round(x, t.coord_decimals).tolist()
+            ys += np.round(y, t.coord_decimals).tolist()
+
+        # mobility kernel (05 §1.5)
+        cent = [geoms[uid].representative_point() for uid in ids]
+        lon = np.array([p.x for p in cent])
+        lat = np.array([p.y for p in cent])
+        dist = np.maximum(
+            _haversine_km(lon[:, None], lat[:, None], lon[None, :], lat[None, :]), 1.0
+        )
+        grav = u["prior_pop"].to_numpy()[None, :] / dist**t.gravity_distance_decay
+        np.fill_diagonal(grav, 0.0)
+        out_rows = od[(od["origin_code"] == code) & (od["dest_code"] != code)]
+        out_total = float(out_rows["value"].clip(lower=0).sum())
+        out_share = min(out_total / od_weeks / float(b.sum()), 1.0)
+        move = min(out_share / (1 - t.within_county_move_share), 1.0)
+        within = move - out_share
+        rows = np.zeros((len(ids), len(ids)))
+        for i in range(len(ids)):
+            g = grav[i].sum()
+            if g > 0:
+                rows[i] = within * grav[i] / g
+                rows[i, i] = 1 - move
+            else:  # a single-unit county: no within-county destination
+                rows[i, i] = 1 - out_share
+        dest = out_rows[out_rows["value"] > 0].sort_values("dest_code")
+        dest_p = (dest["value"] / dest["value"].sum()).to_numpy() if len(dest) else np.array([])
+
+        doc: dict[str, Any] = {
+            "meta": {
+                "synthetic": True,
+                "label": "County twin calibration (synthetic, DP-derived). "
+                "Scenario input, not prediction.",
+                "county_code": code,
+                "county_name": names[code],
+                "calibrated_at": calibrated_at,
+                "release_ids": base_ids
+                + [od_manifest["release_id"]]
+                + (drought_ids if code in d_codes else []),
+                "population_source": "data/artifacts/ai/calibration.json (04 §3 pop_est)",
+                "backtest": {
+                    "ref": "data/artifacts/twin/backtest.json",
+                    "status": "pending (P17, 05 §5)",
+                },
+            },
+            "population": {"P_c": round(p_c, 1), "n_agents": n, "weight": round(weight, 4)},
+            "units": [
+                {
+                    "unit_id": uid,
+                    "unit_name": str(u.at[uid, "unit_name"]),
+                    "urban": bool(u.at[uid, "urban"]),
+                    "merged": bool(u.at[uid, "merged"]),
+                    "centroid": [round(float(lon[i]), 4), round(float(lat[i]), 4)],
+                    "baseline_share": round(float(shares[i]), 6),
+                    "drought_share": round(float(d_shares[i]), 6),
+                }
+                for i, uid in enumerate(ids)
+            ],
+            "drought": drought_doc,
+            "kernel": {
+                "method": "gravity on unit centroids (prior_pop / km^decay), "
+                "rescaled to the DP OD outflow",
+                "gravity_distance_decay": t.gravity_distance_decay,
+                "within_county_move_share": t.within_county_move_share,
+                "out_share": round(out_share, 6),
+                "out_share_note": "weekly: OD outflow of the latest month / weeks in month "
+                "/ mean county presence",
+                "rows": np.round(rows, 6).tolist(),
+                "dest_codes": dest["dest_code"].astype(int).tolist(),
+                "dest_probs": np.round(dest_p, 6).tolist(),
+            },
+            "cohorts": {"unit": unit_idx, "x": xs, "y": ys, "weight": [round(weight, 4)] * n},
+        }
+        # rounding: make each row (plus out_share) sum to one exactly
+        k = doc["kernel"]
+        for i, row in enumerate(k["rows"]):
+            row[i] = round(row[i] + 1 - sum(row) - k["out_share"], 6)
+        if k["dest_probs"]:
+            k["dest_probs"][-1] = round(k["dest_probs"][-1] + 1 - sum(k["dest_probs"]), 6)
+        for key in ("baseline_share", "drought_share"):
+            doc["units"][-1][key] = round(
+                doc["units"][-1][key] + 1 - sum(x[key] for x in doc["units"]), 6
+            )
+        path = out_dir / f"{code}.json"
+        path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+        size = path.stat().st_size
+        if size > t.max_calibration_kib * 1024:
+            raise ValueError(
+                f"{path.name} is {size} bytes, above {t.max_calibration_kib} KiB (05 §1.6)"
+            )
+        summary[str(code)] = {
+            "n": n,
+            "kib": round(size / 1024, 1),
+            "drought": drought_doc["method"],
+        }
+    if any(math.isnan(v) for v in pattern.values()):
+        raise ValueError("drought pattern is undefined")
+    return {
+        "counties": len(summary),
+        "pattern": pattern,
+        "max_kib": max(s["kib"] for s in summary.values()),
+        "by_county": summary,
+    }

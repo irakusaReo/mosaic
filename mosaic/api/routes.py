@@ -592,3 +592,82 @@ def report_national(request: Request) -> s.NationalReport:
         budget=_budget(repo),
         meta=s.meta([p["release_id"], o["release_id"], n["release_id"]]),
     )
+
+
+# --- twin (05 §1-2): calibration summaries; unit totals only, never cohort coordinates ------
+
+TWIN_LABEL = "Scenario, not prediction. Synthetic, derived from DP releases."
+
+
+@router.get("/twin/counties", response_model=s.TwinCounties)
+def twin_counties(request: Request) -> s.TwinCounties:
+    """The 47 county twins with their calibration status (05 §1)."""
+    rows = _repo(request).twin_index
+    ids = list(dict.fromkeys(r for row in rows for r in row.get("release_ids", [])))
+    return s.TwinCounties(
+        label=TWIN_LABEL,
+        counties=[
+            s.TwinCountyRow(**{k: v for k, v in r.items() if k != "release_ids"}) for r in rows
+        ],
+        meta=s.meta(ids),
+    )
+
+
+@router.get(
+    "/twin/{county_code}", response_model=s.TwinCounty, responses={404: {"model": s.Problem}}
+)
+def twin_county(request: Request, county_code: int) -> s.TwinCounty:
+    """Cohort summary for one county: weighted unit totals (small ones suppressed), kernel meta."""
+    repo = _repo(request)
+    doc = repo.twin(county_code) if 1 <= county_code <= 47 else None
+    if doc is None:
+        raise HTTPException(404, f"No twin calibration for county {county_code}.")
+    floor = get_config().twin.min_population_for_any_output
+    cohorts = doc["cohorts"]
+    totals = np.bincount(cohorts["unit"], weights=cohorts["weight"], minlength=len(doc["units"]))
+    units = []
+    suppressed = 0.0
+    for u, total in zip(doc["units"], totals, strict=True):
+        hide = bool(total < floor)
+        suppressed += float(total) if hide else 0.0
+        units.append(
+            s.TwinUnit(
+                unit_id=u["unit_id"],
+                unit_name=u["unit_name"],
+                urban=u["urban"],
+                merged=u["merged"],
+                population=None if hide else round(float(total), 1),
+                suppressed=hide,
+                baseline_share=u["baseline_share"],
+                drought_share=u["drought_share"],
+            )
+        )
+    k = doc["kernel"]
+    names = {r["county_code"]: r.get("county_name") for r in repo.twin_index}
+    top = sorted(zip(k["dest_codes"], k["dest_probs"], strict=True), key=lambda d: -d[1])[:5]
+    kernel = {
+        "n_units": len(doc["units"]),
+        "method": k["method"],
+        "gravity_distance_decay": k["gravity_distance_decay"],
+        "within_county_move_share": k["within_county_move_share"],
+        "out_share_weekly": k["out_share"],
+        "top_destinations": [
+            {"county_code": c, "county_name": names.get(c), "share": p} for c, p in top
+        ],
+    }
+    return s.TwinCounty(
+        label=TWIN_LABEL,
+        county_code=county_code,
+        county_name=doc["meta"]["county_name"],
+        calibrated_at=doc["meta"]["calibrated_at"],
+        population=doc["population"]["P_c"],
+        n_agents=doc["population"]["n_agents"],
+        agent_weight=doc["population"]["weight"],
+        suppressed_population=round(suppressed, 1),
+        min_population_for_any_output=floor,
+        units=units,
+        drought=doc["drought"],
+        kernel=kernel,
+        backtest=doc["meta"]["backtest"],
+        meta=s.meta(doc["meta"]["release_ids"]),
+    )

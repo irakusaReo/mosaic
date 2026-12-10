@@ -138,3 +138,10 @@ twin:
   facility_radius_km_default: 5
   min_population_for_any_output: 5000
   prohibited_scenario_types: [law_enforcement, protest_monitoring, individual_tracking, crowd_control]
+  people_per_agent: 2000              # 05 §1.4: N_c = clamp(round(P_c / 2000), min, max)
+  baseline_weeks: 12                  # 05 §1.1: last 12 presence releases
+  gravity_distance_decay: 1.6         # ASSUMPTION: same exponent as the synthetic generator (05 §1.5 "decay from config")
+  within_county_move_share: 0.70      # ASSUMPTION: 03 §2.3 "70% within county"; within-county moves = outflow x 0.70 / 0.30
+  coord_decimals: 4                   # cohort coordinates in the calibration JSON (about 11 m)
+  max_calibration_kib: 120            # 05 §1.6
+  seed_offset: 1600                   # stable offset: replication r uses seed + seed_offset + r

@@ -139,3 +139,17 @@ def test_corpus_text_dates_must_be_period_bounds(tmp_path: Path) -> None:
     (tmp_path / "bad.jsonl").write_text(json.dumps(bad) + "\n")
     kinds = {f["kind"] for f in scan([tmp_path])["findings"]}
     assert kinds == {"day_timestamp"}
+
+
+def test_seeded_cohort_coordinates_are_exempt_only_in_twin_calibrations(tmp_path: Path) -> None:
+    twin = tmp_path / "data" / "artifacts" / "twin"
+    twin.mkdir(parents=True)
+    doc = {"cohorts": {"x": [36.123456], "y": [0.654321]}}
+    (twin / "23.json").write_text(json.dumps(doc), encoding="utf-8")
+    assert "coordinates" not in _kinds(scan([twin]))
+    (twin / "23.json").write_text(json.dumps({"cohorts": {"lat": [0.654321]}}), encoding="utf-8")
+    assert "coordinates" in _kinds(scan([twin]))
+    other = tmp_path / "data" / "artifacts" / "ai"
+    other.mkdir(parents=True)
+    (other / "23.json").write_text(json.dumps(doc), encoding="utf-8")
+    assert "coordinates" in _kinds(scan([other]))

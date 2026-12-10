@@ -55,7 +55,34 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
         help="calibrate = pop_est and ridge LOO (04 §3); forecast = backtests, forecasts (04 §1)",
     )
+    twin = sub.add_parser("twin", help="county digital twin from DP releases and AI artefacts (05)")
+    twin_sub = twin.add_subparsers(dest="action", metavar="<action>", required=True)
+    twin_build = twin_sub.add_parser("build", help="build twin artefacts into data/artifacts/twin")
+    twin_build.add_argument(
+        "--stage",
+        choices=["calibrate"],
+        default="calibrate",
+        help="calibrate = per-county cohorts, kernels and drought shares (05 §1)",
+    )
     return parser
+
+
+def _twin_build(stage: str) -> int:
+    import time
+
+    from mosaic.twin import calibrate  # pipeline extra (shapely)
+
+    start = time.perf_counter()
+    result = calibrate.build()
+    summary = {
+        "synthetic": True,
+        "stage": stage,
+        "out": "data/artifacts/twin",
+        **result,
+        "seconds": round(time.perf_counter() - start, 1),
+    }
+    print(json.dumps(summary, indent=1, ensure_ascii=False))
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -72,6 +99,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _releases_build(args.rebuild)
     if args.command == "ai":
         return _ai_build(args.stage)
+    if args.command == "twin":
+        return _twin_build(args.stage)
     if args.command == "audit":
         return _audit(args.action, getattr(args, "force", False))
     return 0

@@ -1,0 +1,34 @@
+P16 Twin: county calibrations and Mesa model (05 §1-2): evidence (2026-12-10T09:17:20Z)
+Inputs: DP presence and OD releases, data/artifacts/ai/calibration.json, data/geo, config. All data synthetic.
+
+$ uv run python (Mesa probe, see docs/adr/0008-mesa-api.md)
+mesa 3.5.4; Model.__init__(*, seed=None, rng=None, scenario=None); Agent.__init__(model, ...); two models rng=7 -> identical DataCollector series; 5 agents auto-registered, unique_id 1..5
+
+$ make twin
+uv run mosaic twin build --stage calibrate
+{"synthetic": true, "stage": "calibrate", "out": "data/artifacts/twin", "counties": 47, "pattern": {"hub_ratio": 1.2868, "rest_ratio": 0.8926}, "max_kib": 39.7, "seconds": 1.1}
+
+$ 5 counties
+| County | Code | N agents | Weight per agent | Total weight | County estimate (04 §3) | Units | Drought method |
+|---|---|---|---|---|---|---|---|
+| Turkana | 23 | 459 | 1,998.5 | 917,298 | 917,298 | 6 | observed |
+| Wajir | 8 | 400 | 1,999.6 | 799,823 | 799,823 | 6 | observed |
+| Garissa | 7 | 414 | 2,001.2 | 828,514 | 828,514 | 6 | transfer_assumption (ASSUMPTION, pastoral share 1.00) |
+| Nairobi | 47 | 1200 | 3,687.0 | 4,424,431 | 4,424,432 | 17 | baseline |
+| Mombasa | 1 | 620 | 1,999.2 | 1,239,508 | 1,239,508 | 6 | baseline |
+
+$ uv run pytest tests/twin tests/api/test_twin_routes.py tests/test_leakscan.py -q
+86 passed, 1 warning in 14.15s
+
+$ curl -s localhost:8000/api/v1/twin/counties | jq ".counties | length"
+47
+
+$ make verify (summary lines)
+All checks passed!
+Success: no issues found in 95 source files
+Contracts: 6 kept, 0 broken.
+=========== 345 passed, 30 deselected, 1 warning in 76.29s (0:01:16) ===========
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+leak scan: {"files_scanned": 1053, "by_suffix": {".csv": 332, ".json": 384, ".jsonl": 2, ".parquet": 335}, "sim_id_check": true, "int_columns_checked": 1530, "findings_by_kind": {}, "findings": 0}
+verify: OK

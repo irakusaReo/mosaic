@@ -29,7 +29,7 @@
 - [x] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected) (P14: extractive 30/30, Ollama llama3.2:3b 28/30)
 
 ## Gate 4: twin
-- [ ] all 47 county calibrations exist and load
+- [x] all 47 county calibrations exist and load (P16: 47 files, largest 40 KiB; weights within 0.5% of the 04 §3 estimate; seeded replications deterministic; cohort coordinates rebuilt exactly from the seed)
 - [ ] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed
 - [ ] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated
 - [ ] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc)

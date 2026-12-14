@@ -59,7 +59,7 @@ export function SeqLegend({
           <li>
             <Swatch className="swatch--suppressed" />
             <span>
-              Suppressed (<Figure value={null} threshold={threshold} source={source} />)
+              Too few to show (<Figure value={null} threshold={threshold} source={source} />): hidden to protect privacy
             </span>
           </li>
         ) : null}

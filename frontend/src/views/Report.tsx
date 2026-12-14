@@ -66,7 +66,7 @@ export function Report({ route }: { route: RouteDef }) {
                       <th scope="col">From</th>
                       <th scope="col">To</th>
                       <th scope="col" className="num">
-                        Trips
+                        Moves
                       </th>
                     </tr>
                   </thead>

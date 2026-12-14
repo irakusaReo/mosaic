@@ -2,7 +2,7 @@
  * Typed TanStack Query hooks over the V1 API (docs/06-API-CONTRACT.md).
  * Types come from src/api/schema.d.ts (npm run gen:api); no hand-written response types.
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api, unwrap, type Schemas } from "./client";
 import type { paths } from "./schema";
@@ -121,6 +121,15 @@ export const usePresence = (week: string) =>
     queryFn: async ({ signal }) =>
       unwrap(await api.GET("/api/v1/presence", { params: { query: { week } }, signal })),
     enabled: week.length > 0,
+  });
+
+/** Several presence weeks at once (shares the cache with usePresence). */
+export const usePresenceWeeks = (weeks: readonly string[]) =>
+  useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: queryKeys.presence(week),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => unwrap(await api.GET("/api/v1/presence", { params: { query: { week } }, signal })),
+    })),
   });
 
 export const usePresenceSeries = (unitId: string) =>

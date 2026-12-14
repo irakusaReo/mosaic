@@ -71,6 +71,6 @@ describe("<MatrixHeatmap>", () => {
 
   it("shows the suppressed key in the legend", () => {
     setup();
-    expect(screen.getByRole("group", { name: /Legend/ })).toHaveTextContent("Suppressed (<20");
+    expect(screen.getByRole("group", { name: /Legend/ })).toHaveTextContent(/Too few to show \(<20.*hidden to protect privacy/);
   });
 });

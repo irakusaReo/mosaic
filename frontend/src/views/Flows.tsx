@@ -11,6 +11,7 @@ import { classify, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatMonth } from "../lib/format";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
+import { Term } from "../components/Term";
 
 const WIDTHS = [1.5, 2.5, 3.5, 5, 6.5];
 
@@ -66,7 +67,7 @@ export function Flows({ route }: { route: RouteDef }) {
               <>
                 <h2>Busiest flows</h2>
                 <p className="muted">
-                  The busiest county-to-county flows in <time dateTime={data.month}>{formatMonth(data.month)}</time>. Arcs bend to the right of their direction of travel.
+                  The busiest <Term id="movement" /> in <time dateTime={data.month}>{formatMonth(data.month)}</time>. Arcs bend to the right of their direction of travel.
                 </p>
                 <div className="map-layout">
                   {counties.data ? (
@@ -81,7 +82,7 @@ export function Flows({ route }: { route: RouteDef }) {
                             <p className="unit-detail__name">
                               {f.origin_name} to {f.dest_name}
                             </p>
-                            <Figure value={f.value} source={data.release_id} ci={[Math.max(0, f.value - f.ci95_halfwidth), f.value + f.ci95_halfwidth]} /> trips (synthetic SIMs)
+                            <Figure value={f.value} source={data.release_id} ci={[Math.max(0, f.value - f.ci95_halfwidth), f.value + f.ci95_halfwidth]} /> moves (phone lines, synthetic)
                           </div>
                         ) : null;
                       }}
@@ -92,7 +93,7 @@ export function Flows({ route }: { route: RouteDef }) {
                     <Loading label="Loading the map…" height={480} />
                   )}
                   <aside className="map-side">
-                    <SeqLegend breaks={breaks} source={data.release_id} unit=" SIMs" title="Monthly trips (synthetic SIMs); wider arcs carry more" />
+                    <SeqLegend breaks={breaks} source={data.release_id} title="Moves between counties this month (phone lines, synthetic); wider arcs carry more" />
                     <p className="muted">
                       Source: <code data-source={data.release_id}>{data.release_id}</code>
                     </p>
@@ -109,7 +110,7 @@ export function Flows({ route }: { route: RouteDef }) {
                         <th scope="col">From</th>
                         <th scope="col">To</th>
                         <th scope="col" className="num">
-                          Trips (with margin of error)
+                          Moves (with margin of error)
                         </th>
                       </tr>
                     </thead>
@@ -136,7 +137,7 @@ export function Flows({ route }: { route: RouteDef }) {
                     releaseId={data.release_id}
                     threshold={threshold}
                     ci95={ci95}
-                    caption={`Trips between every pair of counties, ${formatMonth(data.month)}`}
+                    caption={`Moves between every pair of counties, ${formatMonth(data.month)}`}
                   />
                 ) : manifest.isError ? (
                   <ErrorState error={manifest.error} what="the release manifest" onRetry={() => void manifest.refetch()} />

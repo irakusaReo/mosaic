@@ -321,3 +321,15 @@ cite { white-space: nowrap; }
 .twin-add-site { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-3); }
 .twin-add-site .field { margin: 0; }
 .twin-summary { font-size: var(--text-lg); line-height: var(--leading-body); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--accent); background: var(--surface-1); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: 0 0 var(--space-4); }
+
+/* D2: Biggest changes ranking on the map */
+.changes { margin-top: var(--space-5); }
+.changes__controls { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: flex-end; margin-bottom: var(--space-3); }
+.changes__controls .field { min-width: min(16rem, 100%); }
+.changes__people { margin: var(--space-2) 0; }
+.changes__table .link-button--text { font-family: inherit; font-size: inherit; text-align: left; }
+.changes__row--noise td, .changes__row--noise th { color: var(--text-secondary); }
+.changes__flag { font-style: italic; }
+.changes__table { min-width: 40rem; }
+.changes__table th[scope="row"] { white-space: nowrap; }
+.changes__table td:last-child { white-space: nowrap; }

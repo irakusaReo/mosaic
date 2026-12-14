@@ -8,6 +8,9 @@ import { Figure } from "../components/Figure";
 import { SCENARIO_SOURCE } from "../components/twin/BandBar";
 import { DisplacementResults, FacilityTable, NetworkResults, RoadResults, SurgeResults } from "../components/twin/Results";
 import type { MapMode, Pin } from "../components/twin/TwinMap";
+import { Sentence } from "../components/Sentence";
+import { contains, interiorPoint } from "../lib/geometry";
+import { backtestSummary, facilitySummary } from "../lib/summaries";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 
@@ -15,11 +18,14 @@ import { PageHeader } from "../components/PageHeader";
 const TwinMap = lazy(() => import("../components/twin/TwinMap").then((m) => ({ default: m.TwinMap })));
 
 export const SCENARIO_LABEL = "Scenario, not prediction";
+/** D3: with no county in the URL, Twin Studio opens on Turkana (the golden-path county), never on an empty view. */
+export const DEFAULT_COUNTY = 23;
+export const EXAMPLE_SITES = 3;
 const MAX_PINS = 3; // config.twin.scenario.max_sites, also enforced by the API (422)
 
 /** 05 §3 library, in the order of 07 /twin. */
 export const TABS = [
-  { id: "clinic", type: "facility_placement", label: "Clinic placement", hint: "Click the map to drop up to three sites; drag them to adjust." },
+  { id: "clinic", type: "facility_placement", label: "Clinic placement", hint: "Click the map, or choose an area below, to add up to three sites. Drag a site on the map to move it." },
   { id: "displacement", type: "displacement", label: "Displacement", hint: "Click units on the map to mark them as affected." },
   { id: "surge", type: "event_surge", label: "Event surge", hint: "Click the unit that hosts the event." },
   { id: "road", type: "road_change", label: "Road change", hint: "Click unit A, then unit B." },
@@ -69,7 +75,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
   const backtest = useTwinBacktest();
   const run = useScenario();
 
-  const code = Number(params.get("county")) || null;
+  const code = Number(params.get("county")) || DEFAULT_COUNTY;
   const tab: TabId = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as TabId) : "clinic";
   const twin = useTwinCounty(code);
   const set = (patch: Record<string, string | null>) => {
@@ -83,6 +89,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
 
   // inputs
   const [query, setQuery] = useState("");
+  const [siteUnit, setSiteUnit] = useState("");
   const [pins, setPins] = useState<Pin[]>([]);
   const [radius, setRadius] = useState(25);
   const [condition, setCondition] = useState<"normal" | "drought">("normal");
@@ -101,11 +108,30 @@ export function TwinStudio({ route }: { route: RouteDef }) {
 
   const countyRows = useMemo(() => [...(counties.data?.counties ?? [])].sort((a, b) => (a.county_name ?? "").localeCompare(b.county_name ?? "")), [counties.data]);
   const countyUnits = useMemo(() => {
-    if (!allUnits.data || code === null) return null;
+    if (!allUnits.data) return null;
     return { ...allUnits.data, features: allUnits.data.features.filter((f) => f.properties.county_code === code) };
   }, [allUnits.data, code]);
   const unitInfo = useMemo(() => new Map((twin.data?.units ?? []).map((u) => [u.unit_id, u])), [twin.data]);
   const unitName = (id: string | null) => (id ? (unitInfo.get(id)?.unit_name ?? id) : "not chosen");
+  const areaOptions = useMemo(() => [...(countyUnits?.features ?? [])].sort((a, b) => a.properties.unit_name.localeCompare(b.properties.unit_name)), [countyUnits]);
+  /** The area a site falls in, so sites read "Site 1: Loima" rather than coordinates alone. */
+  const areaAt = (p: Pin): string | null => areaOptions.find((f) => contains(f.geometry, p.lon, p.lat))?.properties.unit_name ?? null;
+  const pinAt = (unitId: string): Pin | null => {
+    const f = areaOptions.find((x) => x.properties.unit_id === unitId);
+    const pt = f ? interiorPoint(f.geometry) : null;
+    return pt ? { lat: Math.round(pt.lat * 1000) / 1000, lon: Math.round(pt.lon * 1000) / 1000 } : null;
+  };
+  /** UX-03: place a site without the mouse, at a point inside the chosen area. */
+  const addSiteAt = (unitId: string) => {
+    const pin = pinAt(unitId);
+    if (pin && pins.length < MAX_PINS) setPins([...pins, pin]);
+  };
+  /** D3: three example sites, in the three areas with the most people in the twin. */
+  const exampleSites = () => {
+    const top = [...(twin.data?.units ?? [])].filter((u) => !u.suppressed).sort((a, b) => (b.population ?? 0) - (a.population ?? 0)).slice(0, EXAMPLE_SITES);
+    const next = top.map((u) => pinAt(u.unit_id)).filter((p): p is Pin => p !== null);
+    if (next.length > 0) setPins(next);
+  };
 
   const chooseCounty = (text: string) => {
     setQuery(text);
@@ -145,7 +171,6 @@ export function TwinStudio({ route }: { route: RouteDef }) {
   };
 
   const submit = () => {
-    if (code === null) return;
     const t = tab;
     const k = keyOf(t);
     const s = slot(t);
@@ -178,6 +203,11 @@ export function TwinStudio({ route }: { route: RouteDef }) {
 
   const clinicNormal = current("clinic", "normal");
   const clinicDrought = current("clinic", "drought");
+  const clinicSummary = facilitySummary(
+    clinicNormal?.type === "facility_placement" ? clinicNormal : undefined,
+    clinicDrought?.type === "facility_placement" ? clinicDrought : undefined,
+    pins.map(areaAt),
+  );
   const shownResult = tab === "clinic" ? (condition === "drought" ? clinicDrought : clinicNormal) : current(tab);
   const lastResult = shownResult ?? Object.values(results).at(-1)?.result;
   const best = tab === "clinic" && shownResult?.type === "facility_placement" ? shownResult.best_site : null;
@@ -186,14 +216,15 @@ export function TwinStudio({ route }: { route: RouteDef }) {
   const floor = twin.data?.min_population_for_any_output ?? 5000;
 
   return (
-    <section className="page page--wide" aria-labelledby="page-title">
-      <PageHeader route={route} />
+    <section className="page page--wide twin-page" aria-labelledby="page-title">
+      <PageHeader route={route} compact />
       <p className="twin-label" role="note" data-testid="scenario-label">
-        <strong>{SCENARIO_LABEL}.</strong> Outputs come from an agent-based model calibrated on differentially private releases of synthetic data; bands show the spread over seeded runs.
+        <strong>{SCENARIO_LABEL}.</strong> A simulation built on privacy-protected releases of synthetic data; ranges show the spread over repeated runs.
       </p>
 
-      <div className="twin-layout">
-        <div className="twin-main">
+      <div className="twin-setup">
+        <div className="twin-setup__county">
+          <h2 className="twin-step">Choose a county</h2>
           <div className="unit-picker">
             <label htmlFor="county-search">County</label>
             <input
@@ -213,10 +244,9 @@ export function TwinStudio({ route }: { route: RouteDef }) {
             {counties.isError ? <ErrorState error={counties.error} what="the county list" /> : null}
           </div>
 
-          {code === null ? (
-            <p className="muted">Choose a county to open its twin.</p>
-          ) : (
-            <>
+            </div>
+        <div className="twin-setup__scenario">
+          <h2 className="twin-step">Choose what to plan</h2>
               <div role="tablist" aria-label="Scenario" className="twin-tabs">
                 {TABS.map((t) => (
                   <button
@@ -234,7 +264,14 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                 ))}
               </div>
 
+        </div>
+      </div>
+
+      <div className="twin-layout">
+        <div className="twin-main">
+          <>
               <div role="tabpanel" id="twin-panel" aria-labelledby={`tab-${tab}`} className="twin-panel">
+                <h2 className="twin-step">{tab === "clinic" ? "Place sites and set the options" : "Set the inputs"}</h2>
                 <p className="muted">{active.hint}</p>
                 {twin.isError ? <ErrorState error={twin.error} what="this county's twin" onRetry={() => void twin.refetch()} /> : null}
                 {countyUnits && twin.data ? (
@@ -289,7 +326,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                           <ul className="twin-pin-list">
                             {pins.map((p, i) => (
                               <li key={`${String(i)}-${String(p.lat)}-${String(p.lon)}`} data-source="your pin">
-                                Site {i + 1}: {p.lat.toFixed(3)}, {p.lon.toFixed(3)}{" "}
+                                Site {i + 1}: {areaAt(p) ?? "outside the county"} <span className="muted">({p.lat.toFixed(3)}, {p.lon.toFixed(3)})</span>{" "}
                                 <button type="button" className="link-button" onClick={() => { setPins(pins.filter((_, j) => j !== i)); }}>
                                   Remove
                                 </button>
@@ -298,7 +335,31 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                           </ul>
                         )}
                       </div>
-                      <Field id="radius" label="Radius (km)" help={<span data-source="config">From 1 to 50 km.</span>}>
+                      <div className="twin-add-site">
+                        <div className="field">
+                          <label htmlFor="site-area">Add a site in</label>
+                          <select id="site-area" value={siteUnit || (areaOptions[0]?.properties.unit_id ?? "")} onChange={(e) => { setSiteUnit(e.target.value); }}>
+                            {areaOptions.map((f) => (
+                              <option key={f.properties.unit_id} value={f.properties.unit_id}>
+                                {f.properties.unit_name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          disabled={pins.length >= MAX_PINS || areaOptions.length === 0}
+                          onClick={() => { addSiteAt(siteUnit || (areaOptions[0]?.properties.unit_id ?? "")); }}
+                        >
+                          Add site
+                        </button>
+                        <button type="button" className="button button--quiet" disabled={!twin.data || areaOptions.length === 0} onClick={exampleSites}>
+                          Example: three sites
+                        </button>
+                      </div>
+                      <p className="muted twin-field__help">A site added from the list goes at a point inside that area. At most three sites.</p>
+                      <Field id="radius" label="How far people travel to the clinic (km)" help={<span data-source="config">From 1 to 50 km.</span>}>
                         <div className="week__row">
                           <input id="radius" type="range" min={1} max={50} value={radius} onChange={(e) => { setRadius(Number(e.target.value)); }} />
                           <output htmlFor="radius" data-source="your input">{radius} km</output>
@@ -405,14 +466,16 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                   </div>
                 </form>
 
+                <h2 className="twin-step">Results</h2>
                 <div className="twin-results" aria-live="polite" aria-busy={running}>
                   {running ? <Loading label="Running the scenario over seeded replications…" /> : null}
                   {!running && run.isError && errorTab === tab ? <ScenarioError error={run.error} /> : null}
+                  {!running && tab === "clinic" && clinicSummary ? <Sentence tokens={clinicSummary} className="twin-summary" /> : null}
                   {!running && tab === "clinic" && (clinicNormal ?? clinicDrought) ? (
                     <FacilityTable normal={clinicNormal?.type === "facility_placement" ? clinicNormal : undefined} drought={clinicDrought?.type === "facility_placement" ? clinicDrought : undefined} condition={condition} />
                   ) : null}
-                  {!running && tab === "clinic" && pins.length > 0 && !clinicNormal && !clinicDrought ? (
-                    <p className="muted">Run the scenario under normal and drought conditions to compare them.</p>
+                  {!running && tab === "clinic" && !clinicNormal && !clinicDrought ? (
+                    <p className="muted">{pins.length > 0 ? "Run the scenario under normal and drought conditions to compare them." : "Add sites, then run the scenario. Results appear here."}</p>
                   ) : null}
                   {!running && tab === "displacement" && shownResult?.type === "displacement" ? <DisplacementResults result={shownResult} /> : null}
                   {!running && tab === "surge" && shownResult?.type === "event_surge" ? <SurgeResults result={shownResult} /> : null}
@@ -420,8 +483,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                   {!running && tab === "network" && shownResult?.type === "network_capacity" ? <NetworkResults result={shownResult} /> : null}
                 </div>
               </div>
-            </>
-          )}
+          </>
         </div>
 
         <aside className="twin-side">
@@ -451,13 +513,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
               <Loading label="Loading the back-test…" />
             ) : (
               <>
-                <p>
-                  Drought counties, calibrated only on releases before the detected drought. Rank agreement{" "}
-                  <Figure value={backtest.data.spearman_rho} source="twin-backtest" digits={2} /> (target{" "}
-                  <Figure value={backtest.data.targets.spearman_rho ?? null} source="twin-backtest" digits={1} />); units inside the band{" "}
-                  <Figure value={backtest.data.coverage * 100} source="twin-backtest" unit="%" /> (target{" "}
-                  <Figure value={(backtest.data.targets.coverage ?? 0) * 100} source="twin-backtest" unit="%" />).
-                </p>
+                <Sentence tokens={backtestSummary(backtest.data)} />
                 <p className={backtest.data.met ? "status status--good" : "status status--critical"}>
                   {backtest.data.met ? "Targets met" : "Targets not met: read the twin's outputs with care."}
                 </p>

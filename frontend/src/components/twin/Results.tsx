@@ -25,7 +25,7 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
             <th scope="col">Site</th>
             {normal ? <th scope="col">Normal conditions</th> : null}
             {drought ? <th scope="col">Drought conditions</th> : null}
-            <th scope="col">Added by this site ({shown.condition})</th>
+            <th scope="col">Extra people reached by this site ({shown.condition})</th>
           </tr>
         </thead>
         <tbody>

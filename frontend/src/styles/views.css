@@ -243,7 +243,7 @@ cite { white-space: nowrap; }
 .latest-alerts a:hover { text-decoration: underline; }
 
 /* Twin Studio (07 /twin) */
-.twin-label { margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--privacy-dp-badge); background: var(--surface-2); border-radius: var(--radius-md); }
+.twin-label { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-4); border-left: 4px solid var(--privacy-dp-badge); background: var(--surface-2); border-radius: var(--radius-md); }
 .twin-layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-5); align-items: start; }
 @media (max-width: 960px) { .twin-layout { grid-template-columns: 1fr; } }
 .twin-side { display: grid; gap: var(--space-4); }
@@ -304,3 +304,20 @@ cite { white-space: nowrap; }
 @media (max-width: 720px) {
   .hero__value { font-size: var(--text-lg); }
 }
+
+/* Twin Studio guided steps (UX-02) */
+.twin-page { counter-reset: twin-step; }
+.twin-setup { display: grid; grid-template-columns: minmax(14rem, 18rem) 1fr; gap: var(--space-5); align-items: start; margin-bottom: var(--space-3); }
+.twin-setup .twin-step { margin-top: 0; }
+.twin-setup .unit-picker { margin: 0; }
+.twin-setup .twin-tabs { margin: 0; }
+@media (max-width: 960px) { .twin-setup { grid-template-columns: 1fr; } }
+.twin-step { counter-increment: twin-step; display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-md); margin: var(--space-4) 0 var(--space-2); }
+.twin-panel > .twin-step:first-child { margin-top: 0; }
+.twin-step::before {
+  content: counter(twin-step); display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex: none;
+  border-radius: var(--radius-pill); background: var(--accent); color: var(--text-on-accent); font-size: var(--text-sm); font-weight: var(--weight-bold);
+}
+.twin-add-site { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-3); }
+.twin-add-site .field { margin: 0; }
+.twin-summary { font-size: var(--text-lg); line-height: var(--leading-body); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--accent); background: var(--surface-1); border-radius: 0 var(--radius-md) var(--radius-md) 0; margin: 0 0 var(--space-4); }

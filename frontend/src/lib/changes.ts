@@ -31,7 +31,8 @@ export type Change = {
   /** |diff| is within the margin: the change may be noise */
   withinMargin: boolean;
 };
-export type Ranking = { changes: Change[]; notEnoughData: { unitId: string; name: string }[]; recent: Presence[]; previous: Presence[] };
+export type NotRanked = { unitId: string; name: string; reason: "hidden" | "missing" };
+export type Ranking = { changes: Change[]; notEnoughData: NotRanked[]; recent: Presence[]; previous: Presence[] };
 
 const suppressed = (r: Row) => r.display_value.startsWith("<");
 const variance = (rows: Row[]) => rows.reduce((s, r) => s + 2 * (r.ci95_halfwidth / LN20) ** 2, 0) / rows.length ** 2;
@@ -58,7 +59,7 @@ export function rankChanges(weeks: readonly Presence[], countyCode: number, comp
     const rRows = rMaps.map((m) => m.get(u.unit_id)).filter((r): r is Row => r !== undefined);
     const pRows = pMaps.map((m) => m.get(u.unit_id)).filter((r): r is Row => r !== undefined);
     if (rRows.length < n || pRows.length < n || [...rRows, ...pRows].some(suppressed)) {
-      notEnoughData.push({ unitId: u.unit_id, name: u.unit_name });
+      notEnoughData.push({ unitId: u.unit_id, name: u.unit_name, reason: rRows.length < n || pRows.length < n ? "missing" : "hidden" });
       continue;
     }
     const recentMean = mean(rRows);

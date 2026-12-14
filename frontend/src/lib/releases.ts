@@ -19,6 +19,11 @@ export function sortReleases(items: readonly Summary[], order: Order): Summary[]
   });
 }
 
+/** The catalogue filters, applied in the browser with the API's rules (dataset; period start within from..to). */
+export function filterReleases(items: readonly Summary[], f: { dataset?: string; from?: string; to?: string }): Summary[] {
+  return items.filter((r) => (!f.dataset || r.dataset === f.dataset) && (!f.from || r.period_start >= f.from) && (!f.to || r.period_start <= f.to));
+}
+
 /** The newest release of each dataset, in dataset order (the "Latest releases" strip). */
 export function latestPerDataset(items: readonly Summary[]): Summary[] {
   const best = new Map<string, Summary>();

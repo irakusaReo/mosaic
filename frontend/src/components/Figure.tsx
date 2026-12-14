@@ -32,6 +32,7 @@ const NAMED_SOURCES: Record<string, string> = {
   report: "National report (built from releases)",
   scenario: "Twin scenario output (synthetic, derived from DP releases): scenario, not prediction",
   "twin-backtest": "Twin back-test (data/artifacts/twin/backtest.json)",
+  alerts: "Anomaly alerts (data/artifacts/ai/alerts.json, computed from DP releases)",
   calibration: "Calibrated population estimate (model estimate from DP releases, data/artifacts/ai/calibration.json)",
 };
 
@@ -79,7 +80,7 @@ export function Figure({
   const plain = formatter(digits, false);
   const suppressed = value === null;
   // a suppressed value never gets an interval: its bounds would give the hidden number back
-  const ciText = ci && !suppressed ? `likely range (95%) ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
+  const ciText = ci && !suppressed ? `margin of error (95%) ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
   const tip = [
     suppressed ? `Hidden to protect privacy: fewer than ${plain.format(threshold)}` : null,
     sourceLabel(source),

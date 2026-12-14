@@ -51,7 +51,7 @@ function BudgetSection() {
                     This year (<span data-source="ledger">{now.year}</span>):
                   </span>{" "}
                   <Figure value={now.spent} digits={2} source="ledger" note="Sum of the budget spent by every dataset this year (basic composition)" /> of{" "}
-                  <Figure value={now.cap} digits={2} source="ledger" note="Sum of the annual caps of the datasets that published this year" /> privacy budget used, as a{" "}
+                  <Figure value={now.cap} digits={2} source="ledger" note="Sum of the annual caps of every dataset" /> privacy budget used, as a{" "}
                   <Term id="totalPerPhoneLine" /> across all datasets.
                 </p>
               ) : null}
@@ -102,7 +102,7 @@ function TrustStory({ verify }: { verify: Verify }) {
       <article className="card trust-story__card">
         <h2 className="card__title">What is protected</h2>
         <p>
-          Mosaic publishes only totals for areas, never records about any one phone line. Totals about people get <Term id="privacyProtection" /> once, before
+          Mosaic publishes only totals for areas, never records about any one phone line. Totals about phone lines get <Term id="privacyProtection" /> once, before
           publishing. Small counts are hidden, and a scanner checks that no phone-line identifier appears in any published file.
         </p>
       </article>

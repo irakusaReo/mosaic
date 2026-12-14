@@ -1,5 +1,5 @@
 import type { Schemas } from "../api/client";
-import { latestPerDataset, sortReleases } from "./releases";
+import { filterReleases, latestPerDataset, sortReleases } from "./releases";
 
 const r = (release_id: string, dataset: Schemas["ReleaseSummary"]["dataset"], period_start: string): Schemas["ReleaseSummary"] => ({
   release_id,
@@ -36,5 +36,13 @@ describe("sortReleases (UX-06)", () => {
 describe("latestPerDataset", () => {
   it("keeps the newest release of each dataset, in dataset order", () => {
     expect(latestPerDataset([...ITEMS].reverse()).map((x) => x.release_id)).toEqual(["P2", "O1", "N2"]);
+  });
+});
+
+describe("filterReleases", () => {
+  it("matches the API's rules: dataset, and period start within from..to inclusive", () => {
+    expect(filterReleases(ITEMS, { dataset: "network_weekly" }).map((x) => x.release_id)).toEqual(["N1", "N2"]);
+    expect(filterReleases(ITEMS, { from: "2026-11-16", to: "2026-11-16" }).map((x) => x.release_id)).toEqual(["P1", "N1"]);
+    expect(filterReleases(ITEMS, {})).toHaveLength(5);
   });
 });

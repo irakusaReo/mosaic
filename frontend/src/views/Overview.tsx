@@ -52,7 +52,7 @@ export function Overview({ route }: { route: RouteDef }) {
       <header className="hero">
         <h1 id="page-title">{route.title}</h1>
         <p className="hero__value">
-          Mosaic helps county planners, analysts and statisticians see where people are, how they move between counties and how the mobile network is doing, from published totals
+          Mosaic helps county planners, analysts and statisticians see how busy each area is, how phone lines move between counties and how the mobile network is doing, from published totals
           designed to protect individuals.
         </p>
         <p className="muted hero__note">Everything in this demo is synthetic: no real customer data is used.</p>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { NavLink } from "react-router";
 
 import { NAV_GROUPS, ROUTES } from "../routes";
@@ -11,6 +11,7 @@ import { BrandLockup } from "./brand/BrandLockup";
  */
 export function Header() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const close = () => { setOpen(false); };
   return (
     <header className="header">
@@ -20,6 +21,7 @@ export function Header() {
         </NavLink>
         <button
           type="button"
+          ref={toggle}
           className="button button--quiet nav-toggle"
           aria-expanded={open}
           aria-controls="main-nav"
@@ -32,7 +34,10 @@ export function Header() {
           id="main-nav"
           className={open ? "nav nav--open" : "nav"}
           onKeyDown={(e) => {
-            if (e.key === "Escape") close();
+            if (e.key === "Escape" && open) {
+              close();
+              toggle.current?.focus(); // back to the Menu button, so focus is not lost in a hidden list
+            }
           }}
         >
           <ul className="nav__groups">

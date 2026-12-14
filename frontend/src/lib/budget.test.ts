@@ -18,8 +18,8 @@ describe("yearTotal (UX-09)", () => {
     // 11.75 + 5.5 + 10.75 = 28; caps 13 + 6 + 13 = 32
     expect(yearTotal(BUDGET)).toEqual({ year: 2026, spent: 28, cap: 32, releases: 101 });
   });
-  it("can total an earlier year, counting only datasets that published in it", () => {
-    expect(yearTotal(BUDGET, 2025)).toEqual({ year: 2025, spent: 19, cap: 19, releases: 64 });
+  it("can total an earlier year; the cap is always the sum of every dataset's cap", () => {
+    expect(yearTotal(BUDGET, 2025)).toEqual({ year: 2025, spent: 19, cap: 32, releases: 64 });
   });
   it("returns null when nothing was published", () => {
     expect(yearTotal({ ...BUDGET, datasets: [] })).toBeNull();

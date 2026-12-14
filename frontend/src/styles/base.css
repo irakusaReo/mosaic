@@ -152,7 +152,7 @@ a { color: var(--link); text-underline-offset: 2px; }
   background: var(--text-primary); color: var(--surface-1); font-size: var(--text-sm); font-weight: var(--weight-regular);
   line-height: var(--leading-body); text-transform: none; letter-spacing: normal; box-shadow: var(--shadow-2); display: none;
 }
-.term:hover .term__tip, .term__trigger:focus-visible + .term__tip, .term[data-open] .term__tip { display: block; }
+.term[data-open] .term__tip { display: block; }
 
 /* <PageHeader> */
 .page-header { margin-bottom: var(--space-5); }

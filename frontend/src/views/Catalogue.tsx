@@ -10,7 +10,7 @@ import { API_BASE_URL } from "../config";
 import { datasetLabel, DATASET_LABEL, formatDay, formatStamp } from "../lib/format";
 import { LockIcon } from "../components/LockIcon";
 import { previewValue } from "../lib/suppress";
-import { latestPerDataset, sortReleases, type Order } from "../lib/releases";
+import { filterReleases, latestPerDataset, sortReleases, type Order } from "../lib/releases";
 import { Term } from "../components/Term";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
@@ -26,12 +26,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
   const openId = params.get("id");
   const order: Order = params.get("order") === "oldest" ? "oldest" : "newest";
 
-  const query: Omit<ReleaseQuery, "page"> = {};
-  if (dataset) query.dataset = dataset;
-  if (from) query.from = from;
-  if (to) query.to = to;
-  const releases = useReleaseList(query);
-  const everything = useReleaseList({});
+  const releases = useReleaseList();
 
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -43,10 +38,10 @@ export function Catalogue({ route }: { route: RouteDef }) {
   };
 
   const size = Math.max(1, releases.data?.pageSize ?? 1);
-  const sorted = releases.data ? sortReleases(releases.data.items, order) : [];
+  const sorted = releases.data ? sortReleases(filterReleases(releases.data.items, { dataset, from, to }), order) : [];
   const pages = Math.max(1, Math.ceil(sorted.length / size));
   const shown = sorted.slice((page - 1) * size, page * size);
-  const latest = everything.data ? latestPerDataset(everything.data.items) : [];
+  const latest = releases.data ? latestPerDataset(releases.data.items) : [];
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">

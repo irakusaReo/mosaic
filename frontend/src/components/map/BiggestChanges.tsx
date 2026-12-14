@@ -49,6 +49,9 @@ export function BiggestChanges({
   const ranking = data.every((d): d is Schemas["Presence"] => d !== undefined) ? rankChanges(data, county, comparison) : null;
   const people = calibration.data ? countyPeople(calibration.data, county) : null;
   const latest = ranking?.recent.at(-1);
+  const hidden = ranking?.notEnoughData.filter((u) => u.reason === "hidden").map((u) => u.name) ?? [];
+  const missing = ranking?.notEnoughData.filter((u) => u.reason === "missing").map((u) => u.name) ?? [];
+  const known = counties.some((c) => c.code === county);
   const src = latest?.release_id ?? "synthetic";
   const note = ranking ? `Post-processed from ${ranking.previous[0]?.release_id ?? ""} to ${latest?.release_id ?? ""}` : "Post-processed from published releases";
 
@@ -98,8 +101,8 @@ export function BiggestChanges({
       </div>
       {people !== null ? (
         <p className="changes__people">
-          About <Figure value={roundEstimate(people)} source="calibration" note="Model estimate of residents, averaged over all published weeks; not a headcount" />{" "}
-          <Term id="peopleEstimate" /> live in {name}.
+          Residents of {name}: ≈ <Figure value={roundEstimate(people)} source="calibration" note="Model estimate of residents, averaged over all published weeks; not a headcount" />{" "}
+          <Term id="peopleEstimate" />.
         </p>
       ) : null}
 
@@ -107,6 +110,8 @@ export function BiggestChanges({
         <ErrorState error={failed.error} what="the weeks to compare" onRetry={() => void failed.refetch()} />
       ) : !loaded ? (
         <Loading label="Comparing weeks…" />
+      ) : !known ? (
+        <Empty title="Choose a county">Pick a county above to rank its areas.</Empty>
       ) : !ranking ? (
         <Empty title="Not enough weeks yet">Move the week slider later to compare with earlier weeks.</Empty>
       ) : (
@@ -130,8 +135,9 @@ export function BiggestChanges({
             )}
             .
           </p>
+          {ranking.changes.length === 0 ? <Empty title="No areas to rank">Every area of {name} had a value hidden to protect privacy in these weeks.</Empty> : null}
           <FigureTabStops value={false}>
-            <div className="table-scroll">
+            <div className="table-scroll" hidden={ranking.changes.length === 0}>
               <table className="data-table data-table--compact changes__table">
                 <caption className="visually-hidden">Areas of {name} ranked by change; changes within the margin of error last</caption>
                 <thead>
@@ -180,9 +186,12 @@ export function BiggestChanges({
               </table>
             </div>
           </FigureTabStops>
-          {ranking.notEnoughData.length > 0 ? (
-            <p className="muted">Not ranked, because a value was hidden (fewer than twenty) in these weeks: {ranking.notEnoughData.map((u) => u.name).join(", ")}.</p>
+          {hidden.length > 0 ? (
+            <p className="muted">
+              Not ranked, because a value was too small to publish (hidden to protect privacy) in these weeks: {hidden.join(", ")}.
+            </p>
           ) : null}
+          {missing.length > 0 ? <p className="muted">Not ranked, because the area is not in every release of these weeks: {missing.join(", ")}.</p> : null}
         </>
       )}
     </section>

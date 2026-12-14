@@ -11,14 +11,21 @@ describe("<Term>", () => {
     expect(glossaryTip("privacyBudget")).toContain("ε (epsilon)");
   });
 
-  it("toggles open on tap and closes on Escape", () => {
-    render(<Term id="phoneLines">1,612 phone lines</Term>);
+  it("opens on tap or focus and always closes on Escape (WCAG 1.4.13)", () => {
+    const { container } = render(<Term id="phoneLines">1,612 phone lines</Term>);
     const button = screen.getByRole("button", { name: "1,612 phone lines" });
-    expect(button).toHaveAttribute("aria-expanded", "false");
+    const term = container.querySelector(".term");
+    expect(term).not.toHaveAttribute("data-open");
+    fireEvent.focus(button);
+    expect(term).toHaveAttribute("data-open");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(term).not.toHaveAttribute("data-open");
+    fireEvent.mouseEnter(term as Element);
+    expect(term).toHaveAttribute("data-open");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(term).not.toHaveAttribute("data-open");
     fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    fireEvent.keyDown(button, { key: "Escape" });
-    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(term).toHaveAttribute("data-open");
   });
 });
 

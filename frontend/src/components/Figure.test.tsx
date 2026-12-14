@@ -37,7 +37,7 @@ describe("<Figure>", () => {
 
   it("adds the 95% CI to the tooltip when given", () => {
     render(<Figure value={120} ci={[101.2, 138.9]} digits={0} unit="%" source="MOS-NET-20250804-aaaaaa" />);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Release MOS-NET-20250804-aaaaaa · likely range (95%) 101% to 139%");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Release MOS-NET-20250804-aaaaaa · margin of error (95%) 101% to 139%");
   });
 
   it("shows a suppressed cell as grey <20, never a value", () => {

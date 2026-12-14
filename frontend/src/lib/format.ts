@@ -12,9 +12,9 @@ export const formatStamp = (iso: string) => `${STAMP.format(utc(iso))} UTC`;
 export const formatWeek = (start: string, end: string) => `${formatDay(start)} to ${formatDay(end)}`;
 
 export const DATASET_LABEL: Record<string, string> = {
-  presence_weekly: "Presence (weekly)",
-  od_monthly: "Origin–destination flows (monthly)",
-  network_weekly: "Network KPIs (weekly)",
+  presence_weekly: "Phone lines by area (weekly)",
+  od_monthly: "Movement between counties (monthly)",
+  network_weekly: "Network performance (weekly)",
   mpesa_index_weekly: "M-PESA activity index (weekly, restricted)",
 };
 export const datasetLabel = (d: string) => DATASET_LABEL[d] ?? d;

@@ -102,6 +102,22 @@ export const useReleases = (q: ReleaseQuery = {}) =>
       unwrap(await api.GET("/api/v1/releases", { params: { query: q }, signal })),
   });
 
+/**
+ * Every release matching the catalogue filters (UX-06: the catalogue sorts newest first in the browser,
+ * so it needs all pages). Page 1 gives the total; the other pages load in parallel.
+ */
+export const useReleaseList = (q: Omit<ReleaseQuery, "page"> = {}) =>
+  useQuery({
+    queryKey: ["releaseList", q] as const,
+    queryFn: async ({ signal }) => {
+      const get = async (page: number) => unwrap(await api.GET("/api/v1/releases", { params: { query: { ...q, page } }, signal }));
+      const first = await get(1);
+      const pages = Math.ceil(first.total / Math.max(1, first.page_size));
+      const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => get(i + 2)));
+      return { pageSize: first.page_size, items: [first, ...rest].flatMap((r) => r.items) };
+    },
+  });
+
 export const useRelease = (id: string, preview = false) =>
   useQuery({
     queryKey: queryKeys.release(id, preview),

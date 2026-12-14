@@ -7,6 +7,8 @@ import { Figure } from "../components/Figure";
 import { datasetLabel, formatStamp } from "../lib/format";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
+import { Term } from "../components/Term";
+import { yearTotal } from "../lib/budget";
 
 const AUDIT_PAGE = 20;
 
@@ -20,9 +22,11 @@ export const PROHIBITED_USES = [
 ];
 
 export function Trust({ route }: { route: RouteDef }) {
+  const verify = useVerifyAudit();
   return (
     <section className="page page--wide" aria-labelledby="page-title">
       <PageHeader route={route} />
+      <TrustStory verify={verify} />
       <BudgetSection />
       <AuditSection />
       <Governance />
@@ -38,11 +42,22 @@ function BudgetSection() {
       <QueryView query={budget} what="the privacy budget">
         {(b) => {
           const total = b.datasets.reduce((s, d) => s + d.annual_cap, 0);
+          const now = yearTotal(b);
           return (
             <>
+              {now ? (
+                <p className="budget-year">
+                  <span className="budget-year__label">
+                    This year (<span data-source="ledger">{now.year}</span>):
+                  </span>{" "}
+                  <Figure value={now.spent} digits={2} source="ledger" note="Sum of the budget spent by every dataset this year (basic composition)" /> of{" "}
+                  <Figure value={now.cap} digits={2} source="ledger" note="Sum of the annual caps of the datasets that published this year" /> privacy budget used, as a{" "}
+                  <Term id="totalPerPhoneLine" /> across all datasets.
+                </p>
+              ) : null}
               <p>
-                Privacy unit: {b.privacy_unit}. Each dataset has an annual cap on ε under {b.composition} composition. Together the caps allow up to ε{" "}
-                <Figure value={total} digits={0} source="ledger" note="Sum of the annual caps" /> per year for one synthetic SIM. These are demo settings chosen to show useful detail; real values
+                What is protected: {b.privacy_unit} (a phone line). Each dataset has a yearly cap on its privacy budget (ε), and budgets add up across releases ({b.composition}{" "}
+                composition). Together the caps allow up to ε <Figure value={total} digits={0} source="ledger" note="Sum of the annual caps" /> per year for one phone line. These are demo settings chosen to show useful detail; real values
                 would be set through the DPIA and the advisory board.
               </p>
               <div className="gauge-groups">
@@ -78,36 +93,76 @@ function BudgetSection() {
   );
 }
 
+type Verify = ReturnType<typeof useVerifyAudit>;
+
+/** UX-09: the three things a board member needs, before any detail. Verify chain is the primary action here. */
+function TrustStory({ verify }: { verify: Verify }) {
+  return (
+    <section aria-label="Trust at a glance" className="trust-story">
+      <article className="card trust-story__card">
+        <h2 className="card__title">What is protected</h2>
+        <p>
+          Mosaic publishes only totals for areas, never records about any one phone line. Totals about people get <Term id="privacyProtection" /> once, before
+          publishing. Small counts are hidden, and a scanner checks that no phone-line identifier appears in any published file.
+        </p>
+      </article>
+      <article className="card trust-story__card">
+        <h2 className="card__title">How it is checked</h2>
+        <p>
+          Every release and download is written to a signed <Term id="auditLog" />. Anyone can check that no entry was changed, removed or reordered.
+        </p>
+        <VerifyChain verify={verify} />
+      </article>
+      <article className="card trust-story__card">
+        <h2 className="card__title">What is not allowed</h2>
+        <ul className="prohibited prohibited--short">
+          {PROHIBITED_USES.slice(0, 4).map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+        <a href="#licence-title">See every prohibited use</a>
+      </article>
+    </section>
+  );
+}
+
+function VerifyChain({ verify }: { verify: Verify }) {
+  return (
+    <div className="verify">
+      <button type="button" className="button button--primary" onClick={() => { verify.mutate(); }} disabled={verify.isPending}>
+        {verify.isPending ? "Verifying…" : "Verify chain"}
+      </button>
+      <div aria-live="polite" className="verify__result">
+        {verify.isError ? (
+          <ErrorState error={verify.error} what="the verification result" />
+        ) : verify.data ? (
+          verify.data.ok ? (
+            <p className="status status--good">
+              <StatusIcon ok /> Chain verified: <Figure value={verify.data.checked} source="audit" /> entries checked, every hash and signature matches.
+            </p>
+          ) : (
+            <p className="status status--critical">
+              <StatusIcon ok={false} /> Chain broken at entry{" "}
+              {verify.data.first_bad_seq === null ? "unknown" : <Figure value={verify.data.first_bad_seq} source="audit" />}.
+            </p>
+          )
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function AuditSection() {
   const [offset, setOffset] = useState(0);
   const audit = useAudit(AUDIT_PAGE, offset);
-  const verify = useVerifyAudit();
 
   return (
     <section aria-labelledby="audit-title" className="block">
       <h2 id="audit-title">Audit log</h2>
-      <p>Every release and download is written to a hash-chained log signed with Ed25519. Anyone holding the public key can check that no entry was changed, removed or reordered.</p>
-      <div className="verify">
-        <button type="button" className="button button--primary" onClick={() => { verify.mutate(); }} disabled={verify.isPending}>
-          {verify.isPending ? "Verifying…" : "Verify chain"}
-        </button>
-        <div aria-live="polite" className="verify__result">
-          {verify.isError ? (
-            <ErrorState error={verify.error} what="the verification result" />
-          ) : verify.data ? (
-            verify.data.ok ? (
-              <p className="status status--good">
-                <StatusIcon ok /> Chain verified: <Figure value={verify.data.checked} source="audit" /> entries checked, every hash and signature matches.
-              </p>
-            ) : (
-              <p className="status status--critical">
-                <StatusIcon ok={false} /> Chain broken at entry{" "}
-                {verify.data.first_bad_seq === null ? "unknown" : <Figure value={verify.data.first_bad_seq} source="audit" />}.
-              </p>
-            )
-          ) : null}
-        </div>
-      </div>
+      <p>Every release and download is written to a hash-chained log signed with Ed25519 (a standard digital signature). Anyone holding the public key can check that no entry was changed, removed or reordered.</p>
+      <p className="muted">
+        Use <strong>Verify chain</strong> at the top of this page to check every entry.
+      </p>
 
       {audit.isError ? (
         <ErrorState error={audit.error} what="the audit log" onRetry={() => void audit.refetch()} />

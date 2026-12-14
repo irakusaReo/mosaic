@@ -125,6 +125,8 @@ a { color: var(--link); text-underline-offset: 2px; }
 }
 
 @media (max-width: 720px) {
+  .banner { font-size: var(--text-xs); padding: var(--space-1) var(--space-3); }
+  .banner__more { display: none; }
   .main { padding: var(--space-5) var(--space-4) var(--space-6); }
 }
 

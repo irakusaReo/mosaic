@@ -1,16 +1,17 @@
 import { Link } from "react-router";
 
-import { useAlerts, useNationalReport } from "../api/hooks";
+import { useAlerts, useCalibration, useNationalReport } from "../api/hooks";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
-import { formatDay } from "../lib/format";
+import { nationalPeople, roundEstimate } from "../lib/calibration";
+import { alertTypeLabel, formatDay } from "../lib/format";
 import type { RouteDef } from "../routes";
 import { LockIcon } from "../components/LockIcon";
 
 export const PRIVACY_STEPS = [
   {
     title: "Merge small areas",
-    body: "Units with too few expected SIMs are merged with a neighbour before anything is counted, so no published cell describes a handful of people.",
+    body: "Areas with too few expected phone lines are combined with a neighbour before anything is counted, so no published number describes a handful of people.",
   },
   {
     title: "Add noise once",
@@ -26,29 +27,90 @@ export const PRIVACY_STEPS = [
   },
 ];
 
+/** UX-01: three task cards a first-time visitor can start from. */
+export const START_HERE = [
+  { to: "/map", title: "Explore the map", body: "See which areas were busier or quieter in any week, and how sure the numbers are." },
+  { to: "/ask", title: "Ask a question", body: "Type a question in plain words and get an answer with its source." },
+  { to: "/twin?county=23&tab=clinic", title: "Plan a clinic", body: "Compare sites for a mobile clinic in Turkana, in normal times and in drought." },
+] as const;
+
+/** UX-01: why it is safe, in three plain lines (detail in "How privacy works" and on /trust). */
+export const WHY_SAFE = [
+  { title: "Noise is added once", body: "Every published number has random noise added once and never re-drawn, and shows its margin of error." },
+  { title: "Small areas are combined", body: "Areas with too few phone lines are combined with a neighbour, and very small counts are hidden." },
+  { title: "Use is capped and logged", body: "A yearly privacy budget limits what can be published, and a signed log of every release can be checked by anyone." },
+] as const;
+
 export function Overview({ route }: { route: RouteDef }) {
   const report = useNationalReport();
+  const calibration = useCalibration();
   const r = report.data;
+  const people = calibration.data ? nationalPeople(calibration.data) : null;
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">
-        Mosaic publishes differentially private releases on where people are, how they move between counties and how the network performs. This demo runs entirely on synthetic data.
-      </p>
+      <header className="hero">
+        <h1 id="page-title">{route.title}</h1>
+        <p className="hero__value">
+          Mosaic helps county planners, analysts and statisticians see where people are, how they move between counties and how the mobile network is doing, from published totals
+          designed to protect individuals.
+        </p>
+        <p className="muted hero__note">Everything in this demo is synthetic: no real customer data is used.</p>
+      </header>
 
-      <h2 className="section-title">Products</h2>
+      <section aria-labelledby="start-title" className="block block--tight">
+        <h2 id="start-title" className="section-title section-title--first">
+          Start here
+        </h2>
+        <ul className="start-cards">
+          {START_HERE.map((c) => (
+            <li key={c.to}>
+              <Link to={c.to} className="start-card">
+                <span className="start-card__title">{c.title}</span>
+                <span className="start-card__body">{c.body}</span>
+                <span className="start-card__cta" aria-hidden="true">
+                  Start →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="safe-title" className="why-safe">
+        <h2 id="safe-title" className="why-safe__title">
+          Why it is safe
+        </h2>
+        <ul className="why-safe__list">
+          {WHY_SAFE.map((w) => (
+            <li key={w.title}>
+              <strong>{w.title}.</strong> {w.body}
+            </li>
+          ))}
+        </ul>
+        <p className="why-safe__more">
+          Risk is bounded, not zero, and we show the bound. <Link to="/trust">See how it is checked</Link>
+        </p>
+      </section>
+
+      <h2 className="section-title">What Mosaic publishes</h2>
       {report.isError ? <ErrorState error={report.error} what="the latest figures" onRetry={() => void report.refetch()} /> : null}
       <div className="tiles">
         <Link to="/map" className="tile">
           <p className="tile__kicker">Mobility</p>
-          <p className="tile__title">Presence and flows</p>
+          <p className="tile__title">Where people are and how they move</p>
           {r ? (
             <p className="tile__figure">
-              <Figure value={r.presence.total} source={r.presence.release_id} /> <span className="tile__unit">synthetic SIMs present nationally</span>
+              <Figure value={r.presence.total} source={r.presence.release_id} /> <span className="tile__unit">phone lines seen at night, nationally</span>
             </p>
           ) : report.isPending ? (
             <Loading label="Loading…" />
+          ) : null}
+          {people !== null ? (
+            <p className="tile__meta">
+              ≈ <Figure value={roundEstimate(people) / 1_000_000} digits={1} unit=" million" source="calibration" note="Model estimate of residents, averaged over all published weeks; not a headcount" />{" "}
+              <span className="tile__unit">people (model estimate)</span>
+            </p>
           ) : null}
           {r ? (
             <p className="tile__meta muted">
@@ -59,10 +121,10 @@ export function Overview({ route }: { route: RouteDef }) {
         </Link>
         <Link to="/map?layer=availability" className="tile">
           <p className="tile__kicker">Network</p>
-          <p className="tile__title">Availability and load</p>
+          <p className="tile__title">How the network is doing</p>
           {r ? (
             <p className="tile__figure">
-              <Figure value={r.network.mean_availability_pct} digits={1} unit="%" source={r.network.release_id} /> <span className="tile__unit">mean availability</span>
+              <Figure value={r.network.mean_availability_pct} digits={1} unit="%" source={r.network.release_id} /> <span className="tile__unit">of the time sites were up, on average</span>
             </p>
           ) : report.isPending ? (
             <Loading label="Loading…" />
@@ -85,6 +147,7 @@ export function Overview({ route }: { route: RouteDef }) {
       </div>
 
       <h2 className="section-title">Latest alerts</h2>
+      <p className="muted">An alert marks a week when an area was unusually far from its forecast.</p>
       <LatestAlerts />
 
       <section aria-labelledby="privacy-title" className="block">
@@ -149,7 +212,7 @@ function LatestAlerts() {
       {list.map((a) => (
         <li key={a.id}>
           <Link to={`/forecasts?alert=${a.id}&unit=${a.peak_unit}`}>
-            <span className="badge">{a.type}</span> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
+            <span className="badge" data-type={a.type}>{alertTypeLabel(a.type)}</span> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
           </Link>
         </li>
       ))}

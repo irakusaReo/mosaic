@@ -32,6 +32,7 @@ const NAMED_SOURCES: Record<string, string> = {
   report: "National report (built from releases)",
   scenario: "Twin scenario output (synthetic, derived from DP releases): scenario, not prediction",
   "twin-backtest": "Twin back-test (data/artifacts/twin/backtest.json)",
+  calibration: "Calibrated population estimate (model estimate from DP releases, data/artifacts/ai/calibration.json)",
 };
 
 const formatter = (digits: number, signed: boolean) =>

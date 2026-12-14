@@ -18,3 +18,12 @@ export const DATASET_LABEL: Record<string, string> = {
   mpesa_index_weekly: "M-PESA activity index (weekly, restricted)",
 };
 export const datasetLabel = (d: string) => DATASET_LABEL[d] ?? d;
+
+/** Plain names for alert types (UX-18); the technical type stays in data attributes and the API. */
+export const ALERT_TYPE_LABEL: Record<string, string> = {
+  displacement: "People leaving an area",
+  surge: "Crowd surge",
+  outage: "Network outage",
+  unclassified: "Unusual change",
+};
+export const alertTypeLabel = (t: string) => ALERT_TYPE_LABEL[t] ?? t;

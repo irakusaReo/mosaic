@@ -24,6 +24,7 @@ export const queryKeys = {
   audit: (limit?: number, offset?: number) => ["privacy", "audit", limit, offset] as const,
   report: ["report", "national"] as const,
   alerts: ["ai", "alerts"] as const,
+  calibration: ["ai", "calibration"] as const,
   scorecard: ["ai", "forecast-scorecard"] as const,
   twinCounties: ["twin", "counties"] as const,
   twinCounty: (code: number) => ["twin", "county", code] as const,
@@ -197,6 +198,14 @@ export const useAlerts = () =>
   useQuery({
     queryKey: queryKeys.alerts,
     queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/alerts", { signal })),
+    staleTime: Infinity,
+  });
+
+/** Calibrated population estimates per county (04 §3): model estimates, never relabelled counts. */
+export const useCalibration = () =>
+  useQuery({
+    queryKey: queryKeys.calibration,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/calibration", { signal })),
     staleTime: Infinity,
   });
 

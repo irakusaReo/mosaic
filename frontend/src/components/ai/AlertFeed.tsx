@@ -1,18 +1,11 @@
 import { Link } from "react-router";
 
 import type { Schemas } from "../../api/client";
-import { formatDay } from "../../lib/format";
+import { alertTypeLabel, formatDay } from "../../lib/format";
 import { AnswerText } from "../ask/AnswerBubble";
 import { Figure } from "../Figure";
 
 export type AlertItem = Schemas["Alert"];
-
-const TYPE_LABEL: Record<string, string> = {
-  displacement: "Displacement",
-  surge: "Surge",
-  outage: "Outage",
-  unclassified: "Unclassified",
-};
 
 /** 07 /forecasts alert feed: newest first; choosing one highlights it (the parent shows its units). */
 export function AlertFeed({ alerts, selected, onSelect }: { alerts: readonly AlertItem[]; selected: string | null; onSelect: (id: string) => void }) {
@@ -24,7 +17,7 @@ export function AlertFeed({ alerts, selected, onSelect }: { alerts: readonly Ale
         return (
           <li key={a.id} className={on ? "alert-item alert-item--on" : "alert-item"}>
             <button type="button" className="alert-item__button" aria-pressed={on} onClick={() => { onSelect(a.id); }}>
-              <span className={`badge badge--sev-${a.severity}`}>{TYPE_LABEL[a.type] ?? a.type}</span>
+              <span className={`badge badge--sev-${a.severity}`}>{alertTypeLabel(a.type)}</span>
               <span className="alert-item__where">{a.counties.join(", ")}</span>
               <span className="muted">
                 Week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time> · {a.severity} severity · z{" "}

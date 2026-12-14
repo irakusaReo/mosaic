@@ -282,3 +282,25 @@ cite { white-space: nowrap; }
 .twin-sources { font-size: var(--text-xs); }
 .twin-bt-bar { min-width: 10rem; }
 .twin-side .figure__tip { left: auto; right: 0; transform: none; }
+
+/* Overview (UX-01) */
+.hero { margin-bottom: var(--space-5); }
+.hero__value { font-size: var(--text-xl); line-height: var(--leading-tight); color: var(--text-primary); max-width: 52ch; margin: var(--space-3) 0 var(--space-2); }
+.hero__note { margin: 0; }
+.block--tight { margin-top: 0; }
+.section-title--first { margin-top: 0; }
+.start-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-4); }
+.start-card { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--border-strong); border-top: 4px solid var(--accent); color: var(--text-primary); text-decoration: none; box-shadow: var(--shadow-1); transition: box-shadow var(--duration-base) var(--ease-out); }
+.start-card:hover { box-shadow: var(--shadow-2); }
+.start-card__title { font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.start-card__body { color: var(--text-secondary); }
+.start-card__cta { margin-top: auto; color: var(--link); font-weight: var(--weight-medium); font-size: var(--text-sm); }
+.why-safe { margin-top: var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface-2); }
+.why-safe__title { font-size: var(--text-md); margin: 0 0 var(--space-2); }
+.why-safe__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); }
+.why-safe__list strong { color: var(--text-primary); }
+.why-safe__more { margin: var(--space-3) 0 0; font-size: var(--text-sm); }
+.why-safe__more a { color: var(--link); }
+@media (max-width: 720px) {
+  .hero__value { font-size: var(--text-lg); }
+}

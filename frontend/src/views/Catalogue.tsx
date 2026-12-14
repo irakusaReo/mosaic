@@ -297,8 +297,8 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
         </p>
       ) : (
         <p>
-          No noise added: site performance figures describe masts, not people, so no privacy budget is used. The release is still recorded in the budget ledger, with ε
-          of zero, and the figures are exact.
+          No noise added: site performance figures describe network sites, not people, so no privacy budget is used. The release is still recorded in the budget
+          ledger, with ε of zero.
         </p>
       )}
       {str(m["coverage_note"]) ? <p className="muted">Coverage: {str(m["coverage_note"])}</p> : null}

@@ -24,7 +24,7 @@ export const LAYERS = [
 ] as const;
 export type LayerId = (typeof LAYERS)[number]["id"];
 
-const NETWORK_NOTE = "Network KPI: describes masts, not people, so no noise is added (ε = 0 in the ledger)";
+const NETWORK_NOTE = "Network KPI: describes network sites, not people, so no noise is added (ε = 0 in the ledger)";
 const NAIROBI = 47; // default county for the ranking when no area is chosen (Otieno's task)
 
 type PresenceRow = Schemas["PresenceRow"];

@@ -10,7 +10,7 @@ export const GLOSSARY = {
   phoneLines: {
     label: "phone lines",
     term: "SIMs (synthetic)",
-    text: "Counts are of phone lines (SIM cards) seen in an area at night, in this demo's synthetic world. A phone line is not a person: one person may have several, or none.",
+    text: "Counts are of phone lines (SIM cards) seen in an area at night, in this demo's synthetic world. A phone line is not a person: one person may have several, or none. Each synthetic phone line stands for many real subscriptions, so the counts are far smaller than real ones.",
   },
   peopleEstimate: {
     label: "people (model estimate)",
@@ -110,7 +110,7 @@ export const GLOSSARY = {
   noNoise: {
     label: "no noise needed",
     term: "Network KPIs (ε = 0)",
-    text: "Site performance figures describe masts, not people, so no noise is added and no privacy budget is used. They are recorded in the budget ledger with ε = 0.",
+    text: "Site performance figures describe network sites, not people, so no noise is added and no privacy budget is used. They are recorded in the budget ledger with ε = 0.",
   },
 } as const satisfies Record<string, GlossaryEntry>;
 

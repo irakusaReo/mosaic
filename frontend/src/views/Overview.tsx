@@ -37,7 +37,7 @@ export const START_HERE = [
 /** UX-01: why it is safe, in three plain lines (detail in "How privacy works" and on /trust). */
 export const WHY_SAFE = [
   { title: "Noise is added once", body: "Every published number has random noise added once and never re-drawn, and shows its margin of error." },
-  { title: "Small areas are combined", body: "Areas with too few phone lines are combined with a neighbour, and very small counts are hidden." },
+  { title: "Small areas are combined", body: "Areas with too few phone lines are combined with others in their county, and very small counts are hidden." },
   { title: "Use is capped and logged", body: "A yearly privacy budget limits what can be published, and a signed log of every release can be checked by anyone." },
 ] as const;
 

@@ -66,7 +66,7 @@ export function SeqLegend({
         {merged ? (
           <li>
             <Swatch className="swatch--merged privacy-merged" />
-            <span>Merged with a neighbour (hatched)</span>
+            <span>Small areas combined to protect privacy (hatched)</span>
           </li>
         ) : null}
       </ul>
@@ -100,7 +100,7 @@ export function DivLegend({ breaks, source, unit = "%", title }: { breaks: reado
         ))}
         <li>
           <Swatch className="swatch--merged privacy-merged" />
-          <span>Merged with a neighbour (hatched)</span>
+          <span>Small areas combined to protect privacy (hatched)</span>
         </li>
       </ul>
     </div>

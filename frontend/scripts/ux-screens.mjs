@@ -1,4 +1,4 @@
-/* global document, localStorage */
+/* global document */
 // UX audit screenshots and axe scan of every route: desktop (1440×900) and mobile (390×844), light and dark.
 // Usage: UX_OUT=before npm run ux:screens   (expects the web app on :5173 and the API on :8000)
 // Writes docs/ux/<UX_OUT>/<route>-<viewport>-<theme>.png and docs/ux/<UX_OUT>/axe.json.

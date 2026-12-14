@@ -1,4 +1,4 @@
-/* global document */
+/* global document, window */
 // UX audit: persona task walkthroughs. Counts the interactions (clicks, selections, typed entries) a
 // first-time user needs on the shortest path, and screenshots each key moment.
 // Usage: UX_OUT=before node scripts/ux-walkthrough.mjs  (web on :5173, API on :8000)

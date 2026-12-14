@@ -1,3 +1,4 @@
+# ruff: noqa: E501, RUF001  (generator: long inline HTML/SVG templates; the multiplication sign is UI copy)
 """Build the Step 2 brand concept SVGs and docs/brand/concepts.html.
 
 Marks are hand-placed geometry on a 24-unit grid (viewBox 0 0 24 24).
@@ -169,7 +170,9 @@ def svg_mark(c, ink, acc, title=None, bg=None):
 
 
 def find_font(fontdir: str, slug: str, weight: int) -> str:
-    pat = os.path.join(fontdir, f"fontsource-{slug}-*", "package", "files", f"{slug}-latin-{weight}-normal.woff")
+    pat = os.path.join(
+        fontdir, f"fontsource-{slug}-*", "package", "files", f"{slug}-latin-{weight}-normal.woff"
+    )
     hits = glob.glob(pat)
     if not hits:
         raise SystemExit(f"font not found: {pat}")
@@ -197,7 +200,7 @@ def word_path(fontfile: str, text: str, cap_target: float):
 
 
 def svg_lockup(c, fontdir, ink, acc, title=None):
-    name, weight_label, slug, weight = c["font"]
+    _name, _wl, slug, weight = c["font"]
     mark = "".join(c["mark"]())
     cap = 13.0  # wordmark cap height vs a 24-unit mark
     d, w = word_path(find_font(fontdir, slug, weight), "Mosaic", cap)
@@ -258,7 +261,7 @@ def build(fontdir: str):
             f'<p class="ideas">{c["ideas"]}</p><p>{c["rationale"]}</p>'
             f'<p class="meta">Wordmark: {name} {wl} (SIL Open Font License 1.1), outlined to paths. '
             f"Mark SVG {kb:.1f} KB, lockup SVG {kb2:.1f} KB.</p>"
-            f'{"".join(rows)}<h3>Horizontal lockup</h3>{lockups}</section>'
+            f"{''.join(rows)}<h3>Horizontal lockup</h3>{lockups}</section>"
         )
 
     page = f"""<!doctype html>

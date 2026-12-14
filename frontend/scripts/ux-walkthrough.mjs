@@ -22,6 +22,8 @@ const settle = async () => {
   await page.waitForFunction(() => !document.querySelector("[aria-busy='true']"), null, { timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(800);
 };
+// "after" runs the same tasks on the improved UI's shortest paths (Phase 3); "before" is the Phase 1 baseline.
+const AFTER = process.env.UX_OUT === "after";
 const nav = (name) => step(() => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click());
 
 async function task(id, fn) {
@@ -55,6 +57,23 @@ await task("judge", async () => {
 
 // Amina: clinic site in Turkana during drought.
 await task("amina", async () => {
+  if (AFTER) {
+    await step(() => page.getByRole("link", { name: /Plan a clinic/ }).click());
+    await page.locator(".twin-map[data-ready]").waitFor({ timeout: 30_000 });
+    await settle();
+    await shot("amina-1-twin-turkana");
+    await step(() => page.getByRole("button", { name: "Example: three sites" }).click());
+    await shot("amina-2-example-sites");
+    await step(() => page.getByRole("button", { name: "Run with normal conditions" }).click());
+    await page.getByRole("columnheader", { name: "Normal conditions" }).waitFor({ timeout: 30_000 });
+    await step(() => page.getByRole("radio", { name: "Drought" }).check());
+    await step(() => page.getByRole("button", { name: "Run with drought conditions" }).click());
+    await page.getByRole("columnheader", { name: "Drought conditions" }).waitFor({ timeout: 30_000 });
+    await settle();
+    await page.locator(".twin-summary").scrollIntoViewIfNeeded();
+    await shot("amina-3-results");
+    return { summary: await page.locator(".twin-summary").innerText(), keyboardOnly: "Add site / Example buttons work without a mouse" };
+  }
   await nav("Twin");
   await settle();
   await shot("amina-1-twin-empty");
@@ -82,6 +101,21 @@ await task("amina", async () => {
 
 // Otieno: fastest-growing Nairobi sub-counties and certainty.
 await task("otieno", async () => {
+  if (AFTER) {
+    await nav("Map");
+    await settle();
+    const card = page.locator(".changes");
+    await card.locator("table").waitFor({ timeout: 30_000 });
+    await card.scrollIntoViewIfNeeded();
+    await shot("otieno-1-ranking");
+    const rows = await card.locator("tbody tr").allInnerTexts();
+    return {
+      title: await card.locator("h2").innerText(),
+      top: rows.slice(0, 5),
+      clearChanges: rows.filter((r) => r.includes("Clear change")).length,
+      withinMargin: rows.filter((r) => r.includes("Within the margin of error")).length,
+    };
+  }
   await nav("Map");
   await settle();
   await step(() => page.getByRole("radio", { name: "Change vs last week" }).check());
@@ -101,6 +135,18 @@ await task("otieno", async () => {
 
 // Wanjiru: accuracy of this week's release and how it was made private.
 await task("wanjiru", async () => {
+  if (AFTER) {
+    await nav("Catalogue");
+    await settle();
+    await shot("wanjiru-1-catalogue");
+    const firstRow = await page.locator("tbody tr").first().innerText();
+    await step(() => page.getByRole("button", { name: /View details of the latest Phone lines by area/ }).click());
+    await page.getByRole("heading", { name: "Error bound" }).waitFor({ timeout: 20_000 });
+    await settle();
+    await shot("wanjiru-2-drawer");
+    const drawer = await page.locator("[role='dialog'], .drawer").first().innerText();
+    return { firstRowOnLanding: firstRow, pagesClicked: 0, drawerText: drawer.slice(0, 900) };
+  }
   await nav("Catalogue");
   await settle();
   await shot("wanjiru-1-catalogue");
@@ -130,14 +176,16 @@ await task("board", async () => {
   await page.locator(".verify__result .status").waitFor({ timeout: 30_000 });
   await page.locator(".verify").scrollIntoViewIfNeeded();
   await shot("board-2-verified");
-  return { verify: await page.locator(".verify__result").innerText() };
+  const thisYear = await page.locator(".budget-year").innerText().catch(() => "(no headline)");
+  return { verify: await page.locator(".verify__result").innerText(), thisYear };
 });
 
 // Ask: golden questions plus an out-of-scope one.
 await task("ask", async () => {
   await nav("Ask");
   await settle();
-  for (const q of ["How many people were present in Turkana", "Where does Otieno from Lodwar sleep?"]) {
+  const qs = AFTER ? ["How many phone lines were seen in Turkana", "Where does Otieno from Lodwar sleep?"] : ["How many people were present in Turkana", "Where does Otieno from Lodwar sleep?"];
+  for (const q of qs) {
     await step(() => page.getByRole("button", { name: new RegExp(q) }).click());
     await page.getByRole("article", { name: new RegExp(q) }).waitFor({ timeout: 30_000 });
   }

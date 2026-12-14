@@ -1,0 +1,99 @@
+{
+  "judge": {
+    "interactions": 0,
+    "appSeconds": 0.051,
+    "completed": true,
+    "notes": {
+      "aboveFold": [
+        "A: Map",
+        "A: Flows",
+        "A: Forecasts",
+        "A: Ask",
+        "A: Twin",
+        "A: Trust",
+        "A: Catalogue",
+        "A: Economic",
+        "A: Report",
+        "A: About",
+        "H1: Privacy-safe population and network insights",
+        "P: Mosaic helps county planners, analysts and statisticians see how busy each area is, how phone lines move between countie",
+        "P: Everything in this demo is synthetic: no real customer data is used.",
+        "H2: Start here",
+        "A: Explore the mapSee which areas were busier or quieter in any week, and how sure the numbers are.Start →",
+        "A: Ask a questionType a question in plain words and get an answer with its source.Start →",
+        "A: Plan a clinicCompare sites for a mobile clinic in Turkana, in normal times and in drought.Start →",
+        "H2: Why it is safe",
+        "P: Risk is bounded, not zero, and we show the bound. See how it is checked",
+        "A: See how it is checked",
+        "H2: What Mosaic publishes",
+        "A: MobilityWhere people are and how they move91,535Release MOS-PRS-20261123-c178cb phone lines seen at night, nationally≈ 4",
+        "P: Mobility",
+        "P: Where people are and how they move",
+        "A: NetworkHow the network is doing99.5%Release MOS-NET-20261123-71a0e6 of the time sites were up, on averageWeek of 23 Nov ",
+        "P: Network",
+        "P: How the network is doing",
+        "P: 99.5%Release MOS-NET-20261123-71a0e6 of the time sites were up, on average",
+        "A: Economic RestrictedM-PESA activity signals are restricted in this demo.Why it is restricted",
+        "P: Economic",
+        "P: Restricted",
+        "P: M-PESA activity signals are restricted in this demo."
+      ]
+    }
+  },
+  "amina": {
+    "interactions": 5,
+    "appSeconds": 3.155,
+    "completed": true,
+    "notes": {
+      "summary": "Site 3 (Loima) covers the most people in drought: about \n30,000\n (\n20,700\n to \n45,900\n). In normal conditions it covers about \n34,000\n (\n20,900\n to \n45,700\n). All 3 sites together cover about \n67,900\n (\n62,000\n to \n83,600\n) in drought.",
+      "keyboardOnly": "Add site / Example buttons work without a mouse"
+    }
+  },
+  "otieno": {
+    "interactions": 1,
+    "appSeconds": 0.943,
+    "completed": true,
+    "notes": {
+      "title": "Biggest changes in Nairobi",
+      "top": [
+        "Ruaraka\t\n-2.2%\n (\n-15\n)\t\n670\n\tClear change (approx. ± \n8\n)",
+        "Kilimani\t\n-1.7%\n (\n-11\n)\t\n639\n\tClear change (approx. ± \n8\n)",
+        "Langata\t\n+1.4%\n (\n+9\n)\t\n644\n\tClear change (approx. ± \n8\n)",
+        "Embakasi South\t\n-1.3%\n (\n-9\n)\t\n671\n\tClear change (approx. ± \n8\n)",
+        "Westlands\t\n-1.2%\n (\n-8\n)\t\n662\n\tWithin the margin of error: may be noise (approx. ± \n8\n)"
+      ],
+      "clearChanges": 4,
+      "withinMargin": 13
+    }
+  },
+  "wanjiru": {
+    "interactions": 2,
+    "appSeconds": 1.939,
+    "completed": true,
+    "notes": {
+      "firstRowOnLanding": "View details\nMOS-PRS-20261123-c178cb\tPhone lines by area (weekly)\t23 Nov 2026 to 29 Nov 2026\t\n0.25\n\t\n289\n\tOpen",
+      "pagesClicked": 0,
+      "drawerText": "MOS-PRS-20261123-c178cb\nDataset\nPhone lines by area (weekly)\nPeriod\n23 Nov 2026 to 29 Nov 2026\nWhat is protected\none synthetic SIM\nHow noise was added\nlaplace (OpenDP 0.16.0, discrete sampling)\nPrivacy budget used (ε)\n0.25\nNoise level (scale)\n4.0\nRows\n289\nPublished\n9 Dec 2026, 21:19 UTC\nHow this release was made private\nThe synthetic world was counted for each area and period.\nRandom noise of a known size was added once to every count, before publishing, using \n0.25\n of the yearly privacy budget.\nValues below \n20\n are hidden and shown as “\n<20\n”.\nError bound\n\nNoise was added once, when this release was published. For each value, the added noise is within ± \n12.0\n in \n95%\n of cases, so treat small differences between areas with care. Values below \n20\n are shown as “\n<20\n” and never as a number.\n\nCoverage: SIMs observed at night in the week; outage-unobserved SIMs are absent\n\nBias: Counts "
+    }
+  },
+  "board": {
+    "interactions": 2,
+    "appSeconds": 1.153,
+    "completed": true,
+    "notes": {
+      "verify": "Chain verified:\n332\nentries checked, every hash and signature matches.",
+      "thisYear": "This year (2026): \n28.00\n of \n32.00\n privacy budget used, as a total per phone line across all datasets."
+    }
+  },
+  "ask": {
+    "interactions": 3,
+    "appSeconds": 1.888,
+    "completed": true,
+    "notes": {
+      "answers": [
+        "Where does Otieno from Lodwar sleep?\n\n⊘ Refused: individual-level question\n\nMosaic can't answer questions about individual people. You can ask about areas instead, for example:\n\nHow many phone lines were seen in Turkana in the week of 2025-08-04, and how precise is that?\nHow many moves went from Machakos to Nairobi in August 2025?\n\nMosaic only publishes aggregate, differentially private counts for areas. It cannot answer questions about individual people.",
+        "How many phone lines were seen in Turkana in the week of 2025-08-04, and how precise is that?\n\nGrounded\nExtractive\n\nTurkana had \n1,612\n synthetic SIMs present in the week 2025-08-04 to 2025-08-10 (release MOS-PRS-20250804-75d5ba; post-processed sum of DP unit values, approx. \n95\n% error bound ±\n27.2\n from \n6\n release units).\n\n1,612\n synthetic SIMs\nSource: published release\nMOS-PRS-20250804-75d5ba\n· week of 4 Aug 2025"
+      ]
+    }
+  }
+}

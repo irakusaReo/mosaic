@@ -87,4 +87,63 @@ Severity: **blocker** stops a persona or the demo; **major** causes confusion or
 | axe serious or critical violations | 0 | — |
 | Routes with horizontal scroll at 390 px | 3 | — |
 
-Phase 3 (after-state, clicks after, Lighthouse and golden path) will be added below.
+
+## 7. Phase 3: validation results (14 Dec 2026)
+
+Branch `claude/project-thread-jz49y2`. After-screenshots: `docs/ux/after/` (same 48 states as before, plus `walk-*`). Side by side: [`compare.html`](compare.html). Raw data: `after/axe.json`, `after/walkthrough.json`. Scripts unchanged in method: `frontend/scripts/ux-screens.mjs` and `ux-walkthrough.mjs` (with `UX_OUT=after`, the walkthrough takes the improved UI's shortest path for each task).
+
+### Before and after
+
+| Metric | Before | After |
+|---|---|---|
+| Judge: state the purpose from the Overview, no interaction | Partly (no value statement above the fold) | **Yes.** Above the fold: "Mosaic helps county planners, analysts and statisticians see how busy each area is, how phone lines move between counties and how the mobile network is doing…", then Start here (Map, Ask, Plan a clinic) and Why it is safe |
+| Amina: clinic site in drought | 8 interactions, mouse only | **5**, keyboard possible (Plan a clinic → Example: three sites → run normal → Drought → run drought); result in one sentence |
+| Otieno: biggest changes in Nairobi sub-counties | ≈ 35, not completable | **1** (Map). "Biggest changes in Nairobi" ranks every area, 4 weeks against 4, with an approx. margin and noise-level changes listed last |
+| Wanjiru: this week's accuracy and method | 8 (6 pager clicks) | **2** (Catalogue → View details on the latest card); newest first, no paging |
+| Board: budget this year, log intact | 2, plus reading 3 cards | **2** (Trust → Verify chain); "This year (2026): 28.00 of 32.00 privacy budget used, as a total per phone line across all datasets" is the first line of the budget |
+| Ask: answer plus refusal | 3 | 3; the refusal now offers two questions about areas |
+| axe (WCAG 2.2 AA tags), violations on 48 route × viewport × theme states | 0 | **0** |
+| Routes with horizontal scroll at 390 px | 3 (Catalogue +204, Report +144, Forecasts +56 px) | **0** (wide tables scroll inside their own box) |
+| Tab stops, desktop: Catalogue / Flows / Trust | 167 / 83 / 47 | **74 / 18 / 54** (Trust rises: 3 glossary terms, the summary cards and their links) |
+
+### Golden path and tests
+
+- `golden.spec.ts` and `twin.spec.ts` are unchanged. `smoke.spec.ts` has one change: the Flows h1 is now "Movement between counties" (UX-17). New: `twin-guided.spec.ts` (Example: three sites; keyboard-only Add site), both pass.
+- In this sandbox, 7 Playwright tests fail on their last line only, `expect(errors).toEqual([])`, because the basemap host `tiles.openfreemap.org` is blocked here (`ERR_TUNNEL_CONNECTION_FAILED`). `main` fails the same 7 the same way. Every golden step before that line passes, including all axe checks.
+- `make verify`: green (ruff, mypy, import-linter 6 kept, pytest 462 passed, Vitest 165 passed, artefact size 31 of 60 MB, budget check, audit chain 332 entries, leak scan 0 findings).
+
+### Lighthouse (mobile, median of 3, production build, this sandbox)
+
+`main` and this branch measured on the same machine, the same day (Lighthouse 13.8.0, software WebGL). Absolute scores differ from the laptop figures in `docs/perf.md`, so the comparison is between the two columns, not against that file.
+
+| Route | Performance main → branch | Accessibility | CLS main → branch |
+|---|---|---|---|
+| `/` | 100 → 100 | 100 → 100 | 0 → 0 |
+| `/map` | 100 → 100 | 100 → 100 | 0 → 0 |
+| `/twin` | 99 → 97 | 100 → 100 | 0.022 → 0.091 |
+| `/catalogue` | 100 → 100 | 100 → 100 | 0 → 0.002 |
+| `/trust` | 97 → 97 | 100 → 100 | 0.091 → 0.091 |
+
+No route falls below the targets in `docs/perf.md` (mobile ≥ 80, accessibility ≥ 95). `/twin` CLS rose to 0.091, still under the 0.1 "good" limit: the guided setup row and summary card load after the county data. Follow-up: reserve their height.
+
+### Review and fact-check
+
+- **Code review** (superpowers:requesting-code-review, independent reviewer on the whole diff): no critical issues. The statistics in `lib/changes.ts` and `lib/budget.ts`, the API-sourced alert threshold and the summary formatter were confirmed correct. Fixed: `<Term>` tip now always closes with Escape (WCAG 1.4.13); Figure tooltips say "margin of error (95%)" so "likely range" means only the forecast band; "not ranked" says why (hidden or missing); catalogue fetches once and filters in the browser; one cap total on Trust; "≈ N people (model estimate)"; Escape returns focus to the Menu button.
+- **Fact-check of new copy** (the `/fact-check` command is not installed in this environment, so it was done by hand against `02-DP-SPEC`, `10-GUARDRAILS` and `CLAUDE.md`): network figures describe network sites (not "masts") and the "exact" claim was dropped; merged areas are combined with others in their county (02 §1), not "with a neighbour"; the phone-lines glossary now says each synthetic line stands for many real subscriptions. No guardrail words in `src` (glossary test enforces it). No new external facts were introduced, so no fact IDs were needed.
+
+### Status of every finding
+
+| ID | Status |
+|---|---|
+| UX-01 | Fixed (value sentence, Start here, Why it is safe). Guided tour **deferred**: the Start-here cards already take the judge to the three demo beats in one click, and Andre ranked the tour last |
+| UX-02, UX-03, UX-12, UX-20 | Fixed (guided Twin, keyboard Add site, Example: three sites, summary sentences from API figures, honest back-test sentence). TWIN-BT logged in `docs/OPEN_QUESTIONS.md` |
+| UX-04, UX-13, UX-15, UX-19 | Fixed (grouped Menu, no sideways scroll, numbers in tables not tab stops, compact banner) |
+| UX-05 / D2 | Fixed ("Biggest changes in [county]", 4 v 4 or week on week, approx. margin, unit-tested) |
+| UX-06, UX-07, UX-09 | Fixed (newest first and Latest releases; dataset-aware drawer; Trust cards and "This year") |
+| UX-08, UX-10, UX-11, UX-14, UX-16, UX-17, UX-18, UX-21 | Fixed. UX-16: the h1 stays "Map explorer" because the golden path depends on it; the plain lede and the ranking carry the insight |
+
+### Known follow-ups (not blockers)
+
+- `/twin` CLS 0.091 (see above).
+- Biggest changes loads 8 presence weeks per slider step; debounce or load on scroll if Render is slow.
+- Defaults `NAIROBI = 47` and `DEFAULT_COUNTY = 23` are view constants; could move to config.

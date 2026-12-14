@@ -39,6 +39,8 @@
 - [x] Playwright golden path (07) passes in Chromium; axe accessibility scan has no serious violations (P19: `e2e/golden.spec.ts` runs all 6 steps in one test, and axe (WCAG 2.1 A/AA) finds no serious or critical violation on 13 routes in light and dark; P11: smoke test per V1 route with no console errors passes in Chrome; golden path and axe pending, P19; P15: Ask golden-path step 4 and the alert-to-map step pass in extractive mode; P18: golden-path step 5, Twin Studio with Turkana, 3 pins and normal vs drought, passes, plus the friendly 422 and the back-test link)
 - [x] Lighthouse: mobile ≥ 80 on all routes except /map (accepted ~70, documented in perf.md); desktop ≥ 90 (Accessibility ≥ 95 everywhere). Mobile: `/` 87 (90 with the GPU), `/twin` 85 (89), `/map` 69–71, accepted by Andre on 10 Dec 2026. Desktop with the GPU: `/` 100, `/map` 98, `/twin` 100. Accessibility 100 on all three in both modes. Runs and reasons are in docs/perf.md
 
+- [x] Brand (docs/brand/BRAND.md): `src/brand.test.tsx` checks every brand SVG (valid, < 4 KB, viewBox only, `<title>`, no raster/font/external refs), the PNG sizes, the manifest and the favicon/theme-color/OG tags; the header still passes axe (26/26) and Lighthouse on `/` (Accessibility 100, mobile and desktop; docs/evidence/brand-lighthouse.txt)
+
 ## Gate 6: deployment
 - [x] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured (P20: 43.6 s after more than 15 minutes idle, 0.36 s warm; docs/perf.md)
 - [x] Vercel: the golden path runs against production URLs (Playwright with `BASE_URL`) (P20: `BASE_URL=https://mosaic-xi-three.vercel.app npx playwright test e2e/golden.spec.ts`, 27 passed)

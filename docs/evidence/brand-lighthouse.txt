@@ -1,0 +1,12 @@
+Brand header check, 2026-12-14. Local `vite preview` (:4173) + API (:8000), Chromium 1243 headless
+(--no-sandbox), Lighthouse 13.8.0, LH_RUNS=1, route /. Command:
+  CHROME_PATH=<chromium wrapper> LH_ROUTES=/ LH_RUNS=1 [LH_DESKTOP=1] node scripts/lighthouse.mjs
+{"route":"/","formFactor":"mobile","lighthouse":"13.8.0","webgl":"software (SwiftShader)","runs":[100],"performance":100,"accessibility":100,"lcp_ms":757,"tbt_ms":54,"cls":0,"failing_a11y":[],"opportunities":[]}
+{"route":"/","formFactor":"desktop","lighthouse":"13.8.0","webgl":"software (SwiftShader)","runs":[100],"performance":100,"accessibility":100,"lcp_ms":206,"tbt_ms":0,"cls":0,"failing_a11y":[],"opportunities":[]}
+(The recorded Gate 5 numbers in docs/perf were left untouched: different machine and conditions.)
+
+Playwright (smoke + golden, Chromium 1243, --trace off): 40 passed, 4 failed.
+All 26 axe scans (13 routes x light/dark, WCAG 2.1 A/AA) passed: no serious or critical violations.
+The 4 failures (/map, /flows, /forecasts smoke and the golden path) are "Failed to load resource:
+net::ERR_TUNNEL_CONNECTION_FAILED" for tiles.openfreemap.org, which this sandbox's network blocks.
+The same /map smoke test fails the same way on main without the brand change.

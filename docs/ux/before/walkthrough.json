@@ -1,0 +1,116 @@
+{
+  "judge": {
+    "interactions": 0,
+    "appSeconds": 0.049,
+    "completed": true,
+    "notes": {
+      "aboveFold": [
+        "A: Map",
+        "A: Flows",
+        "A: Catalogue",
+        "A: Trust",
+        "A: Forecasts",
+        "A: Ask",
+        "A: Twin",
+        "A: Economic",
+        "A: Report",
+        "A: About",
+        "H1: Privacy-safe population and network insights",
+        "P: Mosaic publishes differentially private releases on where people are, how they move between counties and how the network",
+        "H2: Products",
+        "A: MobilityPresence and flows91,535Release MOS-PRS-20261123-c178cb synthetic SIMs present nationallyWeek of 23 Nov 2026Open",
+        "P: Mobility",
+        "P: Presence and flows",
+        "P: 91,535Release MOS-PRS-20261123-c178cb synthetic SIMs present nationally",
+        "P: Week of 23 Nov 2026",
+        "A: NetworkAvailability and load99.5%Release MOS-NET-20261123-71a0e6 mean availabilityWeek of 23 Nov 2026See network layers",
+        "P: Network",
+        "P: Availability and load",
+        "P: 99.5%Release MOS-NET-20261123-71a0e6 mean availability",
+        "P: Week of 23 Nov 2026",
+        "A: Economic RestrictedM-PESA activity signals are restricted in this demo.Why it is restricted",
+        "P: Economic",
+        "P: Restricted",
+        "P: M-PESA activity signals are restricted in this demo.",
+        "H2: Latest alerts",
+        "A: unclassified Garissa, week of 2 Nov 2026",
+        "A: outage Nakuru, week of 26 Oct 2026",
+        "A: surge Nairobi, week of 28 Sept 2026",
+        "H2: How privacy works",
+        "H3: Merge small areas",
+        "P: Units with too few expected SIMs are merged with a neighbour before anything is counted, so no published cell describes ",
+        "H3: Add noise once",
+        "P: Each weekly or monthly table gets calibrated random noise when it is published, and is never re-drawn. The margin of err",
+        "H3: Spend a documented budget",
+        "P: Every release is charged to a privacy budget with an annual cap per dataset. When a cap is reached, publishing stops for",
+        "H3: Publish, sign and audit",
+        "P: Releases are published once and licensed with prohibited uses. There is no query API, and a signed audit log records eve"
+      ]
+    }
+  },
+  "amina": {
+    "interactions": 8,
+    "appSeconds": 4.037,
+    "completed": true,
+    "notes": {
+      "resultText": "People within the radius of each site, median and 5th to 95th percentile over seeded replications\nSite\tNormal conditions\tDrought conditions\tAdded by this site (drought)\nSite 1\n4.171, 35.358\nBest site\t\n30,976\n (\n24,881\n to \n36,172\n)\n\t\n36,972\n (\n31,976\n to \n43,267\n)\n\t\n36,972\n (\n31,976\n to \n43,267\n)\nSite 2\n3.166, 35.180\n\t\n37,971\n (\n31,776\n to \n48,163\n)\n\t\n36,972\n (\n27,979\n to \n46,564\n)\n\t\n36,972\n (\n27,979\n to \n46,564\n)\nSite 3\n2.066, 35.788\n\t\n23,982\n (\n15,988\n to \n31,076\n)\n\t\n22,982\n (\n17,786\n to \n33,275\n)\n\t\n22,982\n (\n17,786\n to \n33,275\n)\nAll sites together\t\n91,930\n (\n80,838\n to \n105,020\n)\t\n95,927\n ("
+    }
+  },
+  "otieno": {
+    "interactions": 3,
+    "appSeconds": 3.02,
+    "completed": true,
+    "notes": {
+      "note": "No ranking or county filter: the user must inspect sub-counties one by one; 'Change vs last week' is one week only, not a trend.",
+      "unitOptions": 290,
+      "sampleNairobiNamed": [
+        "Dagoretti",
+        "Embakasi Central",
+        "Embakasi East",
+        "Embakasi North",
+        "Embakasi South",
+        "Embakasi West",
+        "Kamukunji",
+        "Kasarani",
+        "Kibra",
+        "Langata",
+        "Makadara",
+        "Mathare",
+        "Roysambu",
+        "Ruaraka",
+        "Starehe",
+        "Westlands"
+      ],
+      "detail": "Westlands\n\nChange\n-1.2%\nThis week\n657\n ± \n12\nWeek before\n665\n ± \n12\nMerged unit\nNo\nRelease\nMOS-PRS-20261123-c178cb"
+    }
+  },
+  "wanjiru": {
+    "interactions": 8,
+    "appSeconds": 6.904,
+    "completed": true,
+    "notes": {
+      "firstRowOnLanding": "MOS-PRS-20241202-417411\tPresence (weekly)\t2 Dec 2024 to 8 Dec 2024\t\n0.25\n\t\n289\n\tOpen",
+      "pagesClicked": 6,
+      "drawerText": "MOS-NET-20261123-71a0e6\nDATASET\nNetwork KPIs (weekly)\nPERIOD\n23 Nov 2026 to 29 Nov 2026\nPRIVACY UNIT\nnone (non-personal site KPIs)\nMECHANISM\nnone\nΕ (PRIVACY LOSS)\n0.00\nNOISE SCALE\n0.0\nROWS\n289\nPUBLISHED\n9 Dec 2026, 21:20 UTC\nError bound\n\nNoise was added once, when this release was published. For each value, the added noise is within ± \n0.0\n in \n95%\n of cases, so treat small differences between units with care.\n\nCoverage: All synthetic sites, averaged by release unit\n\nBias: peak_load_pct is the mean of site peak loads x 100; may exceed 100\n\nDownloads\nCSV SHA-256 e37ad0a45ba951f44005ac0be9a818050476cb4808d0dfeea74f3f0121930fbc\nParquet SHA-256 8fe0684a57db7ad5b1aca2cfcaa7ceb6a2b67367075b5404f67d45fc7247cf1b\n\nEach download is recorded in the signed audit log.\n\nPreview\nFirst rows of MOS-NET-20261123-71a0e6\nunit_id\tavailability_pct\tavg_throughput_mbps\tpeak_load_pct\tsites\nU-000\t\n99.58\n\t\n47.92\n\t"
+    }
+  },
+  "board": {
+    "interactions": 2,
+    "appSeconds": 1.157,
+    "completed": true,
+    "notes": {
+      "verify": "Chain verified:\n332\nentries checked, every hash and signature matches."
+    }
+  },
+  "ask": {
+    "interactions": 3,
+    "appSeconds": 2.055,
+    "completed": true,
+    "notes": {
+      "answers": [
+        "Where does Otieno from Lodwar sleep?\n\n⊘ Refused: individual-level question\n\nMosaic only publishes aggregate, differentially private counts for areas. It cannot answer questions about individual people.",
+        "How many people were present in Turkana in the week of 2025-08-04, and how precise is that?\n\nGrounded\nExtractive\n\nThe calibrated estimate for Turkana in the week 2025-08-04 to 2025-08-10 is \n888,252\n people, with an approx. \n95\n% error bound of ±\n14,965\n. This is a model estimate from synthetic data (calibration method 04 §3). It rests on DP presence counts: Turkana had \n1,612\n synthetic SIMs present in the week 2025-08-04 to 2025-08-10 (release MOS-PRS-20250804-75d5ba; post-processed sum of DP "
+      ]
+    }
+  }
+}

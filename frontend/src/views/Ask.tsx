@@ -4,6 +4,7 @@ import { useAsk, useHealth } from "../api/hooks";
 import { AnswerBubble, MODE_LABEL, type AskResult } from "../components/ask/AnswerBubble";
 import { ErrorState } from "../components/data/States";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 export const DISCLAIMER = "Answers come only from published synthetic releases.";
 
@@ -50,8 +51,7 @@ export function Ask({ route }: { route: RouteDef }) {
 
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
       <p className="disclaimer" role="note">
         {DISCLAIMER}
         {health.data ? <span className="muted"> Answering mode on this server: {MODE_LABEL[health.data.llm_mode] ?? health.data.llm_mode}.</span> : null}

@@ -5,11 +5,12 @@ import { useAllReleases, useCounties, useOD, useRelease } from "../api/hooks";
 import { SeqLegend } from "../components/data/Legend";
 import { MatrixHeatmap } from "../components/data/MatrixHeatmap";
 import { ErrorState, Loading, QueryView } from "../components/data/States";
-import { Figure } from "../components/Figure";
+import { Figure, FigureTabStops } from "../components/Figure";
 import { FlowMap, type FlowArc } from "../components/map/FlowMap";
 import { classify, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatMonth } from "../lib/format";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 const WIDTHS = [1.5, 2.5, 3.5, 5, 6.5];
 
@@ -39,8 +40,7 @@ export function Flows({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       {months.isError ? (
         <ErrorState error={months.error} what="the list of months" onRetry={() => void months.refetch()} />
@@ -101,6 +101,7 @@ export function Flows({ route }: { route: RouteDef }) {
 
                 <details className="table-toggle">
                   <summary>Show the busiest flows as a table</summary>
+                  <FigureTabStops value={false}>
                   <table className="data-table">
                     <caption className="visually-hidden">Busiest flows</caption>
                     <thead>
@@ -124,6 +125,7 @@ export function Flows({ route }: { route: RouteDef }) {
                       ))}
                     </tbody>
                   </table>
+                  </FigureTabStops>
                 </details>
 
                 <h2>All county pairs</h2>

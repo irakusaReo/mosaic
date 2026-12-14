@@ -9,6 +9,7 @@ import { Figure } from "../components/Figure";
 import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatDay, formatWeek } from "../lib/format";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 // MapLibre (about 1 MB) loads after the controls and legend, so the page reads at once on a phone.
 const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
@@ -80,8 +81,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       {weeks.isError ? (
         <ErrorState error={weeks.error} what="the list of weeks" onRetry={() => void weeks.refetch()} />

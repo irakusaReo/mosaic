@@ -6,6 +6,7 @@ import { ErrorState, Loading, QueryView } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { datasetLabel, formatStamp } from "../lib/format";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 const AUDIT_PAGE = 20;
 
@@ -21,8 +22,7 @@ export const PROHIBITED_USES = [
 export function Trust({ route }: { route: RouteDef }) {
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
       <BudgetSection />
       <AuditSection />
       <Governance />

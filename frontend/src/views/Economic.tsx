@@ -7,6 +7,7 @@ import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import type { RouteDef } from "../routes";
 import { LockIcon } from "../components/LockIcon";
+import { PageHeader } from "../components/PageHeader";
 
 export const RESTRICTED_COPY = "Restricted in this demo: a real launch would require consultation with CBK and KNBS.";
 
@@ -34,7 +35,7 @@ export function Economic({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
+      <PageHeader route={route} />
 
       <div className="restricted">
         <LockIcon />

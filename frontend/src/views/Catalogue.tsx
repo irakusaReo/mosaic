@@ -5,12 +5,13 @@ import { ApiError, type Schemas } from "../api/client";
 import { useRelease, useReleases, type ReleaseQuery } from "../api/hooks";
 import { Drawer } from "../components/data/Drawer";
 import { Empty, ErrorState, Loading } from "../components/data/States";
-import { Figure } from "../components/Figure";
+import { Figure, FigureTabStops } from "../components/Figure";
 import { API_BASE_URL } from "../config";
 import { datasetLabel, DATASET_LABEL, formatDay, formatStamp } from "../lib/format";
 import { LockIcon } from "../components/LockIcon";
 import { previewValue } from "../lib/suppress";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 type Dataset = NonNullable<ReleaseQuery["dataset"]>;
 
@@ -41,8 +42,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       <form className="controls" role="search" aria-label="Filter releases" onSubmit={(e) => { e.preventDefault(); }}>
         <div className="field">
@@ -79,6 +79,8 @@ export function Catalogue({ route }: { route: RouteDef }) {
         <Empty title="No releases match these filters">Try a wider period or another dataset.</Empty>
       ) : (
         <>
+          <FigureTabStops value={false}>
+          <div className="table-scroll">
           <table className="data-table">
             <caption className="visually-hidden">Published releases</caption>
             <thead>
@@ -118,6 +120,8 @@ export function Catalogue({ route }: { route: RouteDef }) {
               ))}
             </tbody>
           </table>
+          </div>
+          </FigureTabStops>
           <nav className="pager" aria-label="Catalogue pages" data-source="catalogue">
             <button type="button" className="button button--quiet" disabled={page <= 1} onClick={() => { set({ page: String(page - 1) }); }}>
               Previous
@@ -258,6 +262,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
       {data.preview.length === 0 ? (
         <Empty title="No rows to preview" />
       ) : (
+        <FigureTabStops value={false}>
         <div className="table-scroll">
           <table className="data-table data-table--compact">
             <caption className="visually-hidden">First rows of {id}</caption>
@@ -286,6 +291,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
             </tbody>
           </table>
         </div>
+        </FigureTabStops>
       )}
       <details>
         <summary>Provenance</summary>

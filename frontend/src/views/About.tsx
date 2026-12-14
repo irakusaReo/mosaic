@@ -1,13 +1,13 @@
 import { useFacts } from "../api/hooks";
 import { QueryView } from "../components/data/States";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 export function About({ route }: { route: RouteDef }) {
   const facts = useFacts();
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       <section className="block" aria-labelledby="method-title">
         <h2 id="method-title">Method</h2>

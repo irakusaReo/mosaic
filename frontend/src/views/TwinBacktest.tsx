@@ -5,6 +5,7 @@ import { QueryView } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { BandBar } from "../components/twin/BandBar";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 const SRC = "twin-backtest";
 
@@ -16,8 +17,7 @@ export function TwinBacktest({ route }: { route: RouteDef }) {
       <p>
         <Link to="/twin">Back to Twin Studio</Link>
       </p>
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
       <QueryView query={bt} what="the back-test">
         {(b) => {
           const lim = Math.max(0.05, ...b.units.flatMap((u) => [Math.abs(u.observed_change), Math.abs(u.simulated_change.p5 ?? 0), Math.abs(u.simulated_change.p95 ?? 0)]));

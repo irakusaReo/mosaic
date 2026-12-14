@@ -8,6 +8,7 @@ import { SeriesChart } from "../components/charts/SeriesChart";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { UnitMap } from "../components/map/UnitMap";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 const HIGHLIGHT = "--div-pos-2";
 const OTHER = "--div-mid";
@@ -75,8 +76,7 @@ export function Forecasts({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       <div className="forecast-layout">
         <div className="forecast-main">

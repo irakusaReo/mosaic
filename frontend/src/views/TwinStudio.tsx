@@ -9,6 +9,7 @@ import { SCENARIO_SOURCE } from "../components/twin/BandBar";
 import { DisplacementResults, FacilityTable, NetworkResults, RoadResults, SurgeResults } from "../components/twin/Results";
 import type { MapMode, Pin } from "../components/twin/TwinMap";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 // MapLibre (about 1 MB) loads after the page text, so the label and forms show at once.
 const TwinMap = lazy(() => import("../components/twin/TwinMap").then((m) => ({ default: m.TwinMap })));
@@ -186,8 +187,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
       <p className="twin-label" role="note" data-testid="scenario-label">
         <strong>{SCENARIO_LABEL}.</strong> Outputs come from an agent-based model calibrated on differentially private releases of synthetic data; bands show the spread over seeded runs.
       </p>

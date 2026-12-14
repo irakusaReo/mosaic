@@ -292,7 +292,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
         <p>
           Noise was added once, when this release was published. For each value, the added noise is within ± <Figure value={ci} digits={1} source={id} /> in{" "}
           <Figure value={95} unit="%" source={id} note="Confidence level of the interval" /> of cases, so treat
-          small differences between units with care.
+          small differences between areas with care.
           {threshold !== null ? (
             <>
               {" "}

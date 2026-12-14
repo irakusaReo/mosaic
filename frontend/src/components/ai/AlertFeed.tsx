@@ -8,7 +8,24 @@ import { Figure } from "../Figure";
 export type AlertItem = Schemas["Alert"];
 
 /** 07 /forecasts alert feed: newest first; choosing one highlights it (the parent shows its units). */
-export function AlertFeed({ alerts, selected, onSelect }: { alerts: readonly AlertItem[]; selected: string | null; onSelect: (id: string) => void }) {
+/** The alert threshold from the alerts artefact's method (config `anomaly_robust_z`); null if absent. */
+export function alertThreshold(method: unknown): number | null {
+  if (typeof method !== "object" || method === null) return null;
+  const z = (method as Record<string, unknown>)["z_threshold"];
+  return typeof z === "number" ? z : null;
+}
+
+export function AlertFeed({
+  alerts,
+  selected,
+  onSelect,
+  threshold,
+}: {
+  alerts: readonly AlertItem[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  threshold: number | null;
+}) {
   const list = [...alerts].sort((a, b) => b.peak_week.localeCompare(a.peak_week));
   return (
     <ol className="alert-feed" aria-label="Alerts, newest first">
@@ -20,8 +37,14 @@ export function AlertFeed({ alerts, selected, onSelect }: { alerts: readonly Ale
               <span className={`badge badge--sev-${a.severity}`}>{alertTypeLabel(a.type)}</span>
               <span className="alert-item__where">{a.counties.join(", ")}</span>
               <span className="muted">
-                Week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time> · {a.severity} severity · z{" "}
-                <Figure value={Math.abs(a.z)} digits={2} source={a.release_ids[0] ?? "synthetic"} focusable={false} />
+                Week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time> · {a.severity} severity · unusualness score{" "}
+                <Figure value={Math.abs(a.z)} digits={1} source={a.release_ids[0] ?? "synthetic"} note="Robust z-score of the change" focusable={false} />
+                {threshold !== null ? (
+                  <>
+                    {" "}
+                    (alerts start at <Figure value={threshold} digits={1} source="alerts" note="Alert threshold from the alerts method" focusable={false} />)
+                  </>
+                ) : null}
               </span>
             </button>
             {on ? (

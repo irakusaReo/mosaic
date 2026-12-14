@@ -123,11 +123,11 @@ describe("Twin Studio (07 /twin)", () => {
     await openTurkana();
     fireEvent.click(screen.getByRole("button", { name: "Drop pins" }));
     fireEvent.click(screen.getByRole("button", { name: "Run with normal conditions" }));
-    expect(await screen.findByText("Running the scenario over seeded replications…")).toBeInTheDocument();
+    expect(await screen.findByText("Running the scenario many times to show the spread…")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Running…" })).toBeDisabled();
     release(json(FX["twin:facility:normal"]));
     expect(await screen.findByRole("columnheader", { name: "Normal conditions" })).toBeInTheDocument();
-    expect(screen.queryByText("Running the scenario over seeded replications…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Running the scenario many times to show the spread…")).not.toBeInTheDocument();
   });
 
   it("explains a guardrail refusal (422) in plain words with the server's reason", async () => {

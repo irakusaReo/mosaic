@@ -264,10 +264,10 @@ function Governance() {
       <section aria-labelledby="redteam-title" className="block">
         <h2 id="redteam-title">Red-team summary</h2>
         <p>
-          We attacked our own releases with an attacker who knows where every synthetic SIM except one was, and asks whether that one SIM
+          We attacked our own releases with an attacker who knows where every synthetic phone line except one was, and asks whether that one phone line
           was present. Against a single weekly release they barely beat a coin toss, exactly as far as differential privacy allows. Over a full year of weekly
           releases the same attacker does much better, because privacy loss adds up. That is why every dataset has an annual cap, and why these demo caps would
-          need review through a DPIA. A leak scanner checks every published file for synthetic identifiers, coordinates finer than a unit's centre and
+          need review through a DPIA. A leak scanner checks every published file for synthetic identifiers, coordinates finer than an area's centre and
           day-level timestamps.
         </p>
         <p className="muted">Differentially private, with a documented privacy budget: risk is bounded, not zero.</p>

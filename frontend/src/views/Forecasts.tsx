@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useAlerts, useCounties, usePresenceSeries, useScorecard, useUnits } from "../api/hooks";
-import { AlertFeed } from "../components/ai/AlertFeed";
+import { AlertFeed, alertThreshold } from "../components/ai/AlertFeed";
+import { Term } from "../components/Term";
 import { Scorecard } from "../components/ai/Scorecard";
 import { SeriesChart } from "../components/charts/SeriesChart";
 import { Empty, ErrorState, Loading } from "../components/data/States";
@@ -81,7 +82,7 @@ export function Forecasts({ route }: { route: RouteDef }) {
       <div className="forecast-layout">
         <div className="forecast-main">
           <div className="unit-picker">
-            <label htmlFor="unit-search">Find a unit by sub-county or county</label>
+            <label htmlFor="unit-search">Find an area by sub-county or county</label>
             <input
               id="unit-search"
               type="search"
@@ -96,15 +97,21 @@ export function Forecasts({ route }: { route: RouteDef }) {
                 <option key={o.unit_id} value={o.label} />
               ))}
             </datalist>
-            {unit ? <p className="muted unit-picker__current">Showing {unit.label}{unit.merged ? ", a merged unit" : ""}.</p> : null}
+            {unit ? (
+              <p className="muted unit-picker__current">
+                Showing {unit.label}
+                {unit.merged ? ", an area combined from small sub-counties to protect privacy" : ""}
+                {params.get("unit") === null && !alertId && latestAlert?.peak_unit === unit.unit_id ? ", because it had the latest alert" : ""}.
+              </p>
+            ) : null}
           </div>
 
           {series.isError ? (
-            <ErrorState error={series.error} what="this unit's series" onRetry={() => void series.refetch()} />
+            <ErrorState error={series.error} what="this area's weekly counts" onRetry={() => void series.refetch()} />
           ) : series.isPending || !unit ? (
             <Loading label="Loading the series…" height={340} />
           ) : (
-            <SeriesChart series={series.data} eventWeeks={eventWeeks} title={`Presence in ${unit.label}: weekly synthetic SIMs`} />
+            <SeriesChart series={series.data} eventWeeks={eventWeeks} title={`Phone lines seen at night in ${unit.label}, week by week (synthetic)`} />
           )}
 
           {scorecard.isError ? (
@@ -139,14 +146,17 @@ export function Forecasts({ route }: { route: RouteDef }) {
                     tooltip={(id) => options.find((o) => o.unit_id === id)?.label ?? id}
                     label={chosenAlert ? `Map of release units; the units of alert ${chosenAlert.id} are highlighted` : "Map of release units; choose an alert to highlight its units"}
                   />
-                  <p className="muted map-note">{chosenAlert ? `Showing ${chosenAlert.counties.join(", ")}; highlighted: ${chosenAlert.unit_names.join(", ")}.` : "Choose an alert to highlight its units."}</p>
+                  <p className="muted map-note">{chosenAlert ? `Showing ${chosenAlert.counties.join(", ")}; areas highlighted: ${chosenAlert.unit_names.join(", ")}.` : "Choose an alert to highlight its areas."}</p>
                 </div>
               ) : null}
-              <AlertFeed alerts={alertList} selected={alertId} onSelect={(id) => {
+              <AlertFeed alerts={alertList} threshold={alertThreshold(alerts.data.method)} selected={alertId} onSelect={(id) => {
                 const a = alertList.find((x) => x.id === id);
                 set({ alert: id === alertId ? null : id, unit: a?.peak_unit ?? unitId });
               }} />
-              <p className="muted">Alerts are computed from noisy DP releases of synthetic data; a single flag can be noise.</p>
+              <p className="muted">
+                The <Term id="unusualness" /> says how far a week is from typical weeks. Alerts are computed from privacy-protected releases of synthetic data, so a
+                single flag can be noise.
+              </p>
             </>
           )}
         </aside>

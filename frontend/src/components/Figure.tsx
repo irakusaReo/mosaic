@@ -79,9 +79,9 @@ export function Figure({
   const plain = formatter(digits, false);
   const suppressed = value === null;
   // a suppressed value never gets an interval: its bounds would give the hidden number back
-  const ciText = ci && !suppressed ? `95% CI ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
+  const ciText = ci && !suppressed ? `likely range (95%) ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
   const tip = [
-    suppressed ? `Suppressed: fewer than ${plain.format(threshold)}` : null,
+    suppressed ? `Hidden to protect privacy: fewer than ${plain.format(threshold)}` : null,
     sourceLabel(source),
     ciText,
     note ?? null,

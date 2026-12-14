@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import type { Schemas } from "../../api/client";
 import { Figure } from "../Figure";
+import { Term } from "../Term";
+import { AREA_ALTERNATIVES } from "../../content/ask";
 import { CitationChip, uniqueCitations } from "./CitationChip";
 
 export type AskResult = Schemas["AskResponse"];
@@ -14,7 +16,8 @@ export const REFUSAL_LABEL: Record<string, string> = {
   raw_data: "raw or record-level data",
 };
 
-export const MODE_LABEL: Record<string, string> = { ollama: "Local LLM", extractive: "Extractive" };
+export const MODE_LABEL: Record<string, string> = { ollama: "written by a local language model", extractive: "quoted from releases" };
+const MODE_BADGE: Record<string, ReactNode> = { ollama: "Local language model", extractive: <Term id="extractive">Extractive</Term> };
 
 // Dates, months and IDs stay text; everything else that looks like a quantity becomes a <Figure>.
 const TOKEN =
@@ -46,7 +49,7 @@ export function AnswerText({ text, source }: { text: string; source: string }): 
 
 const releaseOf = (id: string) => /^MOS-[A-Z]{3}-\d{8}-[0-9a-f]{6}/.exec(id)?.[0] ?? id;
 
-export function AnswerBubble({ question, result }: { question: string; result: AskResult }) {
+export function AnswerBubble({ question, result, onAsk }: { question: string; result: AskResult; onAsk?: ((q: string) => void) | undefined }) {
   const primary = releaseOf(result.citations[0] ?? "synthetic");
   if (result.refused) {
     const reason = REFUSAL_LABEL[result.refusal_reason ?? ""] ?? "outside what Mosaic answers";
@@ -56,7 +59,21 @@ export function AnswerBubble({ question, result }: { question: string; result: A
         <p className="answer__refusal">
           <span aria-hidden="true">⊘ </span>Refused: {reason}
         </p>
-        <p className="answer__text">{result.answer}</p>
+        {result.refusal_reason === "individual" ? (
+          <div className="answer__alternatives">
+            <p>Mosaic can't answer questions about individual people. You can ask about areas instead, for example:</p>
+            <ul>
+              {AREA_ALTERNATIVES.map((q) => (
+                <li key={q}>
+                  <button type="button" className="suggestion" disabled={!onAsk} onClick={() => onAsk?.(q)}>
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <p className="answer__text muted">{result.answer}</p>
       </article>
     );
   }
@@ -64,8 +81,8 @@ export function AnswerBubble({ question, result }: { question: string; result: A
     <article className="answer" aria-label={`Answer to: ${question}`}>
       <p className="answer__q" data-source="question">{question}</p>
       <div className="answer__badges">
-        <span className={result.grounded ? "badge badge--good" : "badge badge--warn"}>{result.grounded ? "Grounded" : "Not grounded"}</span>
-        <span className="badge">{MODE_LABEL[result.mode] ?? result.mode}</span>
+        <span className={result.grounded ? "badge badge--good" : "badge badge--warn"}>{result.grounded ? <Term id="grounded">Grounded</Term> : "Not grounded"}</span>
+        <span className="badge">{MODE_BADGE[result.mode] ?? result.mode}</span>
       </div>
       <p className="answer__text">{AnswerText({ text: result.answer, source: primary })}</p>
       {result.figures.length > 0 ? (
@@ -79,7 +96,7 @@ export function AnswerBubble({ question, result }: { question: string; result: A
       ) : null}
       {result.citations.length > 0 ? (
         <div className="answer__cites">
-          <span className="muted">Sources:</span>
+          <span className="muted">Source: published release</span>
           {uniqueCitations(result.citations).map((c) => (
             <CitationChip key={c} id={c} />
           ))}

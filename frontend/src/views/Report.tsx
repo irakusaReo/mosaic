@@ -27,9 +27,9 @@ export function Report({ route }: { route: RouteDef }) {
               </p>
 
               <section className="report__section">
-                <h2>Population presence</h2>
+                <h2>Where phone lines are</h2>
                 <p className="report__headline">
-                  <Figure value={r.presence.total} source={r.presence.release_id} /> synthetic SIMs present nationally in the week of{" "}
+                  <Figure value={r.presence.total} source={r.presence.release_id} /> phone lines (synthetic) seen at night nationally in the week of{" "}
                   <time dateTime={r.presence.week_start}>{formatDay(r.presence.week_start)}</time>.
                 </p>
                 <table className="data-table data-table--compact">
@@ -38,7 +38,7 @@ export function Report({ route }: { route: RouteDef }) {
                     <tr>
                       <th scope="col">County</th>
                       <th scope="col" className="num">
-                        Synthetic SIMs
+                        Phone lines (synthetic)
                       </th>
                     </tr>
                   </thead>
@@ -87,7 +87,7 @@ export function Report({ route }: { route: RouteDef }) {
               <section className="report__section">
                 <h2>Connectivity</h2>
                 <p>
-                  Across <Figure value={r.network.units} source={r.network.release_id} /> units in the week of{" "}
+                  Across <Figure value={r.network.units} source={r.network.release_id} /> areas in the week of{" "}
                   <time dateTime={r.network.week_start}>{formatDay(r.network.week_start)}</time>, mean network availability was{" "}
                   <Figure value={r.network.mean_availability_pct} digits={1} unit="%" source={r.network.release_id} /> and mean throughput{" "}
                   <Figure value={r.network.mean_throughput_mbps} digits={1} unit=" Mbps" source={r.network.release_id} />.

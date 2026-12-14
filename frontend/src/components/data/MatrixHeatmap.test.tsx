@@ -51,7 +51,7 @@ describe("<MatrixHeatmap>", () => {
   it("names the release and CI in each cell's tooltip", () => {
     setup();
     const cell = cellAt(2, 0);
-    expect(within(cell).getByRole("tooltip")).toHaveTextContent("Release MOS-ODM-20250801-0da003 · 95% CI 376 to 424 · Kilifi to Mombasa");
+    expect(within(cell).getByRole("tooltip")).toHaveTextContent("Release MOS-ODM-20250801-0da003 · likely range (95%) 376 to 424 · Kilifi to Mombasa");
   });
 
   it("has one tab stop and moves with the arrow keys", () => {

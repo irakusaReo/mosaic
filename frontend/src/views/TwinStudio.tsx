@@ -26,9 +26,9 @@ const MAX_PINS = 3; // config.twin.scenario.max_sites, also enforced by the API 
 /** 05 §3 library, in the order of 07 /twin. */
 export const TABS = [
   { id: "clinic", type: "facility_placement", label: "Clinic placement", hint: "Click the map, or choose an area below, to add up to three sites. Drag a site on the map to move it." },
-  { id: "displacement", type: "displacement", label: "Displacement", hint: "Click units on the map to mark them as affected." },
-  { id: "surge", type: "event_surge", label: "Event surge", hint: "Click the unit that hosts the event." },
-  { id: "road", type: "road_change", label: "Road change", hint: "Click unit A, then unit B." },
+  { id: "displacement", type: "displacement", label: "Displacement", hint: "Click areas on the map to mark them as affected." },
+  { id: "surge", type: "event_surge", label: "Event surge", hint: "Click the area that hosts the event." },
+  { id: "road", type: "road_change", label: "Road change", hint: "Click area A, then area B." },
   { id: "network", type: "network_capacity", label: "Network capacity", hint: "No map input: set the growth and run." },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -412,7 +412,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                               At most 20% of the unit's population: <Figure value={Math.floor(surgeMax * 0.2)} source={SCENARIO_SOURCE} />.
                             </span>
                           ) : (
-                            "At most 20% of the unit's population."
+                            "At most 20% of the area's population."
                           )
                         }
                       >
@@ -446,7 +446,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                   ) : null}
 
                   {tab === "network" ? (
-                    <Field id="growth" label="Traffic growth" help={<span data-source="config">From 0% to 50%; flags units projected above 0.85 peak load.</span>}>
+                    <Field id="growth" label="Traffic growth" help={<span data-source="config">From 0% to 50%; flags areas projected above 0.85 peak load.</span>}>
                       <div className="week__row">
                         <input id="growth" type="range" min={0} max={50} value={growth} onChange={(e) => { setGrowth(Number(e.target.value)); }} />
                         <output htmlFor="growth" data-source="your input">{growth}%</output>
@@ -468,7 +468,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
 
                 <h2 className="twin-step">Results</h2>
                 <div className="twin-results" aria-live="polite" aria-busy={running}>
-                  {running ? <Loading label="Running the scenario over seeded replications…" /> : null}
+                  {running ? <Loading label="Running the scenario many times to show the spread…" /> : null}
                   {!running && run.isError && errorTab === tab ? <ScenarioError error={run.error} /> : null}
                   {!running && tab === "clinic" && clinicSummary ? <Sentence tokens={clinicSummary} className="twin-summary" /> : null}
                   {!running && tab === "clinic" && (clinicNormal ?? clinicDrought) ? (

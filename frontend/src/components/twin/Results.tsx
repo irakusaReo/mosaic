@@ -18,7 +18,7 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
     <div className="table-scroll">
       <table className="data-table twin-table" aria-describedby="facility-caption">
         <caption id="facility-caption" className="visually-hidden">
-          People within the radius of each site, median and 5th to 95th percentile over seeded replications
+          People within the radius of each site, middle value and likely range (5th to 95th percentile) over repeated runs
         </caption>
         <thead>
           <tr>

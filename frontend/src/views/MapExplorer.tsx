@@ -160,7 +160,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 selected={selected}
                 onSelect={(id) => { set({ unit: id }); }}
                 tooltip={(id) => <UnitDetail model={model} unitId={id} compact />}
-                label={`Map of units coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
+                label={`Map of areas coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
               />
               </Suspense>
               <aside className="map-side">
@@ -260,8 +260,8 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
           release: cur.release_id,
           lines: [
             { label: "Change", value: c === undefined ? <span className="muted">Not available</span> : <Figure value={c} digits={1} unit="%" signed source={cur.release_id} note={`Against ${prev.release_id}`} /> },
-            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} withCi={false} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="95% CI half-width" /></> },
-            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} withCi={false} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="95% CI half-width" /></> : <span className="muted">Not available</span> },
+            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} withCi={false} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="Margin of error (95% confidence)" /></> },
+            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} withCi={false} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="Margin of error (95% confidence)" /></> : <span className="muted">Not available</span> },
           ],
         };
       },

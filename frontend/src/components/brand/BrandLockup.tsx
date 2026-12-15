@@ -30,3 +30,14 @@ export function BrandLockup({ height = 24 }: { height?: number }) {
     </svg>
   );
 }
+
+/** The mark alone (collapsed sidebar rail). Decorative, like the lockup. */
+export function BrandMark({ height = 24 }: { height?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" height={height} width={height} aria-hidden="true" focusable="false" className="brand__mark">
+      {MARK_TILES.map((t, i) => (
+        <rect key={i} x={t.x} y={t.y} width={t.w} height={t.h} rx={t.r} fill={t.role === "acc" ? "var(--logo-accent)" : "currentColor"} />
+      ))}
+    </svg>
+  );
+}

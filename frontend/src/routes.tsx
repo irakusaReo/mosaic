@@ -65,7 +65,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     path: "/ask",
-    label: "Ask",
+    label: "Ask Mosaic",
     title: "Ask Mosaic",
     summary: "Ask a question in plain words. Answers come only from published releases and method notes, and show their sources.",
     why: "A quick answer without reading tables, with every number checked before it is shown.",
@@ -75,7 +75,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     path: "/twin",
-    label: "Twin",
+    label: "Twin Studio",
     title: "Twin Studio",
     summary: "Try out a decision, such as where to put a mobile clinic, on a simulation of a county built from published releases.",
     why: "Compare options before acting. Every result is a scenario, not a prediction, and shows its range.",
@@ -95,7 +95,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     path: "/trust",
-    label: "Trust",
+    label: "Trust & audit",
     title: "Trust and audit",
     summary: "What is protected, how anyone can check it, and what the data may never be used for.",
     why: "You can see how much privacy budget was used and confirm the log of every release has not been changed.",
@@ -115,7 +115,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     path: "/economic",
-    label: "Economic",
+    label: "Economic Signals",
     title: "Economic signals (restricted)",
     summary: "M-PESA activity signals, locked in this demo and shown only as a clearly labelled preview.",
     why: "Shows how a sensitive dataset is handled: locked by default, with any preview clearly labelled.",

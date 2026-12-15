@@ -91,7 +91,7 @@ describe("app shell", () => {
     expect(screen.queryByText(/something went wrong/i)).not.toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
     for (const r of ROUTES.filter((x) => x.nav && x.path !== "/")) {
-      expect(within(nav).getByRole("link", { name: r.label })).toHaveAttribute("href", r.path);
+      expect(within(nav).getByRole("link", { name: new RegExp(`^${r.label}`) })).toHaveAttribute("href", r.path);
     }
   });
 

@@ -1,7 +1,7 @@
 """Public line model (ADR 0011 §3.2-3.3). A model built from public inputs only.
 
 Expected real one-month active lines per ADM2:
-    lines(a) = prior_pop_2026(a) × access(urban|rural) × k
+    lines(a) = prior_pop_2026(a) * access(urban|rural) * k
 with access_urban : access_rural from config (ASSUMPTION, keeps the urban/rural phone-access
 difference) and k solved so the national total equals config.synth.targets.lines [F-19].
 prior_pop_2026 keeps each ADM2's within-county share of the 2019-based prior (03 §1.6) and

@@ -9,10 +9,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import shapely
 from shapely.geometry import shape
-
-import pandas as pd
 
 from mosaic.config import REPO_ROOT, get_config
 from mosaic.geo.display import DISPLAY_NAME, build_display

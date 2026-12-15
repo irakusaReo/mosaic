@@ -13,6 +13,7 @@ import { contains, interiorPoint } from "../lib/geometry";
 import { backtestSummary, facilitySummary } from "../lib/summaries";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
+import { Button } from "../components/ds";
 
 // MapLibre (about 1 MB) loads after the page text, so the label and forms show at once.
 const TwinMap = lazy(() => import("../components/twin/TwinMap").then((m) => ({ default: m.TwinMap })));
@@ -346,17 +347,15 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                             ))}
                           </select>
                         </div>
-                        <button
-                          type="button"
-                          className="button button--quiet"
+                        <Button
                           disabled={pins.length >= MAX_PINS || areaOptions.length === 0}
                           onClick={() => { addSiteAt(siteUnit || (areaOptions[0]?.properties.unit_id ?? "")); }}
                         >
                           Add site
-                        </button>
-                        <button type="button" className="button button--quiet" disabled={!twin.data || areaOptions.length === 0} onClick={exampleSites}>
+                        </Button>
+                        <Button disabled={!twin.data || areaOptions.length === 0} onClick={exampleSites}>
                           Example: three sites
-                        </button>
+                        </Button>
                       </div>
                       <p className="muted twin-field__help">A site added from the list goes at a point inside that area. At most three sites.</p>
                       <Field id="radius" label="How far people travel to the clinic (km)" help={<span data-source="config">From 1 to 50 km.</span>}>
@@ -455,13 +454,13 @@ export function TwinStudio({ route }: { route: RouteDef }) {
                   ) : null}
 
                   <div className="twin-actions">
-                    <button type="submit" className="button button--primary" disabled={!ready[tab] || running}>
+                    <Button type="submit" variant="primary" disabled={!ready[tab] || running}>
                       {running ? "Running…" : tab === "clinic" ? `Run with ${condition} conditions` : "Run scenario"}
-                    </button>
+                    </Button>
                     {tab === "clinic" && pins.length > 0 ? (
-                      <button type="button" className="button button--quiet" onClick={() => { setPins([]); }}>
+                      <Button variant="quiet" onClick={() => { setPins([]); }}>
                         Clear sites
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 </form>
@@ -487,8 +486,8 @@ export function TwinStudio({ route }: { route: RouteDef }) {
         </div>
 
         <aside className="twin-side">
-          <details className="card twin-assumptions" open={false}>
-            <summary className="card__title">Assumptions</summary>
+          <details className="ds-card twin-assumptions" open={false}>
+            <summary className="ds-card__title">Assumptions</summary>
             {lastResult ? (
               <ul>
                 {lastResult.assumptions.map((a) => (
@@ -505,8 +504,8 @@ export function TwinStudio({ route }: { route: RouteDef }) {
             ) : null}
           </details>
 
-          <div className="card twin-backtest">
-            <h2 className="card__title">Back-test</h2>
+          <div className="ds-card twin-backtest">
+            <h2 className="ds-card__title">Back-test</h2>
             {backtest.isError ? (
               <ErrorState error={backtest.error} what="the back-test" />
             ) : backtest.isPending ? (

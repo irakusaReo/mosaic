@@ -3,110 +3,110 @@
   "synthetic": true,
   "dataset": "presence_weekly",
   "release_ids": [
-   "MOS-PRS-20241202-417411",
-   "MOS-PRS-20241209-50ed70",
-   "MOS-PRS-20241216-3b80ec",
-   "MOS-PRS-20241223-82ee07",
-   "MOS-PRS-20241230-81c632",
-   "MOS-PRS-20250106-9346a1",
-   "MOS-PRS-20250113-6fd870",
-   "MOS-PRS-20250120-82a353",
-   "MOS-PRS-20250127-cd28f9",
-   "MOS-PRS-20250203-214325",
-   "MOS-PRS-20250210-24b380",
-   "MOS-PRS-20250217-524f8c",
-   "MOS-PRS-20250224-b4e996",
-   "MOS-PRS-20250303-dee53f",
-   "MOS-PRS-20250310-a74373",
-   "MOS-PRS-20250317-9bcfe2",
-   "MOS-PRS-20250324-975ae3",
-   "MOS-PRS-20250331-d15af0",
-   "MOS-PRS-20250407-801e8b",
-   "MOS-PRS-20250414-25caac",
-   "MOS-PRS-20250421-49b4fc",
-   "MOS-PRS-20250428-53f81b",
-   "MOS-PRS-20250505-21e120",
-   "MOS-PRS-20250512-651566",
-   "MOS-PRS-20250519-420281",
-   "MOS-PRS-20250526-93395c",
-   "MOS-PRS-20250602-b6cde3",
-   "MOS-PRS-20250609-f54404",
-   "MOS-PRS-20250616-cf7b51",
-   "MOS-PRS-20250623-15debd",
-   "MOS-PRS-20250630-6fd5a0",
-   "MOS-PRS-20250707-27dc01",
-   "MOS-PRS-20250714-35efe2",
-   "MOS-PRS-20250721-617af1",
-   "MOS-PRS-20250728-b471c5",
-   "MOS-PRS-20250804-75d5ba",
-   "MOS-PRS-20250811-608295",
-   "MOS-PRS-20250818-3f4cb9",
-   "MOS-PRS-20250825-342ec2",
-   "MOS-PRS-20250901-6e0951",
-   "MOS-PRS-20250908-c2a476",
-   "MOS-PRS-20250915-375602",
-   "MOS-PRS-20250922-32ae87",
-   "MOS-PRS-20250929-d8dd7f",
-   "MOS-PRS-20251006-79a6d5",
-   "MOS-PRS-20251013-5c93e6",
-   "MOS-PRS-20251020-d32b2b",
-   "MOS-PRS-20251027-c547d0",
-   "MOS-PRS-20251103-f8d185",
-   "MOS-PRS-20251110-0e24cf",
-   "MOS-PRS-20251117-9edfc3",
-   "MOS-PRS-20251124-01d0c1",
-   "MOS-PRS-20251201-0a8832",
-   "MOS-PRS-20251208-f0a42a",
-   "MOS-PRS-20251215-6caeb3",
-   "MOS-PRS-20251222-ead90f",
-   "MOS-PRS-20251229-a9c6e0",
-   "MOS-PRS-20260105-10a833",
-   "MOS-PRS-20260112-47804c",
-   "MOS-PRS-20260119-ef091e",
-   "MOS-PRS-20260126-e4a3cb",
-   "MOS-PRS-20260202-1c7e50",
-   "MOS-PRS-20260209-8ff08f",
-   "MOS-PRS-20260216-c98fef",
-   "MOS-PRS-20260223-ce127a",
-   "MOS-PRS-20260302-2febab",
-   "MOS-PRS-20260309-647842",
-   "MOS-PRS-20260316-c915d2",
-   "MOS-PRS-20260323-afb470",
-   "MOS-PRS-20260330-9441a8",
-   "MOS-PRS-20260406-a7635f",
-   "MOS-PRS-20260413-6ef070",
-   "MOS-PRS-20260420-feeff5",
-   "MOS-PRS-20260427-762bb0",
-   "MOS-PRS-20260504-0c9d40",
-   "MOS-PRS-20260511-305db3",
-   "MOS-PRS-20260518-1c8eb2",
-   "MOS-PRS-20260525-e23120",
-   "MOS-PRS-20260601-851aa7",
-   "MOS-PRS-20260608-a60860",
-   "MOS-PRS-20260615-396178",
-   "MOS-PRS-20260622-0ecc8e",
-   "MOS-PRS-20260629-1628e8",
-   "MOS-PRS-20260706-5e0246",
-   "MOS-PRS-20260713-b831c9",
-   "MOS-PRS-20260720-ca0c51",
-   "MOS-PRS-20260727-20a6ab",
-   "MOS-PRS-20260803-9d7bd1",
-   "MOS-PRS-20260810-6fe316",
-   "MOS-PRS-20260817-f25b23",
-   "MOS-PRS-20260824-5140f8",
-   "MOS-PRS-20260831-9d1ea5",
-   "MOS-PRS-20260907-e7e054",
-   "MOS-PRS-20260914-ca6981",
-   "MOS-PRS-20260921-70aa6a",
-   "MOS-PRS-20260928-03f053",
-   "MOS-PRS-20261005-e1a144",
-   "MOS-PRS-20261012-e13a24",
-   "MOS-PRS-20261019-fe4d16",
-   "MOS-PRS-20261026-dc3ace",
-   "MOS-PRS-20261102-b40ae9",
-   "MOS-PRS-20261109-541f3f",
-   "MOS-PRS-20261116-7913d9",
-   "MOS-PRS-20261123-c178cb"
+   "MOS-PRS-20241202-7eb372",
+   "MOS-PRS-20241209-b80c21",
+   "MOS-PRS-20241216-5160ab",
+   "MOS-PRS-20241223-c38ad1",
+   "MOS-PRS-20241230-14b151",
+   "MOS-PRS-20250106-78c431",
+   "MOS-PRS-20250113-454075",
+   "MOS-PRS-20250120-b5761b",
+   "MOS-PRS-20250127-566ada",
+   "MOS-PRS-20250203-d23626",
+   "MOS-PRS-20250210-910a3a",
+   "MOS-PRS-20250217-bcca24",
+   "MOS-PRS-20250224-ac3fae",
+   "MOS-PRS-20250303-668b15",
+   "MOS-PRS-20250310-6fdbd1",
+   "MOS-PRS-20250317-f60278",
+   "MOS-PRS-20250324-d83878",
+   "MOS-PRS-20250331-1e0eda",
+   "MOS-PRS-20250407-154691",
+   "MOS-PRS-20250414-eb64f0",
+   "MOS-PRS-20250421-31b8df",
+   "MOS-PRS-20250428-b0b917",
+   "MOS-PRS-20250505-bf3eb6",
+   "MOS-PRS-20250512-194345",
+   "MOS-PRS-20250519-a583b9",
+   "MOS-PRS-20250526-ccdd7b",
+   "MOS-PRS-20250602-8c1a63",
+   "MOS-PRS-20250609-2c7225",
+   "MOS-PRS-20250616-a5abde",
+   "MOS-PRS-20250623-fa84b0",
+   "MOS-PRS-20250630-1569e0",
+   "MOS-PRS-20250707-ec9fa4",
+   "MOS-PRS-20250714-88b104",
+   "MOS-PRS-20250721-981967",
+   "MOS-PRS-20250728-2461e1",
+   "MOS-PRS-20250804-dd9b6d",
+   "MOS-PRS-20250811-4ea6e6",
+   "MOS-PRS-20250818-5613de",
+   "MOS-PRS-20250825-64f1b2",
+   "MOS-PRS-20250901-9bdd66",
+   "MOS-PRS-20250908-3c8db5",
+   "MOS-PRS-20250915-1e1d43",
+   "MOS-PRS-20250922-9ebed9",
+   "MOS-PRS-20250929-0d0332",
+   "MOS-PRS-20251006-eae364",
+   "MOS-PRS-20251013-b680a1",
+   "MOS-PRS-20251020-27ccf5",
+   "MOS-PRS-20251027-59cde3",
+   "MOS-PRS-20251103-a25a32",
+   "MOS-PRS-20251110-526e2e",
+   "MOS-PRS-20251117-055eb7",
+   "MOS-PRS-20251124-a6bde0",
+   "MOS-PRS-20251201-90d4b9",
+   "MOS-PRS-20251208-976327",
+   "MOS-PRS-20251215-c76703",
+   "MOS-PRS-20251222-8a171b",
+   "MOS-PRS-20251229-fc48f4",
+   "MOS-PRS-20260105-6c9af5",
+   "MOS-PRS-20260112-dcfacc",
+   "MOS-PRS-20260119-debe25",
+   "MOS-PRS-20260126-a0502e",
+   "MOS-PRS-20260202-d50a59",
+   "MOS-PRS-20260209-1637d5",
+   "MOS-PRS-20260216-bf626b",
+   "MOS-PRS-20260223-40d256",
+   "MOS-PRS-20260302-3010b8",
+   "MOS-PRS-20260309-25253b",
+   "MOS-PRS-20260316-215186",
+   "MOS-PRS-20260323-6f21c7",
+   "MOS-PRS-20260330-68b29e",
+   "MOS-PRS-20260406-088684",
+   "MOS-PRS-20260413-f0fcd9",
+   "MOS-PRS-20260420-fd095f",
+   "MOS-PRS-20260427-e2fbf4",
+   "MOS-PRS-20260504-84f29e",
+   "MOS-PRS-20260511-da041d",
+   "MOS-PRS-20260518-b544d5",
+   "MOS-PRS-20260525-21b1f3",
+   "MOS-PRS-20260601-5bf47c",
+   "MOS-PRS-20260608-f1d4bb",
+   "MOS-PRS-20260615-110e2e",
+   "MOS-PRS-20260622-cf0ead",
+   "MOS-PRS-20260629-649cee",
+   "MOS-PRS-20260706-72a09a",
+   "MOS-PRS-20260713-42cf97",
+   "MOS-PRS-20260720-05cb19",
+   "MOS-PRS-20260727-09bcce",
+   "MOS-PRS-20260803-e2bbb6",
+   "MOS-PRS-20260810-cb5894",
+   "MOS-PRS-20260817-702e9e",
+   "MOS-PRS-20260824-c50750",
+   "MOS-PRS-20260831-a1be2a",
+   "MOS-PRS-20260907-b8bba8",
+   "MOS-PRS-20260914-355486",
+   "MOS-PRS-20260921-ee83d3",
+   "MOS-PRS-20260928-19b6a4",
+   "MOS-PRS-20261005-bfe9c2",
+   "MOS-PRS-20261012-8e4fe2",
+   "MOS-PRS-20261019-010aa7",
+   "MOS-PRS-20261026-6a4531",
+   "MOS-PRS-20261102-2e6caa",
+   "MOS-PRS-20261109-0e8616",
+   "MOS-PRS-20261116-6c60fc",
+   "MOS-PRS-20261123-053090"
   ],
   "n_weeks": 104
  },
@@ -135,30 +135,30 @@
   ]
  },
  "national": {
-  "n_units": 289,
-  "pct_units_beating_baseline": 91.7,
+  "n_units": 290,
+  "pct_units_beating_baseline": 87.2,
   "median": {
    "seasonal_naive": {
-    "mase": 0.9817,
-    "smape": 2.7335,
+    "mase": 0.9578,
+    "smape": 0.407,
     "coverage80": 0.75
    },
    "damped_ets": {
-    "mase": 0.7295,
-    "smape": 2.0659,
+    "mase": 0.75,
+    "smape": 0.3147,
     "coverage80": 0.875
    },
    "selected_held_out": {
-    "mase": 0.7392,
-    "smape": 2.0795,
-    "coverage80": 0.75
+    "mase": 0.7284,
+    "smape": 0.3235,
+    "coverage80": 0.875
    }
   },
   "selected_counts": {
-   "seasonal_naive": 30,
-   "damped_ets": 259
+   "seasonal_naive": 46,
+   "damped_ets": 244
   },
-  "pct_units_selected_beating_baseline_held_out": 81.3,
+  "pct_units_selected_beating_baseline_held_out": 76.9,
   "fit_failures": 0
  },
  "counties": [
@@ -169,19 +169,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0326,
-     "smape": 1.658,
-     "coverage80": 0.75
+     "mase": 0.849,
+     "smape": 0.259,
+     "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.8162,
-     "smape": 1.2973,
-     "coverage80": 0.75
+     "mase": 0.6243,
+     "smape": 0.1858,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.7947,
-     "smape": 1.3636,
-     "coverage80": 0.75
+     "mase": 0.6829,
+     "smape": 0.2008,
+     "coverage80": 0.8125
     }
    }
   },
@@ -192,19 +192,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.8556,
-     "smape": 2.3294,
-     "coverage80": 0.875
+     "mase": 0.8699,
+     "smape": 0.3398,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6209,
-     "smape": 1.4164,
+     "mase": 0.5805,
+     "smape": 0.2271,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.615,
-     "smape": 1.4316,
-     "coverage80": 0.875
+     "mase": 0.7067,
+     "smape": 0.2543,
+     "coverage80": 0.75
     }
    }
   },
@@ -215,19 +215,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.927,
-     "smape": 2.3624,
+     "mase": 1.002,
+     "smape": 0.3712,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6426,
-     "smape": 1.6832,
-     "coverage80": 0.75
+     "mase": 0.7227,
+     "smape": 0.2731,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.6426,
-     "smape": 1.6832,
-     "coverage80": 0.75
+     "mase": 0.7034,
+     "smape": 0.2428,
+     "coverage80": 0.875
     }
    }
   },
@@ -238,19 +238,19 @@
    "pct_units_beating_baseline": 0.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9635,
-     "smape": 4.4974,
-     "coverage80": 0.875
+     "mase": 0.6606,
+     "smape": 0.5041,
+     "coverage80": 1.0
     },
     "damped_ets": {
-     "mase": 0.9134,
-     "smape": 4.3746,
-     "coverage80": 0.875
+     "mase": 2.8493,
+     "smape": 2.3421,
+     "coverage80": 0.9375
     },
     "selected_held_out": {
-     "mase": 1.0512,
-     "smape": 4.6183,
-     "coverage80": 0.8125
+     "mase": 0.4163,
+     "smape": 0.3793,
+     "coverage80": 1.0
     }
    }
   },
@@ -261,41 +261,41 @@
    "pct_units_beating_baseline": 50.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0001,
-     "smape": 4.3899,
-     "coverage80": 0.8125
+     "mase": 0.7232,
+     "smape": 0.5575,
+     "coverage80": 0.625
     },
     "damped_ets": {
-     "mase": 0.8194,
-     "smape": 3.6358,
-     "coverage80": 0.875
+     "mase": 0.6711,
+     "smape": 0.4117,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 1.011,
-     "smape": 4.3402,
-     "coverage80": 0.8125
+     "mase": 0.6928,
+     "smape": 0.5615,
+     "coverage80": 0.6875
     }
    }
   },
   {
    "county_code": 6,
    "county_name": "Taita-Taveta",
-   "n_units": 3,
+   "n_units": 4,
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.8886,
-     "smape": 3.3298,
-     "coverage80": 0.875
+     "mase": 0.9498,
+     "smape": 0.575,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6831,
-     "smape": 2.6778,
-     "coverage80": 0.875
+     "mase": 0.6608,
+     "smape": 0.3862,
+     "coverage80": 0.8125
     },
     "selected_held_out": {
-     "mase": 0.8484,
-     "smape": 3.1435,
+     "mase": 0.7235,
+     "smape": 0.4049,
      "coverage80": 0.75
     }
    }
@@ -307,19 +307,19 @@
    "pct_units_beating_baseline": 16.7,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9042,
-     "smape": 3.0131,
+     "mase": 0.5223,
+     "smape": 0.4195,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 1.1909,
-     "smape": 3.18,
-     "coverage80": 0.75
+     "mase": 1.9621,
+     "smape": 1.6561,
+     "coverage80": 0.8125
     },
     "selected_held_out": {
-     "mase": 0.8651,
-     "smape": 3.4118,
-     "coverage80": 0.75
+     "mase": 0.5528,
+     "smape": 0.4725,
+     "coverage80": 0.8125
     }
    }
   },
@@ -327,22 +327,22 @@
    "county_code": 8,
    "county_name": "Wajir",
    "n_units": 6,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 83.3,
    "median": {
     "seasonal_naive": {
-     "mase": 1.1307,
-     "smape": 4.2408,
-     "coverage80": 0.625
+     "mase": 0.8916,
+     "smape": 0.9247,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 1.1208,
-     "smape": 4.1603,
+     "mase": 1.3492,
+     "smape": 1.7663,
      "coverage80": 1.0
     },
     "selected_held_out": {
-     "mase": 1.5631,
-     "smape": 5.9522,
-     "coverage80": 0.6875
+     "mase": 1.7461,
+     "smape": 2.132,
+     "coverage80": 1.0
     }
    }
   },
@@ -350,21 +350,21 @@
    "county_code": 9,
    "county_name": "Mandera",
    "n_units": 6,
-   "pct_units_beating_baseline": 83.3,
+   "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.2502,
-     "smape": 3.4258,
+     "mase": 0.9797,
+     "smape": 0.8621,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.8431,
-     "smape": 2.6694,
+     "mase": 1.3949,
+     "smape": 1.1992,
      "coverage80": 1.0
     },
     "selected_held_out": {
-     "mase": 0.8592,
-     "smape": 2.8093,
+     "mase": 1.8441,
+     "smape": 1.3374,
      "coverage80": 1.0
     }
    }
@@ -376,19 +376,19 @@
    "pct_units_beating_baseline": 75.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.3015,
-     "smape": 5.2487,
-     "coverage80": 0.75
+     "mase": 0.7273,
+     "smape": 1.0861,
+     "coverage80": 0.5625
     },
     "damped_ets": {
-     "mase": 1.0018,
-     "smape": 3.6456,
+     "mase": 2.043,
+     "smape": 2.3388,
      "coverage80": 1.0
     },
     "selected_held_out": {
-     "mase": 0.8182,
-     "smape": 3.9624,
-     "coverage80": 1.0
+     "mase": 4.0513,
+     "smape": 7.3733,
+     "coverage80": 0.4375
     }
    }
   },
@@ -396,21 +396,21 @@
    "county_code": 11,
    "county_name": "Isiolo",
    "n_units": 2,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 50.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0677,
-     "smape": 3.6333,
+     "mase": 0.4924,
+     "smape": 0.4301,
      "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.933,
-     "smape": 3.4398,
-     "coverage80": 0.875
+     "mase": 2.276,
+     "smape": 2.0938,
+     "coverage80": 0.9375
     },
     "selected_held_out": {
-     "mase": 1.1163,
-     "smape": 3.7652,
+     "mase": 0.8988,
+     "smape": 0.8307,
      "coverage80": 0.8125
     }
    }
@@ -419,22 +419,22 @@
    "county_code": 12,
    "county_name": "Meru",
    "n_units": 9,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 88.9,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9911,
-     "smape": 2.5417,
-     "coverage80": 0.875
+     "mase": 0.9691,
+     "smape": 0.3743,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.6866,
-     "smape": 1.7606,
-     "coverage80": 0.875
+     "mase": 0.7132,
+     "smape": 0.2742,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6935,
-     "smape": 1.8127,
-     "coverage80": 0.8125
+     "mase": 0.7465,
+     "smape": 0.3059,
+     "coverage80": 0.75
     }
    }
   },
@@ -445,19 +445,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.8255,
-     "smape": 2.5381,
+     "mase": 1.0856,
+     "smape": 0.4995,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7281,
-     "smape": 2.1354,
-     "coverage80": 0.875
+     "mase": 0.8292,
+     "smape": 0.3673,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.8374,
-     "smape": 2.687,
-     "coverage80": 0.8125
+     "mase": 0.9938,
+     "smape": 0.462,
+     "coverage80": 0.6875
     }
    }
   },
@@ -468,19 +468,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9724,
-     "smape": 3.0246,
+     "mase": 0.9689,
+     "smape": 0.4268,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6693,
-     "smape": 2.0088,
-     "coverage80": 0.875
+     "mase": 0.7721,
+     "smape": 0.3629,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6457,
-     "smape": 2.0709,
-     "coverage80": 0.875
+     "mase": 0.886,
+     "smape": 0.4078,
+     "coverage80": 0.75
     }
    }
   },
@@ -491,18 +491,18 @@
    "pct_units_beating_baseline": 75.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0022,
-     "smape": 3.4401,
+     "mase": 0.9389,
+     "smape": 0.4458,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.789,
-     "smape": 2.7371,
-     "coverage80": 0.875
+     "mase": 0.8529,
+     "smape": 0.3874,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.8335,
-     "smape": 2.5647,
+     "mase": 0.7129,
+     "smape": 0.3485,
      "coverage80": 0.8125
     }
    }
@@ -514,19 +514,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9903,
-     "smape": 2.6519,
-     "coverage80": 0.75
-    },
-    "damped_ets": {
-     "mase": 0.7259,
-     "smape": 1.999,
+     "mase": 1.0373,
+     "smape": 0.4289,
      "coverage80": 0.875
     },
-    "selected_held_out": {
-     "mase": 0.7001,
-     "smape": 2.0897,
+    "damped_ets": {
+     "mase": 0.7649,
+     "smape": 0.3213,
      "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 1.5714,
+     "smape": 0.8419,
+     "coverage80": 0.8125
     }
    }
   },
@@ -537,18 +537,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0137,
-     "smape": 2.9149,
+     "mase": 0.9616,
+     "smape": 0.3987,
      "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.6647,
-     "smape": 1.9625,
+     "mase": 0.6951,
+     "smape": 0.2726,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.6294,
-     "smape": 1.6989,
+     "mase": 0.6837,
+     "smape": 0.2472,
      "coverage80": 0.875
     }
    }
@@ -560,19 +560,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.939,
-     "smape": 3.5492,
-     "coverage80": 0.875
+     "mase": 0.9486,
+     "smape": 0.4105,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.706,
-     "smape": 2.6113,
+     "mase": 0.7104,
+     "smape": 0.3168,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.706,
-     "smape": 2.6113,
-     "coverage80": 0.8125
+     "mase": 0.6867,
+     "smape": 0.2903,
+     "coverage80": 0.75
     }
    }
   },
@@ -583,19 +583,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0143,
-     "smape": 3.8533,
-     "coverage80": 0.8125
+     "mase": 0.9768,
+     "smape": 0.4527,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7235,
-     "smape": 2.751,
-     "coverage80": 0.875
+     "mase": 0.7842,
+     "smape": 0.3942,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.7648,
-     "smape": 2.8263,
-     "coverage80": 0.875
+     "mase": 0.776,
+     "smape": 0.3859,
+     "coverage80": 0.75
     }
    }
   },
@@ -606,19 +606,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9988,
-     "smape": 2.754,
-     "coverage80": 0.75
+     "mase": 1.0301,
+     "smape": 0.4433,
+     "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.6549,
-     "smape": 1.8592,
-     "coverage80": 0.875
+     "mase": 0.7629,
+     "smape": 0.314,
+     "coverage80": 0.625
     },
     "selected_held_out": {
-     "mase": 0.6413,
-     "smape": 1.8923,
-     "coverage80": 0.875
+     "mase": 0.8053,
+     "smape": 0.3396,
+     "coverage80": 0.6875
     }
    }
   },
@@ -629,19 +629,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9439,
-     "smape": 3.0611,
-     "coverage80": 0.875
+     "mase": 0.9352,
+     "smape": 0.4544,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6044,
-     "smape": 1.9239,
-     "coverage80": 0.875
+     "mase": 0.6444,
+     "smape": 0.2875,
+     "coverage80": 0.8125
     },
     "selected_held_out": {
-     "mase": 0.6172,
-     "smape": 1.935,
-     "coverage80": 0.875
+     "mase": 0.6628,
+     "smape": 0.3041,
+     "coverage80": 0.75
     }
    }
   },
@@ -649,21 +649,21 @@
    "county_code": 22,
    "county_name": "Kiambu",
    "n_units": 12,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 50.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9635,
-     "smape": 2.2709,
-     "coverage80": 0.75
+     "mase": 1.0843,
+     "smape": 0.3569,
+     "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.742,
-     "smape": 1.698,
+     "mase": 0.8342,
+     "smape": 0.2797,
      "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.7585,
-     "smape": 1.8759,
+     "mase": 2.2119,
+     "smape": 0.8029,
      "coverage80": 0.75
     }
    }
@@ -675,18 +675,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.2368,
-     "smape": 3.576,
+     "mase": 1.3546,
+     "smape": 0.99,
      "coverage80": 0.625
     },
     "damped_ets": {
-     "mase": 0.8336,
-     "smape": 2.646,
+     "mase": 1.2022,
+     "smape": 0.8121,
      "coverage80": 1.0
     },
     "selected_held_out": {
-     "mase": 0.6952,
-     "smape": 2.2574,
+     "mase": 1.1184,
+     "smape": 0.6785,
      "coverage80": 1.0
     }
    }
@@ -698,19 +698,19 @@
    "pct_units_beating_baseline": 50.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9025,
-     "smape": 2.9922,
-     "coverage80": 0.75
+     "mase": 0.7875,
+     "smape": 0.3924,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.8736,
-     "smape": 2.2845,
+     "mase": 1.3423,
+     "smape": 0.5356,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.9715,
-     "smape": 3.4294,
-     "coverage80": 0.6875
+     "mase": 1.2495,
+     "smape": 0.5888,
+     "coverage80": 0.625
     }
    }
   },
@@ -718,21 +718,21 @@
    "county_code": 25,
    "county_name": "Samburu",
    "n_units": 3,
-   "pct_units_beating_baseline": 66.7,
+   "pct_units_beating_baseline": 33.3,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0708,
-     "smape": 4.0579,
+     "mase": 0.6224,
+     "smape": 0.4752,
      "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.981,
-     "smape": 3.9885,
-     "coverage80": 0.875
+     "mase": 2.2744,
+     "smape": 1.6699,
+     "coverage80": 1.0
     },
     "selected_held_out": {
-     "mase": 1.2893,
-     "smape": 5.6443,
+     "mase": 0.8956,
+     "smape": 0.6149,
      "coverage80": 0.8125
     }
    }
@@ -744,19 +744,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0424,
-     "smape": 2.1123,
+     "mase": 0.9849,
+     "smape": 0.3324,
      "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.8058,
-     "smape": 1.6316,
-     "coverage80": 0.75
+     "mase": 0.7142,
+     "smape": 0.2267,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.771,
-     "smape": 1.6835,
-     "coverage80": 0.75
+     "mase": 0.6933,
+     "smape": 0.2377,
+     "coverage80": 0.875
     }
    }
   },
@@ -767,19 +767,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.001,
-     "smape": 2.3645,
-     "coverage80": 0.8125
+     "mase": 1.0834,
+     "smape": 0.378,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7538,
-     "smape": 1.6952,
-     "coverage80": 0.75
+     "mase": 0.7459,
+     "smape": 0.2728,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.7351,
-     "smape": 1.7189,
-     "coverage80": 0.75
+     "mase": 0.78,
+     "smape": 0.2867,
+     "coverage80": 0.875
     }
    }
   },
@@ -790,19 +790,19 @@
    "pct_units_beating_baseline": 25.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9742,
-     "smape": 3.6473,
+     "mase": 0.5922,
+     "smape": 0.4748,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.9995,
-     "smape": 3.5607,
-     "coverage80": 0.875
+     "mase": 1.3733,
+     "smape": 0.8609,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 1.0164,
-     "smape": 3.932,
-     "coverage80": 0.6875
+     "mase": 0.6748,
+     "smape": 0.4446,
+     "coverage80": 0.75
     }
    }
   },
@@ -813,19 +813,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0533,
-     "smape": 3.1264,
-     "coverage80": 0.875
+     "mase": 0.9979,
+     "smape": 0.4285,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6741,
-     "smape": 2.1787,
+     "mase": 0.6366,
+     "smape": 0.2781,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.7008,
-     "smape": 2.1897,
-     "coverage80": 0.75
+     "mase": 0.622,
+     "smape": 0.2766,
+     "coverage80": 0.875
     }
    }
   },
@@ -833,21 +833,21 @@
    "county_code": 30,
    "county_name": "Baringo",
    "n_units": 6,
-   "pct_units_beating_baseline": 50.0,
+   "pct_units_beating_baseline": 16.7,
    "median": {
     "seasonal_naive": {
-     "mase": 0.942,
-     "smape": 3.7983,
+     "mase": 0.6703,
+     "smape": 0.5217,
      "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.8072,
-     "smape": 3.8482,
-     "coverage80": 0.8125
+     "mase": 1.8591,
+     "smape": 1.585,
+     "coverage80": 0.9375
     },
     "selected_held_out": {
-     "mase": 0.8192,
-     "smape": 3.7441,
+     "mase": 0.6779,
+     "smape": 0.4878,
      "coverage80": 0.875
     }
    }
@@ -859,19 +859,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.95,
-     "smape": 2.5206,
-     "coverage80": 0.75
-    },
-    "damped_ets": {
-     "mase": 0.7089,
-     "smape": 1.9052,
+     "mase": 0.9776,
+     "smape": 0.379,
      "coverage80": 0.8125
     },
+    "damped_ets": {
+     "mase": 0.7517,
+     "smape": 0.27,
+     "coverage80": 0.75
+    },
     "selected_held_out": {
-     "mase": 0.637,
-     "smape": 1.8675,
-     "coverage80": 0.875
+     "mase": 0.5372,
+     "smape": 0.2104,
+     "coverage80": 0.9375
     }
    }
   },
@@ -882,18 +882,18 @@
    "pct_units_beating_baseline": 90.9,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0665,
-     "smape": 2.3826,
-     "coverage80": 0.875
+     "mase": 1.0014,
+     "smape": 0.404,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.8027,
-     "smape": 1.9192,
+     "mase": 0.7696,
+     "smape": 0.3166,
      "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 1.1826,
-     "smape": 2.9934,
+     "mase": 2.9687,
+     "smape": 1.6019,
      "coverage80": 0.75
     }
    }
@@ -905,18 +905,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9813,
-     "smape": 2.1343,
+     "mase": 1.0236,
+     "smape": 0.35,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7029,
-     "smape": 1.5428,
-     "coverage80": 0.875
+     "mase": 0.7475,
+     "smape": 0.2585,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6885,
-     "smape": 1.6299,
+     "mase": 0.7551,
+     "smape": 0.2585,
      "coverage80": 0.75
     }
    }
@@ -928,19 +928,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9779,
-     "smape": 2.0245,
+     "mase": 1.0525,
+     "smape": 0.3506,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6871,
-     "smape": 1.4042,
-     "coverage80": 0.8125
+     "mase": 0.8355,
+     "smape": 0.2888,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.6777,
-     "smape": 1.5721,
-     "coverage80": 0.8125
+     "mase": 1.9103,
+     "smape": 0.7309,
+     "coverage80": 0.875
     }
    }
   },
@@ -948,22 +948,22 @@
    "county_code": 35,
    "county_name": "Kericho",
    "n_units": 5,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 80.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.023,
-     "smape": 2.6164,
+     "mase": 1.0207,
+     "smape": 0.4111,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7543,
-     "smape": 1.9855,
+     "mase": 0.7144,
+     "smape": 0.3186,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.7514,
-     "smape": 2.0513,
-     "coverage80": 0.8125
+     "mase": 0.5798,
+     "smape": 0.2874,
+     "coverage80": 1.0
     }
    }
   },
@@ -974,18 +974,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9725,
-     "smape": 3.2304,
-     "coverage80": 0.75
+     "mase": 0.9926,
+     "smape": 0.4969,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.7398,
-     "smape": 2.3876,
+     "mase": 0.6387,
+     "smape": 0.3162,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.6516,
-     "smape": 2.3154,
+     "mase": 0.6526,
+     "smape": 0.3018,
      "coverage80": 0.875
     }
    }
@@ -994,22 +994,22 @@
    "county_code": 37,
    "county_name": "Kakamega",
    "n_units": 12,
-   "pct_units_beating_baseline": 91.7,
+   "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9531,
-     "smape": 2.7494,
-     "coverage80": 0.8125
+     "mase": 0.9793,
+     "smape": 0.4245,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6763,
-     "smape": 2.1095,
-     "coverage80": 0.8125
+     "mase": 0.7046,
+     "smape": 0.2902,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6763,
-     "smape": 2.0045,
-     "coverage80": 0.75
+     "mase": 0.7046,
+     "smape": 0.2872,
+     "coverage80": 0.8125
     }
    }
   },
@@ -1020,19 +1020,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0203,
-     "smape": 3.2822,
-     "coverage80": 0.75
+     "mase": 1.0537,
+     "smape": 0.4588,
+     "coverage80": 0.6875
     },
     "damped_ets": {
-     "mase": 0.6744,
-     "smape": 2.0365,
-     "coverage80": 0.875
+     "mase": 0.7321,
+     "smape": 0.335,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.637,
-     "smape": 2.0186,
-     "coverage80": 0.8125
+     "mase": 0.8207,
+     "smape": 0.3559,
+     "coverage80": 0.75
     }
    }
   },
@@ -1043,19 +1043,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.8766,
-     "smape": 2.4085,
-     "coverage80": 0.8125
+     "mase": 1.063,
+     "smape": 0.3697,
+     "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6849,
-     "smape": 1.8059,
-     "coverage80": 0.875
+     "mase": 0.7477,
+     "smape": 0.2736,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6886,
-     "smape": 1.8211,
-     "coverage80": 0.8125
+     "mase": 0.6739,
+     "smape": 0.231,
+     "coverage80": 0.875
     }
    }
   },
@@ -1066,18 +1066,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9926,
-     "smape": 3.5095,
+     "mase": 0.9736,
+     "smape": 0.4646,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6941,
-     "smape": 2.4328,
-     "coverage80": 0.875
+     "mase": 0.6633,
+     "smape": 0.3447,
+     "coverage80": 0.8125
     },
     "selected_held_out": {
-     "mase": 0.6322,
-     "smape": 2.0757,
+     "mase": 0.5687,
+     "smape": 0.2918,
      "coverage80": 0.875
     }
    }
@@ -1089,18 +1089,18 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9401,
-     "smape": 2.4384,
-     "coverage80": 0.875
+     "mase": 1.0181,
+     "smape": 0.382,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.7373,
-     "smape": 1.9634,
+     "mase": 0.7531,
+     "smape": 0.3012,
      "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.8026,
-     "smape": 2.0219,
+     "mase": 0.7653,
+     "smape": 0.3151,
      "coverage80": 0.75
     }
    }
@@ -1112,19 +1112,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9446,
-     "smape": 2.4132,
+     "mase": 0.8418,
+     "smape": 0.355,
      "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.7336,
-     "smape": 2.0095,
+     "mase": 0.7803,
+     "smape": 0.319,
      "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6422,
-     "smape": 1.72,
-     "coverage80": 0.875
+     "mase": 0.7314,
+     "smape": 0.3106,
+     "coverage80": 0.8125
     }
    }
   },
@@ -1132,22 +1132,22 @@
    "county_code": 43,
    "county_name": "Homa Bay",
    "n_units": 8,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 87.5,
    "median": {
     "seasonal_naive": {
-     "mase": 1.0331,
-     "smape": 3.1461,
+     "mase": 1.0615,
+     "smape": 0.4858,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.6742,
-     "smape": 1.8107,
-     "coverage80": 0.875
+     "mase": 0.7255,
+     "smape": 0.324,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6951,
-     "smape": 1.8071,
-     "coverage80": 0.8125
+     "mase": 0.6915,
+     "smape": 0.3194,
+     "coverage80": 0.75
     }
    }
   },
@@ -1158,19 +1158,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9555,
-     "smape": 3.2106,
-     "coverage80": 0.75
+     "mase": 0.9392,
+     "smape": 0.4042,
+     "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.6621,
-     "smape": 2.3027,
-     "coverage80": 0.75
+     "mase": 0.6839,
+     "smape": 0.2978,
+     "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.6861,
-     "smape": 2.1864,
-     "coverage80": 0.75
+     "mase": 0.6797,
+     "smape": 0.2942,
+     "coverage80": 0.875
     }
    }
   },
@@ -1181,19 +1181,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9938,
-     "smape": 2.5921,
-     "coverage80": 0.875
+     "mase": 0.9782,
+     "smape": 0.3915,
+     "coverage80": 0.8125
     },
     "damped_ets": {
-     "mase": 0.7149,
-     "smape": 1.8054,
-     "coverage80": 0.8125
+     "mase": 0.7257,
+     "smape": 0.2734,
+     "coverage80": 0.75
     },
     "selected_held_out": {
-     "mase": 0.6539,
-     "smape": 1.7294,
-     "coverage80": 0.8125
+     "mase": 0.7257,
+     "smape": 0.2854,
+     "coverage80": 0.75
     }
    }
   },
@@ -1204,19 +1204,19 @@
    "pct_units_beating_baseline": 100.0,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9706,
-     "smape": 2.8047,
-     "coverage80": 0.75
+     "mase": 0.9407,
+     "smape": 0.4533,
+     "coverage80": 0.875
     },
     "damped_ets": {
-     "mase": 0.7766,
-     "smape": 2.18,
-     "coverage80": 0.75
+     "mase": 0.6964,
+     "smape": 0.3314,
+     "coverage80": 0.8125
     },
     "selected_held_out": {
-     "mase": 0.7977,
-     "smape": 2.4696,
-     "coverage80": 0.625
+     "mase": 0.6374,
+     "smape": 0.2594,
+     "coverage80": 0.875
     }
    }
   },
@@ -1224,22 +1224,22 @@
    "county_code": 47,
    "county_name": "Nairobi",
    "n_units": 17,
-   "pct_units_beating_baseline": 100.0,
+   "pct_units_beating_baseline": 94.1,
    "median": {
     "seasonal_naive": {
-     "mase": 0.97,
-     "smape": 1.5098,
-     "coverage80": 0.75
-    },
-    "damped_ets": {
-     "mase": 0.7149,
-     "smape": 1.1593,
+     "mase": 0.9469,
+     "smape": 0.2679,
      "coverage80": 0.875
     },
-    "selected_held_out": {
-     "mase": 0.794,
-     "smape": 1.2425,
+    "damped_ets": {
+     "mase": 0.7245,
+     "smape": 0.2018,
      "coverage80": 0.75
+    },
+    "selected_held_out": {
+     "mase": 0.7249,
+     "smape": 0.2028,
+     "coverage80": 0.8125
     }
    }
   }
@@ -1247,6 +1247,6 @@
  "target": {
   "pct_units_beating_baseline": 60.0,
   "met": true,
-  "note": "91.7% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."
+  "note": "87.2% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."
  }
 }

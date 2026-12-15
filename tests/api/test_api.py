@@ -77,6 +77,20 @@ def test_geo(client: TestClient, path: str, n: int) -> None:
         assert {"unit_id", "merged"} <= set(body["features"][0]["properties"])
 
 
+def test_geo_bboxes(client: TestClient) -> None:
+    r = client.get(f"{BASE}/geo/bboxes")
+    body = _ok(r)
+    assert "max-age=86400" in r.headers["cache-control"]
+    assert len(body["counties"]) == 47 and len(body["units"]) == 289
+    turkana = next(c for c in body["counties"] if c["county_code"] == 23)
+    assert turkana["county_name"] == "Turkana"
+    w, s, e, n = turkana["bbox"]
+    assert w < e and s < n
+    nw, ns, ne, nn = body["national"]
+    assert nw <= w and ns <= s and ne >= e and nn >= n
+    assert {"unit_id", "county_code", "bbox"} <= set(body["units"][0])
+
+
 def test_releases_catalogue(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/releases"))
     assert body["total"] == 332 and len(body["items"]) == get_config().api.page_size

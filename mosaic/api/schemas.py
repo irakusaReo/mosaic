@@ -51,6 +51,28 @@ class Facts(BaseModel):
     meta: Meta
 
 
+class CountyBBox(BaseModel):
+    county_code: int
+    county_name: str
+    bbox: list[float] = Field(description="[west, south, east, north], degrees")
+
+
+class UnitBBox(BaseModel):
+    unit_id: str
+    county_code: int
+    bbox: list[float] = Field(description="[west, south, east, north], degrees")
+
+
+class GeoBBoxes(BaseModel):
+    """Bounding boxes from the full-detail geometry, for zooming the maps (no release values)."""
+
+    source: str
+    national: list[float]
+    counties: list[CountyBBox]
+    units: list[UnitBBox]
+    meta: Meta
+
+
 class ReleaseSummary(BaseModel):
     release_id: str
     dataset: Dataset

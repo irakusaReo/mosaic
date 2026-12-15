@@ -80,6 +80,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/geo/bboxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Geo Bboxes
+         * @description County and release-unit bounding boxes, computed from the full-detail geometry at build
+         *     time (`mosaic geo bboxes`), so the map can zoom without measuring the simplified shapes.
+         */
+        get: operations["geo_bboxes_api_v1_geo_bboxes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/releases": {
         parameters: {
             query?: never;
@@ -741,6 +762,18 @@ export interface components {
             };
             meta: components["schemas"]["Meta"];
         };
+        /** CountyBBox */
+        CountyBBox: {
+            /** County Code */
+            county_code: number;
+            /** County Name */
+            county_name: string;
+            /**
+             * Bbox
+             * @description [west, south, east, north], degrees
+             */
+            bbox: number[];
+        };
         /** CountyPresence */
         CountyPresence: {
             /** County Code */
@@ -961,6 +994,21 @@ export interface components {
             target: {
                 [key: string]: unknown;
             };
+            meta: components["schemas"]["Meta"];
+        };
+        /**
+         * GeoBBoxes
+         * @description Bounding boxes from the full-detail geometry, for zooming the maps (no release values).
+         */
+        GeoBBoxes: {
+            /** Source */
+            source: string;
+            /** National */
+            national: number[];
+            /** Counties */
+            counties: components["schemas"]["CountyBBox"][];
+            /** Units */
+            units: components["schemas"]["UnitBBox"][];
             meta: components["schemas"]["Meta"];
         };
         /** HTTPValidationError */
@@ -1598,6 +1646,18 @@ export interface components {
             /** Releases */
             releases: number;
         };
+        /** UnitBBox */
+        UnitBBox: {
+            /** Unit Id */
+            unit_id: string;
+            /** County Code */
+            county_code: number;
+            /**
+             * Bbox
+             * @description [west, south, east, north], degrees
+             */
+            bbox: number[];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1696,6 +1756,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    geo_bboxes_api_v1_geo_bboxes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoBBoxes"];
                 };
             };
         };

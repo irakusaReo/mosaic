@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { Schemas } from "../../api/client";
 import { Figure } from "../Figure";
 import { BandBar, BandFigures, SCENARIO_SOURCE, type Band } from "./BandBar";
+import { Badge } from "../ds";
 
 type Facility = Schemas["FacilityResult"];
 const COND_TOKEN = { normal: "--seq-3", drought: "--div-pos-2" } as const;
@@ -40,7 +41,7 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
                     Site {s.site}
                     <span className="muted twin-table__coords"> {s.point.lat.toFixed(3)}, {s.point.lon.toFixed(3)}</span>
                   </span>
-                  {isBest ? <span className="badge badge--good twin-table__badge">Best site</span> : null}
+                  {isBest ? <span className="twin-table__badge"><Badge tone="good">Best site</Badge></span> : null}
                 </th>
                 {normal ? (
                   <td>

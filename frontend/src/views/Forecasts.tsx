@@ -124,7 +124,7 @@ export function Forecasts({ route }: { route: RouteDef }) {
         </div>
 
         <aside className="forecast-side" aria-labelledby="alerts-title">
-          <h2 id="alerts-title" className="card__title">
+          <h2 id="alerts-title" className="ds-card__title">
             Alert feed
           </h2>
           {alerts.isError ? (

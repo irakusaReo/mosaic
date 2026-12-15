@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ApiError } from "../../api/client";
+import { Button } from "../ds";
 
 /** Loading, empty and error states shared by every view (07: each view has all three). */
 export function Loading({ label = "Loading…", height }: { label?: string; height?: number }) {
@@ -28,9 +29,9 @@ export function ErrorState({ error, onRetry, what = "this data" }: { error: unkn
       <p className="state__title">We could not load {what}.</p>
       {detail ? <p className="state__body">{detail}</p> : null}
       {onRetry ? (
-        <button type="button" className="button button--quiet" onClick={onRetry}>
+        <Button variant="secondary" onClick={onRetry}>
           Try again
-        </button>
+        </Button>
       ) : null}
     </div>
   );

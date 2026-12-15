@@ -56,8 +56,8 @@ export function BiggestChanges({
   const note = ranking ? `Post-processed from ${ranking.previous[0]?.release_id ?? ""} to ${latest?.release_id ?? ""}` : "Post-processed from published releases";
 
   return (
-    <section className="card changes" aria-labelledby="changes-title">
-      <h2 id="changes-title" className="card__title">
+    <section className="ds-card changes" aria-labelledby="changes-title">
+      <h2 id="changes-title" className="ds-card__title">
         Biggest changes in {name}
       </h2>
       <p className="muted changes__intro">

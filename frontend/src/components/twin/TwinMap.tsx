@@ -81,20 +81,20 @@ export function TwinMap(props: TwinMapProps) {
       id: FILL,
       type: "fill",
       source: SRC,
-      paint: { "fill-color": ["coalesce", ["feature-state", "color"], cssVar("--privacy-merged-fill", "#e2e8f0")], "fill-opacity": 0.75 },
+      paint: { "fill-color": ["coalesce", ["feature-state", "color"], cssVar("--privacy-merged-fill")], "fill-opacity": 0.75 },
     });
     map.addLayer({
       id: LINE,
       type: "line",
       source: SRC,
       paint: {
-        "line-color": cssVar("--text-secondary", "#475569"),
+        "line-color": cssVar("--text-secondary"),
         "line-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.5, 1],
       },
     });
     map.addSource(RINGS, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    map.addLayer({ id: RING_FILL, type: "fill", source: RINGS, paint: { "fill-color": cssVar("--seq-3", "#2370cd"), "fill-opacity": 0.12 } });
-    map.addLayer({ id: RING_LINE, type: "line", source: RINGS, paint: { "line-color": cssVar("--seq-4", "#1757ac"), "line-width": 1.5, "line-dasharray": [2, 1] } });
+    map.addLayer({ id: RING_FILL, type: "fill", source: RINGS, paint: { "fill-color": cssVar("--seq-3"), "fill-opacity": 0.12 } });
+    map.addLayer({ id: RING_LINE, type: "line", source: RINGS, paint: { "line-color": cssVar("--seq-4"), "line-width": 1.5, "line-dasharray": [2, 1] } });
 
     let hoverId: string | undefined;
     const move = (e: MapLayerMouseEvent) => {
@@ -133,7 +133,7 @@ export function TwinMap(props: TwinMapProps) {
     if (!map || !ready || !map.getSource<GeoJSONSource>(SRC)) return;
     for (const f of units.features) {
       const token = marks[f.properties.unit_id];
-      if (token) map.setFeatureState({ source: SRC, id: f.properties.unit_id }, { color: cssVar(token, "#2370cd") });
+      if (token) map.setFeatureState({ source: SRC, id: f.properties.unit_id }, { color: cssVar(token) });
       else map.removeFeatureState({ source: SRC, id: f.properties.unit_id }, "color");
     }
   }, [map, ready, units, marks, theme]);

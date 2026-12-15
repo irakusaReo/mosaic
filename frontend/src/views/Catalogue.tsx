@@ -1,3 +1,4 @@
+import { LockIcon } from "lucide-react";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -8,12 +9,12 @@ import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure, FigureTabStops } from "../components/Figure";
 import { API_BASE_URL } from "../config";
 import { datasetLabel, DATASET_LABEL, formatDay, formatStamp } from "../lib/format";
-import { LockIcon } from "../components/LockIcon";
 import { previewValue } from "../lib/suppress";
 import { filterReleases, latestPerDataset, sortReleases, type Order } from "../lib/releases";
 import { Term } from "../components/Term";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
+import { Badge, Button, Icon } from "../components/ds";
 
 type Dataset = NonNullable<ReleaseQuery["dataset"]>;
 
@@ -52,16 +53,16 @@ export function Catalogue({ route }: { route: RouteDef }) {
           <h2 id="latest-title">Latest releases</h2>
           <ul className="latest__list">
             {latest.map((r) => (
-              <li key={r.release_id} className="card latest__card">
+              <li key={r.release_id} className="ds-card latest__card">
                 <h3 className="latest__name">{datasetLabel(r.dataset)}</h3>
                 <p className="latest__period">
                   <time dateTime={r.period_start}>{formatDay(r.period_start)}</time> to <time dateTime={r.period_end}>{formatDay(r.period_end)}</time>
                 </p>
                 <p className="muted">{r.epsilon === 0 ? "No noise added: network performance is not about people." : "Noise added once, before publishing, to protect privacy."}</p>
-                {r.restricted ? <p><span className="badge badge--restricted">Restricted</span></p> : null}
-                <button type="button" className="button button--quiet latest__open" onClick={() => { set({ id: r.release_id }); }}>
+                {r.restricted ? <p><Badge tone="restricted">Restricted</Badge></p> : null}
+                <Button variant="secondary" className="latest__open" onClick={() => { set({ id: r.release_id }); }}>
                   View details<span className="visually-hidden"> of the latest {datasetLabel(r.dataset)} release</span>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -98,9 +99,9 @@ export function Catalogue({ route }: { route: RouteDef }) {
           </select>
         </div>
         {dataset || from || to ? (
-          <button type="button" className="button button--quiet" onClick={() => { set({ dataset: null, from: null, to: null, page: null }); }}>
+          <Button variant="secondary" onClick={() => { set({ dataset: null, from: null, to: null, page: null }); }}>
             Clear filters
-          </button>
+          </Button>
         ) : null}
       </form>
 
@@ -152,7 +153,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
                   <td className="num">
                     <Figure value={r.rows} source={r.release_id} />
                   </td>
-                  <td>{r.restricted ? <span className="badge badge--restricted">Restricted</span> : <span className="badge">Open</span>}</td>
+                  <td>{r.restricted ? <Badge tone="restricted">Restricted</Badge> : <Badge>Open</Badge>}</td>
                 </tr>
               ))}
             </tbody>
@@ -160,15 +161,15 @@ export function Catalogue({ route }: { route: RouteDef }) {
           </div>
           </FigureTabStops>
           <nav className="pager" aria-label="Catalogue pages" data-source="catalogue">
-            <button type="button" className="button button--quiet" disabled={page <= 1} onClick={() => { set({ page: String(page - 1) }); }}>
+            <Button variant="secondary" disabled={page <= 1} onClick={() => { set({ page: String(page - 1) }); }}>
               Previous
-            </button>
+            </Button>
             <span>
               Page <Figure value={page} source="catalogue" focusable={false} /> of <Figure value={pages} source="catalogue" focusable={false} />
             </span>
-            <button type="button" className="button button--quiet" disabled={page >= pages} onClick={() => { set({ page: String(page + 1) }); }}>
+            <Button variant="secondary" disabled={page >= pages} onClick={() => { set({ page: String(page + 1) }); }}>
               Next
-            </button>
+            </Button>
           </nav>
         </>
       )}
@@ -188,7 +189,7 @@ function ReleaseDetail({ id }: { id: string }) {
   if (restricted) {
     return (
       <div className="restricted">
-        <LockIcon />
+        <Icon icon={LockIcon} className="lock-icon" />
         <p className="restricted__title">Restricted in this demo</p>
         <p>A real launch would require consultation with CBK and KNBS.</p>
         <label className="check check--strong">
@@ -220,7 +221,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
 
   return (
     <div className="manifest">
-      {restricted ? <p className="badge badge--restricted">Restricted preview: synthetic, lagged, not for operational use</p> : null}
+      {restricted ? <p><Badge tone="restricted">Restricted preview: synthetic, lagged, not for operational use</Badge></p> : null}
       <dl className="manifest__grid">
         <div>
           <dt>Dataset</dt>

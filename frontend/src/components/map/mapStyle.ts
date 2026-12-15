@@ -44,8 +44,8 @@ export function bboxOf(fc: GeoJSON.FeatureCollection): [[number, number], [numbe
   return [[w, s], [e, n]];
 }
 
-export const cssVar = (name: string, fallback: string): string =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+/** A token's current value from tokens.css (theme-aware). Empty when stylesheets are not loaded (unit tests). */
+export const cssVar = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Area-weighted centroid of the largest outer ring of a (Multi)Polygon. */
 export function centroidOf(geometry: GeoJSON.Geometry): [number, number] | null {

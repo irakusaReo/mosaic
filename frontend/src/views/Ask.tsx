@@ -6,6 +6,7 @@ import { ErrorState } from "../components/data/States";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 import { REFUSED_EXAMPLE, SUGGESTION_GROUPS } from "../content/ask";
+import { Button } from "../components/ds";
 
 export const DISCLAIMER = "Answers come only from published synthetic releases.";
 
@@ -67,9 +68,9 @@ export function Ask({ route }: { route: RouteDef }) {
             }}
             aria-describedby="ask-help"
           />
-          <button type="submit" className="button button--primary" disabled={ask.isPending || draft.trim() === ""}>
+          <Button type="submit" variant="primary" disabled={ask.isPending || draft.trim() === ""}>
             {ask.isPending ? "Asking…" : "Ask"}
-          </button>
+          </Button>
         </div>
         <p id="ask-help" className="muted ask-form__help" data-source="config.ai.ask">
           {HELP}

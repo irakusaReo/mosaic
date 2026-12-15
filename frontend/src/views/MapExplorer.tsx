@@ -1,3 +1,4 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
@@ -7,6 +8,7 @@ import { BiggestChanges } from "../components/map/BiggestChanges";
 import type { Comparison } from "../lib/changes";
 import { DivLegend, SeqLegend } from "../components/data/Legend";
 import { Empty, ErrorState, Loading } from "../components/data/States";
+import { IconButton } from "../components/ds";
 import { Figure } from "../components/Figure";
 import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatDay, formatWeek } from "../lib/format";
@@ -119,9 +121,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 Week: <time dateTime={current.period_start}>{formatWeek(current.period_start, current.period_end)}</time>
               </label>
               <div className="week__row">
-                <button type="button" className="icon-button" aria-label="Previous week" disabled={idx === 0} onClick={() => { set({ week: list[idx - 1]?.period_start ?? null }); }}>
-                  ‹
-                </button>
+                <IconButton icon={ChevronLeftIcon} label="Previous week" className="ds-icon-button--outlined" disabled={idx === 0} onClick={() => { set({ week: list[idx - 1]?.period_start ?? null }); }} />
                 <input
                   id="week-slider"
                   type="range"
@@ -132,9 +132,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                   aria-valuetext={`Week of ${formatDay(current.period_start)}`}
                   onChange={(e) => { set({ week: list[Number(e.target.value)]?.period_start ?? null }); }}
                 />
-                <button type="button" className="icon-button" aria-label="Next week" disabled={idx === list.length - 1} onClick={() => { set({ week: list[idx + 1]?.period_start ?? null }); }}>
-                  ›
-                </button>
+                <IconButton icon={ChevronRightIcon} label="Next week" className="ds-icon-button--outlined" disabled={idx === list.length - 1} onClick={() => { set({ week: list[idx + 1]?.period_start ?? null }); }} />
               </div>
               <p className="week__ends muted">
                 <time dateTime={list[0]?.period_start}>{formatDay(list[0]?.period_start ?? "")}</time> to{" "}

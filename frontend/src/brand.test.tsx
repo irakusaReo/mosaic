@@ -105,7 +105,7 @@ describe("BrandLockup", () => {
     const svg = container.querySelector("svg");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.querySelectorAll("rect")).toHaveLength(6);
-    expect(svg?.querySelector("rect")?.getAttribute("fill")).toBe("var(--accent)");
+    expect(svg?.querySelector("rect")?.getAttribute("fill")).toBe("var(--logo-accent)");
     expect(svg?.querySelector("path")?.getAttribute("fill")).toBe("currentColor");
   });
 });

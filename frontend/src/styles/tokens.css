@@ -1,33 +1,63 @@
 /*
- * Mosaic design tokens (07 "Design direction").
- * Direction: a calm, editorial public-interest data product. Slate neutrals and generous
- * whitespace carry the page; colour is reserved for data and for the single primary action,
- * so numbers, uncertainty and privacy states read first. Swiss/minimal, no gradients.
+ * Mosaic design tokens, aligned with Safaricom's DIRA PRO design language.
+ * The ONLY file that may hold literal colours, font sizes, spacing and radii (enforced by styles/styling.test.ts).
+ * Mapping, sources and deviations: docs/brand/DIRA-PRO-MAPPING.md.
  *
- * Contrast (WCAG, computed with the dataviz skill's contrast()): text on surfaces >= 7:1,
- * muted text >= 4.7:1, primary button text >= 5.4:1. Data palettes validated with
- * dataviz/scripts/validate_palette.js (see docs/evidence/P10-palettes.txt).
+ * Source labels:
+ *   [PW]   public-web approximation, replace with DIRA PRO (safaricom.co.ke Firecrawl branding scrape, 15 Dec 2026;
+ *          the DIRA PRO Figma file was not accessible)
+ *   [DER]  derived by Mosaic from a [PW] value, usually to meet WCAG 2.2 AA (deviation D-n in the mapping doc)
+ *   [EXT]  Mosaic extension: no DIRA PRO or public-web equivalent
+ *   [KEEP] unchanged Mosaic token, already validated (docs/evidence/P10-palettes.txt)
+ * Contrast ratios: docs/ux/dira-mock/contrast.py. Data ramps: dataviz validate_palette.js.
  */
 
 :root {
-  /* type: system UI stack; tabular numerals for figures */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ---- colour primitives ---- */
+  --ds-green-500: #2cb34a;   /* [PW] primary */
+  --ds-green-450: #52b44b;   /* [PW] accent / link (2.63:1 on white: reference only) */
+  --ds-green-600: #249a40;   /* [DER] D-6 logo accent on dark: 3.48:1 vs light ink, 4.65:1 on surface */
+  --ds-green-700: #1d7731;   /* [DER] D-1/D-2 functional green on light: white text 5.62:1, 5.12:1 on page */
+  --ds-green-800: #185f27;   /* [DER] hover for green-700: white text 7.76:1 */
+  --ds-green-50:  #e9f6ec;   /* [DER] light active tint: green-700 text 5.05:1 */
+  --ds-green-950: #1e3a26;   /* [DER] dark active tint: light text 11.32:1 */
+  --ds-grey-50:   #f4f4f6;   /* [PW] background */
+  --ds-grey-100:  #ebebee;   /* [DER] inset surface */
+  --ds-grey-200:  #dcdce0;   /* [DER] hairline */
+  --ds-grey-300:  #c3c3c5;   /* [PW] input border (1.76:1: decorative dividers only) */
+  --ds-grey-500:  #767c84;   /* [DER] D-4 control border: 4.21:1 on white */
+  --ds-grey-600:  #6c757d;   /* [PW] secondary text (4.27:1 on page: not used for text) */
+  --ds-grey-650:  #5f676e;   /* [DER] D-3 secondary text: 5.24:1 on page */
+  --ds-black:     #000000;   /* [PW] primary text */
+  --ds-white:     #ffffff;   /* [PW] surface */
+  --ds-ink-logo:  #0f172a;   /* [KEEP] Mosaic logo ink (docs/brand/BRAND.md) */
+
+  /* ---- type ---- */
+  /* [PW] DIRA's public-web face is Proxima Nova (licensed; no approved source yet, so not loaded).
+     [EXT] Figtree (OFL-1.1, @fontsource/figtree) is the fallback; not metric-verified against Proxima Nova. */
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --font-numeric: tabular-nums lining-nums;
-  --text-xs: 0.75rem;   /* 12 */
-  --text-sm: 0.875rem;  /* 14 */
-  --text-md: 1rem;      /* 16 base */
-  --text-lg: 1.125rem;  /* 18 */
-  --text-xl: 1.375rem;  /* 22 */
-  --text-2xl: 1.75rem;  /* 28 */
-  --text-3xl: 2.25rem;  /* 36 */
-  --leading-tight: 1.25;
+  --font-numeric: tabular-nums lining-nums;   /* [KEEP] */
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-md: 1rem;       /* [PW] body 16 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.375rem;   /* 22 */
+  --text-2xl: 1.75rem;   /* 28 */
+  --text-3xl: 2.1875rem; /* [PW] h2 35: route titles */
+  --text-4xl: 2.5rem;    /* [PW] h1 40: Overview hero */
+  --text-rel-sm: 0.75em; /* [EXT] relative: CI suffix after a figure */
+  --text-rel-code: 0.9em;/* [EXT] relative: inline code */
+  --leading-tight: 1.2;
   --leading-body: 1.5;
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-bold: 650;
+  --weight-semibold: 600;
+  --weight-bold: 700;    /* [PW] headings bold */
 
-  /* spacing: 4px base */
+  /* ---- spacing: [PW] 4px base ---- */
+  --space-px: 1px;       /* [EXT] hairline offsets */
+  --space-0-5: 2px;      /* [EXT] half step */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -37,71 +67,92 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --content-max: 76rem;
+  --icon-size: 20px;     /* [EXT] Lucide icons */
+  --icon-size-lg: 28px;  /* [EXT] restricted-state lock */
 
-  /* radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* ---- radius ---- */
+  --radius-input: 0px;   /* [PW] square inputs */
+  --radius-xs: 2px;      /* [EXT] data marks, swatches, matrix cells */
+  --radius-sm: 4px;      /* [EXT] tooltips, chips, badges */
+  --radius-md: 8px;      /* [EXT] nav items, icon buttons */
+  --radius-card: 10px;   /* [PW] cards */
+  --radius-lg: var(--radius-card);
+  --radius-button: 20px; /* [PW] pill buttons */
   --radius-pill: 999px;
+  --radius-round: 50%;
 
-  /* motion (reduced-motion zeroes these, see base.css) */
+  /* ---- layout: [EXT] sidebar ---- */
+  --sidebar-w: 248px;
+  --sidebar-w-rail: 68px;
+  --topbar-h: 56px;
+
+  /* ---- motion [KEEP] (prefers-reduced-motion zeroes these, see base.css) ---- */
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
-  /* brand: Safaricom-adjacent green, used sparingly for primary actions only */
-  --brand: #00a651;
+  /* ---- print [EXT] ---- */
+  --print-ink: var(--ds-black);
+  --print-paper: var(--ds-white);
+  --print-rule: #eeeeee;
 }
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --surface-page: #f8fafc;     /* slate-50 */
-  --surface-1: #ffffff;        /* cards, chart surface */
-  --surface-2: #f1f5f9;        /* slate-100, insets */
-  --surface-sunken: #e8ecf1;
-  --border: #e2e8f0;           /* slate-200 */
-  --border-strong: #cbd5e1;    /* slate-300 */
-  --text-primary: #0f172a;     /* 17.1:1 on page */
-  --text-secondary: #475569;   /* 7.2:1 */
-  --text-muted: #64748b;       /* 4.8:1 on white: labels only */
-  --text-on-accent: #ffffff;
-  --accent: #007a39;           /* primary action fill: white text 5.5:1 */
-  --accent-hover: #00692f;
-  --focus-ring: #00a651;       /* 3.2:1 non-text vs white */
-  --link: #1757ac;
+  --surface-page: var(--ds-grey-50);
+  --surface-1: var(--ds-white);          /* cards, sidebar, chart surface */
+  --surface-2: var(--ds-grey-100);       /* insets, hover */
+  --surface-sunken: #e2e2e6;             /* [DER] */
+  --border: var(--ds-grey-200);
+  --border-strong: var(--ds-grey-500);
+  --text-primary: var(--ds-black);       /* 19.12:1 on page */
+  --text-secondary: var(--ds-grey-650);  /* 5.24:1 on page */
+  --text-muted: var(--ds-grey-650);
+  --text-on-accent: var(--ds-white);
+  --accent: var(--ds-green-700);         /* functional green: primary buttons, active, selected */
+  --accent-hover: var(--ds-green-800);
+  --brand: var(--ds-green-500);          /* the brand green: large decorative use only on light */
+  --logo-ink: var(--ds-ink-logo);
+  --logo-accent: var(--ds-green-700);    /* 3.18:1 vs logo ink, 5.62:1 on white */
+  --focus-ring: var(--ds-green-700);
+  --link: var(--ds-green-700);
+  --nav-active-bg: var(--ds-green-50);
+  --nav-active-text: var(--ds-green-700);
+  --scrim: rgb(0 0 0 / 0.5);
 
-  /* elevation: hairline-first, soft shadow only for overlays */
-  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06);
-  --shadow-2: 0 2px 8px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.06);
-  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.14);
+  /* elevation: hairline-first, soft shadow only for overlays [EXT] */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.16);
 
   /* banner (permanent synthetic-data notice) */
-  --banner-bg: #0f172a;
-  --banner-text: #f8fafc;
+  --banner-bg: var(--ds-black);
+  --banner-text: var(--ds-grey-50);
 
-  /* privacy states */
-  --privacy-merged-fill: #e2e8f0;      /* hatched with --privacy-merged-line */
+  /* privacy states [KEEP][EXT] */
+  --privacy-merged-fill: #e2e8f0;
   --privacy-merged-line: #64748b;
-  --privacy-suppressed: #cbd5e1;       /* "<20" cells: grey, never a data colour */
+  --privacy-suppressed: #cbd5e1;
   --privacy-suppressed-text: #334155;
-  --privacy-restricted: #92400e;       /* restricted (M-PESA) lock: amber-brown, 7.0:1 */
+  --privacy-restricted: #92400e;
   --privacy-restricted-bg: #fef3c7;
-  --privacy-dp-badge: #1757ac;         /* "DP release" badge */
+  --privacy-dp-badge: #1757ac;
 
-  /* status (fixed meaning; always with icon + label) */
+  /* status [KEEP][EXT]: DIRA PRO semantic colours unknown; always with icon + label */
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
 
-  /* data: sequential (presence density), 5 classes, light to dark */
-  --seq-1: #84b9f3;
-  --seq-2: #519ced;
-  --seq-3: #2370cd;
-  --seq-4: #1757ac;
-  --seq-5: #0e3d7e;
-  /* data: diverging (change), blue = fewer, red = more, grey midpoint */
+  /* data: sequential (presence density) [DER] green ramp at the brand hue (OKLCH), light to dark.
+     validate_palette.js --ordinal on #ffffff: ALL PASS. Inks give >= 5:1 on each step. */
+  --seq-1: #86c38b; --on-seq-1: var(--ds-black);
+  --seq-2: #4bac59; --on-seq-2: var(--ds-black);
+  --seq-3: #049031; --on-seq-3: var(--ds-black);
+  --seq-4: #067025; --on-seq-4: var(--ds-white);
+  --seq-5: #06511a; --on-seq-5: var(--ds-white);
+  /* data: diverging (change) [KEEP]: blue = fewer, red = more, grey midpoint */
   --div-neg-3: #1757ac;
   --div-neg-2: #338ced;
   --div-neg-1: #84b9f3;
@@ -109,33 +160,43 @@
   --div-pos-1: #f09a93;
   --div-pos-2: #ec4647;
   --div-pos-3: #a12528;
+  /* data: chart and map neutrals */
+  --data-line: var(--seq-4);
+  --data-band: var(--seq-1);
+  --data-fallback: #94a3b8;
 }
 
 [data-theme="dark"] {
-  color-scheme: dark;
-  --surface-page: #0b1220;
-  --surface-1: #0f172a;        /* slate-900, chart surface */
-  --surface-2: #1e293b;        /* slate-800 */
-  --surface-sunken: #111a2e;
-  --border: #1e293b;
-  --border-strong: #334155;
-  --text-primary: #e2e8f0;     /* 14.5:1 */
-  --text-secondary: #cbd5e1;   /* 9.9:1 on slate-800 */
-  --text-muted: #94a3b8;       /* 7.0:1 */
-  --text-on-accent: #0f172a;
-  --accent: #00a651;           /* dark text 5.6:1 */
-  --accent-hover: #12b862;
-  --focus-ring: #3dd68c;
-  --link: #9dc8f7;
+  color-scheme: dark;                    /* [EXT] the public site has no dark mode */
+  --surface-page: #111418;
+  --surface-1: #1a1d21;
+  --surface-2: #24282d;
+  --surface-sunken: #15181c;
+  --border: #2e3338;
+  --border-strong: #6b7279;
+  --text-primary: var(--ds-grey-50);     /* 15.40:1 on surface-1 */
+  --text-secondary: #b4bac0;             /* 8.64:1 */
+  --text-muted: #b4bac0;
+  --text-on-accent: var(--ds-black);     /* 7.65:1 on green-500 */
+  --accent: var(--ds-green-500);         /* 6.16:1 on surface-1 */
+  --accent-hover: #3cc45a;
+  --brand: var(--ds-green-500);
+  --logo-ink: #f8fafc;
+  --logo-accent: var(--ds-green-600);
+  --focus-ring: var(--ds-green-500);
+  --link: var(--ds-green-500);
+  --nav-active-bg: var(--ds-green-950);
+  --nav-active-text: var(--ds-grey-50);
+  --scrim: rgb(0 0 0 / 0.6);
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-2: 0 2px 8px rgb(0 0 0 / 0.45);
   --shadow-3: 0 12px 32px rgb(0 0 0 / 0.55);
 
-  --banner-bg: #e2e8f0;
-  --banner-text: #0f172a;
+  --banner-bg: var(--ds-grey-50);
+  --banner-text: var(--ds-black);
 
-  --privacy-merged-fill: #1e293b;
+  --privacy-merged-fill: #2a2f35;
   --privacy-merged-line: #94a3b8;
   --privacy-suppressed: #475569;
   --privacy-suppressed-text: #cbd5e1;
@@ -148,13 +209,13 @@
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
 
-  /* dark ramps are selected, not flipped: low values recede toward the dark surface */
-  --seq-1: #1757ac;
-  --seq-2: #2370cd;
-  --seq-3: #338ced;
-  --seq-4: #6aabf1;
-  --seq-5: #b6d5f8;
-  --on-seq-2: #ffffff;         /* 4.9:1 on --seq-2; light and dark inks both fail there */
+  /* dark ramp is selected, not flipped: low values recede toward the dark surface.
+     validate_palette.js --ordinal --mode dark --surface #1a1d21: ALL PASS */
+  --seq-1: #195e27; --on-seq-1: var(--ds-white);
+  --seq-2: #198332; --on-seq-2: var(--ds-white);
+  --seq-3: #31a849; --on-seq-3: var(--ds-black);
+  --seq-4: #6aca76; --on-seq-4: var(--ds-black);
+  --seq-5: #b1e8b5; --on-seq-5: var(--ds-black);
   --div-neg-3: #9dc8f7;
   --div-neg-2: #338ced;
   --div-neg-1: #1757ac;
@@ -162,4 +223,5 @@
   --div-pos-1: #a12528;
   --div-pos-2: #ec4647;
   --div-pos-3: #f9ada6;
+  --data-fallback: #94a3b8;
 }

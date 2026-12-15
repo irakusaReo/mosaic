@@ -9,6 +9,7 @@ import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 import { Term } from "../components/Term";
 import { yearTotal } from "../lib/budget";
+import { Button } from "../components/ds";
 
 const AUDIT_PAGE = 20;
 
@@ -99,22 +100,22 @@ type Verify = ReturnType<typeof useVerifyAudit>;
 function TrustStory({ verify }: { verify: Verify }) {
   return (
     <section aria-label="Trust at a glance" className="trust-story">
-      <article className="card trust-story__card">
-        <h2 className="card__title">What is protected</h2>
+      <article className="ds-card trust-story__card">
+        <h2 className="ds-card__title">What is protected</h2>
         <p>
           Mosaic publishes only totals for areas, never records about any one phone line. Totals about phone lines get <Term id="privacyProtection" /> once, before
           publishing. Small counts are hidden, and a scanner checks that no phone-line identifier appears in any published file.
         </p>
       </article>
-      <article className="card trust-story__card">
-        <h2 className="card__title">How it is checked</h2>
+      <article className="ds-card trust-story__card">
+        <h2 className="ds-card__title">How it is checked</h2>
         <p>
           Every release and download is written to a signed <Term id="auditLog" />. Anyone can check that no entry was changed, removed or reordered.
         </p>
         <VerifyChain verify={verify} />
       </article>
-      <article className="card trust-story__card">
-        <h2 className="card__title">What is not allowed</h2>
+      <article className="ds-card trust-story__card">
+        <h2 className="ds-card__title">What is not allowed</h2>
         <ul className="prohibited prohibited--short">
           {PROHIBITED_USES.slice(0, 4).map((u) => (
             <li key={u}>{u}</li>
@@ -129,9 +130,9 @@ function TrustStory({ verify }: { verify: Verify }) {
 function VerifyChain({ verify }: { verify: Verify }) {
   return (
     <div className="verify">
-      <button type="button" className="button button--primary" onClick={() => { verify.mutate(); }} disabled={verify.isPending}>
+      <Button variant="primary" onClick={() => { verify.mutate(); }} disabled={verify.isPending}>
         {verify.isPending ? "Verifying…" : "Verify chain"}
-      </button>
+      </Button>
       <div aria-live="polite" className="verify__result">
         {verify.isError ? (
           <ErrorState error={verify.error} what="the verification result" />
@@ -208,17 +209,17 @@ function AuditSection() {
             </table>
           </div>
           <nav className="pager" aria-label="Audit log pages" data-source="audit">
-            <button type="button" className="button button--quiet" disabled={offset === 0} onClick={() => { setOffset(Math.max(0, offset - AUDIT_PAGE)); }}>
+            <Button variant="secondary" disabled={offset === 0} onClick={() => { setOffset(Math.max(0, offset - AUDIT_PAGE)); }}>
               Earlier entries
-            </button>
+            </Button>
             <span>
               Entries <Figure value={offset} source="audit" focusable={false} /> to{" "}
               <Figure value={Math.min(offset + AUDIT_PAGE, audit.data.total) - 1} source="audit" focusable={false} /> of{" "}
               <Figure value={audit.data.total} source="audit" focusable={false} />
             </span>
-            <button type="button" className="button button--quiet" disabled={offset + AUDIT_PAGE >= audit.data.total} onClick={() => { setOffset(offset + AUDIT_PAGE); }}>
+            <Button variant="secondary" disabled={offset + AUDIT_PAGE >= audit.data.total} onClick={() => { setOffset(offset + AUDIT_PAGE); }}>
               Later entries
-            </button>
+            </Button>
           </nav>
         </>
       )}

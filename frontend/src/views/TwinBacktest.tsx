@@ -52,8 +52,8 @@ export function TwinBacktest({ route }: { route: RouteDef }) {
                 </ul>
               ) : null}
               {b.hypothesis ? (
-                <div className="card">
-                  <h2 className="card__title">Hypothesis</h2>
+                <div className="ds-card">
+                  <h2 className="ds-card__title">Hypothesis</h2>
                   <p>{b.hypothesis}</p>
                 </div>
               ) : null}

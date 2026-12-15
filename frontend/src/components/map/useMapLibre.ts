@@ -2,9 +2,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { Map as MapLibreMap, setWorkerUrl, type LngLatBoundsLike } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 
 import { MAP_STYLE_URL } from "../../config";
+import { useResizeOnLayoutChange } from "../../lib/sidebar";
 import { useDocumentTheme, type Theme } from "../../lib/theme";
 import { cssVar, loadStyle } from "./mapStyle";
 
@@ -31,7 +32,7 @@ export function useMapLibre(container: RefObject<HTMLDivElement | null>, bounds:
     if (!container.current || !bounds) return;
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    void loadStyle(MAP_STYLE_URL[theme], cssVar("--surface-2", "#f1f5f9")).then(({ style, fallback }) => {
+    void loadStyle(MAP_STYLE_URL[theme], cssVar("--surface-2")).then(({ style, fallback }) => {
       if (cancelled || !container.current) return;
       map = new MapLibreMap({
         container: container.current,
@@ -56,6 +57,11 @@ export function useMapLibre(container: RefObject<HTMLDivElement | null>, bounds:
     };
     // bounds are computed once per dataset; re-creating on identity change is intended
   }, [container, bounds, theme]);
+
+  // The sidebar changes the map's width without a window resize; redraw once its transition ends (no blank strip).
+  const { map } = state;
+  const resize = useCallback(() => { map?.resize(); }, [map]);
+  useResizeOnLayoutChange(map ? resize : null);
 
   return state;
 }

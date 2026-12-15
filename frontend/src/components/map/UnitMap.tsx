@@ -39,16 +39,16 @@ export function UnitMap({ units, tokens, selected, onSelect, tooltip, label }: U
   // sources, layers and events, once per map instance
   useEffect(() => {
     if (!map || !ready) return;
-    const line = cssVar("--border-strong", "#cbd5e1");
-    const strong = cssVar("--text-primary", "#0f172a");
-    map.addImage("hatch", hatchImage(hexToRgb(cssVar("--privacy-merged-line", "#64748b"))));
+    const line = cssVar("--border-strong");
+    const strong = cssVar("--text-primary");
+    map.addImage("hatch", hatchImage(hexToRgb(cssVar("--privacy-merged-line"))));
     map.addSource(SRC, { type: "geojson", data: units, promoteId: "unit_id" });
     map.addLayer({
       id: FILL,
       type: "fill",
       source: SRC,
       paint: {
-        "fill-color": ["coalesce", ["feature-state", "color"], cssVar("--privacy-suppressed", "#cbd5e1")],
+        "fill-color": ["coalesce", ["feature-state", "color"], cssVar("--privacy-suppressed")],
         "fill-opacity": 0.9,
       },
     });
@@ -97,7 +97,7 @@ export function UnitMap({ units, tokens, selected, onSelect, tooltip, label }: U
         map.removeFeatureState({ source: SRC, id: f.properties.unit_id }, "color");
         continue;
       }
-      if (!resolved.has(token)) resolved.set(token, cssVar(token, "#94a3b8"));
+      if (!resolved.has(token)) resolved.set(token, cssVar(token));
       map.setFeatureState({ source: SRC, id: f.properties.unit_id }, { color: resolved.get(token) });
     }
   }, [map, ready, units, tokens, theme]);

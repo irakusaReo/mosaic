@@ -1,5 +1,11 @@
+// Figtree: OFL-1.1 fallback for DIRA PRO's typeface (docs/brand/DIRA-PRO-MAPPING.md, D-7).
+import "@fontsource/figtree/latin-400.css";
+import "@fontsource/figtree/latin-500.css";
+import "@fontsource/figtree/latin-600.css";
+import "@fontsource/figtree/latin-700.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/ds.css";
 import "./styles/views.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

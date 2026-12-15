@@ -1,0 +1,109 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MapIcon } from "lucide-react";
+
+import { Badge, Button, Card, Icon, Tooltip } from ".";
+
+describe("ds/Icon (Lucide)", () => {
+  it("renders one decorative SVG with the shared class and stroke", () => {
+    const { container } = render(<Icon icon={MapIcon} />);
+    const svg = container.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("class")).toContain("ds-icon");
+    expect(svg?.getAttribute("stroke-width")).toBe("1.75");
+    expect(svg?.getAttribute("stroke")).toBe("currentColor");
+  });
+});
+
+describe("ds/Button", () => {
+  it("defaults to a secondary type=button", () => {
+    render(<Button>Download</Button>);
+    const b = screen.getByRole("button", { name: "Download" });
+    expect(b).toHaveAttribute("type", "button");
+    expect(b.className).toBe("ds-button ds-button--secondary");
+  });
+
+  it("supports primary and quiet variants, an icon and extra classes", () => {
+    render(
+      <>
+        <Button variant="primary" icon={MapIcon} className="extra">Show</Button>
+        <Button variant="quiet" type="submit">Go</Button>
+      </>,
+    );
+    const show = screen.getByRole("button", { name: "Show" });
+    expect(show.className).toBe("ds-button ds-button--primary extra");
+    expect(show.querySelector("svg.ds-icon")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Go" })).toHaveAttribute("type", "submit");
+  });
+});
+
+describe("ds/Card and Badge", () => {
+  it("renders a card with an optional heading", () => {
+    render(<Card title="What is protected" as="section">Body</Card>);
+    expect(screen.getByRole("heading", { name: "What is protected" })).toBeInTheDocument();
+    expect(screen.getByText("Body").closest(".ds-card")?.tagName).toBe("SECTION");
+  });
+
+  it("renders a badge with its tone class", () => {
+    render(<Badge tone="restricted">Restricted</Badge>);
+    expect(screen.getByText("Restricted").className).toBe("ds-badge ds-badge--restricted");
+  });
+});
+
+describe("ds/Tooltip (WCAG 1.4.13)", () => {
+  const setup = () =>
+    render(
+      <Tooltip label="Flows">
+        <a href="/flows" aria-label="Flows">x</a>
+      </Tooltip>,
+    );
+
+  it("is hidden until hover or keyboard focus", () => {
+    setup();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.mouseEnter(screen.getByRole("link").parentElement as HTMLElement);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Flows");
+    fireEvent.mouseLeave(screen.getByRole("link").parentElement as HTMLElement);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.focus(screen.getByRole("link"));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Flows");
+  });
+
+  it("closes on Escape and on blur", () => {
+    setup();
+    fireEvent.focus(screen.getByRole("link"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.focus(screen.getByRole("link"));
+    fireEvent.blur(screen.getByRole("link"));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("renders only the child when disabled", () => {
+    render(
+      <Tooltip label="Flows" disabled>
+        <a href="/flows">Flows</a>
+      </Tooltip>,
+    );
+    fireEvent.focus(screen.getByRole("link"));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("ds/IconButton", () => {
+  it("is a 44 px button named by its label, with a decorative icon", async () => {
+    const { IconButton } = await import(".");
+    render(<IconButton icon={MapIcon} label="Close" />);
+    const b = screen.getByRole("button", { name: "Close" });
+    expect(b).toHaveAttribute("type", "button");
+    expect(b.className).toBe("ds-icon-button");
+    expect(b.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+describe("ds/Badge tones", () => {
+  it.each(["neutral", "good", "warn", "restricted", "dp", "alert"] as const)("%s", (tone) => {
+    render(<Badge tone={tone}>x</Badge>);
+    expect(screen.getByText("x")).toHaveClass(`ds-badge--${tone}`);
+  });
+});

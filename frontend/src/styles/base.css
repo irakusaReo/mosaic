@@ -88,13 +88,6 @@ a { color: var(--link); text-underline-offset: 2px; }
 }
 .shell[data-mode="mobile"][data-sidebar="expanded"] .sidebar { transform: none; visibility: visible; transition: transform var(--duration-base) var(--ease-out); }
 
-.icon-button {
-  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
-  border: 1px solid var(--border); border-radius: var(--radius-md);
-  background: var(--surface-1); color: var(--text-primary); cursor: pointer;
-}
-.icon-button:hover { background: var(--surface-2); }
-
 .button { font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-md); cursor: pointer; border: 1px solid transparent; }
 .button--primary { background: var(--accent); color: var(--text-on-accent); }
 .button--primary:hover { background: var(--accent-hover); }

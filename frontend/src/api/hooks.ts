@@ -13,6 +13,7 @@ export const queryKeys = {
   counties: ["geo", "counties"] as const,
   allReleases: (dataset: string) => ["releases", "all", dataset] as const,
   units: ["geo", "units"] as const,
+  bboxes: ["geo", "bboxes"] as const,
   releases: (q: ReleaseQuery) => ["releases", q] as const,
   release: (id: string, preview: boolean) => ["release", id, preview] as const,
   presence: (week: string) => ["presence", week] as const,
@@ -74,6 +75,14 @@ export const useUnits = () =>
       const raw: unknown = unwrap(await api.GET("/api/v1/geo/units", { signal }));
       return raw as UnitCollection;
     },
+    staleTime: Infinity,
+  });
+
+/** County and unit bounding boxes from the full-detail geometry ([west, south, east, north]). */
+export const useBboxes = () =>
+  useQuery({
+    queryKey: queryKeys.bboxes,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/geo/bboxes", { signal })),
     staleTime: Infinity,
   });
 

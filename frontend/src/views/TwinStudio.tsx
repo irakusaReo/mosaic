@@ -14,6 +14,7 @@ import { backtestSummary, facilitySummary } from "../lib/summaries";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 import { Button } from "../components/ds";
+import { PlacePicker } from "../components/place/PlacePicker";
 
 // MapLibre (about 1 MB) loads after the page text, so the label and forms show at once.
 const TwinMap = lazy(() => import("../components/twin/TwinMap").then((m) => ({ default: m.TwinMap })));
@@ -89,7 +90,6 @@ export function TwinStudio({ route }: { route: RouteDef }) {
   };
 
   // inputs
-  const [query, setQuery] = useState("");
   const [siteUnit, setSiteUnit] = useState("");
   const [pins, setPins] = useState<Pin[]>([]);
   const [radius, setRadius] = useState(25);
@@ -107,7 +107,7 @@ export function TwinStudio({ route }: { route: RouteDef }) {
   const [results, setResults] = useState<Record<string, { key: string; result: ScenarioResult }>>({});
   const [errorTab, setErrorTab] = useState<string | null>(null);
 
-  const countyRows = useMemo(() => [...(counties.data?.counties ?? [])].sort((a, b) => (a.county_name ?? "").localeCompare(b.county_name ?? "")), [counties.data]);
+  const countyList = useMemo(() => (counties.data?.counties ?? []).map((c) => ({ code: c.county_code, name: c.county_name ?? String(c.county_code) })), [counties.data]);
   const countyUnits = useMemo(() => {
     if (!allUnits.data) return null;
     return { ...allUnits.data, features: allUnits.data.features.filter((f) => f.properties.county_code === code) };
@@ -134,11 +134,9 @@ export function TwinStudio({ route }: { route: RouteDef }) {
     if (next.length > 0) setPins(next);
   };
 
-  const chooseCounty = (text: string) => {
-    setQuery(text);
-    const hit = countyRows.find((c) => (c.county_name ?? "").toLowerCase() === text.trim().toLowerCase());
-    if (hit) {
-      set({ county: String(hit.county_code) });
+  const chooseCounty = (countyCode: number) => {
+    if (countyCode !== code) {
+      set({ county: String(countyCode) });
       setPins([]);
       setAffected([]);
       setSurgeUnit(null);
@@ -227,21 +225,11 @@ export function TwinStudio({ route }: { route: RouteDef }) {
         <div className="twin-setup__county">
           <h2 className="twin-step">Choose a county</h2>
           <div className="unit-picker">
-            <label htmlFor="county-search">County</label>
-            <input
-              id="county-search"
-              type="search"
-              list="county-options"
-              placeholder={twin.data ? twin.data.county_name : "Type a county name, e.g. Turkana"}
-              value={query}
-              onChange={(e) => { chooseCounty(e.target.value); }}
-              autoComplete="off"
-            />
-            <datalist id="county-options">
-              {countyRows.map((c) => (
-                <option key={c.county_code} value={c.county_name ?? ""} />
-              ))}
-            </datalist>
+            {countyList.length > 0 ? (
+              <PlacePicker idPrefix="twin" counties={countyList} value={{ county: code, unit: null }} onChange={(p) => { if (p.county !== null) chooseCounty(p.county); }} all={false} />
+            ) : counties.isError ? null : (
+              <Loading label="Loading counties…" />
+            )}
             {counties.isError ? <ErrorState error={counties.error} what="the county list" /> : null}
           </div>
 

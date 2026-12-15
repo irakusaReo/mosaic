@@ -651,6 +651,33 @@
     "title": "Calibration",
     "type": "object"
    },
+   "CountyBBox": {
+    "properties": {
+     "bbox": {
+      "description": "[west, south, east, north], degrees",
+      "items": {
+       "type": "number"
+      },
+      "title": "Bbox",
+      "type": "array"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "bbox"
+    ],
+    "title": "CountyBBox",
+    "type": "object"
+   },
    "CountyPresence": {
     "properties": {
      "county_code": {
@@ -1230,6 +1257,48 @@
      "meta"
     ],
     "title": "ForecastScorecard",
+    "type": "object"
+   },
+   "GeoBBoxes": {
+    "description": "Bounding boxes from the full-detail geometry, for zooming the maps (no release values).",
+    "properties": {
+     "counties": {
+      "items": {
+       "$ref": "#/components/schemas/CountyBBox"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "national": {
+      "items": {
+       "type": "number"
+      },
+      "title": "National",
+      "type": "array"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "units": {
+      "items": {
+       "$ref": "#/components/schemas/UnitBBox"
+      },
+      "title": "Units",
+      "type": "array"
+     }
+    },
+    "required": [
+     "source",
+     "national",
+     "counties",
+     "units",
+     "meta"
+    ],
+    "title": "GeoBBoxes",
     "type": "object"
    },
    "HTTPValidationError": {
@@ -2925,6 +2994,33 @@
     "title": "Uncapped",
     "type": "object"
    },
+   "UnitBBox": {
+    "properties": {
+     "bbox": {
+      "description": "[west, south, east, north], degrees",
+      "items": {
+       "type": "number"
+      },
+      "title": "Bbox",
+      "type": "array"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unit_id",
+     "county_code",
+     "bbox"
+    ],
+    "title": "UnitBBox",
+    "type": "object"
+   },
    "ValidationError": {
     "properties": {
      "ctx": {
@@ -3145,6 +3241,25 @@
      }
     },
     "summary": "Ai Forecast Scorecard"
+   }
+  },
+  "/api/v1/geo/bboxes": {
+   "get": {
+    "description": "County and release-unit bounding boxes, computed from the full-detail geometry at build\ntime (`mosaic geo bboxes`), so the map can zoom without measuring the simplified shapes.",
+    "operationId": "geo_bboxes_api_v1_geo_bboxes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GeoBBoxes"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Geo Bboxes"
    }
   },
   "/api/v1/geo/counties": {

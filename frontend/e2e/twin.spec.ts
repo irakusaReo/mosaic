@@ -34,9 +34,15 @@ test("golden path: Turkana, three clinic sites, normal vs drought, best site wit
   await expect(page.getByTestId("scenario-label")).toContainText("Scenario, not prediction");
 
   // all 47 counties are offered in the searchable selector
-  await expect(page.locator("#county-options option")).toHaveCount(47, { timeout: 30_000 });
-  await page.getByLabel("County").fill("Turkana");
-  await expect(page).toHaveURL(/county=23/);
+  const county = page.getByRole("combobox", { name: "County", exact: true });
+  await expect(county).toHaveValue("Turkana", { timeout: 30_000 }); // D3: opens on Turkana
+  await county.fill("Tu");
+  await expect(page.getByRole("listbox", { name: "County" }).getByRole("option", { name: "Turkana" })).toBeVisible();
+  await county.fill("");
+  await expect(page.getByRole("listbox", { name: "County" }).getByRole("option")).toHaveCount(47);
+  await county.fill("Turkana");
+  await page.keyboard.press("Enter");
+  await expect(county).toHaveValue("Turkana");
   await expect(page.getByRole("tab", { name: "Clinic placement" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".twin-map[data-ready]")).toBeVisible({ timeout: 30_000 });
 

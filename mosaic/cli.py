@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_sub = geo.add_subparsers(dest="action", metavar="<action>", required=True)
     geo_sub.add_parser("build", help="download pinned boundaries and build data/geo")
     geo_sub.add_parser("display", help="rebuild only the display-only unit geometry (web maps)")
+    geo_sub.add_parser("bboxes", help="rebuild only the county and unit bounding boxes (map zoom)")
     synth = sub.add_parser(
         "synth", help="synthetic world (03 §2); writes only the gitignored raw folder"
     )
@@ -115,6 +116,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
             geo_dir = REPO_ROOT / "data" / "geo"
             out = build_display(geo_dir / "release_units.geojson", geo_dir / DISPLAY_NAME)
+            print(f"wrote {out.relative_to(REPO_ROOT)} ({out.stat().st_size} bytes)")
+            return 0
+        if args.action == "bboxes":
+            from mosaic.config import REPO_ROOT
+            from mosaic.geo.bboxes import BBOXES_NAME, build_bboxes
+
+            geo_dir = REPO_ROOT / "data" / "geo"
+            out = build_bboxes(geo_dir, geo_dir / BBOXES_NAME)
             print(f"wrote {out.relative_to(REPO_ROOT)} ({out.stat().st_size} bytes)")
             return 0
         return _geo_build()

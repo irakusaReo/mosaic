@@ -10,6 +10,7 @@ Every JSON response includes the header `X-Mosaic-Synthetic: true` and the body 
 | GET `/meta/facts` | VERIFIED_FACTS as JSON | used for the About page |
 | GET `/geo/counties` | ADM1 GeoJSON (simplified) | cache 1 day |
 | GET `/geo/units` | release units GeoJSON | merged units flagged |
+| GET `/geo/bboxes` | county and release-unit bounding boxes `[west, south, east, north]` plus `national` | built by `mosaic geo bboxes` (also in `make geo`) from the full-detail geometry, rounded outwards; geometry metadata only, no release values; cache 1 day |
 | GET `/releases?dataset=&from=&to=&page=` | catalogue list | manifest summaries |
 | GET `/releases/{release_id}` | manifest + preview rows (≤ 200) | 404 if unknown |
 | GET `/releases/{release_id}/download?format=csv\|parquet` | file download | `Content-Disposition`; SHA-256 header |

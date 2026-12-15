@@ -25,6 +25,7 @@ export function BiggestChanges({
   county,
   comparison,
   onCounty,
+  note: countyNote,
   onComparison,
   onPickUnit,
 }: {
@@ -33,7 +34,10 @@ export function BiggestChanges({
   counties: readonly { code: number; name: string }[];
   county: number;
   comparison: Comparison;
-  onCounty: (code: number) => void;
+  /** with no handler the panel follows a county chosen elsewhere (the map's place picker) and has no own select */
+  onCounty?: (code: number) => void;
+  /** one line under the intro, e.g. why this county is shown */
+  note?: string;
   onComparison: (c: Comparison) => void;
   onPickUnit: (unitId: string) => void;
 }) {
@@ -64,7 +68,9 @@ export function BiggestChanges({
         Areas ranked by how much the number of <Term id="phoneLines" /> changed, rises and falls alike. Changes smaller than their <Term id="approxMargin" /> may just be the
         privacy noise, so they are listed last.
       </p>
+      {countyNote ? <p className="muted changes__note">{countyNote}</p> : null}
       <div className="changes__controls">
+        {onCounty ? (
         <div className="field">
           <label htmlFor="changes-county">County to rank</label>
           <select
@@ -81,6 +87,7 @@ export function BiggestChanges({
             ))}
           </select>
         </div>
+        ) : null}
         <fieldset className="segmented">
           <legend>Compare</legend>
           {COMPARISONS.map((c) => (
@@ -111,7 +118,7 @@ export function BiggestChanges({
       ) : !loaded ? (
         <Loading label="Comparing weeks…" />
       ) : !known ? (
-        <Empty title="Choose a county">Pick a county above to rank its areas.</Empty>
+        <Empty title="Choose a county">Choose a county to rank its areas.</Empty>
       ) : !ranking ? (
         <Empty title="Not enough weeks yet">Move the week slider later to compare with earlier weeks.</Empty>
       ) : (

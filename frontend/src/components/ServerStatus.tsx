@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useHealth } from "../api/hooks";
 import { WAKING_THRESHOLD_MS } from "../config";
+import { Button } from "./ds";
 
 /**
  * 07: a friendly "Waking the demo server…" state when /health takes more than 3 s.
@@ -26,9 +27,9 @@ export function ServerStatus({ thresholdMs = WAKING_THRESHOLD_MS }: { thresholdM
     return (
       <div className="server-status server-status--error" role="alert">
         <span>The demo server is not responding.</span>
-        <button type="button" className="button button--quiet" onClick={() => void health.refetch()}>
+        <Button variant="secondary" onClick={() => void health.refetch()}>
           Try again
-        </button>
+        </Button>
       </div>
     );
   }

@@ -14,12 +14,12 @@ code { font-family: var(--font-mono); font-size: var(--text-rel-code); }
 .controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-6); margin: var(--space-4) 0 var(--space-5); }
 .field { display: flex; flex-direction: column; gap: var(--space-1); }
 .field label, .week__label, .unit-pick label, .segmented legend { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
-select, input[type="date"] { font: inherit; font-size: var(--text-sm); min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-primary); }
+select, input[type="date"] { font: inherit; font-size: var(--text-sm); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface-1); color: var(--text-primary); }
 .segmented { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .segmented legend { padding: 0; margin-bottom: var(--space-1); width: 100%; }
-.segmented__opt { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-1); font-size: var(--text-sm); cursor: pointer; }
+.segmented__opt { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-button); background: var(--surface-1); font-size: var(--text-sm); cursor: pointer; }
 .segmented__opt input { accent-color: var(--accent); margin: 0; }
-.segmented__opt--on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--weight-medium); }
+.segmented__opt--on { border-color: var(--accent); background: var(--nav-active-bg); color: var(--nav-active-text); box-shadow: inset 0 0 0 1px var(--accent); font-weight: var(--weight-bold); }
 .segmented__opt:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .week { flex: 1; min-width: 18rem; }
 .week__row { display: flex; align-items: center; gap: var(--space-2); }
@@ -193,7 +193,7 @@ cite { white-space: nowrap; }
 .forecast-side { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (max-width: 64rem) { .forecast-layout { grid-template-columns: 1fr; } }
 .unit-picker { display: flex; flex-direction: column; gap: var(--space-1); max-width: 32rem; }
-.unit-picker input { font: inherit; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-primary); }
+.unit-picker input { font: inherit; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface-1); color: var(--text-primary); }
 .unit-picker__current { margin: 0; font-size: var(--text-sm); }
 .card { padding: var(--space-5); background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .card__title { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
@@ -259,7 +259,7 @@ cite { white-space: nowrap; }
 .twin-form { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; margin: var(--space-4) 0; }
 .twin-field { min-width: 16rem; flex: 1; display: grid; gap: var(--space-1); }
 .twin-field input[type="range"] { accent-color: var(--accent); }
-.twin-field input[type="number"] { font: inherit; min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-primary); max-width: 12rem; }
+.twin-field input[type="number"] { font: inherit; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface-1); color: var(--text-primary); max-width: 12rem; }
 .twin-field__help { margin: 0; font-size: var(--text-xs); }
 .twin-pins, .twin-selection { flex-basis: 100%; margin: 0; }
 .twin-pin-list { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-variant-numeric: var(--font-numeric); }

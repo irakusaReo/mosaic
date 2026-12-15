@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 
 import { announceLayoutChange, isToggleShortcut, readSidebarPref, useViewportMode, writeSidebarPref, type SidebarPref } from "../lib/sidebar";
 import { BrandLockup } from "./brand/BrandLockup";
-import { Icon } from "./ds";
+import { IconButton } from "./ds";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ServerStatus } from "./ServerStatus";
 import { Sidebar } from "./Sidebar";
@@ -100,17 +100,14 @@ export function Layout() {
           <NavLink to="/" end className="topbar__logo" aria-label="Mosaic home">
             <BrandLockup height={22} />
           </NavLink>
-          <button
-            type="button"
+          <IconButton
             ref={menuRef}
-            className="sidebar__icon-button"
-            aria-label="Menu"
+            icon={MenuIcon}
+            label="Menu"
             aria-expanded={open}
             aria-controls={SIDEBAR_ID}
             onClick={() => { setOpen(true); }}
-          >
-            <Icon icon={MenuIcon} />
-          </button>
+          />
         </header>
       ) : null}
       <Sidebar

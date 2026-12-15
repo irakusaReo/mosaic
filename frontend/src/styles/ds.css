@@ -16,6 +16,10 @@
 .ds-button--quiet { background: transparent; color: var(--text-primary); padding: 0 var(--space-3); }
 .ds-button--quiet:hover:not(:disabled) { background: var(--surface-2); }
 
+.ds-icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-primary); cursor: pointer; }
+.ds-icon-button:hover:not(:disabled) { background: var(--surface-2); }
+.ds-icon-button:disabled { cursor: not-allowed; color: var(--text-secondary); opacity: 0.55; }
+
 .ds-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-5); }
 .ds-card__title { font-size: var(--text-lg); margin: 0 0 var(--space-3); }
 
@@ -23,6 +27,7 @@
 .ds-badge--good { background: var(--nav-active-bg); color: var(--nav-active-text); }
 .ds-badge--warn { background: var(--privacy-restricted-bg); color: var(--privacy-restricted); }
 .ds-badge--restricted { background: var(--privacy-restricted-bg); color: var(--privacy-restricted); }
+.ds-badge--alert { background: var(--privacy-restricted-bg); color: var(--privacy-restricted); }
 .ds-badge--dp { background: var(--surface-2); color: var(--privacy-dp-badge); }
 
 .ds-tip { position: relative; display: block; }

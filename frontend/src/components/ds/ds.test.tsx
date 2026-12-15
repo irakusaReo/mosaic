@@ -89,3 +89,21 @@ describe("ds/Tooltip (WCAG 1.4.13)", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });
+
+describe("ds/IconButton", () => {
+  it("is a 44 px button named by its label, with a decorative icon", async () => {
+    const { IconButton } = await import(".");
+    render(<IconButton icon={MapIcon} label="Close" />);
+    const b = screen.getByRole("button", { name: "Close" });
+    expect(b).toHaveAttribute("type", "button");
+    expect(b.className).toBe("ds-icon-button");
+    expect(b.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+describe("ds/Badge tones", () => {
+  it.each(["neutral", "good", "warn", "restricted", "dp", "alert"] as const)("%s", (tone) => {
+    render(<Badge tone={tone}>x</Badge>);
+    expect(screen.getByText("x")).toHaveClass(`ds-badge--${tone}`);
+  });
+});

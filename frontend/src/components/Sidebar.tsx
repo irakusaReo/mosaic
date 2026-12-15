@@ -26,7 +26,7 @@ import { useTheme } from "../lib/theme";
 import type { ViewportMode } from "../lib/sidebar";
 import { NAV_GROUPS, ROUTES, type RouteDef } from "../routes";
 import { BrandLockup, BrandMark } from "./brand/BrandLockup";
-import { Icon, Tooltip } from "./ds";
+import { Icon, IconButton, Tooltip } from "./ds";
 
 /** One icon per destination, all from Lucide (docs/brand/DIRA-PRO-MAPPING.md §3). */
 export const NAV_ICONS: Record<string, LucideIcon> = {
@@ -96,9 +96,7 @@ export function Sidebar({ id, mode, expanded, onToggle, onClose, onNavigate, tog
           </NavLink>
         </Tooltip>
         {mode === "mobile" ? (
-          <button type="button" className="sidebar__icon-button" aria-label="Close menu" onClick={onClose}>
-            <Icon icon={XIcon} />
-          </button>
+          <IconButton icon={XIcon} label="Close menu" onClick={onClose} />
         ) : null}
       </div>
 

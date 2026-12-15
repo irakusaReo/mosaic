@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Button } from "./ds";
 
 type Props = { children: ReactNode; resetKey?: string };
 type State = { error: Error | null };
@@ -25,11 +26,11 @@ export class ErrorBoundary extends Component<Props, State> {
       <section className="page" role="alert" aria-labelledby="error-title">
         <h1 id="error-title">Something went wrong on this screen</h1>
         <p className="lede">The rest of the demo still works. You can try this screen again.</p>
-        <button type="button" className="button button--primary" onClick={() => {
+        <Button variant="primary" onClick={() => {
           this.setState({ error: null });
         }}>
           Try again
-        </button>
+        </Button>
       </section>
     );
   }

@@ -48,7 +48,7 @@ const RESTRICTED = new Set(["/economic"]);
 export const LLM_MODE_LABEL: Record<string, string> = { extractive: "Extractive", ollama: "Local LLM" };
 const LLM_MODE_TIP: Record<string, string> = {
   extractive: "Ask Mosaic: answers quoted from releases (Extractive)",
-  ollama: "Ask Mosaic: answers written by a local language model",
+  ollama: "Ask Mosaic: answers written by a local language model from the releases, with citations",
 };
 
 const isIn = (pathname: string, r: RouteDef) => pathname === r.path || pathname.startsWith(`${r.path}/`);
@@ -90,7 +90,7 @@ export function Sidebar({ id, mode, expanded, onToggle, onClose, onNavigate, tog
       onKeyDown={onKeyDown}
     >
       <div className="sidebar__top">
-        <Tooltip label="Overview" disabled={!rail}>
+        <Tooltip label="Mosaic home" disabled={!rail}>
           <NavLink to="/" end className="sidebar__logo" aria-label="Mosaic home" onClick={onNavigate}>
             {rail ? <BrandMark height={24} /> : <BrandLockup height={22} />}
           </NavLink>

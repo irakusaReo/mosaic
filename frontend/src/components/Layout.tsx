@@ -50,17 +50,22 @@ export function Layout() {
     wasOpen.current = open;
   }, [open, mode]);
 
-  // "[" toggles the sidebar on desktop and tablet.
+  // "[" toggles the sidebar on desktop and tablet, only while focus is in the sidebar (WCAG 2.1.4: a
+  // single-character shortcut must be active only on focus); Escape closes the tablet overlay or the mobile drawer.
   useEffect(() => {
-    if (mode === "mobile") return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isToggleShortcut(e)) return;
+      if (e.key === "Escape" && open) {
+        setOpen(false);
+        return;
+      }
+      if (mode === "mobile" || !isToggleShortcut(e)) return;
+      if (!(e.target instanceof Node) || !sidebarRef.current?.contains(e.target)) return;
       e.preventDefault();
       toggle();
     };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); };
-  }, [mode, toggle]);
+  }, [mode, open, setOpen, toggle]);
 
   // Without a width transition there is no transitionend, so tell the maps straight away.
   useEffect(() => {
@@ -68,11 +73,6 @@ export function Layout() {
   }, [pref, mode]);
 
   const onSidebarKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
-    if (e.key === "Escape" && open) {
-      e.stopPropagation();
-      setOpen(false);
-      return;
-    }
     if (e.key !== "Tab" || mode !== "mobile" || !open || !sidebarRef.current) return;
     // Focus trap while the drawer is open.
     const items = [...sidebarRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
@@ -92,11 +92,13 @@ export function Layout() {
     if (e.target === e.currentTarget && e.propertyName === "grid-template-columns") announceLayoutChange();
   };
 
+  // While the mobile drawer is open, everything behind it is inert (a modal for screen readers too, not just Tab).
+  const drawerOpen = mode === "mobile" && open;
   return (
     <div className="shell" data-mode={mode} data-sidebar={expanded ? "expanded" : "collapsed"} onTransitionEnd={onTransitionEnd}>
       <a className="skip-link" href="#main">Skip to content</a>
       {mode === "mobile" ? (
-        <header className="topbar">
+        <header className="topbar" inert={drawerOpen}>
           <NavLink to="/" end className="topbar__logo" aria-label="Mosaic home">
             <BrandLockup height={22} />
           </NavLink>
@@ -122,7 +124,7 @@ export function Layout() {
         onKeyDown={onSidebarKeyDown}
       />
       {mode !== "desktop" && open ? <div className="scrim" data-mode={mode} aria-hidden="true" onClick={() => { setOpen(false); }} /> : null}
-      <div className="content">
+      <div className="content" inert={open && mode !== "desktop"}>
         <SyntheticBanner />
         <ServerStatus />
         <main id="main" className="main" tabIndex={-1}>

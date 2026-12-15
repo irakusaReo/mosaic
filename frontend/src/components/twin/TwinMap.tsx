@@ -66,6 +66,8 @@ export function TwinMap(props: TwinMapProps) {
   const bounds = useMemo(() => bboxOf(units), [units]);
   const { map, ready, fallback, theme } = useMapLibre(el, bounds);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  // the map that has drawn its unit layers; clicks before that find no features
+  const [drawn, setDrawn] = useState<typeof map>(null);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -126,6 +128,7 @@ export function TwinMap(props: TwinMapProps) {
     map.on("mousemove", FILL, move);
     map.on("mouseleave", FILL, leave);
     map.on("click", FILL, click);
+    map.once("idle", () => { setDrawn(map); });
   }, [map, ready, units, bounds]);
 
   // unit fills
@@ -165,7 +168,7 @@ export function TwinMap(props: TwinMapProps) {
 
   return (
     <div className="map-wrap">
-      <div ref={el} className="map twin-map" role="group" aria-roledescription="map" aria-label={label} data-ready={ready || undefined} />
+      <div ref={el} className="map twin-map" role="group" aria-roledescription="map" aria-label={label} data-ready={(ready && drawn === map) || undefined} />
       {hover ? (
         <div className="map-tip" style={{ left: hover.x, top: hover.y }} role="presentation">
           {tooltip(hover.id)}

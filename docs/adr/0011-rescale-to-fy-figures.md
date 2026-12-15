@@ -23,7 +23,9 @@ The demo's synthetic world is sized from the 2019 census [F-05], the CA SIM shar
 
 ## 3. Decisions
 
-### 3.1 County population 2026 (ASSUMPTION, grounded in KNBS)
+### 3.1 County population 2026 (KNBS, published)
+> **Amended 15 Dec 2026 (Andre chose "verify first"):** KNBS Vol. XVI, Appendix 5 C publishes single-year county projections for 2026, so the seed now uses those figures as published [F-21] and the interpolation below is retired. Each published county figure is within 2 people of the interpolated one; the 47 sum to 54,226,998, 17 below the national 54,227,015 [F-20] (KNBS rounding), and the line model's k is solved against that county sum. The text below is kept as the original proposal.
+
 `pop_2026(c) = pop_2025(c) + (pop_2030(c) − pop_2025(c)) / 5`, from the KNBS county table [F-21], then largest-remainder rounding so the 47 counties sum exactly to 54,227,015 [F-20].
 - Why not "2019 shares scaled to the national total": KNBS's own national 2026 figure is exactly this straight line between its 2025 and 2030 totals, so interpolating the county columns reproduces KNBS's method. The 2019-share fallback would ignore KNBS's county growth differences (Samburu, Narok and Turkana grow fastest).
 - The county rows in the KNBS table sum to 14 people below the national total in 2025 and 17 below in 2030 (rounding in the source). The largest-remainder step absorbs that.

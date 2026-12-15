@@ -96,7 +96,7 @@ def load_release_units(geo_dir: Path = GEO_DIR) -> pd.DataFrame:
 
 
 def load_population_2026() -> pd.DataFrame:
-    """KNBS mid-2026 county population (seed; [F-20], [F-21]; ADR 0011 §3.1 ASSUMPTION)."""
+    """KNBS mid-2026 county population (seed, as published; [F-21]; ADR 0011 §3.1)."""
     df = pd.read_csv(REPO_ROOT / get_config().geo.population_2026_csv)
     df["county_code"] = df["county_code"].astype("int64")
     return df[["county_code", "county_name", "pop_2026"]]

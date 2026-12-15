@@ -1032,8 +1032,8 @@
    },
    {
     "id": "F-21",
-    "fact": "KNBS publishes county population projections for 2020 to 2025 (annual), 2030, 2035, 2040 and 2045, but no 2026 column. National totals: 53,330,978 (2025) and 57,811,161 (2030). A straight line between them gives 54,227,015 for 2026, which equals F-20.",
-    "source": "KNBS, 2019 KPHC \"Summary Report on Kenya's Population Projections\""
+    "fact": "KNBS publishes single-year county population projections for 2026 (Appendix 5 C, \"Base and Projected Age Distributions, 2026-2030\", \"All Ages\" total per county), for example Nairobi City 4,978,028 and Turkana 1,102,157. The 47 county figures sum to 54,226,998, 17 below the national 54,227,015 [F-20], because KNBS rounds each table separately. National totals: 53,330,978 (2025) and 57,811,161 (2030). The shorter Summary Report has county columns for 2020 to 2025 and 2030 only.",
+    "source": "KNBS, 2019 KPHC \"Analytical Report on Population Projections\", Vol. XVI, Appendix 5 (PDF checked 15 Dec 2026, SHA-256 7be88eeb…faecb8)"
    }
   ],
   "meta": {

@@ -184,8 +184,10 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
     seed26 = pd.read_csv(REPO_ROOT / gcfg.population_2026_csv)
     if seed26["county_code"].tolist() != seed["county_code"].tolist():
         raise GeoBuildError("2026 seed county codes differ from the 2019 census seed")
-    if int(seed26["pop_2026"].sum()) != gcfg.expected_population_2026:
-        raise GeoBuildError("2026 seed populations do not sum to expected_population_2026")
+    if int(seed26["pop_2026"].sum()) != gcfg.expected_population_2026_counties:
+        raise GeoBuildError("2026 seed populations do not sum to the published county total")
+    if abs(gcfg.expected_population_2026_counties - gcfg.expected_population_2026) > len(seed26):
+        raise GeoBuildError("2026 county total is further from the national figure than rounding")
     pop26 = {
         int(c): float(p) for c, p in zip(seed26["county_code"], seed26["pop_2026"], strict=True)
     }
@@ -281,8 +283,8 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
     sources["population_2026"] = {
         "path": gcfg.population_2026_csv,
         "sha256": sha256_bytes((REPO_ROOT / gcfg.population_2026_csv).read_bytes()),
-        "note": "ASSUMPTION: KNBS 2025 and 2030 county projections [F-21], linearly interpolated "
-        "to mid-2026 and rounded to the KNBS national total [F-20]; see data/seed/SOURCES.md",
+        "note": "KNBS 2026 county projections as published (Vol. XVI, Appendix 5) [F-21]; "
+        "see data/seed/SOURCES.md",
     }
     sources["aliases"] = {"tharaka": "tharaka nithi"}
     sources["prior_note"] = (

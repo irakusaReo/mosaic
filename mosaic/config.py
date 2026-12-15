@@ -30,6 +30,7 @@ class GeoConfig(_Strict):
     expected_population_total: int
     population_2026_csv: str
     expected_population_2026: int
+    expected_population_2026_counties: int
     urban_density_per_km2: float
     display_tolerance_deg: float = Field(gt=0)
     display_decimals: int = Field(ge=1, le=6)

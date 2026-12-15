@@ -112,7 +112,7 @@ Only the facts in that registry may appear in UI copy, docs or "Ask Mosaic" answ
 | HY27 (to 30 Sep 2026) Kenya-only figures exist | ✅ | The HY27 booklet's Kenya highlights and "b. Safaricom Kenya" table give 40.61M one-month active customers, 42.31M one-month active M-PESA customers and 35.43M mobile data customers. The press release of 5 Nov 2026 gives no customer counts. Now F-19. | HY27 results booklet |
 | 44.47M one-month active M-PESA customers (secondary coverage) | 🟡 Group | The booklet's Group business review says 44.47M (from 39.82M). That is Group, not Kenya. Kenya is 42.31M. | HY27 results booklet; pib.africa |
 | KNBS mid-2026 projection 54,227,015 | ✅ | Shown on the KNBS home page. Now F-20. | knbs.or.ke |
-| Official KNBS county projections for 2026 | 🟡 none published | KNBS county projections have 2025 and 2030 columns but no 2026 column. The national mid-2026 figure is exactly the straight line between KNBS's 2025 and 2030 totals. Now F-21. | KNBS projections summary report |
+| Official KNBS county projections for 2026 | ✅ found (corrected 15 Dec 2026) | First checked against the Summary Report, which has no 2026 county column. Vol. XVI, Appendix 5 C does publish single-year county tables for 2026; the 47 "All Ages" totals sum to 54,226,998 (KNBS rounds each table). They are the seed now, and each is within 2 people of the straight line between 2025 and 2030. Now F-21. | KNBS Vol. XVI PDF |
 | Newer CA SIM share than June 2026 | ⚪ none yet | The latest CA report is Q4 FY2025/26 (to 30 Jun 2026): 69.8%. No Q1 FY2026/27 report was found on 15 Dec 2026. F-03 now cites the CA PDFs directly. | ca.go.ke |
 
 ## Sources
@@ -121,6 +121,7 @@ Only the facts in that registry may appear in UI copy, docs or "Ask Mosaic" answ
 - Safaricom HY27 press release (5 Nov 2026): https://www.safaricom.co.ke/media-center-landing/press-releases/safaricom-group-net-income-surges-36-to-kes-58-2-billion-as-ethiopia-start-up-losses-falls-to-kes-434-4-million-in-hy27
 - KNBS home page (mid-2026 projection): https://www.knbs.or.ke/
 - KNBS Summary Report on Kenya's Population Projections (county table 2020–2045): https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Summary-Report-on-Kenyas-Population-Projections.pdf
+- KNBS Analytical Report on Population Projections, Vol. XVI (Appendix 5, county tables for 2026): https://www.knbs.or.ke/wp-content/uploads/2024/05/2019-Kenya-Population-and-Housing-Census-Analytical-Report-on-Population-Projections-Vol-XVI.pdf
 - CA Sector Statistics Q4 FY2025/26 (69.8%): https://www.ca.go.ke/sites/default/files/2026-09/Sector%20Statistics%20Report%20Q4%202025-2026_0.pdf
 - CA Sector Statistics Q3 FY2025/26 (68.9%): https://ca.go.ke/sites/default/files/2026-06/Sector%20Statistics%20Report%20Quarter%203%20%20FY%202025-2026.pdf
 - CA Sector Statistics Q2 FY2025/26 (66.8%): https://www.ca.go.ke/sites/default/files/2026-04/Sector%20Statistics%20Report%20Q2%202025-2026.pdf

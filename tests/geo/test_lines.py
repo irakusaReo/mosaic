@@ -5,7 +5,6 @@ import pytest
 
 from mosaic.config import REPO_ROOT, get_config
 from mosaic.geo.lines import add_line_model
-from mosaic.geo.projection import interpolate_2026
 
 GEO_DIR = REPO_ROOT / "data" / "geo"
 
@@ -38,16 +37,10 @@ def test_expected_lines_sum_to_target_and_keep_access_ratio() -> None:
     assert (out["expected_lines"] == out["prior_pop_2026"] * out["lines_per_person"]).all()
 
 
-def test_interpolation_rounds_to_the_national_total() -> None:
-    out = interpolate_2026([10, 20, 31], [15, 26, 40], national_total=63)
-    # straight line: 11.0, 21.2, 32.8 -> sum 65.0; rounded to 63 with no county outside its range
-    assert out.sum() == 63
-
-
 def test_geo_units_carry_the_line_model() -> None:
     cfg = get_config()
     units = pd.read_parquet(GEO_DIR / "units.parquet")
-    assert units["prior_pop_2026"].sum() == pytest.approx(cfg.geo.expected_population_2026)
+    assert units["prior_pop_2026"].sum() == pytest.approx(cfg.geo.expected_population_2026_counties)
     assert units["expected_lines"].sum() == pytest.approx(cfg.synth.targets.lines)
     release = pd.read_parquet(GEO_DIR / "release_units.parquet")
     assert release["expected_lines"].sum() == pytest.approx(cfg.synth.targets.lines)

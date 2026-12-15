@@ -15,7 +15,8 @@ geo:
   # ADR 0011 §3.1: KNBS 2025 and 2030 county projections [F-21], linearly interpolated to mid-2026
   # and rounded to the KNBS national total [F-20] (ASSUMPTION: KNBS publishes no 2026 county column)
   population_2026_csv: "data/seed/kenya_counties_2026.csv"
-  expected_population_2026: 54227015                 # [F-20]
+  expected_population_2026: 54227015                 # [F-20] national mid-2026
+  expected_population_2026_counties: 54226998        # [F-21] sum of the 47 published county figures (KNBS rounds each table)
   urban_density_per_km2: 1000                         # ASSUMPTION: ADM2 above this = urban
   # P19: display-only copy of the release units for the web maps (full detail stays for PIP)
   display_tolerance_deg: 0.01                         # coverage simplification (Visvalingam-Whyatt), about 1 km

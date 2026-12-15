@@ -325,8 +325,8 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
         f"Ridge regression of log KNBS 2026 county population on log presence, log area and "
         f"urban share, "
         f"leave-one-out R² {r['loo_r2']:g} across {r['n']} counties. National people estimate "
-        f"{fmt_int(cal['national']['pop_est'])} against the KNBS mid-2026 projection "
-        f"{fmt_int(cal['national']['knbs_pop_2026'])} [F-20]. "
+        f"{fmt_int(cal['national']['pop_est'])} against the KNBS 2026 county projections, "
+        f"summed, {fmt_int(cal['national']['knbs_pop_2026'])} [F-21]. "
         "People figures are model estimates from synthetic data."
     )
     yield _doc(
@@ -341,7 +341,7 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
             f"Calibration for {c['county_name']} county (04 §3): mean people estimate over all "
             f"published weeks "
             f"{fmt_int(c['pop_est'])} people (model estimate from synthetic data), KNBS 2026 "
-            f"county projection {fmt_int(c['knbs_pop_2026'])} (interpolated, [F-21]), ratio "
+            f"county projection {fmt_int(c['knbs_pop_2026'])} ([F-21]), ratio "
             f"{c['ratio_to_knbs_2026']:g}. "
             f"{c['bias_note']}"
         )

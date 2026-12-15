@@ -34,9 +34,10 @@ const presence = (i: number): Schemas["Presence"] => ({
     value: s.values[i] ?? 0,
     display_value: String(s.values[i] ?? 0),
     ci95_halfwidth: H,
+    synthetic_value: 0,
     merged: false,
   })),
-  meta: { synthetic: true, generated_at: "" },
+  meta: { synthetic: true, generated_at: "", scale_n: 20, scale_note: "" },
 });
 
 beforeEach(() => {

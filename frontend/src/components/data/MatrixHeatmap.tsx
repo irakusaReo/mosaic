@@ -19,7 +19,7 @@ type Cell = { r: number; c: number };
 
 /**
  * Origin × destination heatmap (07 /flows). Sequential blue by quantile class; cells below the
- * manifest's display threshold are grey "<20" (never a value); the diagonal is empty.
+ * display threshold (scaled) are grey "<threshold" (never a value); the diagonal is empty.
  * One tab stop: arrow keys, Home and End move the focused cell, whose tooltip shows its value.
  */
 export function MatrixHeatmap({ names, values, releaseId, threshold, ci95, caption }: MatrixHeatmapProps) {
@@ -121,7 +121,7 @@ export function MatrixHeatmap({ names, values, releaseId, threshold, ci95, capti
         </table>
       </div>
       <figcaption className="matrix__caption">
-        <SeqLegend breaks={breaks} source={releaseId} threshold={threshold} title="Moves between counties this month (phone lines, synthetic)" />
+        <SeqLegend breaks={breaks} source={releaseId} threshold={threshold} title="Moves between counties this month (estimated phone lines, scaled estimate)" />
         <p className="muted">Rows are origins, columns are destinations. Use the arrow keys to move between cells.</p>
       </figcaption>
     </figure>

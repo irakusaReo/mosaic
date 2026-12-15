@@ -128,6 +128,10 @@ def presence_docs(
             f"Lowest units: {'; '.join(fmt_u(r) for r in _rows(top.tail(5)))}."
         )
         top1 = top.iloc[0]
+        text += (
+            f" Highest unit as a scaled estimate: {top1.unit_name} "
+            f"{fmt_int(top1.value * n_scale)} estimated phone lines."
+        )
         yield _doc(
             rid,
             rid,

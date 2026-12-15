@@ -111,7 +111,7 @@ export function Forecasts({ route }: { route: RouteDef }) {
           ) : series.isPending || !unit ? (
             <Loading label="Loading the series…" height={340} />
           ) : (
-            <SeriesChart series={series.data} eventWeeks={eventWeeks} title={`Phone lines seen at night in ${unit.label}, week by week (synthetic)`} />
+            <SeriesChart series={series.data} eventWeeks={eventWeeks} title={`Estimated phone lines seen at night in ${unit.label}, week by week (scaled estimate, synthetic)`} />
           )}
 
           {scorecard.isError ? (

@@ -37,6 +37,6 @@ describe("glossary", () => {
 
   it("never calls a phone-line count people (D1)", () => {
     expect(GLOSSARY.phoneLines.text).toMatch(/not a person/);
-    expect(GLOSSARY.phoneLines.label).toBe("phone lines");
+    expect(GLOSSARY.phoneLines.label).toBe("estimated phone lines");
   });
 });

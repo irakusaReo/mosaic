@@ -19,8 +19,8 @@ import { PageHeader } from "../components/PageHeader";
 const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
 
 export const LAYERS = [
-  { id: "presence", label: "Presence", hint: "Phone lines seen at night in each area" },
-  { id: "change", label: "Change vs last week", hint: "Phone lines this week against the week before" },
+  { id: "presence", label: "Presence", hint: "Estimated phone lines seen at night in each area" },
+  { id: "change", label: "Change vs last week", hint: "Estimated phone lines this week against the week before" },
   { id: "availability", label: "Network availability", hint: "Share of time sites were up" },
   { id: "peak", label: "Peak load", hint: "Busiest-hour load against capacity" },
 ] as const;
@@ -213,7 +213,7 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
     const t = cur.rows.map((r) => thresholdOf(r.display_value)).find((x) => x !== undefined) ?? 20;
     return {
       tokens,
-      legend: <SeqLegend breaks={breaks} source={cur.release_id} title="Phone lines seen at night (synthetic), per area" threshold={t} merged />,
+      legend: <SeqLegend breaks={breaks} source={cur.release_id} title="Estimated phone lines seen at night (scaled estimate), per area" threshold={t} merged />,
       detail: (id) => {
         const r = rows.get(id);
         if (!r) return null;
@@ -223,7 +223,7 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
           merged: r.merged,
           release: cur.release_id,
           lines: [
-            { label: "Phone lines", value: <PresenceFigure row={r} release={cur.release_id} /> },
+            { label: "Estimated phone lines", value: <PresenceFigure row={r} release={cur.release_id} /> },
             { label: "Margin of error", value: <>± <Figure value={r.ci95_halfwidth} digits={0} source={cur.release_id} note="Half-width of the 95% interval from the added noise" /></> },
           ],
         };
@@ -245,7 +245,7 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
     const rows = new Map(cur.rows.map((r) => [r.unit_id, r]));
     return {
       tokens,
-      legend: <DivLegend breaks={breaks} source={cur.release_id} title="Change in phone lines against the week before (%)" />,
+      legend: <DivLegend breaks={breaks} source={cur.release_id} title="Change in estimated phone lines against the week before (%)" />,
       detail: (id) => {
         const r = rows.get(id);
         if (!r) return null;

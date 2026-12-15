@@ -80,7 +80,7 @@ def post_process(noisy: np.ndarray[Any, Any]) -> np.ndarray[Any, np.dtype[np.int
 
 
 def display_values(values: np.ndarray[Any, Any], threshold: int) -> list[str]:
-    return ["<20" if v < threshold else str(int(v)) for v in values]
+    return [f"<{threshold}" if v < threshold else str(int(v)) for v in values]
 
 
 # --- planning ----------------------------------------------------------------------------------

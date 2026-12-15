@@ -12,15 +12,30 @@ from mosaic.config import get_config
 Dataset = Literal["presence_weekly", "od_monthly", "mpesa_index_weekly", "network_weekly"]
 
 
+def scale_note(n: int) -> str:
+    """ADR 0011 §3.5: counts are served as estimated phone lines (scaled estimate)."""
+    return (
+        f"Counts are estimated phone lines (scaled estimate): the DP release value x {n}, and "
+        f"the margin x {n}. One synthetic line stands for {n} real lines, calibrated to "
+        "Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no "
+        "privacy budget [F-12]. Synthetic demo data, not real counts."
+    )
+
+
 class Meta(BaseModel):
     synthetic: Literal[True] = True
     generated_at: str
     release_ids: list[str] = Field(default_factory=list)
+    scale_n: int
+    scale_note: str
 
 
 def meta(release_ids: list[str] | None = None) -> Meta:
     now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
-    return Meta(generated_at=now, release_ids=release_ids or [])
+    n = get_config().synth.scale_n
+    return Meta(
+        generated_at=now, release_ids=release_ids or [], scale_n=n, scale_note=scale_note(n)
+    )
 
 
 class Problem(BaseModel):
@@ -80,9 +95,10 @@ class PresenceRow(BaseModel):
     unit_id: str
     unit_name: str
     county_code: int
-    value: int
+    value: int  # estimated phone lines (scaled estimate) = synthetic_value x meta.scale_n
     display_value: str
-    ci95_halfwidth: float
+    ci95_halfwidth: float  # scaled with value
+    synthetic_value: int  # the DP release value, in synthetic lines
     merged: bool
 
 
@@ -97,9 +113,10 @@ class Presence(BaseModel):
 class SeriesPoint(BaseModel):
     week: str
     release_id: str
-    value: int
+    value: int  # scaled estimate
     display_value: str
     ci95_halfwidth: float
+    synthetic_value: int
 
 
 class ForecastPoint(BaseModel):
@@ -405,9 +422,10 @@ class Flow(BaseModel):
     origin_name: str
     dest_code: int
     dest_name: str
-    value: int
+    value: int  # scaled estimate
     display_value: str
     ci95_halfwidth: float
+    synthetic_value: int
 
 
 class Matrix(BaseModel):
@@ -519,7 +537,9 @@ class CountyPresence(BaseModel):
 class NationalPresence(BaseModel):
     release_id: str
     week_start: str
-    total: int
+    total: int  # estimated phone lines (scaled estimate)
+    total_ci95_halfwidth: float  # sqrt(sum of unit ci95^2) x N; Laplace noise is independent
+    synthetic_total: int
 
 
 class NationalNetwork(BaseModel):

@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
@@ -21,6 +22,8 @@ BASE = "/api/v1"
 SNAPSHOT = REPO_ROOT / "tests" / "snapshots" / "openapi.json"
 RELEASES = REPO_ROOT / "data" / "releases"
 PEAK = "2025-08-04"
+N_UNITS = len(pd.read_parquet(REPO_ROOT / "data" / "geo" / "release_units.parquet"))  # 290
+SCALE_N = get_config().synth.scale_n  # ADR 0011: 1 synthetic line = N real lines
 
 
 def _manifests(dataset: str) -> list[dict[str, Any]]:
@@ -37,6 +40,7 @@ def _ok(r: Any, release_ids: bool = False) -> dict[str, Any]:
     meta = body["meta"]
     assert meta["synthetic"] is True
     assert meta["generated_at"].endswith("+00:00")
+    assert meta["scale_n"] == SCALE_N and "scaled estimate" in meta["scale_note"]
     if release_ids:
         assert meta["release_ids"], "data responses name their releases"
     return dict(body)
@@ -67,7 +71,7 @@ def test_meta_facts(client: TestClient) -> None:
     assert all(f["fact"] and f["source"] for f in body["facts"])
 
 
-@pytest.mark.parametrize(("path", "n"), [("geo/counties", 47), ("geo/units", 289)])
+@pytest.mark.parametrize(("path", "n"), [("geo/counties", 47), ("geo/units", N_UNITS)])
 def test_geo(client: TestClient, path: str, n: int) -> None:
     r = client.get(f"{BASE}/{path}")
     body = _ok(r)
@@ -137,7 +141,7 @@ def test_restricted_release_needs_preview(client: TestClient) -> None:
 def test_presence_week(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/presence", params={"week": PEAK}), release_ids=True)
     assert body["week_start"] == PEAK and body["release_id"].startswith("MOS-PRS-20250804-")
-    assert len(body["rows"]) == 289
+    assert len(body["rows"]) == N_UNITS
     row = body["rows"][0]
     assert {
         "unit_id",
@@ -182,7 +186,7 @@ def test_od(client: TestClient) -> None:
 
 def test_network(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/network", params={"week": PEAK}), True)
-    assert len(body["rows"]) == 289
+    assert len(body["rows"]) == N_UNITS
     assert {"unit_id", "availability_pct", "avg_throughput_mbps", "peak_load_pct", "sites"} <= set(
         body["rows"][0]
     )
@@ -215,7 +219,61 @@ def test_report_national(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/report/national"), True)
     assert len(body["counties"]) == 47
     assert body["presence"]["total"] == sum(c["presence"] for c in body["counties"])
-    assert body["budget"] and body["network"]["units"] == 289
+    assert body["budget"] and body["network"]["units"] == N_UNITS
+
+
+# --- ADR 0011: counts are served as scaled estimates (value x N, post-processing) ----------
+
+
+def _release_table(dataset: str, release_id: str) -> pd.DataFrame:
+    m = next(m for m in _manifests(dataset) if m["release_id"] == release_id)
+    return pd.read_parquet(RELEASES / dataset / f"{m['period_start']}__{release_id}.parquet")
+
+
+def test_presence_is_scaled_from_the_release(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/presence", params={"week": PEAK}), True)
+    rel = _release_table("presence_weekly", body["release_id"]).set_index("unit_id")
+    threshold = get_config().dp.display_threshold
+    for row in body["rows"]:
+        r = rel.loc[row["unit_id"]]
+        assert row["synthetic_value"] == int(r["value"])
+        assert row["value"] == int(r["value"]) * SCALE_N
+        assert row["ci95_halfwidth"] == pytest.approx(float(r["ci95_halfwidth"]) * SCALE_N)
+        if int(r["value"]) < threshold:
+            assert row["display_value"] == f"<{threshold * SCALE_N}"
+        else:
+            assert row["display_value"] == str(int(r["value"]) * SCALE_N)
+
+
+def test_series_and_forecast_are_scaled(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/presence/series", params={"unit_id": "U-125"}), True)
+    p = body["points"][0]
+    assert p["value"] == p["synthetic_value"] * SCALE_N
+    fc = pd.read_parquet(REPO_ROOT / "data" / "artifacts" / "ai" / "forecasts.parquet")
+    first = fc[fc["unit_id"] == "U-125"].sort_values("week").iloc[0]
+    assert body["forecast"][0]["yhat"] == pytest.approx(float(first["yhat"]) * SCALE_N)
+    assert body["interval"][0]["hi80"] == pytest.approx(float(first["hi80"]) * SCALE_N)
+
+
+def test_od_is_scaled(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/od", params={"month": "2025-08", "top": 3}), True)
+    for f in body["top"]:
+        assert f["value"] == f["synthetic_value"] * SCALE_N
+    i, j = 0, 1
+    rel = _release_table("od_monthly", body["release_id"])
+    o, d = body["matrix"]["codes"][i], body["matrix"]["codes"][j]
+    v = rel[(rel["origin_code"] == o) & (rel["dest_code"] == d)]["value"]
+    assert body["matrix"]["values"][i][j] == int(v.iloc[0]) * SCALE_N
+
+
+def test_report_national_total_carries_a_scaled_margin(client: TestClient) -> None:
+    body = _ok(client.get(f"{BASE}/report/national"), True)
+    pres = body["presence"]
+    rel = _release_table("presence_weekly", pres["release_id"])
+    assert pres["synthetic_total"] == int(rel["value"].sum())
+    assert pres["total"] == pres["synthetic_total"] * SCALE_N
+    margin = float((rel["ci95_halfwidth"] ** 2).sum() ** 0.5) * SCALE_N
+    assert pres["total_ci95_halfwidth"] == pytest.approx(margin, rel=1e-6)
 
 
 # --- cross-cutting -------------------------------------------------------------------------
@@ -354,4 +412,4 @@ def test_geo_units_is_the_display_file_gzipped_and_cached(client: TestClient) ->
     assert r.headers.get("content-encoding") == "gzip"
     assert f"max-age={get_config().api.geo_cache_seconds}" in r.headers["cache-control"]
     assert len(r.content) <= get_config().geo.display_max_bytes  # decoded body
-    assert len(r.json()["features"]) == 289
+    assert len(r.json()["features"]) == N_UNITS

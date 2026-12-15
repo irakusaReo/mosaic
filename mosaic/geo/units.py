@@ -1,7 +1,8 @@
 """Public merge rule for presence release units (02 §1).
 
 Uses PUBLIC expectations only (the ADM2 population prior), never synthetic truth:
-expected_sims = prior_pop * safaricom_sim_share * phone_access(urban|rural) / scale.
+expected_sims = expected_lines / scale_n, where expected_lines is the public line model
+(mosaic.geo.lines, ADR 0011 §3.2) and scale_n real lines make one synthetic line.
 In each county, ADM2 units below `min_expected_sims_per_unit` merge into one unit
 `M-{county_code}` ("{County}: other areas"). If that unit is still below the threshold,
 it is folded into the county's largest ADM2 (largest prior population, then largest area).
@@ -22,21 +23,19 @@ def merged_unit_id(county_code: int) -> str:
     return f"M-{county_code:02d}"
 
 
-def expected_sims(prior_pop: float, *, urban: bool) -> float:
-    s = get_config().synth
-    access = s.phone_access_urban if urban else s.phone_access_rural
-    return prior_pop * s.safaricom_sim_share * access / s.scale
+def expected_sims(expected_lines: float) -> float:
+    """Expected synthetic lines for `expected_lines` real lines (ADR 0011 §3.6)."""
+    return expected_lines / get_config().synth.scale_n
 
 
 def build_release_units(adm2: pd.DataFrame, threshold: float) -> tuple[pd.Series, pd.DataFrame]:
     """Return (release unit id per ADM2 row, release unit table).
 
-    `adm2` needs adm2_id, adm2_name, county_code, county_name, prior_pop, urban, area_km2.
+    `adm2` needs adm2_id, adm2_name, county_code, county_name, prior_pop, prior_pop_2026,
+    expected_lines, urban and area_km2.
     """
     df = adm2.copy()
-    df["expected_sims"] = [
-        expected_sims(p, urban=bool(u)) for p, u in zip(df["prior_pop"], df["urban"], strict=True)
-    ]
+    df["expected_sims"] = [expected_sims(float(v)) for v in df["expected_lines"]]
     df["release_unit_id"] = [adm2_unit_id(int(i)) for i in df["adm2_id"]]
     df["release_unit_name"] = df["adm2_name"]
 
@@ -63,10 +62,13 @@ def build_release_units(adm2: pd.DataFrame, threshold: float) -> tuple[pd.Series
             "county_code": grouped["county_code"].first().astype("int16").to_numpy(),
             "n_adm2": grouped.size().astype("int16").to_numpy(),
             "prior_pop": grouped["prior_pop"].sum().to_numpy(),
+            "prior_pop_2026": grouped["prior_pop_2026"].sum().to_numpy(),
             "area_km2": grouped["area_km2"].sum().to_numpy(),
+            "expected_lines": grouped["expected_lines"].sum().to_numpy(),
             "expected_sims": grouped["expected_sims"].sum().to_numpy(),
         }
     )
+    units["lines_per_person"] = units["expected_lines"] / units["prior_pop_2026"]
     units["merged"] = units["n_adm2"] > 1
     units.loc[units["unit_id"].str.startswith("M-"), "merged"] = True
     units["density_prior"] = units["prior_pop"] / units["area_km2"]

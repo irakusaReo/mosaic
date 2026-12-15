@@ -12,6 +12,10 @@ geo:
   counties_csv: "data/seed/kenya_counties_2019.csv"   # [F-05]
   expected_county_count: 47
   expected_population_total: 47564296                # [F-05]
+  # ADR 0011 §3.1: KNBS 2025 and 2030 county projections [F-21], linearly interpolated to mid-2026
+  # and rounded to the KNBS national total [F-20] (ASSUMPTION: KNBS publishes no 2026 county column)
+  population_2026_csv: "data/seed/kenya_counties_2026.csv"
+  expected_population_2026: 54227015                 # [F-20]
   urban_density_per_km2: 1000                         # ASSUMPTION: ADM2 above this = urban
   # P19: display-only copy of the release units for the web maps (full detail stays for PIP)
   display_tolerance_deg: 0.01                         # coverage simplification (Visvalingam-Whyatt), about 1 km
@@ -19,9 +23,11 @@ geo:
   display_max_bytes: 300000
 
 synth:
-  scale: 250                     # ASSUMPTION: 1 synthetic SIM represents 250 real subscriptions
-  safaricom_sim_share: 0.698     # [F-03] June 2026
-  phone_access_urban: 0.90       # ASSUMPTION
+  scale_n: 20                    # ASSUMPTION (ADR 0011 §3.4): 1 synthetic line = 20 real one-month active lines
+  targets:                       # ADR 0011 §3.2-3.3: national totals the synthetic world is calibrated to
+    lines: 40610000              # [F-19] Safaricom Kenya one-month active customers, HY27 (to 30 Sep 2026)
+    mpesa_customers: 42310000    # [F-19] Safaricom Kenya one-month active M-PESA customers, HY27
+  phone_access_urban: 0.90       # ASSUMPTION: only the urban:rural ratio matters (ADR 0011 §3.2)
   phone_access_rural: 0.65       # ASSUMPTION
   sites_total: 7540              # [F-02] used only to size the synthetic site layer
   history_start_monday: "2024-12-02"
@@ -37,7 +43,6 @@ synth:
     urban: {small: 0.2, medium: 0.5, large: 0.3}
     rural: {small: 0.6, medium: 0.3, large: 0.1}
   pastoral_prob_rural_pastoral_adm2: 0.5   # 03 §2.2: Bernoulli for SIMs homed in rural ADM2s of pastoral counties
-  mpesa_user_prob: 0.85                    # 03 §2.2
   mobility_propensity_gamma_shape: 2.0     # ASSUMPTION (03 §2.2 fixes the mean at 1; scale = 1/shape)
   events:                               # injected so AI/twin have something real to detect & back-test
     - {type: drought,  counties: [Turkana, Marsabit, Wajir, Mandera], start_week: "2025-07-21", weeks: 10, displaced_share: 0.12}

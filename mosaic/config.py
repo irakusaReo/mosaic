@@ -28,6 +28,8 @@ class GeoConfig(_Strict):
     counties_csv: str
     expected_county_count: int
     expected_population_total: int
+    population_2026_csv: str
+    expected_population_2026: int
     urban_density_per_km2: float
     display_tolerance_deg: float = Field(gt=0)
     display_decimals: int = Field(ge=1, le=6)
@@ -99,9 +101,14 @@ class NetworkSimConfig(_Strict):
     base_throughput_mbps: ByCapacity
 
 
+class SynthTargets(_Strict):
+    lines: int = Field(gt=0)
+    mpesa_customers: int = Field(gt=0)
+
+
 class SynthConfig(_Strict):
-    scale: int
-    safaricom_sim_share: float
+    scale_n: int = Field(ge=1)
+    targets: SynthTargets
     phone_access_urban: float
     phone_access_rural: float
     sites_total: int
@@ -115,7 +122,6 @@ class SynthConfig(_Strict):
     site_alloc_area_exponent: float
     site_capacity_probs: SiteCapacityProbs
     pastoral_prob_rural_pastoral_adm2: float
-    mpesa_user_prob: float
     mobility_propensity_gamma_shape: float
     events: list[SynthEvent]
     mpesa_weekly_txn_lognormal: LogNormalParams

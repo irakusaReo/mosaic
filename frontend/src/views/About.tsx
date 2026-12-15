@@ -1,18 +1,18 @@
 import { useFacts } from "../api/hooks";
 import { QueryView } from "../components/data/States";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 export function About({ route }: { route: RouteDef }) {
   const facts = useFacts();
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       <section className="block" aria-labelledby="method-title">
         <h2 id="method-title">Method</h2>
         <ol className="steps-list">
-          <li>A synthetic world is generated: synthetic SIMs moving between units, with network and payment activity. No real customer data is used.</li>
+          <li>A synthetic world is generated: synthetic phone lines (SIMs) moving between areas, with network and payment activity. No real customer data is used.</li>
           <li>Small areas are merged with a neighbour until they reach a minimum expected population, before any noise is added.</li>
           <li>Each weekly or monthly table is published once, with calibrated noise from OpenDP. Every release is charged to a privacy budget with an annual cap per dataset.</li>
           <li>Releases, downloads and checks are written to a signed, hash-chained audit log that anyone can verify.</li>
@@ -56,8 +56,8 @@ export function About({ route }: { route: RouteDef }) {
         <h2 id="limits-title">Limitations</h2>
         <ul>
           <li>All Mosaic numbers are synthetic. They show how the method behaves, not what is happening in Kenya.</li>
-          <li>Presence counts synthetic SIMs, not people.</li>
-          <li>Differential privacy bounds the risk of learning about any one SIM; it does not remove it. Risk grows as more releases are published, which is why budgets are capped.</li>
+          <li>Counts are of synthetic phone lines (SIMs), not people: one person may have several or none.</li>
+          <li>Differential privacy bounds the risk of learning about any one phone line; it does not remove it. Risk grows as more releases are published, which is why budgets are capped.</li>
           <li>Network KPIs are not differentially private and carry no privacy guarantee of their own.</li>
           <li>Privacy settings are demo values chosen to show useful detail. Real values would be set through the DPIA and the advisory board.</li>
         </ul>

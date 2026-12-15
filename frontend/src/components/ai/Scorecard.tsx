@@ -21,7 +21,7 @@ export function Scorecard({ card, countyCode }: { card: Card; countyCode: number
         <Figure value={nat.pct_units_beating_baseline} digits={1} unit="%" source={src} /> of <Figure value={nat.n_units} source={src} /> units
       </p>
       <p>
-        In rolling back-tests, the damped-trend forecast was more accurate than the simple “same week last season” baseline for this share of units (target{" "}
+        In rolling back-tests, the damped-trend forecast was more accurate than the simple “same week last season” baseline for this share of areas (target{" "}
         <Figure value={target} unit="%" source={src} />, {met ? "met" : "not met"}). Median error score (MASE, lower is better):{" "}
         <Figure value={nat.median.damped_ets.mase} digits={2} source={src} /> against <Figure value={nat.median.seasonal_naive.mase} digits={2} source={src} /> for the baseline.
       </p>

@@ -9,7 +9,7 @@ import { cssVar } from "../map/mapStyle";
 
 // Method labels (not data), kept as strings so the band width reads naturally.
 const BAND_LABEL = "80% forecast band";
-const NOTE = "Solid: published DP values. Dashed: forecast with its 80% band.";
+const NOTE = "Solid: published values (privacy-protected). Dashed: forecast with its 80% band.";
 const BAND_TIP = "80% band:";
 
 type Row = {
@@ -64,7 +64,7 @@ export function SeriesChart({ series, eventWeeks, title }: { series: Schemas["Pr
     <figure className="chart" data-source={series.points.at(-1)?.release_id ?? "synthetic"} data-theme-key={theme}>
       <figcaption className="chart__title">{title}</figcaption>
       <ul className="chart-legend" aria-label="Legend">
-        <li><span className="chart-legend__swatch chart-legend__swatch--solid" style={{ borderColor: c.line }} aria-hidden="true" />Observed (DP release)</li>
+        <li><span className="chart-legend__swatch chart-legend__swatch--solid" style={{ borderColor: c.line }} aria-hidden="true" />Published weekly count</li>
         <li><span className="chart-legend__swatch chart-legend__swatch--dashed" style={{ borderColor: c.line }} aria-hidden="true" />Forecast</li>
         <li><span className="chart-legend__swatch chart-legend__swatch--band" style={{ background: c.band }} aria-hidden="true" />{BAND_LABEL}</li>
         {shaded.length > 0 ? <li><span className="chart-legend__swatch chart-legend__swatch--band" style={{ background: c.event, opacity: 0.5 }} aria-hidden="true" />Alert weeks</li> : null}
@@ -76,19 +76,19 @@ export function SeriesChart({ series, eventWeeks, title }: { series: Schemas["Pr
             <XAxis dataKey="week" tickFormatter={(w: string) => formatDay(w)} stroke={c.axis} tick={{ fill: c.axis, fontSize: 12 }} minTickGap={48}
               label={{ value: "Week starting", position: "insideBottom", offset: -18, fill: c.axis, fontSize: 12 }} />
             <YAxis stroke={c.axis} tick={{ fill: c.axis, fontSize: 12 }} domain={["auto", "auto"]} width={56}
-              label={{ value: "Synthetic SIMs", angle: -90, position: "insideLeft", fill: c.axis, fontSize: 12, style: { textAnchor: "middle" } }} />
+              label={{ value: "Phone lines (synthetic)", angle: -90, position: "insideLeft", fill: c.axis, fontSize: 12, style: { textAnchor: "middle" } }} />
             {shaded.map((w) => {
               const next = weeks[weeks.indexOf(w) + 1] ?? w;
               return <ReferenceArea key={w} x1={w} x2={next} fill={c.event} fillOpacity={0.22} stroke="none" ifOverflow="extendDomain" />;
             })}
             <Tooltip content={(p) => <SeriesTip active={p.active} payload={p.payload} />} cursor={{ stroke: c.axis, strokeWidth: 1 }} />
             <Area dataKey="band" stroke="none" fill={c.band} fillOpacity={0.45} isAnimationActive={false} name={BAND_LABEL} legendType="square" />
-            <Line dataKey="observed" stroke={c.line} strokeWidth={2} dot={false} isAnimationActive={false} name="Observed (DP release)" connectNulls={false} />
+            <Line dataKey="observed" stroke={c.line} strokeWidth={2} dot={false} isAnimationActive={false} name="Published weekly count" connectNulls={false} />
             <Line dataKey="forecast" stroke={c.line} strokeWidth={2} strokeDasharray="6 4" dot={false} isAnimationActive={false} name="Forecast" />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="chart__note muted">{shaded.length > 0 ? `${NOTE} Shaded weeks: published alerts for this unit.` : NOTE}</p>
+      <p className="chart__note muted">{shaded.length > 0 ? `${NOTE} Shaded weeks: published alerts for this area.` : NOTE}</p>
     </figure>
   );
 }

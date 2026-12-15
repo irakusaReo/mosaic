@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const ROUTES = [
   { path: "/", h1: "Privacy-safe population and network insights", ready: "How privacy works" },
   { path: "/map", h1: "Map explorer", ready: "Unit details", map: true },
-  { path: "/flows", h1: "Origin–destination flows", ready: "All county pairs", map: true },
+  { path: "/flows", h1: "Movement between counties", ready: "All county pairs", map: true },
   { path: "/catalogue", h1: "Release catalogue", ready: "Page" },
   { path: "/trust", h1: "Trust and audit", ready: "Red-team summary" },
   { path: "/forecasts", h1: "Forecasts and alerts", ready: "Back-test scorecard", map: true },

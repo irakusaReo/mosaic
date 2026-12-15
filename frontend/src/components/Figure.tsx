@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { createContext, useContext, useId } from "react";
 
 import { SYNTHETIC_SOURCE } from "../config";
 
@@ -21,7 +21,7 @@ export type FigureProps = {
   note?: string;
   /** Keep the value for assistive tech and the tooltip only (dense cells such as a heatmap). */
   compact?: boolean;
-  /** Set false when a parent (e.g. a grid cell) manages focus. */
+  /** Set false when a parent (e.g. a grid cell) manages focus. Defaults to the nearest <FigureTabStops>. */
   focusable?: boolean;
 };
 
@@ -32,6 +32,8 @@ const NAMED_SOURCES: Record<string, string> = {
   report: "National report (built from releases)",
   scenario: "Twin scenario output (synthetic, derived from DP releases): scenario, not prediction",
   "twin-backtest": "Twin back-test (data/artifacts/twin/backtest.json)",
+  alerts: "Anomaly alerts (data/artifacts/ai/alerts.json, computed from DP releases)",
+  calibration: "Calibrated population estimate (model estimate from DP releases, data/artifacts/ai/calibration.json)",
 };
 
 const formatter = (digits: number, signed: boolean) =>
@@ -40,6 +42,12 @@ const formatter = (digits: number, signed: boolean) =>
     maximumFractionDigits: digits,
     signDisplay: signed ? "exceptZero" : "auto",
   });
+
+/**
+ * Inside dense tables and grids, numbers are not separate tab stops (UX-15): wrap the table in
+ * <FigureTabStops value={false}>. The tooltip still shows on hover and is the number's accessible description.
+ */
+export const FigureTabStops = createContext(true);
 
 export function sourceLabel(source: string): string {
   if (source === SYNTHETIC_SOURCE) return "Synthetic demo data";
@@ -63,16 +71,18 @@ export function Figure({
   threshold = 20,
   note,
   compact = false,
-  focusable = true,
+  focusable,
 }: FigureProps) {
   const tipId = useId();
+  const tabStops = useContext(FigureTabStops);
+  const canFocus = focusable ?? tabStops;
   const fmt = formatter(digits, signed);
   const plain = formatter(digits, false);
   const suppressed = value === null;
   // a suppressed value never gets an interval: its bounds would give the hidden number back
-  const ciText = ci && !suppressed ? `95% CI ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
+  const ciText = ci && !suppressed ? `margin of error (95%) ${plain.format(ci[0])}${unit} to ${plain.format(ci[1])}${unit}` : null;
   const tip = [
-    suppressed ? `Suppressed: fewer than ${plain.format(threshold)}` : null,
+    suppressed ? `Hidden to protect privacy: fewer than ${plain.format(threshold)}` : null,
     sourceLabel(source),
     ciText,
     note ?? null,
@@ -91,7 +101,7 @@ export function Figure({
       <data
         className={suppressed ? "figure__value figure__value--suppressed" : "figure__value"}
         value={suppressed ? "" : String(value)}
-        tabIndex={focusable ? 0 : undefined}
+        tabIndex={canFocus ? 0 : undefined}
         aria-describedby={tipId}
       >
         {shown}

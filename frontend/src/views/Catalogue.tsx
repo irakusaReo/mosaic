@@ -2,15 +2,18 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { ApiError, type Schemas } from "../api/client";
-import { useRelease, useReleases, type ReleaseQuery } from "../api/hooks";
+import { useRelease, useReleaseList, type ReleaseQuery } from "../api/hooks";
 import { Drawer } from "../components/data/Drawer";
 import { Empty, ErrorState, Loading } from "../components/data/States";
-import { Figure } from "../components/Figure";
+import { Figure, FigureTabStops } from "../components/Figure";
 import { API_BASE_URL } from "../config";
 import { datasetLabel, DATASET_LABEL, formatDay, formatStamp } from "../lib/format";
 import { LockIcon } from "../components/LockIcon";
 import { previewValue } from "../lib/suppress";
+import { filterReleases, latestPerDataset, sortReleases, type Order } from "../lib/releases";
+import { Term } from "../components/Term";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 type Dataset = NonNullable<ReleaseQuery["dataset"]>;
 
@@ -21,12 +24,9 @@ export function Catalogue({ route }: { route: RouteDef }) {
   const to = params.get("to") ?? "";
   const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
   const openId = params.get("id");
+  const order: Order = params.get("order") === "oldest" ? "oldest" : "newest";
 
-  const query: ReleaseQuery = { page };
-  if (dataset) query.dataset = dataset;
-  if (from) query.from = from;
-  if (to) query.to = to;
-  const releases = useReleases(query);
+  const releases = useReleaseList();
 
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -37,12 +37,38 @@ export function Catalogue({ route }: { route: RouteDef }) {
     setParams(next, { replace: true });
   };
 
-  const pages = releases.data ? Math.max(1, Math.ceil(releases.data.total / releases.data.page_size)) : 1;
+  const size = Math.max(1, releases.data?.pageSize ?? 1);
+  const sorted = releases.data ? sortReleases(filterReleases(releases.data.items, { dataset, from, to }), order) : [];
+  const pages = Math.max(1, Math.ceil(sorted.length / size));
+  const shown = sorted.slice((page - 1) * size, page * size);
+  const latest = releases.data ? latestPerDataset(releases.data.items) : [];
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
+
+      {latest.length > 0 ? (
+        <section className="latest" aria-labelledby="latest-title">
+          <h2 id="latest-title">Latest releases</h2>
+          <ul className="latest__list">
+            {latest.map((r) => (
+              <li key={r.release_id} className="card latest__card">
+                <h3 className="latest__name">{datasetLabel(r.dataset)}</h3>
+                <p className="latest__period">
+                  <time dateTime={r.period_start}>{formatDay(r.period_start)}</time> to <time dateTime={r.period_end}>{formatDay(r.period_end)}</time>
+                </p>
+                <p className="muted">{r.epsilon === 0 ? "No noise added: network performance is not about people." : "Noise added once, before publishing, to protect privacy."}</p>
+                {r.restricted ? <p><span className="badge badge--restricted">Restricted</span></p> : null}
+                <button type="button" className="button button--quiet latest__open" onClick={() => { set({ id: r.release_id }); }}>
+                  View details<span className="visually-hidden"> of the latest {datasetLabel(r.dataset)} release</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <h2>All releases</h2>
 
       <form className="controls" role="search" aria-label="Filter releases" onSubmit={(e) => { e.preventDefault(); }}>
         <div className="field">
@@ -64,6 +90,13 @@ export function Catalogue({ route }: { route: RouteDef }) {
           <label htmlFor="f-to">Period to</label>
           <input id="f-to" type="date" value={to} onChange={(e) => { set({ to: e.target.value, page: null }); }} />
         </div>
+        <div className="field">
+          <label htmlFor="f-order">Order</label>
+          <select id="f-order" value={order} onChange={(e) => { set({ order: e.target.value === "oldest" ? "oldest" : null, page: null }); }}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
         {dataset || from || to ? (
           <button type="button" className="button button--quiet" onClick={() => { set({ dataset: null, from: null, to: null, page: null }); }}>
             Clear filters
@@ -75,11 +108,13 @@ export function Catalogue({ route }: { route: RouteDef }) {
         <ErrorState error={releases.error} what="the catalogue" onRetry={() => void releases.refetch()} />
       ) : releases.isPending ? (
         <Loading label="Loading the catalogue…" />
-      ) : releases.data.items.length === 0 ? (
+      ) : shown.length === 0 ? (
         <Empty title="No releases match these filters">Try a wider period or another dataset.</Empty>
       ) : (
         <>
-          <table className="data-table">
+          <FigureTabStops value={false}>
+          <div className="table-scroll">
+          <table className="data-table catalogue-table">
             <caption className="visually-hidden">Published releases</caption>
             <thead>
               <tr>
@@ -87,7 +122,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
                 <th scope="col">Dataset</th>
                 <th scope="col">Period</th>
                 <th scope="col" className="num">
-                  ε
+                  <Term id="privacyBudget">Privacy budget used (ε)</Term>
                 </th>
                 <th scope="col" className="num">
                   Rows
@@ -96,12 +131,16 @@ export function Catalogue({ route }: { route: RouteDef }) {
               </tr>
             </thead>
             <tbody>
-              {releases.data.items.map((r) => (
+              {shown.map((r) => (
                 <tr key={r.release_id}>
                   <td>
-                    <button type="button" className="link-button" data-source={r.release_id} onClick={() => { set({ id: r.release_id }); }}>
-                      {r.release_id}
+                    <button type="button" className="link-button link-button--text" onClick={() => { set({ id: r.release_id }); }}>
+                      View details
                     </button>
+                    <br />
+                    <code className="muted release-id" data-source={r.release_id}>
+                      {r.release_id}
+                    </code>
                   </td>
                   <td>{datasetLabel(r.dataset)}</td>
                   <td>
@@ -118,6 +157,8 @@ export function Catalogue({ route }: { route: RouteDef }) {
               ))}
             </tbody>
           </table>
+          </div>
+          </FigureTabStops>
           <nav className="pager" aria-label="Catalogue pages" data-source="catalogue">
             <button type="button" className="button button--quiet" disabled={page <= 1} onClick={() => { set({ page: String(page - 1) }); }}>
               Previous
@@ -173,6 +214,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
   const threshold = num(m["display_threshold"]);
   const scale = num(m["noise_scale"]);
   const restricted = id.startsWith("MOS-MPX-");
+  const dp = eps !== null && eps > 0;
   const q = preview ? "&preview=true" : "";
   const cols = data.preview[0] ? Object.keys(data.preview[0]) : [];
 
@@ -191,20 +233,20 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
           </dd>
         </div>
         <div>
-          <dt>Privacy unit</dt>
+          <dt>What is protected</dt>
           <dd>{str(m["privacy_unit"]) || "Not applicable"}</dd>
         </div>
         <div>
-          <dt>Mechanism</dt>
+          <dt>How noise was added</dt>
           <dd>{str(m["mechanism"]) || "None (not differentially private)"}</dd>
         </div>
         <div>
-          <dt>ε (privacy loss)</dt>
+          <dt>Privacy budget used (ε)</dt>
           <dd>{eps === null ? "Not applicable" : <Figure value={eps} digits={2} source={id} />}</dd>
         </div>
         <div>
-          <dt>Noise scale</dt>
-          <dd>{scale === null ? "Not applicable" : <Figure value={scale} digits={1} source={id} />}</dd>
+          <dt>Noise level (scale)</dt>
+          <dd>{scale === null || scale === 0 ? "No noise added" : <Figure value={scale} digits={1} source={id} />}</dd>
         </div>
         <div>
           <dt>Rows</dt>
@@ -218,12 +260,34 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
         </div>
       </dl>
 
+      {dp ? (
+        <>
+          <h3>How this release was made private</h3>
+          <ol className="manifest__steps">
+            <li>The synthetic world was counted for each area and period.</li>
+            <li>
+              Random noise of a known size was added once to every count, before publishing, using <Figure value={eps} digits={2} source={id} /> of the yearly{" "}
+              <Term id="privacyBudget">privacy budget</Term>.
+            </li>
+            <li>
+              {threshold !== null ? (
+                <>
+                  Values below <Figure value={threshold} source={id} /> are hidden and shown as “<Figure value={null} threshold={threshold} source={id} />”.
+                </>
+              ) : (
+                "Nothing is published about any one phone line, only totals."
+              )}
+            </li>
+          </ol>
+        </>
+      ) : null}
+
       <h3>Error bound</h3>
-      {ci !== null ? (
+      {dp && ci !== null ? (
         <p>
           Noise was added once, when this release was published. For each value, the added noise is within ± <Figure value={ci} digits={1} source={id} /> in{" "}
           <Figure value={95} unit="%" source={id} note="Confidence level of the interval" /> of cases, so treat
-          small differences between units with care.
+          small differences between areas with care.
           {threshold !== null ? (
             <>
               {" "}
@@ -232,7 +296,10 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
           ) : null}
         </p>
       ) : (
-        <p>This release is not differentially private: network KPIs are published without added noise and are recorded in the ledger with ε of zero.</p>
+        <p>
+          No noise added: site performance figures describe network sites, not people, so no privacy budget is used. The release is still recorded in the budget
+          ledger, with ε of zero.
+        </p>
       )}
       {str(m["coverage_note"]) ? <p className="muted">Coverage: {str(m["coverage_note"])}</p> : null}
       {str(m["bias_note"]) ? <p className="muted">Bias: {str(m["bias_note"])}</p> : null}
@@ -258,6 +325,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
       {data.preview.length === 0 ? (
         <Empty title="No rows to preview" />
       ) : (
+        <FigureTabStops value={false}>
         <div className="table-scroll">
           <table className="data-table data-table--compact">
             <caption className="visually-hidden">First rows of {id}</caption>
@@ -286,6 +354,7 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
             </tbody>
           </table>
         </div>
+        </FigureTabStops>
       )}
       <details>
         <summary>Provenance</summary>

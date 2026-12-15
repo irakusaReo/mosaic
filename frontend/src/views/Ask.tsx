@@ -4,18 +4,10 @@ import { useAsk, useHealth } from "../api/hooks";
 import { AnswerBubble, MODE_LABEL, type AskResult } from "../components/ask/AnswerBubble";
 import { ErrorState } from "../components/data/States";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
+import { REFUSED_EXAMPLE, SUGGESTION_GROUPS } from "../content/ask";
 
 export const DISCLAIMER = "Answers come only from published synthetic releases.";
-
-/** 07 golden path (both questions), then a few that show the other kinds of answer. */
-export const SUGGESTIONS = [
-  "How many people were present in Turkana in the week of 2025-08-04, and how precise is that?",
-  "Where does Otieno from Lodwar sleep?",
-  "What epsilon does each presence release use?",
-  "How many trips went from Machakos to Nairobi in August 2025?",
-  "What share of units beat the seasonal-naive baseline in the forecast backtests?",
-  "Why are some release units merged?",
-];
 
 const MAX_CHARS = 500; // config.ai.ask.max_question_chars, also enforced by the API (422)
 const HELP = `Up to ${String(MAX_CHARS)} characters. Questions about individual people, law enforcement, protests or raw data are refused.`;
@@ -50,11 +42,10 @@ export function Ask({ route }: { route: RouteDef }) {
 
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
       <p className="disclaimer" role="note">
         {DISCLAIMER}
-        {health.data ? <span className="muted"> Answering mode on this server: {MODE_LABEL[health.data.llm_mode] ?? health.data.llm_mode}.</span> : null}
+        {health.data ? <span className="muted"> Answers on this server are {MODE_LABEL[health.data.llm_mode] ?? health.data.llm_mode}.</span> : null}
       </p>
 
       <form className="ask-form" onSubmit={onSubmit}>
@@ -86,15 +77,23 @@ export function Ask({ route }: { route: RouteDef }) {
       </form>
 
       <h2 className="section-title">Suggested questions</h2>
-      <ul className="suggestions" data-source="question">
-        {SUGGESTIONS.map((s) => (
-          <li key={s}>
-            <button type="button" className="suggestion" disabled={ask.isPending} onClick={() => { setDraft(s); send(s); }}>
-              {s}
-            </button>
-          </li>
+      <div className="suggestion-groups" data-source="question">
+        {SUGGESTION_GROUPS.map((g) => (
+          <section key={g.who} className="suggestion-group" aria-label={`Questions a ${g.who.toLowerCase()} might ask`}>
+            <h3 className="suggestion-group__who">{g.who}</h3>
+            <ul className="suggestions">
+              {g.questions.map((q) => (
+                <li key={q}>
+                  <button type="button" className="suggestion" disabled={ask.isPending} onClick={() => { setDraft(q); send(q); }}>
+                    {q}
+                    {q === REFUSED_EXAMPLE ? <span className="muted"> (shows a refusal)</span> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
 
       <div className="conversation" aria-busy={ask.isPending}>
         {pending ? (
@@ -105,12 +104,12 @@ export function Ask({ route }: { route: RouteDef }) {
         {ask.isError ? <ErrorState error={ask.error} what="an answer" onRetry={() => { send(draft); }} /> : null}
         {/* New answers are announced politely; earlier ones stay below for reference. */}
         <div aria-live="polite" aria-atomic="true" className="conversation__latest">
-          {latest ? <AnswerBubble question={latest.question} result={latest.result} /> : null}
+          {latest ? <AnswerBubble question={latest.question} result={latest.result} onAsk={ask.isPending ? undefined : send} /> : null}
         </div>
         {earlier.length > 0 ? (
           <div className="conversation__earlier" aria-label="Earlier answers" role="region">
             {earlier.map((t, i) => (
-              <AnswerBubble key={turns.length - 2 - i} question={t.question} result={t.result} />
+              <AnswerBubble key={turns.length - 2 - i} question={t.question} result={t.result} onAsk={ask.isPending ? undefined : send} />
             ))}
           </div>
         ) : null}

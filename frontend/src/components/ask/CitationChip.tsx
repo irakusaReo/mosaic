@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 
+import { formatDay, formatMonth } from "../../lib/format";
+
 const RELEASE = /^(MOS-[A-Z]{3}-\d{8}-[0-9a-f]{6})/;
 
 /** The catalogue link for a citation, or null when it is not a release (artefact, methodology). */
@@ -21,14 +23,24 @@ export function citationLabel(id: string): string {
   return id;
 }
 
+/** UX-10: when a release covers, from the period start in its ID (CLAUDE.md §7), e.g. "week of 4 Aug 2025". */
+export function citationPeriod(id: string): string | null {
+  const m = /^MOS-([A-Z]{3})-(\d{4})(\d{2})(\d{2})-/.exec(id);
+  if (!m) return null;
+  const iso = `${m[2] ?? ""}-${m[3] ?? ""}-${m[4] ?? ""}`;
+  return m[1] === "ODM" ? `month of ${formatMonth(iso)}` : `week of ${formatDay(iso)}`;
+}
+
 /** 07 /ask: a citation as a chip; releases link to /catalogue?id=… */
 export function CitationChip({ id }: { id: string }) {
   const to = citationTarget(id);
   const label = citationLabel(id);
+  const period = citationPeriod(id);
   if (to) {
     return (
       <Link className="chip chip--link" to={to} title={`Open ${label} in the catalogue`}>
         {label}
+        {period ? <span className="chip__period"> · {period}</span> : null}
       </Link>
     );
   }

@@ -2,7 +2,7 @@
  * Typed TanStack Query hooks over the V1 API (docs/06-API-CONTRACT.md).
  * Types come from src/api/schema.d.ts (npm run gen:api); no hand-written response types.
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api, unwrap, type Schemas } from "./client";
 import type { paths } from "./schema";
@@ -24,6 +24,7 @@ export const queryKeys = {
   audit: (limit?: number, offset?: number) => ["privacy", "audit", limit, offset] as const,
   report: ["report", "national"] as const,
   alerts: ["ai", "alerts"] as const,
+  calibration: ["ai", "calibration"] as const,
   scorecard: ["ai", "forecast-scorecard"] as const,
   twinCounties: ["twin", "counties"] as const,
   twinCounty: (code: number) => ["twin", "county", code] as const,
@@ -101,6 +102,23 @@ export const useReleases = (q: ReleaseQuery = {}) =>
       unwrap(await api.GET("/api/v1/releases", { params: { query: q }, signal })),
   });
 
+/**
+ * Every release in the catalogue (UX-06: the catalogue sorts and filters in the browser, so it needs all
+ * pages). Page 1 gives the total; the other pages load in parallel. Published releases never change.
+ */
+export const useReleaseList = () =>
+  useQuery({
+    queryKey: ["releaseList"] as const,
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const get = async (page: number) => unwrap(await api.GET("/api/v1/releases", { params: { query: { page } }, signal }));
+      const first = await get(1);
+      const pages = Math.ceil(first.total / Math.max(1, first.page_size));
+      const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => get(i + 2)));
+      return { pageSize: first.page_size, items: [first, ...rest].flatMap((r) => r.items) };
+    },
+  });
+
 export const useRelease = (id: string, preview = false) =>
   useQuery({
     queryKey: queryKeys.release(id, preview),
@@ -120,6 +138,15 @@ export const usePresence = (week: string) =>
     queryFn: async ({ signal }) =>
       unwrap(await api.GET("/api/v1/presence", { params: { query: { week } }, signal })),
     enabled: week.length > 0,
+  });
+
+/** Several presence weeks at once (shares the cache with usePresence). */
+export const usePresenceWeeks = (weeks: readonly string[]) =>
+  useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: queryKeys.presence(week),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => unwrap(await api.GET("/api/v1/presence", { params: { query: { week } }, signal })),
+    })),
   });
 
 export const usePresenceSeries = (unitId: string) =>
@@ -197,6 +224,14 @@ export const useAlerts = () =>
   useQuery({
     queryKey: queryKeys.alerts,
     queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/alerts", { signal })),
+    staleTime: Infinity,
+  });
+
+/** Calibrated population estimates per county (04 §3): model estimates, never relabelled counts. */
+export const useCalibration = () =>
+  useQuery({
+    queryKey: queryKeys.calibration,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/ai/calibration", { signal })),
     staleTime: Infinity,
   });
 

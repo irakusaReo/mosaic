@@ -28,9 +28,10 @@ if (!found) throw new Error("no /twin route");
 const ROUTE = found;
 const UNITS = {
   type: "FeatureCollection",
-  features: FX["twin:county"].units.map((u) => ({
+  // small squares side by side, so sites can be placed inside an area without a mouse
+  features: FX["twin:county"].units.map((u, i) => ({
     type: "Feature",
-    geometry: null,
+    geometry: { type: "Polygon", coordinates: [[[35 + i, 3], [35.5 + i, 3], [35.5 + i, 3.5], [35 + i, 3.5], [35 + i, 3]]] },
     properties: { unit_id: u.unit_id, unit_name: u.unit_name, county_code: 23, merged: u.merged, n_adm2: 1 },
   })),
 };
@@ -68,10 +69,12 @@ async function openTurkana() {
 describe("Twin Studio (07 /twin)", () => {
   it("always shows the 'Scenario, not prediction' label, before and after a county is chosen", async () => {
     mockApi(facility);
-    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin?county=1" });
     expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
-    await openTurkana();
-    expect(screen.getAllByTestId("scenario-label")[0]).toHaveTextContent(SCENARIO_LABEL);
+    await waitFor(() => { expect(document.querySelectorAll("#county-options option")).toHaveLength(47); });
+    fireEvent.change(screen.getByLabelText("County"), { target: { value: "Turkana" } });
+    await screen.findByTestId("twin-map");
+    expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
   });
 
   it("offers all five library scenarios as tabs and switches the map mode", async () => {
@@ -120,11 +123,11 @@ describe("Twin Studio (07 /twin)", () => {
     await openTurkana();
     fireEvent.click(screen.getByRole("button", { name: "Drop pins" }));
     fireEvent.click(screen.getByRole("button", { name: "Run with normal conditions" }));
-    expect(await screen.findByText("Running the scenario over seeded replications…")).toBeInTheDocument();
+    expect(await screen.findByText("Running the scenario many times to show the spread…")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Running…" })).toBeDisabled();
     release(json(FX["twin:facility:normal"]));
     expect(await screen.findByRole("columnheader", { name: "Normal conditions" })).toBeInTheDocument();
-    expect(screen.queryByText("Running the scenario over seeded replications…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Running the scenario many times to show the spread…")).not.toBeInTheDocument();
   });
 
   it("explains a guardrail refusal (422) in plain words with the server's reason", async () => {
@@ -146,5 +149,48 @@ describe("Twin Studio (07 /twin)", () => {
     renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
     expect(await screen.findByRole("link", { name: "See the full back-test" })).toHaveAttribute("href", "/twin/backtest");
     expect(screen.getByText(/Targets not met/)).toBeInTheDocument();
+  });
+});
+
+describe("Twin Studio guided flow (UX-02, UX-03, D3)", () => {
+  it("opens on Turkana with clinic placement, never on an empty view", async () => {
+    mockApi(facility);
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
+    expect(await screen.findByTestId("twin-map")).toHaveAttribute("data-mode", "pins");
+    expect(screen.getByRole("tab", { name: "Clinic placement" })).toHaveAttribute("aria-selected", "true");
+    for (const step of ["Choose a county", "Choose what to plan", "Place sites and set the options", "Results"]) expect(screen.getByRole("heading", { level: 2, name: step })).toBeInTheDocument();
+  });
+
+  it("places a site without the mouse, inside the chosen area, and names it", async () => {
+    mockApi(facility);
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
+    await screen.findByTestId("twin-map");
+    await waitFor(() => { expect(screen.getByLabelText("Add a site in").querySelectorAll("option").length).toBe(6); });
+    fireEvent.change(screen.getByLabelText("Add a site in"), { target: { value: "U-125" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add site" }));
+    expect(screen.getByText(/Site 1: Turkana North/)).toBeInTheDocument();
+  });
+
+  it("fills three example sites in the three areas with the most people", async () => {
+    mockApi(facility);
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
+    await screen.findByTestId("twin-map");
+    await waitFor(() => { expect(screen.getByRole("button", { name: "Example: three sites" })).toBeEnabled(); });
+    fireEvent.click(screen.getByRole("button", { name: "Example: three sites" }));
+    const list = screen.getByRole("list", { name: "" });
+    expect(within(list).getAllByRole("listitem").map((li) => li.textContent.split(" (")[0])).toEqual(["Site 1: Turkana North", "Site 2: Turkana West", "Site 3: Loima"]);
+    expect(screen.getByRole("button", { name: "Add site" })).toBeDisabled();
+  });
+
+  it("puts a summary sentence above the results, built from the response", async () => {
+    mockApi(facility);
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
+    await screen.findByTestId("twin-map");
+    fireEvent.click(screen.getByRole("button", { name: "Drop pins" }));
+    fireEvent.click(screen.getByRole("button", { name: "Run with normal conditions" }));
+    const summary = await screen.findByText(/covers the most people in normal conditions/);
+    expect(summary).toHaveTextContent(/^Site 2/);
+    const values = [...summary.querySelectorAll("[data-figure] data")].map((d) => d.getAttribute("value"));
+    expect(values).toEqual(["38000", "31800", "48200", "91900", "80800", "105000"]);
   });
 });

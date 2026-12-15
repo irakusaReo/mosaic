@@ -1,5 +1,5 @@
 import { DIV_TOKENS, SEQ_TOKENS } from "../../lib/classes";
-import { Figure } from "../Figure";
+import { Figure, FigureTabStops } from "../Figure";
 
 function Swatch({ token, className }: { token?: string | undefined; className?: string }) {
   return <span className={`swatch ${className ?? ""}`} style={token ? { background: `var(${token})` } : undefined} aria-hidden="true" />;
@@ -27,6 +27,7 @@ export function SeqLegend({
 }) {
   const tokens = SEQ_TOKENS.slice(0, breaks.length + 1);
   return (
+    <FigureTabStops value={false}>
     <div className="legend" role="group" aria-label={`Legend: ${title}`}>
       <p className="legend__title">{title}</p>
       <ul className="legend__items">
@@ -58,18 +59,19 @@ export function SeqLegend({
           <li>
             <Swatch className="swatch--suppressed" />
             <span>
-              Suppressed (<Figure value={null} threshold={threshold} source={source} />)
+              Too few to show (<Figure value={null} threshold={threshold} source={source} />): hidden to protect privacy
             </span>
           </li>
         ) : null}
         {merged ? (
           <li>
             <Swatch className="swatch--merged privacy-merged" />
-            <span>Merged with a neighbour (hatched)</span>
+            <span>Small areas combined to protect privacy (hatched)</span>
           </li>
         ) : null}
       </ul>
     </div>
+    </FigureTabStops>
   );
 }
 
@@ -86,6 +88,7 @@ export function DivLegend({ breaks, source, unit = "%", title }: { breaks: reado
     { cls: 3, text: <>rise of <Figure value={b3} unit={unit} digits={1} source={source} /> or more</> },
   ];
   return (
+    <FigureTabStops value={false}>
     <div className="legend" role="group" aria-label={`Legend: ${title}`}>
       <p className="legend__title">{title}</p>
       <ul className="legend__items">
@@ -97,9 +100,10 @@ export function DivLegend({ breaks, source, unit = "%", title }: { breaks: reado
         ))}
         <li>
           <Swatch className="swatch--merged privacy-merged" />
-          <span>Merged with a neighbour (hatched)</span>
+          <span>Small areas combined to protect privacy (hatched)</span>
         </li>
       </ul>
     </div>
+    </FigureTabStops>
   );
 }

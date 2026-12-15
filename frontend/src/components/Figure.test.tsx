@@ -6,7 +6,7 @@ describe("<Figure>", () => {
   it("uses the manifest display threshold for suppressed values", () => {
     render(<Figure value={null} threshold={25} source="MOS-ODM-20250801-0da003" />);
     expect(screen.getByText("<25")).toBeInTheDocument();
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Suppressed: fewer than 25 · Release MOS-ODM-20250801-0da003");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Hidden to protect privacy: fewer than 25 · Release MOS-ODM-20250801-0da003");
   });
 
   it("signs changes and names non-release sources", () => {
@@ -37,14 +37,14 @@ describe("<Figure>", () => {
 
   it("adds the 95% CI to the tooltip when given", () => {
     render(<Figure value={120} ci={[101.2, 138.9]} digits={0} unit="%" source="MOS-NET-20250804-aaaaaa" />);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Release MOS-NET-20250804-aaaaaa · 95% CI 101% to 139%");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Release MOS-NET-20250804-aaaaaa · margin of error (95%) 101% to 139%");
   });
 
   it("shows a suppressed cell as grey <20, never a value", () => {
     const { container } = render(<Figure value={null} source="MOS-ODM-20250801-bbbbbb" />);
     expect(screen.getByText("<20")).toHaveClass("figure__value--suppressed");
     expect(container.querySelector("[data-figure]")).toHaveAttribute("data-suppressed", "true");
-    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Suppressed: fewer than 20 · Release MOS-ODM-20250801-bbbbbb$/);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Hidden to protect privacy: fewer than 20 · Release MOS-ODM-20250801-bbbbbb$/);
   });
 
   it("never puts an interval on a suppressed value, so it cannot be read back (P19 privacy review)", () => {

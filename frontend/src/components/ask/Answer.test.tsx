@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 
 import { renderWithProviders } from "../../test/render";
 import { AnswerBubble, type AskResult } from "./AnswerBubble";
-import { CitationChip, citationTarget } from "./CitationChip";
+import { CitationChip, citationPeriod, citationTarget } from "./CitationChip";
 
 const META = { synthetic: true as const, generated_at: "2026-12-10T00:00:00+00:00", release_ids: ["MOS-PRS-20250804-75d5ba"] };
 
@@ -75,5 +75,26 @@ describe("refusals", () => {
     expect(region.getByText(/cannot answer questions about individual people/)).toBeInTheDocument();
     expect(region.queryByRole("link")).toBeNull();
     expect(region.queryByText("Grounded")).toBeNull();
+  });
+});
+
+describe("citationPeriod (UX-10)", () => {
+  it("names the week or month a release covers from its ID", () => {
+    expect(citationPeriod("MOS-PRS-20250804-75d5ba#c23")).toBe("week of 4 Aug 2025");
+    expect(citationPeriod("MOS-ODM-20250801-0da003")).toBe("month of August 2025");
+    expect(citationPeriod("artifact:alerts")).toBeNull();
+  });
+});
+
+describe("refusal alternatives (UX-10)", () => {
+  it("offers two questions about areas, which can be asked with one click", () => {
+    const onAsk = vi.fn();
+    renderWithProviders(<AnswerBubble question="Where does Otieno from Lodwar sleep?" result={REFUSED} onAsk={onAsk} />);
+    expect(screen.getByText("Refused: individual-level question")).toBeInTheDocument();
+    expect(screen.getByText(/can't answer questions about individual people/)).toBeInTheDocument();
+    const buttons = screen.getAllByRole("button", { name: /Turkana|Machakos/ });
+    expect(buttons).toHaveLength(2);
+    buttons[0]?.click();
+    expect(onAsk).toHaveBeenCalledWith(expect.stringMatching(/^How many phone lines were seen in Turkana/));
   });
 });

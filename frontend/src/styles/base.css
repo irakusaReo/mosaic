@@ -36,8 +36,13 @@ a { color: var(--link); text-underline-offset: 2px; }
   display: flex; align-items: center; gap: var(--space-5);
 }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-bold); font-size: var(--text-lg); color: var(--text-primary); text-decoration: none; min-height: 44px; }
-.nav { flex: 1; overflow-x: auto; scrollbar-width: thin; }
-.nav ul { display: flex; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.nav { flex: 1; }
+.nav ul { list-style: none; margin: 0; padding: 0; }
+.nav__groups { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.nav__group { display: flex; align-items: center; }
+.nav__group + .nav__group { border-left: 1px solid var(--border); padding-left: var(--space-1); }
+.nav__group > ul { display: flex; gap: var(--space-1); }
+.nav__group-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nav__link {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-3);
   color: var(--text-secondary); text-decoration: none; font-size: var(--text-sm); font-weight: var(--weight-medium);
@@ -46,6 +51,7 @@ a { color: var(--link); text-underline-offset: 2px; }
 }
 .nav__link:hover { color: var(--text-primary); background: var(--surface-2); }
 .nav__link--active { color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--brand); border-radius: 0; }
+.nav-toggle { display: none; margin-left: auto; }
 
 .icon-button {
   display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
@@ -84,13 +90,14 @@ a { color: var(--link); text-underline-offset: 2px; }
 .figure__ci { margin-left: 2px; font-size: 0.75em; color: var(--text-secondary); }
 .figure__tip {
   position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
-  z-index: 4; width: max-content; max-width: 18rem;
+  z-index: 4; width: max-content;
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
   background: var(--text-primary); color: var(--surface-1); font-size: var(--text-xs); font-weight: var(--weight-regular);
   box-shadow: var(--shadow-2); pointer-events: none;
-  opacity: 0; visibility: hidden; transition: opacity var(--duration-fast) var(--ease-out);
+  max-width: min(18rem, calc(100vw - 2rem));
+  display: none;
 }
-.figure:hover .figure__tip, .figure__value:focus-visible + .figure__tip { opacity: 1; visibility: visible; }
+.figure:hover .figure__tip, .figure__value:focus-visible + .figure__tip { display: block; }
 
 /* privacy states (used by tables, matrix and map legends) */
 .privacy-merged { background: repeating-linear-gradient(45deg, var(--privacy-merged-fill) 0 4px, var(--privacy-merged-line) 4px 5px); }
@@ -103,9 +110,23 @@ a { color: var(--link); text-underline-offset: 2px; }
 .map .maplibregl-ctrl-attrib a { color: var(--text-secondary); }
 .map-caption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-secondary); }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .header__inner { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
-  .nav { order: 3; flex-basis: 100%; }
+  .nav-toggle { display: inline-flex; align-items: center; }
+  .nav { display: none; order: 3; flex-basis: 100%; padding-bottom: var(--space-3); }
+  .nav--open { display: block; }
+  .nav__groups { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .nav__group { flex-direction: column; align-items: stretch; }
+  .nav__group + .nav__group { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: var(--space-3); }
+  .nav__group > ul { flex-direction: column; gap: 0; }
+  .nav__group-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-secondary); letter-spacing: 0.06em; text-transform: uppercase; padding: 0 var(--space-3) var(--space-1); }
+  .nav__link { display: flex; font-size: var(--text-md); }
+  .nav__link--active { box-shadow: inset 3px 0 0 var(--brand); }
+}
+
+@media (max-width: 720px) {
+  .banner { font-size: var(--text-xs); padding: var(--space-1) var(--space-3); }
+  .banner__more { display: none; }
   .main { padding: var(--space-5) var(--space-4) var(--space-6); }
 }
 
@@ -118,3 +139,30 @@ a { color: var(--link); text-underline-offset: 2px; }
   .header, .server-status, .skip-link { display: none; }
   .banner { position: static; }
 }
+
+/* <Term>: plain word with its technical name on demand */
+.term { position: relative; display: inline; }
+.term__trigger {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help;
+  text-decoration: underline dotted var(--text-muted); text-underline-offset: 3px; text-align: inherit;
+}
+.term__tip {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; width: max-content; max-width: min(20rem, calc(100vw - 2rem));
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  background: var(--text-primary); color: var(--surface-1); font-size: var(--text-sm); font-weight: var(--weight-regular);
+  line-height: var(--leading-body); text-transform: none; letter-spacing: normal; box-shadow: var(--shadow-2); display: none;
+}
+.term[data-open] .term__tip { display: block; }
+
+/* <PageHeader> */
+.page-header { margin-bottom: var(--space-5); }
+.page-header .lede { margin-bottom: var(--space-2); }
+.page-header__why { color: var(--text-secondary); max-width: 65ch; margin: 0 0 var(--space-2); }
+.page-header__next { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.page-header__next a { color: var(--link); }
+.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); padding: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--text-muted); }
+.breadcrumb a { color: var(--link); }
+.lede--compact { font-size: var(--text-md); max-width: none; }
+.page-header__why-inline { color: var(--text-secondary); }
+.page-header__next-inline { color: var(--link); font-weight: var(--weight-medium); white-space: nowrap; }

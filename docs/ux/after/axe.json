@@ -1,0 +1,194 @@
+{
+  "overview-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "map-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "flows-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "catalogue-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "trust-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "forecasts-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "ask-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-backtest-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "economic-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "report-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "about-desktop-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "overview-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "map-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "flows-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "catalogue-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "trust-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "forecasts-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "ask-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-backtest-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "economic-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "report-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "about-desktop-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "overview-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "map-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "flows-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "catalogue-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "trust-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "forecasts-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "ask-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-backtest-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "economic-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "report-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "about-mobile-light": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "overview-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "map-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "flows-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "catalogue-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "trust-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "forecasts-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "ask-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "twin-backtest-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "economic-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "report-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  },
+  "about-mobile-dark": {
+    "horizontalOverflowPx": 0,
+    "violations": []
+  }
+}

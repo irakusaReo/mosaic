@@ -121,7 +121,7 @@ export function MatrixHeatmap({ names, values, releaseId, threshold, ci95, capti
         </table>
       </div>
       <figcaption className="matrix__caption">
-        <SeqLegend breaks={breaks} source={releaseId} unit=" SIMs" threshold={threshold} title="Monthly trips between counties (synthetic SIMs)" />
+        <SeqLegend breaks={breaks} source={releaseId} threshold={threshold} title="Moves between counties this month (phone lines, synthetic)" />
         <p className="muted">Rows are origins, columns are destinations. Use the arrow keys to move between cells.</p>
       </figcaption>
     </figure>

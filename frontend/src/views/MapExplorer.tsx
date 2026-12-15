@@ -2,26 +2,30 @@ import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import type { Schemas } from "../api/client";
-import { useAllReleases, useNetwork, usePresence, useUnits } from "../api/hooks";
+import { useAllReleases, useCounties, useNetwork, usePresence, useUnits } from "../api/hooks";
+import { BiggestChanges } from "../components/map/BiggestChanges";
+import type { Comparison } from "../lib/changes";
 import { DivLegend, SeqLegend } from "../components/data/Legend";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
 import { formatDay, formatWeek } from "../lib/format";
 import type { RouteDef } from "../routes";
+import { PageHeader } from "../components/PageHeader";
 
 // MapLibre (about 1 MB) loads after the controls and legend, so the page reads at once on a phone.
 const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
 
 export const LAYERS = [
-  { id: "presence", label: "Presence", hint: "Synthetic SIMs seen at night in each unit" },
-  { id: "change", label: "Change vs last week", hint: "Presence this week against the week before" },
+  { id: "presence", label: "Presence", hint: "Phone lines seen at night in each area" },
+  { id: "change", label: "Change vs last week", hint: "Phone lines this week against the week before" },
   { id: "availability", label: "Network availability", hint: "Share of time sites were up" },
   { id: "peak", label: "Peak load", hint: "Busiest-hour load against capacity" },
 ] as const;
 export type LayerId = (typeof LAYERS)[number]["id"];
 
-const NETWORK_NOTE = "Network KPI: not differentially private (ε = 0 in the ledger)";
+const NETWORK_NOTE = "Network KPI: describes network sites, not people, so no noise is added (ε = 0 in the ledger)";
+const NAIROBI = 47; // default county for the ranking when no area is chosen (Otieno's task)
 
 type PresenceRow = Schemas["PresenceRow"];
 type NetworkRow = Schemas["NetworkRow"];
@@ -47,6 +51,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
   const [params, setParams] = useSearchParams();
   const layer: LayerId = LAYERS.some((l) => l.id === params.get("layer")) ? (params.get("layer") as LayerId) : "presence";
   const units = useUnits();
+  const counties = useCounties();
   const weeks = useAllReleases("presence_weekly");
 
   const list = weeks.data ?? [];
@@ -70,18 +75,28 @@ export function MapExplorer({ route }: { route: RouteDef }) {
   };
 
   const model = useMemo(() => buildModel(layer, presence.data, prevPresence.data, network.data), [layer, presence.data, prevPresence.data, network.data]);
+  const countyName = useMemo(() => new Map((counties.data?.features ?? []).map((f) => [f.properties.county_code, f.properties.county_name])), [counties.data]);
+  const countyList = useMemo(() => [...countyName].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name)), [countyName]);
+  // UX-16: areas listed with their county, e.g. "Westlands (Nairobi)"
   const unitNames = useMemo(
-    () => (units.data ? [...units.data.features].map((f) => f.properties).sort((a, b) => a.unit_name.localeCompare(b.unit_name)) : []),
-    [units.data],
+    () =>
+      units.data
+        ? [...units.data.features]
+            .map((f) => ({ ...f.properties, label: countyName.has(f.properties.county_code) ? `${f.properties.unit_name} (${countyName.get(f.properties.county_code) ?? ""})` : f.properties.unit_name }))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        : [],
+    [units.data, countyName],
   );
+  const selectedCounty = units.data?.features.find((f) => f.properties.unit_id === selected)?.properties.county_code;
+  const rankCounty = Number(params.get("county")) || selectedCounty || NAIROBI;
+  const comparison: Comparison = params.get("cmp") === "wow" ? "wow" : "4v4";
 
   const active = layer === "change" ? presence : layer === "presence" ? presence : network;
   const activeError = active.isError ? active.error : layer === "change" && prevPresence.isError ? prevPresence.error : null;
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
-      <h1 id="page-title">{route.title}</h1>
-      <p className="lede">{route.summary}</p>
+      <PageHeader route={route} />
 
       {weeks.isError ? (
         <ErrorState error={weeks.error} what="the list of weeks" onRetry={() => void weeks.refetch()} />
@@ -145,7 +160,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 selected={selected}
                 onSelect={(id) => { set({ unit: id }); }}
                 tooltip={(id) => <UnitDetail model={model} unitId={id} compact />}
-                label={`Map of units coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
+                label={`Map of areas coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
               />
               </Suspense>
               <aside className="map-side">
@@ -153,18 +168,30 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 <div className="unit-pick">
                   <label htmlFor="unit-select">Unit details</label>
                   <select id="unit-select" value={selected ?? ""} onChange={(e) => { set({ unit: e.target.value || null }); }}>
-                    <option value="">Choose a unit…</option>
+                    <option value="">Choose an area…</option>
                     {unitNames.map((u) => (
                       <option key={u.unit_id} value={u.unit_id}>
-                        {u.unit_name}
+                        {u.label}
                       </option>
                     ))}
                   </select>
-                  {selected ? <UnitDetail model={model} unitId={selected} /> : <p className="muted">Hover a unit on the map, click it, or choose one here.</p>}
+                  {selected ? <UnitDetail model={model} unitId={selected} county={countyName} /> : <p className="muted">Hover an area on the map, click it, or choose one here.</p>}
                 </div>
               </aside>
             </div>
           )}
+          {list.length > 0 && countyList.length > 0 ? (
+            <BiggestChanges
+              weeks={list}
+              index={idx}
+              counties={countyList}
+              county={rankCounty}
+              comparison={comparison}
+              onCounty={(c) => { set({ county: String(c) }); }}
+              onComparison={(c) => { set({ cmp: c === "wow" ? "wow" : null }); }}
+              onPickUnit={(id) => { set({ unit: id }); }}
+            />
+          ) : null}
         </>
       )}
     </section>
@@ -174,7 +201,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
 type Model = {
   tokens: Record<string, string>;
   legend: ReactNode;
-  detail: (unitId: string) => { name: string; merged: boolean | null; lines: { label: string; value: ReactNode }[]; release: string } | null;
+  detail: (unitId: string) => { name: string; county: number | null; merged: boolean | null; lines: { label: string; value: ReactNode }[]; release: string } | null;
 };
 
 function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["Presence"], net?: Schemas["Network"]): Model | null {
@@ -188,16 +215,17 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
     const t = cur.rows.map((r) => thresholdOf(r.display_value)).find((x) => x !== undefined) ?? 20;
     return {
       tokens,
-      legend: <SeqLegend breaks={breaks} source={cur.release_id} title="Presence (synthetic SIMs)" threshold={t} merged />,
+      legend: <SeqLegend breaks={breaks} source={cur.release_id} title="Phone lines seen at night (synthetic), per area" threshold={t} merged />,
       detail: (id) => {
         const r = rows.get(id);
         if (!r) return null;
         return {
           name: r.unit_name,
+          county: r.county_code,
           merged: r.merged,
           release: cur.release_id,
           lines: [
-            { label: "Presence", value: <PresenceFigure row={r} release={cur.release_id} /> },
+            { label: "Phone lines", value: <PresenceFigure row={r} release={cur.release_id} /> },
             { label: "Margin of error", value: <>± <Figure value={r.ci95_halfwidth} digits={0} source={cur.release_id} note="Half-width of the 95% interval from the added noise" /></> },
           ],
         };
@@ -219,7 +247,7 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
     const rows = new Map(cur.rows.map((r) => [r.unit_id, r]));
     return {
       tokens,
-      legend: <DivLegend breaks={breaks} source={cur.release_id} title="Change in presence against the week before" />,
+      legend: <DivLegend breaks={breaks} source={cur.release_id} title="Change in phone lines against the week before (%)" />,
       detail: (id) => {
         const r = rows.get(id);
         if (!r) return null;
@@ -227,12 +255,13 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
         const c = change.get(id);
         return {
           name: r.unit_name,
+          county: r.county_code,
           merged: r.merged,
           release: cur.release_id,
           lines: [
             { label: "Change", value: c === undefined ? <span className="muted">Not available</span> : <Figure value={c} digits={1} unit="%" signed source={cur.release_id} note={`Against ${prev.release_id}`} /> },
-            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} withCi={false} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="95% CI half-width" /></> },
-            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} withCi={false} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="95% CI half-width" /></> : <span className="muted">Not available</span> },
+            { label: "This week", value: <><PresenceFigure row={r} release={cur.release_id} withCi={false} /> ± <Figure value={r.ci95_halfwidth} source={cur.release_id} note="Margin of error (95% confidence)" /></> },
+            { label: "Week before", value: p ? <><PresenceFigure row={p} release={prev.release_id} withCi={false} /> ± <Figure value={p.ci95_halfwidth} source={prev.release_id} note="Margin of error (95% confidence)" /></> : <span className="muted">Not available</span> },
           ],
         };
       },
@@ -253,6 +282,7 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
       if (!r) return null;
       return {
         name: r.unit_name,
+        county: null,
         merged: null,
         release: net.release_id,
         lines: [
@@ -264,12 +294,15 @@ function buildModel(layer: LayerId, cur?: Schemas["Presence"], prev?: Schemas["P
   };
 }
 
-function UnitDetail({ model, unitId, compact = false }: { model: Model; unitId: string; compact?: boolean }) {
+function UnitDetail({ model, unitId, compact = false, county }: { model: Model; unitId: string; compact?: boolean; county?: ReadonlyMap<number, string> }) {
   const d = model.detail(unitId);
   if (!d) return <p className="muted">No value for this unit in this release.</p>;
   return (
     <div className={compact ? "unit-detail unit-detail--tip" : "unit-detail"}>
-      <p className="unit-detail__name">{d.name}</p>
+      <p className="unit-detail__name">
+        {d.name}
+        {county && d.county !== null && county.has(d.county) ? <span className="muted">, {county.get(d.county)}</span> : null}
+      </p>
       <dl>
         {d.lines.map((l) => (
           <div key={l.label}>
@@ -279,8 +312,8 @@ function UnitDetail({ model, unitId, compact = false }: { model: Model; unitId: 
         ))}
         {d.merged !== null ? (
           <div>
-            <dt>Merged unit</dt>
-            <dd>{d.merged ? "Yes: merged with a neighbour to reach the minimum size" : "No"}</dd>
+            <dt>Combined area</dt>
+            <dd>{d.merged ? "Yes: small areas combined to protect privacy" : "No"}</dd>
           </div>
         ) : null}
         <div>

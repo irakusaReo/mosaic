@@ -21,6 +21,14 @@ const UNITS = {
   })),
 };
 const EMPTY_FC = { type: "FeatureCollection", features: [] };
+const CALIBRATION = {
+  honesty_note: "Validates the pipeline, not real-world accuracy.",
+  method: {},
+  national: { pop_est: 47480645 },
+  counties: [{ county_code: 23, county_name: "Turkana", pop_est: 926000 }],
+  ridge: {},
+  meta: { synthetic: true, generated_at: "2026-12-10T00:00:00+00:00", release_ids: [] },
+};
 
 /** Answers every API call the screens make from the trimmed synthetic fixtures. */
 function mockApi() {
@@ -46,6 +54,7 @@ function mockApi() {
       if (p === "/presence/series") return FX.series;
       if (p === "/ai/alerts") return FX.alerts;
       if (p === "/ai/forecast-scorecard") return FX.scorecard;
+      if (p === "/ai/calibration") return CALIBRATION;
       if (p === "/od") return FX.od;
       if (p === "/twin/counties") return FX["twin:counties"];
       if (p === "/twin/backtest") return FX["twin:backtest"];
@@ -149,5 +158,33 @@ describe("app shell", () => {
     renderWithProviders(<ErrorBoundary><Boom /></ErrorBoundary>);
     expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong on this screen");
     spy.mockRestore();
+  });
+});
+
+describe("overview first run (UX-01)", () => {
+  beforeEach(mockApi);
+
+  it("states the value, offers three start-here tasks and says why it is safe above the products", async () => {
+    renderWithProviders(<App />, { route: "/" });
+    expect(await screen.findByText(/Mosaic helps county planners/)).toBeInTheDocument();
+    const start = screen.getByRole("heading", { name: "Start here" }).closest("section");
+    if (!start) throw new Error("no start-here section");
+    expect(within(start).getByRole("link", { name: /Explore the map/ })).toHaveAttribute("href", "/map");
+    expect(within(start).getByRole("link", { name: /Ask a question/ })).toHaveAttribute("href", "/ask");
+    expect(within(start).getByRole("link", { name: /Plan a clinic/ })).toHaveAttribute("href", "/twin?county=23&tab=clinic");
+    expect(screen.getByRole("heading", { name: "Why it is safe" })).toBeInTheDocument();
+    // the people estimate sits beside the phone-line count, with its own source, never instead of it
+    const estimate = await screen.findByText("people (model estimate)");
+    expect(estimate.parentElement?.querySelector('[data-source="calibration"]')).not.toBeNull();
+    expect(screen.getByText("phone lines seen at night, nationally")).toBeInTheDocument();
+  });
+
+  it("labels alert types in plain words", async () => {
+    renderWithProviders(<App />, { route: "/" });
+    await screen.findByRole("heading", { name: "Latest alerts" });
+    await waitFor(() => {
+      expect(document.querySelectorAll(".latest-alerts [data-type]").length).toBeGreaterThan(0);
+    });
+    for (const b of document.querySelectorAll(".latest-alerts [data-type]")) expect(b.textContent).not.toMatch(/^(unclassified|surge|outage|displacement)$/);
   });
 });

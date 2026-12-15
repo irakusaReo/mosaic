@@ -53,6 +53,9 @@ test.describe("navigate every route from the sidebar", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+    await page.keyboard.press("["); // outside the sidebar: ignored (WCAG 2.1.4)
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+    await page.getByRole("button", { name: "Collapse sidebar" }).focus();
     await page.keyboard.press("[");
     await expect(page.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
     await page.reload();

@@ -50,7 +50,8 @@ export function Layout() {
     wasOpen.current = open;
   }, [open, mode]);
 
-  // "[" toggles the sidebar on desktop and tablet; Escape closes the tablet overlay or the mobile drawer.
+  // "[" toggles the sidebar on desktop and tablet, only while focus is in the sidebar (WCAG 2.1.4: a
+  // single-character shortcut must be active only on focus); Escape closes the tablet overlay or the mobile drawer.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) {
@@ -58,6 +59,7 @@ export function Layout() {
         return;
       }
       if (mode === "mobile" || !isToggleShortcut(e)) return;
+      if (!(e.target instanceof Node) || !sidebarRef.current?.contains(e.target)) return;
       e.preventDefault();
       toggle();
     };
@@ -90,11 +92,13 @@ export function Layout() {
     if (e.target === e.currentTarget && e.propertyName === "grid-template-columns") announceLayoutChange();
   };
 
+  // While the mobile drawer is open, everything behind it is inert (a modal for screen readers too, not just Tab).
+  const drawerOpen = mode === "mobile" && open;
   return (
     <div className="shell" data-mode={mode} data-sidebar={expanded ? "expanded" : "collapsed"} onTransitionEnd={onTransitionEnd}>
       <a className="skip-link" href="#main">Skip to content</a>
       {mode === "mobile" ? (
-        <header className="topbar">
+        <header className="topbar" inert={drawerOpen}>
           <NavLink to="/" end className="topbar__logo" aria-label="Mosaic home">
             <BrandLockup height={22} />
           </NavLink>
@@ -120,7 +124,7 @@ export function Layout() {
         onKeyDown={onSidebarKeyDown}
       />
       {mode !== "desktop" && open ? <div className="scrim" data-mode={mode} aria-hidden="true" onClick={() => { setOpen(false); }} /> : null}
-      <div className="content">
+      <div className="content" inert={open && mode !== "desktop"}>
         <SyntheticBanner />
         <ServerStatus />
         <main id="main" className="main" tabIndex={-1}>

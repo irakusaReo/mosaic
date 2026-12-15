@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MapIcon } from "lucide-react";
 
 import { Badge, Button, Card, Icon, Tooltip } from ".";
@@ -124,5 +124,34 @@ describe("ds/Tooltip keeps focus when it is switched on or off", () => {
     );
     expect(screen.getByRole("button", { name: "Toggle" })).toBe(b);
     expect(b).toHaveFocus();
+  });
+});
+
+describe("ds/Tooltip position", () => {
+  it("follows its trigger after a layout change, and does not come back at old coordinates after being disabled", () => {
+    const { rerender } = render(
+      <Tooltip label="Forecasts">
+        <button type="button">F</button>
+      </Tooltip>,
+    );
+    const wrap = screen.getByRole("button", { name: "F" }).parentElement as HTMLElement;
+    let right = 248;
+    wrap.getBoundingClientRect = () => ({ top: 100, height: 40, right, left: right - 50, bottom: 140, width: 50, x: right - 50, y: 100, toJSON: () => ({}) });
+    fireEvent.mouseEnter(wrap);
+    expect(screen.getByRole("tooltip").style.left).toBe("248px");
+    right = 68;
+    act(() => { window.dispatchEvent(new Event("mosaic:layoutchange")); });
+    expect(screen.getByRole("tooltip").style.left).toBe("68px");
+    rerender(
+      <Tooltip label="Forecasts" disabled>
+        <button type="button">F</button>
+      </Tooltip>,
+    );
+    rerender(
+      <Tooltip label="Forecasts">
+        <button type="button">F</button>
+      </Tooltip>,
+    );
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

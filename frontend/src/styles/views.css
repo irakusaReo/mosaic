@@ -177,7 +177,7 @@ select, input[type="date"] { font: inherit; font-size: var(--text-sm); min-heigh
 
 @media print {
   .banner { position: static; background: none !important; color: var(--print-ink) !important; border: 1px solid var(--print-ink); }
-  .header, .footer, .no-print, .skip-link, .server-status { display: none !important; }
+  .footer, .no-print, .skip-link, .server-status { display: none !important; }
   body, .main { background: var(--print-paper); color: var(--print-ink); }
   .main { max-width: none; padding: 0; }
   .figure__tip { display: none !important; }

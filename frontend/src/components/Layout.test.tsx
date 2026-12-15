@@ -98,15 +98,17 @@ describe("sidebar on desktop (>= 1024 px)", () => {
     set.mockRestore();
   });
 
-  it("toggles with the [ shortcut, but not while typing", () => {
+  it("toggles with the [ shortcut only while focus is in the sidebar (WCAG 2.1.4), and not while typing", () => {
     const { container } = renderShell();
     fireEvent.keyDown(document.body, { key: "[" });
+    expect(shell(container).dataset.sidebar).toBe("expanded");
+    fireEvent.keyDown(toggle(), { key: "[" });
     expect(shell(container).dataset.sidebar).toBe("collapsed");
     const input = document.createElement("input");
     document.body.appendChild(input);
     fireEvent.keyDown(input, { key: "[" });
     expect(shell(container).dataset.sidebar).toBe("collapsed");
-    fireEvent.keyDown(document.body, { key: "[", ctrlKey: true });
+    fireEvent.keyDown(toggle(), { key: "[", ctrlKey: true });
     expect(shell(container).dataset.sidebar).toBe("collapsed");
     input.remove();
   });
@@ -206,6 +208,18 @@ describe("drawer on mobile (< 768 px)", () => {
     expect(shell(container).dataset.sidebar).toBe("collapsed");
     expect(container.querySelector("#sidebar")).toHaveAttribute("inert");
     expect(screen.queryByRole("button", { name: /sidebar/ })).toBeNull();
+  });
+
+  it("makes the top bar and the page inert while the drawer is open", () => {
+    const { container } = renderShell();
+    const content = container.querySelector(".content");
+    const topbar = container.querySelector(".topbar");
+    expect(content).not.toHaveAttribute("inert");
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(content).toHaveAttribute("inert");
+    expect(topbar).toHaveAttribute("inert");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(content).not.toHaveAttribute("inert");
   });
 
   it("opens with focus inside, traps Tab, and closes on Escape with focus back on Menu", () => {

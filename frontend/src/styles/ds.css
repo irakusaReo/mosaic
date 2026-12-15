@@ -33,10 +33,14 @@
 
 .ds-tip { position: relative; display: block; }
 .ds-tip__bubble {
-  position: fixed; z-index: 40; pointer-events: none; white-space: nowrap;
+  position: fixed; z-index: 40; white-space: nowrap;
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
   background: var(--text-primary); color: var(--surface-1);
   font-size: var(--text-xs); font-weight: var(--weight-semibold); box-shadow: var(--shadow-2);
 }
 .ds-tip--right > .ds-tip__bubble { margin-left: var(--space-2); transform: translateY(-50%); }
+/* An invisible bridge over the gap, so the pointer can move onto the tip without it closing (WCAG 1.4.13). */
+.ds-tip__bubble::before { content: ""; position: absolute; }
+.ds-tip--right > .ds-tip__bubble::before { top: 0; bottom: 0; right: 100%; width: var(--space-2); }
+.ds-tip--top > .ds-tip__bubble::before { left: 0; right: 0; top: 100%; height: var(--space-2); }
 .ds-tip--top > .ds-tip__bubble { margin-top: calc(-1 * var(--space-2)); transform: translate(-50%, -100%); }

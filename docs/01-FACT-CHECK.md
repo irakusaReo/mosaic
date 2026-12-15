@@ -127,3 +127,16 @@ Only the facts in that registry may appear in UI copy, docs or "Ask Mosaic" answ
 - Safaricom 2026 sustainability report coverage (no material breaches): https://techweez.com/2026/10/29/safaricom-2026-sustainable-business-report/
 - M-Tiba breach claim: https://www.linkedin.com/posts/techcabal_hackers-say-they-have-stolen-millions-of-activity-7388903265565945856-xb__
 - Turkana 2019 census (926,976): https://www.citypopulation.de/en/kenya/sub/admin/23__turkana/
+
+---
+
+## E. Re-check for the rescale (15 Dec 2026)
+
+| Claim | Verdict | Finding | Source |
+|---|---|---|---|
+| Safaricom Kenya FY26 one-month active customers 39.92M; M-PESA 40.99M; mobile data 34.13M | ✅ [F-18, F-01] | All three are in the FY26 booklet under "Safaricom Kenya Performance" / "Business Review – Kenya". | FY26 Earnings Booklet (link above) |
+| HY27 Kenya figures | ✅ [F-19] | The HY27 booklet's Kenya KPI table (section b, "Safaricom Kenya") gives one-month active customers **40.61M*** (headline KPI, same wording as FY26's 39.92M), a second row **40.20M** under "Connectivity KPIs", mobile data **35.43M** and M-PESA **42.31M**. These are clearly labelled Kenya, so they replace FY26 as calibration targets (decision in ADR-0011). | https://www.safaricom.co.ke/images/Downloads/HY27-Earnings-Booklet.pdf ; press release 5 Nov 2026: https://www.safaricom.co.ke/media-center-landing/press-releases/safaricom-group-net-income-surges-36-to-kes-58-2-billion-as-ethiopia-start-up-losses-falls-to-kes-434-4-million-in-hy27 |
+| "44.47M M-PESA customers" (secondary coverage, e.g. pib.africa) | ❌ for Kenya | 44.47M is the **Group** HY27 one-month active M-PESA figure (table a, "Safaricom Group"). Kenya is 42.31M. | HY27 booklet, table a vs b |
+| Kenya population mid-2026 = 54,227,015 | ✅ [F-20] | KNBS home page banner; Vol. XVI Appendix 5 Kenya "All Ages" 2026. | https://www.knbs.or.ke/ ; Vol. XVI PDF below |
+| Official KNBS county-level 2026 projections | ✅ found [F-21] | Vol. XVI Appendix 5 has single-year county tables for 2026. The "scale 2019 county shares" fallback is **not** needed. (The shorter Summary Report only has 2020–2025, 2030… for population.) | https://www.knbs.or.ke/wp-content/uploads/2024/05/2019-Kenya-Population-and-Housing-Census-Analytical-Report-on-Population-Projections-Vol-XVI.pdf |
+| Newer CA SIM share than Jun 2026 | none yet | CA's "Reports and Studies" page lists Q1 FY2026/27 complaint and cyber-security reports but no Q1 FY2026/27 sector statistics report. F-03 (69.8%, Jun 2026) now cites the CA PDF directly; it also gives 87,999,998 total SIMs. | https://www.ca.go.ke/sites/default/files/2026-09/Sector%20Statistics%20Report%20Q4%202025-2026_0.pdf ; https://www.ca.go.ke/reports-and-studies |

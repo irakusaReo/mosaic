@@ -160,6 +160,23 @@ The software column is a limitation of headless Chrome, not of the page. Without
 
 `docs/perf/lighthouse.json` holds the mobile software-WebGL runs and `docs/perf/lighthouse-gpu.json` the mobile GPU runs.
 
+## Lighthouse after the DIRA PRO restyle and sidebar (15 Dec 2026)
+
+Lighthouse 13.8.0, production builds of main (6772e17) and the branch served side by side on the same cloud sandbox,
+software WebGL, median of 3. The sandbox is faster than the laptop above, so compare the two columns with each other,
+not with the P19 tables. Full table and explanation: `docs/ux/compare-dira.html`.
+
+| Route | Mobile, main / branch | Desktop, main / branch | Mobile LCP, main / branch |
+|---|---|---|---|
+| `/` | 100 / 99 | 100 / 100 | 0.75 / 0.76 s |
+| `/map` | 100 / 97 | 100 / 100 | 0.75 / 2.4 s |
+| `/twin` | 97 / 96 | 83 / 100 | 2.1 / 2.6 s |
+| `/flows` | 99 / 99 | 100 / 99 | 0.76 / 0.76 s |
+
+Accessibility 100 everywhere. The mobile LCP rise comes from the Figtree web font files in Lighthouse's simulated slow-4G
+critical path (main loads no web font); a throttled real-browser trace of `/map` paints the same paragraph at 0.30 s
+against 0.24 s. Self-hosting fewer weights, or `font-display: optional`, would recover it if it matters.
+
 ## Deployment (P20, 10 Dec 2026)
 
 API on Render free (Frankfurt, 0.1 CPU, 512 MB) at https://mosaic-api-o2r5.onrender.com; web on Vercel at https://mosaic-xi-three.vercel.app.

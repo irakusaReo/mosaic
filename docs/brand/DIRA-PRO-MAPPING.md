@@ -75,7 +75,7 @@ DIRA PRO data-viz colours: **not available** (not in source 3).
 
 | Palette | Proposal | Label | Validation |
 |---|---|---|---|
-| Sequential (presence density, 5 classes) | Green ramp derived from `#2CB34A`'s OKLCH hue. Light `#86C38B #4BAC59 #049031 #067025 #06511A`; dark (selected, not flipped) `#105720 #107E2D #2FA647 #6ACA76 #B1E8B5` | [DER] | dataviz `validate_palette.js --ordinal`: light ALL PASS (light end 2.06:1 on white), dark ALL PASS on `#0f172a` (re-run on the new dark surface in Phase 1) |
+| Sequential (presence density, 5 classes) | Green ramp derived from `#2CB34A`'s OKLCH hue. Light `#86C38B #4BAC59 #049031 #067025 #06511A`; dark (selected, not flipped) `#195E27 #198332 #31A849 #6ACA76 #B1E8B5`. Labels on a class use `--on-seq-N` (black on the light classes, white on the dark ones) | [DER] | dataviz `validate_palette.js --ordinal`: light ALL PASS on white; dark ALL PASS on the final dark surface `#1A1D21` (the Phase 0 dark ramp was re-stepped for it) |
 | Diverging (change) | **Keep** blue ↔ red with grey midpoint | [KEEP] | A green arm would collide with the green sequential ramp and with red–green colour blindness. Already validated (docs/evidence/P10-palettes.txt) |
 | Status (good/warning/serious/critical) | **Keep** current values | [KEEP] [EXT] | DIRA semantic colours unknown. Replace only with DIRA's own once readable |
 | Privacy states (merged hatch, suppressed grey, restricted amber) | **Keep** | [EXT] | Not a DIRA concept |
@@ -84,16 +84,16 @@ DIRA PRO data-viz colours: **not available** (not in source 3).
 
 | DIRA PRO component | Source | Mosaic component (Phase 1, `src/components/ds/`) | Where used |
 |---|---|---|---|
-| Primary button | [PW] fill green, white text, 20 px radius | `<Button variant="primary">` (`--accent` fill) | Verify chain, Ask submit, Twin run, Report print |
-| Secondary button | [PW] white, green text, 20 px radius | `<Button variant="secondary">` (green outline added: [DER], a white-on-white button has no boundary) | Downloads, Example sites, quiet actions |
-| Input | [PW] white, square, `#C3C3C5` border | `<Input>`, `<Select>` (border `--border-strong` [DER]) | Ask box, unit picker, Twin forms, catalogue filters |
-| Card | [PW] 10 px radius | `<Card>` | Tiles, trust cards, start cards, latest releases |
+| Primary button | [PW] fill green, white text, 20 px radius | `<Button variant="primary">` (`--accent` fill) — built | Verify chain, Ask submit, Twin run, Report print |
+| Secondary button | [PW] white, green text, 20 px radius | `<Button variant="secondary">` (green outline added: [DER], a white-on-white button has no boundary) — built; also `quiet` and `<IconButton>` | Downloads, Example sites, quiet actions |
+| Input | [PW] white, square, `#C3C3C5` border | Native `input`/`select` restyled in CSS (square, `--border-strong` [DER], 44 px min height); no wrapper component needed | Ask box, unit picker, Twin forms, catalogue filters |
+| Card | [PW] 10 px radius | `<Card>` / `.ds-card` — built | Tiles, trust cards, start cards, latest releases |
 | Navigation / sidebar | **gap** | `<Sidebar>` [EXT], see §5 | App shell |
-| Tabs / segmented | **gap** | `<Tabs>`, `<Segmented>` [EXT]: pill-shaped (matches button radius), active = `--accent` | Map layers, Twin scenarios, Forecast toggles |
-| Table | **gap** | `<DataTable>` [EXT]: hairline rows, tabular numerals, `.table-scroll` | Catalogue, audit log, flows matrix list |
-| Alert / banner | **gap** | `<Notice tone>` [EXT] using status tokens + icon + label | Alert feed, server status, refusals |
-| Modal / drawer | **gap** | `<Drawer>` [EXT] (existing release drawer restyled) | Release details |
-| Tooltip | **gap** | `<Tooltip>` [EXT]: inverse surface, 4 px radius, shown on hover and focus | `<Figure>`, `<Term>`, sidebar rail |
+| Tabs / segmented | **gap** | Existing segmented control restyled [EXT]: pill-shaped (matches button radius), active = `--nav-active-bg` tint + bold | Map layers, Twin scenarios, Forecast toggles |
+| Table | **gap** | Existing tables kept, tokens only [EXT]: hairline rows, tabular numerals, `.table-scroll` | Catalogue, audit log, flows matrix list |
+| Alert / banner | **gap** | `<Badge tone>` [EXT] (neutral, good, warn, restricted, dp, alert) + existing notices on status tokens | Alert feed, server status, refusals |
+| Modal / drawer | **gap** | Existing `<Drawer>` restyled, close is an `<IconButton>` [EXT] | Release details |
+| Tooltip | **gap** | `<Tooltip>` [EXT] — built: inverse surface, 4 px radius, hover and focus, Esc hides it | `<Figure>`, `<Term>`, sidebar rail |
 | Charts | **gap** | Recharts wrappers keep the dataviz rules; colours from data tokens only | Forecasts, Twin bands, gauges |
 | Icons | **gap** | **Lucide** (`lucide-react`, ISC), 20 px, stroke 1.75, `currentColor` | Sidebar, buttons |
 
@@ -107,9 +107,11 @@ DIRA PRO data-viz colours: **not available** (not in source 3).
 4. **Privacy states** [EXT]: merged hatch, suppressed "<20" grey, restricted amber lock. Unchanged; not brand colours.
 5. **Sidebar** [EXT]: see §5.
 6. **Dark mode** [EXT]: neutral greys (`#111418`, `#1A1D21`, `#24282D`) to match the brand's neutral greys, instead of slate.
-7. **Hard-coded styling today**: a few literal colours remain in TS (map layers, charts, BandBar, BudgetGauge) and inline
-   `style={{}}` in 8 files. Phase 1 moves them to tokens (read via `getComputedStyle` for MapLibre) and adds a test that
-   fails on hex/rgb literals and px font sizes outside `tokens.css`.
+7. **Hard-coded styling** (done in Phase 1): literal colours in TS (map layers, charts) now read tokens through
+   `cssVar()` with no hex fallback. `src/styles/styling.test.ts` fails on any colour literal, literal font size, weight,
+   family, radius, margin, padding, gap or inset outside `tokens.css`, in CSS and in `style={{}}`.
+8. **Static brand files** (`frontend/public/brand/*.svg`, favicon) still carry BRAND.md's own green `#007A39`. They are
+   files, not themed UI, so tokens cannot reach them; swap them when DIRA PRO's real values arrive.
 
 ## 5. Sidebar (Mosaic extension)
 
@@ -122,12 +124,12 @@ Mock: [`docs/ux/dira-mock/sidebar-mock.html`](../ux/dira-mock/sidebar-mock.html)
   divider turns 2 px `--accent` (so the parent group shows even when collapsed). Expanded: the active group's label is green.
 - Active item: `--nav-active-bg` tint, 4 px `--accent` bar on the left edge, bold `--nav-active-text`, plus `aria-current="page"`.
   Colour is never the only cue (tint + bar + weight).
-- Bottom: LLM mode (from `/health` `llm_mode`: "Extractive" or "Local LLM"), theme toggle, collapse toggle (`[` shortcut, shown as
-  a `<kbd>` and in the tooltip).
+- Bottom: LLM mode (from `/health` `llm_mode`: "Extractive" or "Local LLM"), theme toggle, collapse toggle (`[` shortcut while
+  focus is in the sidebar, D-8; shown as a `<kbd>` and in the tooltip).
 - Rail tooltips show on hover and keyboard focus. Icons keep `aria-label`.
 - Tablet 768–1023 px: rail by default; expands as an overlay with `--shadow-3`, content does not move.
-- Mobile < 768 px: top bar (logo + Menu), drawer from the left at min(85vw, 248 px) with a 50 % black scrim; focus trapped, Esc /
-  scrim / route change closes, focus returns to Menu.
+- Mobile < 768 px: top bar (logo + Menu), drawer from the left at min(85vw, 248 px) with a 50 % black scrim; focus trapped, the
+  top bar and page are `inert` while it is open, Esc / scrim / route change closes, focus returns to Menu.
 - The "Synthetic demo data" banner sits in the content column, sticky at its top, never in the sidebar.
 
 ## 6. Deviations (accessibility and guardrails win)
@@ -141,6 +143,8 @@ Mock: [`docs/ux/dira-mock/sidebar-mock.html`](../ux/dira-mock/sidebar-mock.html)
 | D-5 | Secondary button: white fill, no border | No visible boundary on white cards | 1 px `--accent` border |
 | D-6 | Logo accent in dark mode with `#2CB34A` | 2.62:1 against the light tiles, below BRAND.md's 3:1 rule | `#249A40` for the merged block on dark |
 | D-7 | Proxima Nova | Licensed, no approved source | Figtree until a licensed kit or files are provided |
+| D-8 | (Mosaic brief) "[" toggles the sidebar | A bare character shortcut active everywhere fails WCAG 2.1.4 | "[" works only while focus is inside the sidebar (the tooltip and `aria-keyshortcuts` still announce it) |
+| D-9 | (Mosaic) rail tooltips | Must be hoverable and stay put (WCAG 1.4.13) | Tooltip takes pointer events, bridges the gap to its trigger, follows the trigger after the width change, and closes on Esc |
 
 ## 7. Safaricom name and logo
 
@@ -151,3 +155,16 @@ shown. Mosaic keeps its own name and logo (only the merged block's colour token 
 
 Nothing from DIRA PRO (Figma exports, PDFs, fonts) is committed. Only derived tokens are. The Figtree font is OFL-1.1 from
 npm and Lucide is ISC; both are safe for a public repo.
+
+## 9. Phase 1–2 notes
+
+- **Routes.** Every route uses the DS components. Flows and About needed only token changes (no buttons, badges or cards).
+- **Map redraw after the sidebar moves.** Maps call `map.resize()` on the `mosaic:layoutchange` event, fired when the
+  sidebar's width transition ends (or at once under reduced motion). Finding: MapLibre 6's own `trackResize` observer
+  already redraws on container size changes; the e2e test (`e2e/sidebar.spec.ts`) passed with the hook removed. The
+  hook stays as a second line of defence; it costs one extra `resize()` per toggle.
+- **Twin map readiness.** `data-ready` on the Twin map now waits for its unit layers to draw (`idle`), not just the
+  style `load`. A click straight after `load` could miss (same race on main; seen only with a fast basemap response).
+- **Validation** (sandbox, 15 Dec 2026; code-review fixes D-8, D-9 and the inert drawer included): axe on every route at 1440/1024/390 px in both themes, 0 serious or critical;
+  sidebar e2e in expanded, rail, tablet overlay and mobile drawer modes; `make verify` green. Results, Lighthouse and
+  screenshots: `docs/ux/compare-dira.html` and `docs/ux/after-dira/`.

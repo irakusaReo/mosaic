@@ -41,6 +41,8 @@
 
 - [x] Brand (docs/brand/BRAND.md): `src/brand.test.tsx` checks every brand SVG (valid, < 4 KB, viewBox only, `<title>`, no raster/font/external refs), the PNG sizes, the manifest and the favicon/theme-color/OG tags; the header still passes axe (26/26) and Lighthouse on `/` (Accessibility 100, mobile and desktop; docs/evidence/brand-lighthouse.txt)
 
+- [x] DIRA PRO alignment and sidebar (docs/brand/DIRA-PRO-MAPPING.md): `src/styles/styling.test.ts` bans colour, size, spacing and radius literals outside `tokens.css`; Layout/Sidebar/ds unit tests; `e2e/sidebar.spec.ts` covers expanded, rail, tablet-overlay and mobile-drawer navigation, map resize on /map, /flows and /twin, and axe at 1440/1024/390 px in both themes (0 serious or critical); Lighthouse against main in docs/perf.md; screenshots in docs/ux/compare-dira.html
+
 ## Gate 6: deployment
 - [x] Render: `/api/v1/health` returns 200 and `llm_mode: extractive`; cold start measured (P20: 43.6 s after more than 15 minutes idle, 0.36 s warm; docs/perf.md)
 - [x] Vercel: the golden path runs against production URLs (Playwright with `BASE_URL`) (P20: `BASE_URL=https://mosaic-xi-three.vercel.app npx playwright test e2e/golden.spec.ts`, 27 passed)

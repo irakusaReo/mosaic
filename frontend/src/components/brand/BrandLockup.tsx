@@ -2,7 +2,7 @@ import { LOCKUP_WIDTH, MARK_TILES, WORDMARK_PATH } from "./geometry";
 
 /**
  * Horizontal Mosaic lockup (mark + wordmark), drawn inline so it follows the theme:
- * tiles use the text colour, the merged block uses --accent (#007a39 light, #00a651 dark).
+ * tiles use the text colour, the merged block uses --logo-accent (docs/brand/DIRA-PRO-MAPPING.md).
  * Decorative: the enclosing link carries the accessible name. See docs/brand/BRAND.md.
  */
 export function BrandLockup({ height = 24 }: { height?: number }) {
@@ -23,7 +23,7 @@ export function BrandLockup({ height = 24 }: { height?: number }) {
           width={t.w}
           height={t.h}
           rx={t.r}
-          fill={t.role === "acc" ? "var(--accent)" : "currentColor"}
+          fill={t.role === "acc" ? "var(--logo-accent)" : "currentColor"}
         />
       ))}
       <path d={WORDMARK_PATH} fill="currentColor" />

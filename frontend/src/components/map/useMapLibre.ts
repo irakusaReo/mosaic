@@ -31,7 +31,7 @@ export function useMapLibre(container: RefObject<HTMLDivElement | null>, bounds:
     if (!container.current || !bounds) return;
     let cancelled = false;
     let map: MapLibreMap | undefined;
-    void loadStyle(MAP_STYLE_URL[theme], cssVar("--surface-2", "#f1f5f9")).then(({ style, fallback }) => {
+    void loadStyle(MAP_STYLE_URL[theme], cssVar("--surface-2")).then(({ style, fallback }) => {
       if (cancelled || !container.current) return;
       map = new MapLibreMap({
         container: container.current,

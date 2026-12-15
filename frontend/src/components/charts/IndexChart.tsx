@@ -14,10 +14,10 @@ export type IndexPoint = { week: string; value: number; low: number; high: numbe
 export function IndexChart({ points, title, yLabel, sourceNote }: { points: readonly IndexPoint[]; title: string; yLabel: string; sourceNote: string }) {
   const theme = useDocumentTheme();
   const c = {
-    line: cssVar("--seq-4", "#1757ac"),
-    band: cssVar("--seq-1", "#84b9f3"),
-    grid: cssVar("--border", "#e2e8f0"),
-    axis: cssVar("--text-secondary", "#475569"),
+    line: cssVar("--seq-4"),
+    band: cssVar("--seq-1"),
+    grid: cssVar("--border"),
+    axis: cssVar("--text-secondary"),
   };
   const data = points.map((p) => ({ ...p, band: [p.low, p.high] as [number, number] }));
 

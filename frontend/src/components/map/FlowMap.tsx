@@ -33,7 +33,7 @@ export function FlowMap({ counties, arcs, tooltip, label }: { counties: CountyCo
   useEffect(() => {
     if (!map || !ready) return;
     map.addSource(COUNTY_SRC, { type: "geojson", data: counties });
-    map.addLayer({ id: "county-line", type: "line", source: COUNTY_SRC, paint: { "line-color": cssVar("--border-strong", "#cbd5e1"), "line-width": 0.6 } });
+    map.addLayer({ id: "county-line", type: "line", source: COUNTY_SRC, paint: { "line-color": cssVar("--border-strong"), "line-width": 0.6 } });
     map.addSource(ARC_SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] }, promoteId: "id" });
     map.addLayer({
       id: ARC,
@@ -74,7 +74,7 @@ export function FlowMap({ counties, arcs, tooltip, label }: { counties: CountyCo
       const o = centroids.get(a.origin);
       const d = centroids.get(a.dest);
       if (!o || !d) continue;
-      if (!colours.has(a.token)) colours.set(a.token, cssVar(a.token, "#2370cd"));
+      if (!colours.has(a.token)) colours.set(a.token, cssVar(a.token));
       features.push({ type: "Feature", properties: { id: a.id, color: colours.get(a.token), width: a.width }, geometry: { type: "LineString", coordinates: arcBetween(o, d) } });
     }
     void src.setData({ type: "FeatureCollection", features });

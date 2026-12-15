@@ -50,11 +50,11 @@ export function seriesRows(s: Schemas["PresenceSeries"]): Row[] {
 export function SeriesChart({ series, eventWeeks, title }: { series: Schemas["PresenceSeries"]; eventWeeks: readonly string[]; title: string }) {
   const theme = useDocumentTheme();
   const c = {
-    line: cssVar("--seq-4", "#1757ac"),
-    band: cssVar("--seq-1", "#84b9f3"),
-    event: cssVar("--status-warning", "#fbb315"),
-    grid: cssVar("--border", "#e2e8f0"),
-    axis: cssVar("--text-secondary", "#475569"),
+    line: cssVar("--seq-4"),
+    band: cssVar("--seq-1"),
+    event: cssVar("--status-warning"),
+    grid: cssVar("--border"),
+    axis: cssVar("--text-secondary"),
   };
   const data = seriesRows(series);
   const weeks = data.map((d) => d.week);

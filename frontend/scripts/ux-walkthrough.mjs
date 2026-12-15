@@ -77,8 +77,10 @@ await task("amina", async () => {
   await nav("Twin");
   await settle();
   await shot("amina-1-twin-empty");
-  await page.locator("#county-options option").first().waitFor({ state: "attached", timeout: 30_000 });
-  await step(() => page.getByLabel("County").fill("Turkana"));
+  const county = page.getByRole("combobox", { name: "County", exact: true });
+  await county.waitFor({ timeout: 30_000 });
+  await step(() => county.fill("Turkana"));
+  await page.keyboard.press("Enter");
   await page.locator(".twin-map[data-ready]").waitFor({ timeout: 30_000 });
   await settle();
   await shot("amina-2-county");

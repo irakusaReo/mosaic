@@ -58,9 +58,14 @@ test("rehearse the seven-minute demo", async ({ page, request, baseURL }) => {
     await page.goto("/map?week=2025-08-04&layer=change");
     await expect(page.locator(".map .maplibregl-canvas")).toBeVisible({ timeout: 60_000 });
     await settled(page);
-    const select = page.getByLabel("Unit details");
-    const turkana = await select.locator("option", { hasText: "Turkana" }).first().getAttribute("value");
-    await select.selectOption(turkana ?? "");
+    await page.getByRole("combobox", { name: "County", exact: true }).fill("Turkana");
+    await page.getByRole("listbox").getByRole("option", { name: "Turkana" }).click();
+    const area = page.getByRole("combobox", { name: "Sub-county / area" });
+    await expect(area).toBeEnabled();
+    await area.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
     await expect(page.locator(".map-side .unit-detail")).toContainText("±");
     // the unit layer is drawn once hovering a unit shows its tooltip (as in e2e/golden.spec.ts)
     const box = await page.locator(".map .maplibregl-canvas").boundingBox();
@@ -109,8 +114,10 @@ test("rehearse the seven-minute demo", async ({ page, request, baseURL }) => {
 
   await beat(page, "Twin Studio: Turkana, 3 pins, normal vs drought", "4:15", 75, "6-twin", async () => {
     await nav(page, "Twin");
-    await expect(page.locator("#county-options option")).toHaveCount(47, { timeout: 60_000 });
-    await page.getByLabel("County").fill("Turkana");
+    const county = page.getByRole("combobox", { name: "County", exact: true });
+    await expect(county).toHaveValue("Turkana", { timeout: 60_000 });
+    await county.fill("Turkana");
+    await page.keyboard.press("Enter");
     await expect(page.locator(".twin-map[data-ready]")).toBeVisible({ timeout: 60_000 });
     const box = await page.locator(".twin-map .maplibregl-canvas").boundingBox();
     if (!box) throw new Error("twin map has no box");

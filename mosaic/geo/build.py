@@ -19,6 +19,7 @@ import shapely
 from shapely.geometry import mapping
 
 from mosaic.config import REPO_ROOT, MosaicConfig, get_config
+from mosaic.geo.bboxes import BBOXES_NAME, build_bboxes
 from mosaic.geo.display import DISPLAY_NAME, build_display
 from mosaic.geo.lines import add_line_model
 from mosaic.geo.names import match_counties, normalise_name
@@ -40,6 +41,7 @@ OUTPUT_FILES = (
     "release_units.parquet",
     "release_units.geojson",
     DISPLAY_NAME,
+    BBOXES_NAME,
     "county_adjacency.json",
     "SOURCES.json",
 )
@@ -247,6 +249,7 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
         ["unit_id", "unit_name", "county_code", "merged", "n_adm2"],
     )
     build_display(out_dir / "release_units.geojson", out_dir / DISPLAY_NAME)  # web maps only
+    build_bboxes(out_dir, out_dir / BBOXES_NAME)  # place-picker zoom, from full detail
 
     adjacency = county_adjacency(adm1)
     (out_dir / "county_adjacency.json").write_text(

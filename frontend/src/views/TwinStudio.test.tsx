@@ -59,10 +59,17 @@ function mockApi(scenario: (body: Posted) => Promise<Response>) {
 
 const facility = (b: Posted) => Promise.resolve(json(b.params.condition === "drought" ? FX["twin:facility:drought"] : FX["twin:facility:normal"]));
 
+/** Type a county into the shared place picker and pick it with Enter (WAI-ARIA combobox). */
+function chooseCounty(name: string) {
+  const box = screen.getByRole("combobox", { name: "County" });
+  fireEvent.change(box, { target: { value: name } });
+  fireEvent.keyDown(box, { key: "Enter" });
+}
+
 async function openTurkana() {
   renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
-  await waitFor(() => { expect(document.querySelectorAll("#county-options option")).toHaveLength(47); });
-  fireEvent.change(screen.getByLabelText("County"), { target: { value: "Turkana" } });
+  await waitFor(() => { expect(screen.getByRole("combobox", { name: "County" })).toHaveValue("Turkana"); });
+  chooseCounty("Turkana");
   return screen.findByTestId("twin-map");
 }
 
@@ -71,8 +78,11 @@ describe("Twin Studio (07 /twin)", () => {
     mockApi(facility);
     renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin?county=1" });
     expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
-    await waitFor(() => { expect(document.querySelectorAll("#county-options option")).toHaveLength(47); });
-    fireEvent.change(screen.getByLabelText("County"), { target: { value: "Turkana" } });
+    await waitFor(() => { expect(screen.getByRole("combobox", { name: "County" })).toHaveValue("Mombasa"); });
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "County" }), { key: "ArrowDown" });
+    expect(screen.getAllByRole("option")).toHaveLength(47); // all 47, no "All Kenya"
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "County" }), { key: "Escape" });
+    chooseCounty("Turkana");
     await screen.findByTestId("twin-map");
     expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
   });

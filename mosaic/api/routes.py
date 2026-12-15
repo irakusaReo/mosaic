@@ -113,6 +113,15 @@ def geo_units(request: Request) -> JSONResponse:
     return _geo(request, "release_units.display.geojson")
 
 
+@router.get("/geo/bboxes", response_model=s.GeoBBoxes)
+def geo_bboxes(request: Request, response: Response) -> s.GeoBBoxes:
+    """County and release-unit bounding boxes, computed from the full-detail geometry at build
+    time (`mosaic geo bboxes`), so the map can zoom without measuring the simplified shapes."""
+    body = _repo(request).geojson("bboxes.json")
+    response.headers["Cache-Control"] = f"public, max-age={get_config().api.geo_cache_seconds}"
+    return s.GeoBBoxes(**body, meta=s.meta())
+
+
 # --- catalogue ----------------------------------------------------------------------------
 
 

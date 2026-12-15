@@ -84,9 +84,16 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
     await expect(tip).toContainText(/MOS-PRS-2025080\d-[0-9a-f]{6}/);
     await expect(tip).toContainText("±");
 
-    const select = page.getByLabel("Unit details");
-    const turkana = await select.locator("option", { hasText: "Turkana" }).first().getAttribute("value");
-    await select.selectOption(turkana ?? "");
+    // the place picker: County Turkana, then its first area
+    await page.getByRole("combobox", { name: "County", exact: true }).fill("Turkana");
+    await page.getByRole("listbox").getByRole("option", { name: "Turkana" }).click();
+    const area = page.getByRole("combobox", { name: "Sub-county / area" });
+    await expect(area).toBeEnabled();
+    await area.focus();
+    await page.keyboard.press("ArrowDown"); // Whole county
+    await page.keyboard.press("ArrowDown"); // the county's first area
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/county=23&unit=U-\d+/);
     const detail = page.locator(".map-side .unit-detail");
     await expect(detail).toContainText("Turkana");
     await expect(detail).toContainText("MOS-PRS-20250804-");
@@ -126,8 +133,10 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
 
   await test.step("5. Twin: Turkana → clinic placement → 3 pins → normal vs drought → best site with bands", async () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Twin" }).click();
-    await expect(page.locator("#county-options option")).toHaveCount(47, { timeout: 30_000 });
-    await page.getByLabel("County").fill("Turkana");
+    const county = page.getByRole("combobox", { name: "County", exact: true });
+    await expect(county).toHaveValue("Turkana", { timeout: 30_000 }); // D3: opens on Turkana
+    await county.fill("Turkana");
+    await page.keyboard.press("Enter");
     await expect(page.locator(".twin-map[data-ready]")).toBeVisible({ timeout: 30_000 });
     const box = await page.locator(".twin-map .maplibregl-canvas").boundingBox();
     if (!box) throw new Error("twin map has no box");

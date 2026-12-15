@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import type { Schemas } from "../api/client";
-import { useAllReleases, useCounties, useNetwork, usePresence, useUnits } from "../api/hooks";
+import { useAllReleases, useBboxes, useCalibration, useCounties, useNetwork, usePresence, useUnits } from "../api/hooks";
 import { BiggestChanges } from "../components/map/BiggestChanges";
 import type { Comparison } from "../lib/changes";
 import { DivLegend, SeqLegend } from "../components/data/Legend";
@@ -14,6 +14,11 @@ import { classify, DIV_TOKENS, divergingBreaks, divergingClass, quantileBreaks, 
 import { formatDay, formatWeek } from "../lib/format";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
+import { PlacePicker } from "../components/place/PlacePicker";
+import { countyNetwork, countyPresence } from "../lib/aggregate";
+import { countyPeople, roundEstimate } from "../lib/calibration";
+import { parsePlace, placePatch, type Place, type PlaceIndex } from "../lib/places";
+import { Term } from "../components/Term";
 
 // MapLibre (about 1 MB) loads after the controls and legend, so the page reads at once on a phone.
 const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
@@ -27,7 +32,7 @@ export const LAYERS = [
 export type LayerId = (typeof LAYERS)[number]["id"];
 
 const NETWORK_NOTE = "Network KPI: describes network sites, not people, so no noise is added (ε = 0 in the ledger)";
-const NAIROBI = 47; // default county for the ranking when no area is chosen (Otieno's task)
+const NAIROBI = 47; // default county for the ranking when All Kenya is chosen (Otieno's task)
 
 type PresenceRow = Schemas["PresenceRow"];
 type NetworkRow = Schemas["NetworkRow"];
@@ -61,36 +66,50 @@ export function MapExplorer({ route }: { route: RouteDef }) {
   const idx = Math.max(0, wanted ? list.findIndex((w) => w.period_start <= wanted && wanted <= w.period_end) : list.length - 1);
   const current = list[idx];
   const previous = idx > 0 ? list[idx - 1] : undefined;
-  const selected = params.get("unit");
+  const bboxes = useBboxes();
+  const calibration = useCalibration();
 
   const presence = usePresence(layer === "presence" || layer === "change" ? (current?.period_start ?? "") : "");
   const prevPresence = usePresence(layer === "change" ? (previous?.period_start ?? "") : "");
   const network = useNetwork(layer === "availability" || layer === "peak" ? (current?.period_start ?? "") : "");
 
-  const set = (patch: Record<string, string | null>) => {
+  /** Week, layer and comparison replace the history entry; a new place pushes one, so Back restores the previous place. */
+  const set = (patch: Record<string, string | null>, push = false) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) {
       if (v === null) next.delete(k);
       else next.set(k, v);
     }
-    setParams(next, { replace: true });
+    setParams(next, { replace: !push });
   };
 
   const model = useMemo(() => buildModel(layer, presence.data, prevPresence.data, network.data), [layer, presence.data, prevPresence.data, network.data]);
   const countyName = useMemo(() => new Map((counties.data?.features ?? []).map((f) => [f.properties.county_code, f.properties.county_name])), [counties.data]);
   const countyList = useMemo(() => [...countyName].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name)), [countyName]);
-  // UX-16: areas listed with their county, e.g. "Westlands (Nairobi)"
-  const unitNames = useMemo(
+  const placeIndex = useMemo<PlaceIndex | null>(
     () =>
-      units.data
-        ? [...units.data.features]
-            .map((f) => ({ ...f.properties, label: countyName.has(f.properties.county_code) ? `${f.properties.unit_name} (${countyName.get(f.properties.county_code) ?? ""})` : f.properties.unit_name }))
-            .sort((a, b) => a.label.localeCompare(b.label))
-        : [],
-    [units.data, countyName],
+      units.data && counties.data
+        ? { counties: new Set(counties.data.features.map((f) => f.properties.county_code)), unitCounty: new Map(units.data.features.map((f) => [f.properties.unit_id, f.properties.county_code])) }
+        : null,
+    [units.data, counties.data],
   );
-  const selectedCounty = units.data?.features.find((f) => f.properties.unit_id === selected)?.properties.county_code;
-  const rankCounty = Number(params.get("county")) || selectedCounty || NAIROBI;
+  const place = parsePlace(params, placeIndex);
+  const selected = place.unit;
+  const setPlace = (p: Place) => {
+    if (p.county === place.county && p.unit === place.unit) return;
+    set(placePatch(p), true);
+  };
+  const pickUnit = (id: string) => {
+    setPlace({ county: placeIndex?.unitCounty.get(id) ?? null, unit: id });
+  };
+  const unitProps = useMemo(() => (units.data ? units.data.features.map((f) => f.properties) : []), [units.data]);
+  const focusBox = useMemo(() => {
+    if (!bboxes.data) return null;
+    if (place.unit) return bboxes.data.units.find((u) => u.unit_id === place.unit)?.bbox ?? null;
+    if (place.county !== null) return bboxes.data.counties.find((c) => c.county_code === place.county)?.bbox ?? null;
+    return bboxes.data.national;
+  }, [bboxes.data, place.unit, place.county]);
+  const rankCounty = place.county ?? NAIROBI;
   const comparison: Comparison = params.get("cmp") === "wow" ? "wow" : "4v4";
 
   const active = layer === "change" ? presence : layer === "presence" ? presence : network;
@@ -106,6 +125,13 @@ export function MapExplorer({ route }: { route: RouteDef }) {
         <Loading label="Loading weeks…" />
       ) : (
         <>
+          {countyList.length > 0 ? (
+            <div className="map-controls-place">
+              <PlacePicker idPrefix="map" counties={countyList} units={unitProps} value={place} onChange={setPlace} />
+            </div>
+          ) : counties.isError ? (
+            <ErrorState error={counties.error} what="the county list" onRetry={() => void counties.refetch()} />
+          ) : null}
           <div className="controls" role="group" aria-label="Map controls">
             <fieldset className="segmented">
               <legend>Layer</legend>
@@ -156,25 +182,35 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                 units={units.data}
                 tokens={model.tokens}
                 selected={selected}
-                onSelect={(id) => { set({ unit: id }); }}
+                onSelect={pickUnit}
+                {...(counties.data ? { counties: counties.data } : {})}
+                focus={{ county: place.county, unit: place.unit, bbox: focusBox }}
                 tooltip={(id) => <UnitDetail model={model} unitId={id} compact />}
                 label={`Map of areas coloured by ${LAYERS.find((l) => l.id === layer)?.label ?? layer}`}
               />
               </Suspense>
               <aside className="map-side">
                 {model.legend}
-                <div className="unit-pick">
-                  <label htmlFor="unit-select">Unit details</label>
-                  <select id="unit-select" value={selected ?? ""} onChange={(e) => { set({ unit: e.target.value || null }); }}>
-                    <option value="">Choose an area…</option>
-                    {unitNames.map((u) => (
-                      <option key={u.unit_id} value={u.unit_id}>
-                        {u.label}
-                      </option>
-                    ))}
-                  </select>
-                  {selected ? <UnitDetail model={model} unitId={selected} county={countyName} /> : <p className="muted">Hover an area on the map, click it, or choose one here.</p>}
-                </div>
+                <section className="unit-pick" aria-labelledby="place-detail-title">
+                  <h2 id="place-detail-title" className="unit-pick__title">
+                    {selected ? "Area details" : place.county !== null ? "County details" : "Details"}
+                  </h2>
+                  {selected ? (
+                    <UnitDetail model={model} unitId={selected} county={countyName} />
+                  ) : place.county !== null ? (
+                    <CountyDetail
+                      layer={layer}
+                      code={place.county}
+                      name={countyName.get(place.county) ?? ""}
+                      cur={presence.data}
+                      prev={prevPresence.data}
+                      net={network.data}
+                      people={calibration.data ? countyPeople(calibration.data, place.county) : null}
+                    />
+                  ) : (
+                    <p className="muted">Choose a county or area above, or click an area on the map.</p>
+                  )}
+                </section>
               </aside>
             </div>
           )}
@@ -184,10 +220,10 @@ export function MapExplorer({ route }: { route: RouteDef }) {
               index={idx}
               counties={countyList}
               county={rankCounty}
+              {...(place.county === null ? { note: "Showing Nairobi. Choose a county at the top of the page to rank its areas." } : {})}
               comparison={comparison}
-              onCounty={(c) => { set({ county: String(c) }); }}
               onComparison={(c) => { set({ cmp: c === "wow" ? "wow" : null }); }}
-              onPickUnit={(id) => { set({ unit: id }); }}
+              onPickUnit={pickUnit}
             />
           ) : null}
         </>
@@ -321,6 +357,86 @@ function UnitDetail({ model, unitId, compact = false, county }: { model: Model; 
           </dd>
         </div>
       </dl>
+    </div>
+  );
+}
+
+/** County panel: the release summed over the county's areas (lib/aggregate.ts), with the people estimate where calibrated. */
+function CountyDetail({
+  layer,
+  code,
+  name,
+  cur,
+  prev,
+  net,
+  people,
+}: {
+  layer: LayerId;
+  code: number;
+  name: string;
+  cur: Schemas["Presence"] | undefined;
+  prev: Schemas["Presence"] | undefined;
+  net: Schemas["Network"] | undefined;
+  people: number | null;
+}) {
+  const lines: { label: string; value: ReactNode }[] = [];
+  let release: string | null = null;
+  let note: string | null = null;
+  const SUM = "Sum of the county's published areas";
+  const MARGIN = "Approx. 95% margin of error of the sum: each area's noise combined (normal approximation)";
+  if ((layer === "presence" || layer === "change") && cur) {
+    const now = countyPresence(cur.rows, code);
+    release = cur.release_id;
+    if (now) {
+      lines.push({ label: layer === "change" ? "This week" : "Phone lines", value: <><Figure value={now.total} source={cur.release_id} note={SUM} /> <span className="muted">(approx. ± <Figure value={now.margin} digits={0} source={cur.release_id} note={MARGIN} />)</span></> });
+      if (layer === "change" && prev) {
+        const before = countyPresence(prev.rows, code);
+        if (before) {
+          lines.push({ label: "Week before", value: <><Figure value={before.total} source={prev.release_id} note={SUM} /> <span className="muted">(approx. ± <Figure value={before.margin} digits={0} source={prev.release_id} note={MARGIN} />)</span></> });
+          if (before.total > 0) lines.unshift({ label: "Change", value: <Figure value={((now.total - before.total) / before.total) * 100} digits={1} unit="%" signed source={cur.release_id} note={`County totals, against ${prev.release_id}`} /> });
+        }
+      }
+      lines.push({ label: "Areas", value: <Figure value={now.areas} source={cur.release_id} note="Areas with a published value this week" /> });
+      if (now.hidden > 0) note = `${String(now.hidden)} small ${now.hidden === 1 ? "area is" : "areas are"} hidden this week to protect privacy and not counted.`;
+    }
+  } else if ((layer === "availability" || layer === "peak") && net) {
+    const key = layer === "availability" ? "availability_pct" : "peak_load_pct";
+    const agg = countyNetwork(net.rows, code, key);
+    release = net.release_id;
+    if (agg) {
+      lines.push({ label: layer === "availability" ? "Availability" : "Peak load", value: <Figure value={agg.average} digits={layer === "availability" ? 1 : 0} unit="%" source={net.release_id} note={`Average over the county's sites. ${NETWORK_NOTE}`} /> });
+      lines.push({ label: "Sites", value: <Figure value={agg.sites} source={net.release_id} note={NETWORK_NOTE} /> });
+    }
+  }
+  return (
+    <div className="unit-detail">
+      <p className="unit-detail__name">{name}</p>
+      {lines.length === 0 ? <p className="muted">No value for this county in this release.</p> : null}
+      <dl>
+        {lines.map((l) => (
+          <div key={l.label}>
+            <dt>{l.label}</dt>
+            <dd>{l.value}</dd>
+          </div>
+        ))}
+        {people !== null ? (
+          <div>
+            <dt>Residents</dt>
+            <dd>
+              ≈ <Figure value={roundEstimate(people)} source="calibration" note="Model estimate of residents, averaged over all published weeks; not a headcount" /> <Term id="peopleEstimate" />
+            </dd>
+          </div>
+        ) : null}
+        {release ? (
+          <div>
+            <dt>Release</dt>
+            <dd>
+              <code data-source={release}>{release}</code>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      {note ? <p className="muted">{note}</p> : null}
     </div>
   );
 }

@@ -85,7 +85,7 @@ def test_geo_bboxes(client: TestClient) -> None:
     r = client.get(f"{BASE}/geo/bboxes")
     body = _ok(r)
     assert "max-age=86400" in r.headers["cache-control"]
-    assert len(body["counties"]) == 47 and len(body["units"]) == 289
+    assert len(body["counties"]) == 47 and len(body["units"]) == N_UNITS
     turkana = next(c for c in body["counties"] if c["county_code"] == 23)
     assert turkana["county_name"] == "Turkana"
     w, s, e, n = turkana["bbox"]

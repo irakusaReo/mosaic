@@ -34,9 +34,9 @@ def test_build_from_full_detail_geometry(tmp_path: Path) -> None:
     body = json.loads(out.read_text(encoding="utf-8"))
     counties = {c["county_code"]: c for c in body["counties"]}
     units = {u["unit_id"]: u for u in body["units"]}
-    assert len(counties) == 47 and len(units) == 289
-
     full = json.loads((GEO / "release_units.geojson").read_text(encoding="utf-8"))
+    assert len(counties) == 47 and len(units) == len(full["features"])  # 290 (ADR 0011)
+
     for f in full["features"]:
         w, s, e, n = bbox_of(f["geometry"])
         u = units[f["properties"]["unit_id"]]

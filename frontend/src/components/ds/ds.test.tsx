@@ -107,3 +107,22 @@ describe("ds/Badge tones", () => {
     expect(screen.getByText("x")).toHaveClass(`ds-badge--${tone}`);
   });
 });
+
+describe("ds/Tooltip keeps focus when it is switched on or off", () => {
+  it("does not remount the trigger when `disabled` changes", () => {
+    const { rerender } = render(
+      <Tooltip label="Collapse" disabled>
+        <button type="button">Toggle</button>
+      </Tooltip>,
+    );
+    const b = screen.getByRole("button", { name: "Toggle" });
+    b.focus();
+    rerender(
+      <Tooltip label="Collapse">
+        <button type="button">Toggle</button>
+      </Tooltip>,
+    );
+    expect(screen.getByRole("button", { name: "Toggle" })).toBe(b);
+    expect(b).toHaveFocus();
+  });
+});

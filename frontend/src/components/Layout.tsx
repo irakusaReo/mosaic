@@ -50,17 +50,20 @@ export function Layout() {
     wasOpen.current = open;
   }, [open, mode]);
 
-  // "[" toggles the sidebar on desktop and tablet.
+  // "[" toggles the sidebar on desktop and tablet; Escape closes the tablet overlay or the mobile drawer.
   useEffect(() => {
-    if (mode === "mobile") return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isToggleShortcut(e)) return;
+      if (e.key === "Escape" && open) {
+        setOpen(false);
+        return;
+      }
+      if (mode === "mobile" || !isToggleShortcut(e)) return;
       e.preventDefault();
       toggle();
     };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); };
-  }, [mode, toggle]);
+  }, [mode, open, setOpen, toggle]);
 
   // Without a width transition there is no transitionend, so tell the maps straight away.
   useEffect(() => {
@@ -68,11 +71,6 @@ export function Layout() {
   }, [pref, mode]);
 
   const onSidebarKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
-    if (e.key === "Escape" && open) {
-      e.stopPropagation();
-      setOpen(false);
-      return;
-    }
     if (e.key !== "Tab" || mode !== "mobile" || !open || !sidebarRef.current) return;
     // Focus trap while the drawer is open.
     const items = [...sidebarRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];

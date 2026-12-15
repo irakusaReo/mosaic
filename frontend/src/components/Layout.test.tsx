@@ -71,6 +71,15 @@ describe("sidebar on desktop (>= 1024 px)", () => {
     expect(localStorage.getItem(SIDEBAR_KEY)).toBe("expanded");
   });
 
+  it("keeps focus on the toggle when the rail opens or closes (no remount)", () => {
+    renderShell();
+    toggle().focus();
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveFocus();
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveFocus();
+  });
+
   it("starts collapsed when that was remembered", () => {
     localStorage.setItem(SIDEBAR_KEY, "collapsed");
     const { container } = renderShell();

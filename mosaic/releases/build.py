@@ -218,9 +218,21 @@ class Writer:
         return manifest
 
 
+def _scale_fields(cfg: MosaicConfig) -> dict[str, Any]:
+    """ADR 0011 §3.5: how a published count relates to real lines (post-processing only)."""
+    n = cfg.synth.scale_n
+    return {
+        "scale_n": n,
+        "scale_note": f"Counts are synthetic lines; 1 synthetic line = {n} real one-month active "
+        f"lines (calibrated to Safaricom Kenya HY27 [F-19]). Estimated phone lines = value x {n} "
+        f"and margin = ci95_halfwidth x {n} (scaled estimate, post-processing).",
+    }
+
+
 def _dp_fields(dataset: str, cfg: MosaicConfig, scale: float, unit_sha: str) -> dict[str, Any]:
     d = cfg.dp.datasets[dataset]
     return {
+        **_scale_fields(cfg),
         "unit_set_sha256": unit_sha,
         "privacy_unit": cfg.dp.privacy_unit,
         "mechanism": "laplace (OpenDP 0.16.0, discrete sampling)",
@@ -251,13 +263,15 @@ def _presence(
     ds = cfg.dp.datasets["presence_weekly"]
     rel = make_count_release(runits["unit_id"].tolist(), ds.contributions, ds.epsilon)
     fields = _dp_fields("presence_weekly", cfg, rel.scale, unit_sha) | {
-        "coverage_note": "SIMs observed at night in the week; outage-unobserved SIMs are absent",
-        "bias_note": "Counts synthetic SIMs (1 SIM = config.synth.scale subscriptions); not people",
+        "coverage_note": "Lines observed at night in the week; outage-unobserved lines are absent",
+        "bias_note": "Counts synthetic lines (see scale_note), not people",
     }
-    table = pq.read_table(raw / "weekly_presence_truth.parquet").to_pandas()
-    table = table.dropna(subset=["unit_id"])
+    # one row group per week (ADR 0011 §3.4): read a week at a time
+    truth = pq.ParquetFile(raw / "weekly_presence_truth.parquet")
     for p in items:
-        wk = table[table["week"] == p.index]
+        wk = truth.read_row_group(p.index).to_pandas().dropna(subset=["unit_id"])
+        if not (wk["week"] == p.index).all():
+            raise ValueError(f"presence row group {p.index} holds another week")
         wk = bound_contributions(wk, "sim_idx", ds.contributions)
         labels = unit_str[wk["unit_id"].astype(int).to_numpy()].tolist()
         truth_out[p.index] = pd.Series(labels).value_counts()
@@ -320,10 +334,15 @@ def _mpesa(
     ds = cfg.dp.datasets["mpesa_index_weekly"]
     rel = make_sum_release(len(codes), clip=ds.contributions, epsilon=ds.epsilon)
     pos = {c: i for i, c in enumerate(codes)}
-    tx = pq.read_table(raw / "mpesa_weekly_truth.parquet").to_pandas()
+    tx = pq.ParquetFile(raw / "mpesa_weekly_truth.parquet")  # one row group per week
     noisy_sums = []
     for p in items:
-        wk = tx[tx["week"] == p.index]  # one row per SIM-week, so clip bounds each SIM
+        wk = tx.read_row_group(p.index).to_pandas()
+        if not (wk["week"] == p.index).all():
+            raise ValueError(f"M-PESA row group {p.index} holds another week")
+        # one row per line-week (a line's customers already summed), so the clip bounds each line
+        if wk["sim_idx"].duplicated().any():
+            raise ValueError("M-PESA truth has more than one row per line in a week")
         sums = clip_and_sum(
             wk["txn"].to_numpy(),
             wk["county_code"].map(pos).to_numpy(),
@@ -337,8 +356,10 @@ def _mpesa(
         "restricted": True,
         "lag_weeks": ds.lag_weeks,
         "index_base": f"mean of the first {MPX_BASE_WEEKS} noisy weekly sums = 100",
-        "coverage_note": "Synthetic M-PESA users' weekly transaction counts by home county",
-        "bias_note": "Each SIM-week clipped to 20 transactions; heavy users are understated",
+        "coverage_note": "Synthetic lines' weekly M-PESA transaction counts (all M-PESA "
+        "customers on the line) by home county",
+        "bias_note": "Each line-week clipped to 20 transactions; heavy users and lines with two "
+        "M-PESA customers are understated",
         "ci95_note": "manifest ci95_halfwidth is on the noisy_sum scale; the column is on the "
         "index scale",
     }

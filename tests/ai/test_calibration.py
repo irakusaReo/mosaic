@@ -23,14 +23,11 @@ def test_honesty_note_is_verbatim() -> None:
     assert calibrate_ml.HONESTY_NOTE == HONESTY
 
 
-def test_pop_est_formula_uses_share_access_and_scale() -> None:
-    s = get_config().synth
-    got = base.pop_est(np.array([100.0, 100.0]), np.array([True, False]))
-    want = [
-        100 / (s.safaricom_sim_share * s.phone_access_urban) * s.scale,
-        100 / (s.safaricom_sim_share * s.phone_access_rural) * s.scale,
-    ]
-    assert got == pytest.approx(want)
+def test_pop_est_scales_lines_up_by_n_then_divides_by_lines_per_person() -> None:
+    """ADR 0011 §3.5: people (model estimate) = value x N / lines_per_person."""
+    n = get_config().synth.scale_n
+    got = base.pop_est(np.array([100.0, 100.0]), np.array([0.95, 0.7]))
+    assert got == pytest.approx([100 * n / 0.95, 100 * n / 0.7])
 
 
 def test_panel_reads_every_release_and_checks_hashes(toy_releases: Path) -> None:
@@ -129,8 +126,8 @@ def test_calibration_artefact_schema_and_reproducibility(
         "n_units",
         "presence_mean",
         "pop_est",
-        "census_pop_2019",
-        "ratio_to_census",
+        "knbs_pop_2026",
+        "ratio_to_knbs_2026",
         "urban_share",
         "merged_share",
         "bias_note",

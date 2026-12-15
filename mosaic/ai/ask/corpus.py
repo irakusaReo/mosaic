@@ -1,6 +1,6 @@
 """Corpus and BM25 index for Ask Mosaic (04 §4.1), built at `make ai` from published files only.
 
-Inputs: DP releases and manifests (data/releases), geo release units, the census seed, the AI
+Inputs: DP releases and manifests (data/releases), geo release units, the county seed, the AI
 artefacts (calibration, forecast scorecard, alerts) and the methodology docs. Outputs:
 data/artifacts/ai/ask_docs.jsonl and ask_index.pkl. The restricted M-PESA index is left out.
 """
@@ -100,6 +100,7 @@ def presence_docs(
     releases_dir: Path, units: pd.DataFrame, counties: dict[int, str], factors: dict[str, float]
 ) -> Iterable[Doc]:
     cal = get_config().dp
+    n_scale = get_config().synth.scale_n
     for m in _manifests(releases_dir, "presence_weekly"):
         df = _table(releases_dir, m).merge(units[["unit_id", "urban"]], on="unit_id", how="left")
         rid, b = m["release_id"], float(m["noise_scale"])
@@ -115,11 +116,14 @@ def presence_docs(
             _card_head(m)
             + f" Release units: {len(df)}, of which {merged} are merged sub-counties (public merge "
             f"rule: "
-            f"census-expected synthetic SIMs of at least {cal.min_expected_sims_per_unit} per "
+            "expected synthetic SIMs (public line model, KNBS 2026) of at least "
+            f"{cal.min_expected_sims_per_unit} per "
             f"unit, applied "
             f"before noise). National total ({SUM_LABEL}): {fmt_int(total)} synthetic SIMs, "
             f"approx. 95% "
-            f"error bound ±{fmt(bound, 1)}. Highest units: "
+            f"error bound ±{fmt(bound, 1)}; scaled estimate {fmt_int(total * n_scale)} estimated "
+            f"phone lines (1 synthetic line = {n_scale} real lines), approx. 95% bound "
+            f"±{fmt_int(bound * n_scale)}. Highest units: "
             f"{'; '.join(fmt_u(r) for r in _rows(top.head(5)))}. "
             f"Lowest units: {'; '.join(fmt_u(r) for r in _rows(top.tail(5)))}."
         )
@@ -135,6 +139,9 @@ def presence_docs(
             fields={
                 "total": fmt_int(total),
                 "total_bound": fmt(bound, 1),
+                "total_est": fmt_int(total * n_scale),
+                "total_est_bound": fmt_int(bound * n_scale),
+                "scale_n": str(n_scale),
                 "epsilon": f"{m['epsilon']:g}",
                 "cap": f"{cal.datasets['presence_weekly'].annual_cap:g}",
                 "ci95": fmt(m["ci95_halfwidth"]),
@@ -146,6 +153,7 @@ def presence_docs(
                 "top_unit": str(top1.unit_name),
                 "top_county": counties[int(top1.county_code)],
                 "top_value": fmt_int(top1.value),
+                "top_value_est": fmt_int(top1.value * n_scale),
             },
         )
         for code, g in df.groupby("county_code", sort=True):
@@ -167,7 +175,9 @@ def presence_docs(
                 f"night, DP ε {m['epsilon']:g}, 95% bound per unit ±{fmt(m['ci95_halfwidth'])}. "
                 f"Units: {rows}. County sum ({SUM_LABEL}): {fmt_int(s)} synthetic SIMs, approx. "
                 f"95% error "
-                f"bound ±{fmt(sb, 1)} (1.96·sqrt(2n)·b with n = {n} units). Calibrated people "
+                f"bound ±{fmt(sb, 1)} (1.96·sqrt(2n)·b with n = {n} units); scaled estimate "
+                f"{fmt_int(s * n_scale)} estimated phone lines (1 synthetic line = {n_scale} real "
+                f"lines), approx. 95% bound ±{fmt_int(sb * n_scale)}. Calibrated people "
                 f"estimate for "
                 f"this week: {fmt_int(people)} people, approx. 95% bound ±{fmt_int(people_b)} "
                 f"(model estimate "
@@ -185,6 +195,8 @@ def presence_docs(
                 fields={
                     "sum": fmt_int(s),
                     "sum_bound": fmt(sb, 1),
+                    "sum_est": fmt_int(s * n_scale),
+                    "sum_est_bound": fmt_int(sb * n_scale),
                     "n": str(n),
                     "people": fmt_int(people),
                     "people_bound": fmt_int(people_b),
@@ -306,10 +318,11 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
     r = cal["ridge"]
     text = (
         f"Calibration artefact (04 §3). {cal['honesty_note']} Method: {cal['method']['pop_est']}. "
-        f"Ridge regression of log census population on log presence, log area and urban share, "
+        f"Ridge regression of log KNBS 2026 county population on log presence, log area and "
+        f"urban share, "
         f"leave-one-out R² {r['loo_r2']:g} across {r['n']} counties. National people estimate "
-        f"{fmt_int(cal['national']['pop_est'])} against census 2019 total "
-        f"{fmt_int(cal['national']['census_pop_2019'])} [F-05]. "
+        f"{fmt_int(cal['national']['pop_est'])} against the KNBS mid-2026 projection "
+        f"{fmt_int(cal['national']['knbs_pop_2026'])} [F-20]. "
         "People figures are model estimates from synthetic data."
     )
     yield _doc(
@@ -323,8 +336,9 @@ def artefact_docs(ai_dir: Path) -> Iterable[Doc]:
         text = (
             f"Calibration for {c['county_name']} county (04 §3): mean people estimate over all "
             f"published weeks "
-            f"{fmt_int(c['pop_est'])} people (model estimate from synthetic data), census 2019 "
-            f"{fmt_int(c['census_pop_2019'])} [F-05], ratio {c['ratio_to_census']:g}. "
+            f"{fmt_int(c['pop_est'])} people (model estimate from synthetic data), KNBS 2026 "
+            f"county projection {fmt_int(c['knbs_pop_2026'])} (interpolated, [F-21]), ratio "
+            f"{c['ratio_to_knbs_2026']:g}. "
             f"{c['bias_note']}"
         )
         yield _doc(
@@ -494,13 +508,9 @@ def build(
     counties = {
         int(c): str(n) for c, n in zip(census["county_code"], census["county_name"], strict=True)
     }
-    cu = pd.read_parquet(ai_dir / "calibration_units.parquet")
-    s = get_config().synth
-    factors = {
-        str(r.unit_id): s.scale
-        / (s.safaricom_sim_share * (s.phone_access_urban if r.urban else s.phone_access_rural))
-        for r in _rows(cu)
-    }
+    # people per synthetic line in each release unit (ADR 0011 §3.5): N / lines_per_person
+    n = get_config().synth.scale_n
+    factors = {str(r.unit_id): n / float(r.lines_per_person) for r in _rows(units)}
     docs: list[Doc] = [
         *presence_docs(releases_dir, units, counties, factors),
         *od_docs(releases_dir, counties),

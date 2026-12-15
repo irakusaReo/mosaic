@@ -183,8 +183,8 @@ describe("overview first run (UX-01)", () => {
     renderWithProviders(<App />, { route: "/" });
     await screen.findByRole("heading", { name: "Latest alerts" });
     await waitFor(() => {
-      expect(document.querySelectorAll(".latest-alerts [data-type]").length).toBeGreaterThan(0);
+      expect(document.querySelectorAll(".latest-alerts .ds-badge").length).toBeGreaterThan(0);
     });
-    for (const b of document.querySelectorAll(".latest-alerts [data-type]")) expect(b.textContent).not.toMatch(/^(unclassified|surge|outage|displacement)$/);
+    for (const b of document.querySelectorAll(".latest-alerts .ds-badge")) expect(b.textContent).not.toMatch(/^(unclassified|surge|outage|displacement)$/);
   });
 });

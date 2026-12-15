@@ -1,12 +1,13 @@
+import { LockIcon } from "lucide-react";
 import { Link } from "react-router";
 
 import { useAlerts, useCalibration, useNationalReport } from "../api/hooks";
 import { Empty, ErrorState, Loading } from "../components/data/States";
+import { Badge, Icon } from "../components/ds";
 import { Figure } from "../components/Figure";
 import { nationalPeople, roundEstimate } from "../lib/calibration";
 import { alertTypeLabel, formatDay } from "../lib/format";
 import type { RouteDef } from "../routes";
-import { LockIcon } from "../components/LockIcon";
 
 export const PRIVACY_STEPS = [
   {
@@ -50,7 +51,7 @@ export function Overview({ route }: { route: RouteDef }) {
   return (
     <section className="page page--wide" aria-labelledby="page-title">
       <header className="hero">
-        <h1 id="page-title">{route.title}</h1>
+        <h1 id="page-title" className="hero-title">{route.title}</h1>
         <p className="hero__value">
           Mosaic helps county planners, analysts and statisticians see how busy each area is, how phone lines move between counties and how the mobile network is doing, from published totals
           designed to protect individuals.
@@ -139,7 +140,7 @@ export function Overview({ route }: { route: RouteDef }) {
         <Link to="/economic" className="tile tile--restricted">
           <p className="tile__kicker">Economic</p>
           <p className="tile__title">
-            <LockIcon /> Restricted
+            <Icon icon={LockIcon} className="lock-icon" /> Restricted
           </p>
           <p className="tile__meta">M-PESA activity signals are restricted in this demo.</p>
           <span className="tile__cta">Why it is restricted</span>
@@ -212,7 +213,7 @@ function LatestAlerts() {
       {list.map((a) => (
         <li key={a.id}>
           <Link to={`/forecasts?alert=${a.id}&unit=${a.peak_unit}`}>
-            <span className="badge" data-type={a.type}>{alertTypeLabel(a.type)}</span> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
+            <Badge tone="alert">{alertTypeLabel(a.type)}</Badge> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
           </Link>
         </li>
       ))}

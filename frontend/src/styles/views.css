@@ -155,6 +155,8 @@ select, input[type="date"] { font: inherit; font-size: var(--text-sm); min-heigh
 .tile__cta { margin-top: auto; padding-top: var(--space-3); color: var(--link); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .tile--restricted { background: var(--privacy-restricted-bg); border-color: var(--privacy-restricted); }
 .tile--restricted .lock-icon { color: var(--privacy-restricted); }
+.hero-title { font-size: var(--text-4xl); }
+@media (max-width: 720px) { .hero-title { font-size: var(--text-2xl); } }
 .privacy-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); counter-reset: step; }
 .privacy-step { counter-increment: step; padding: var(--space-4); border-top: 3px solid var(--accent); background: var(--surface-1); border-radius: 0 0 var(--radius-md) var(--radius-md); }
 .privacy-step h3::before { content: counter(step) ". "; color: var(--text-secondary); }

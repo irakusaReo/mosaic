@@ -68,6 +68,7 @@
   --space-8: 4rem;
   --content-max: 76rem;
   --icon-size: 20px;     /* [EXT] Lucide icons */
+  --icon-size-lg: 28px;  /* [EXT] restricted-state lock */
 
   /* ---- radius ---- */
   --radius-input: 0px;   /* [PW] square inputs */

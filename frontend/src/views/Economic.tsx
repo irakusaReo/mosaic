@@ -1,12 +1,13 @@
+import { LockIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { ApiError } from "../api/client";
 import { useMpesa } from "../api/hooks";
 import { IndexChart } from "../components/charts/IndexChart";
 import { Empty, ErrorState, Loading } from "../components/data/States";
+import { Icon } from "../components/ds";
 import { Figure } from "../components/Figure";
 import type { RouteDef } from "../routes";
-import { LockIcon } from "../components/LockIcon";
 import { PageHeader } from "../components/PageHeader";
 
 export const RESTRICTED_COPY = "Restricted in this demo: a real launch would require consultation with CBK and KNBS.";
@@ -38,7 +39,7 @@ export function Economic({ route }: { route: RouteDef }) {
       <PageHeader route={route} />
 
       <div className="restricted">
-        <LockIcon />
+        <Icon icon={LockIcon} className="lock-icon" />
         <p className="restricted__title">{RESTRICTED_COPY}</p>
         <p>
           The M-PESA activity index is built from synthetic transactions in this demo. It is shown only as a labelled preview so reviewers can judge the method; it is not for operational

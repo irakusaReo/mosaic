@@ -5,6 +5,7 @@ import { Figure } from "../Figure";
 import { Term } from "../Term";
 import { AREA_ALTERNATIVES } from "../../content/ask";
 import { CitationChip, uniqueCitations } from "./CitationChip";
+import { Badge } from "../ds";
 
 export type AskResult = Schemas["AskResponse"];
 
@@ -81,8 +82,8 @@ export function AnswerBubble({ question, result, onAsk }: { question: string; re
     <article className="answer" aria-label={`Answer to: ${question}`}>
       <p className="answer__q" data-source="question">{question}</p>
       <div className="answer__badges">
-        <span className={result.grounded ? "badge badge--good" : "badge badge--warn"}>{result.grounded ? <Term id="grounded">Grounded</Term> : "Not grounded"}</span>
-        <span className="badge">{MODE_BADGE[result.mode] ?? result.mode}</span>
+        <Badge tone={result.grounded ? "good" : "warn"}>{result.grounded ? <Term id="grounded">Grounded</Term> : "Not grounded"}</Badge>
+        <Badge>{MODE_BADGE[result.mode] ?? result.mode}</Badge>
       </div>
       <p className="answer__text">{AnswerText({ text: result.answer, source: primary })}</p>
       {result.figures.length > 0 ? (

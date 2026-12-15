@@ -1,6 +1,6 @@
 # ADR 0011: Rescale the synthetic world to Safaricom Kenya and KNBS 2026 figures
 
-- **Status:** Proposed (15 Dec 2026). Checkpoint: Andre reviews before any code changes.
+- **Status:** Accepted (15 Dec 2026, approved by Andre as written: N = 20, HY27 targets).
 - **Roles:** data engineer, privacy engineer, statistician.
 - **Replaces:** the `share × access / scale` model in 02 §1, 03 §2.2 and `config.synth` (`scale: 250`).
 

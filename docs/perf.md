@@ -190,3 +190,16 @@ API on Render free (Frankfurt, 0.1 CPU, 512 MB) at https://mosaic-api-o2r5.onren
 | Boot to first healthy response, local runtime-only install | 10 s |
 
 The UI shows "Waking the demo server…" once `/health` takes more than 3 s (07). On demo day, open the site at least a minute before presenting (09).
+
+## Rescale to N = 20 (ADR 0011, 15 Dec 2026)
+
+Measured in the cloud dev container (4 vCPU, 16 GB), dev audit key, so the data was not committed.
+
+| Step | Wall time | Peak RSS | Notes |
+|---|---|---|---|
+| `make synth` | 46.9 s (48.9 s rerun) | 1,374 MiB (1,345 MiB rerun) | 2,029,627 synthetic lines; presence and M-PESA truth streamed, one row group per week; 1.6 GB on disk (gitignored) |
+| `mosaic releases build --rebuild` | 672 s | about 1,250 MB | presence about 6 s per week (104 weeks), then OD, M-PESA, network |
+| `make ai twin` | 76 s | not measured | forecasts, alerts, calibration, Ask index, 47 twin calibrations and the back-test |
+| `make verify` | about 4 min | not measured | 486 pytest, 276 Vitest; artefacts 33 MB of the 60 MB budget |
+
+Both limits in ADR 0011 §3.4 (5 minutes and 2 GB for `make synth`) hold at N = 20, so N stays at 20.

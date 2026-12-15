@@ -12,6 +12,7 @@
 - [x] geo: 47 counties matched; populations sum to 47,564,296; area in [560k, 600k] km²; every ADM2 assigned
 - [x] synth: deterministic (two runs with the same seed give equal SHA-256s); expected SIM total printed; events present in truth
 - [x] release units: no unit below `min_expected_sims_per_unit` (public expectation)
+- [x] rescale (ADR 0011): KNBS 2026 county populations sum to 54,227,015 [F-20]; synthetic lines × N and M-PESA customers × N within ±1% of the HY27 targets [F-19] before noise; the released national presence sum lies within its 95% margin of the truth in ≥ 85% of weeks; DP manifests carry `scale_n`; the API serves value × N and margin × N (`tests/synth/test_population.py`, `tests/releases/test_releases.py`, `tests/api/test_api.py`). Dev rebuild 15 Dec 2026: 40,592,540 lines, 42,289,900 M-PESA customers, released national total within ±4,720 (scaled) of the truth in every week, inside the margin in 98% of weeks
 
 ## Gate 2: privacy
 - [x] OpenDP chain `map(d_in=contributions) ≤ ε` for every dataset (unit test)
@@ -23,15 +24,15 @@
 - [x] red-team report generated (`docs/privacy-redteam.md`) with the membership-inference AUC
 
 ## Gate 3: AI
-- [x] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds) (P12: 91.7%; model choice on folds 1–4, chosen model scored on held-out folds 5–6)
-- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks (P13: false alerts 0.71 per 10 weeks met; recall 3/4, flood below detection; reported honestly in alerts_eval.json)
-- [x] calibration: LOO R² reported with the honesty note (P12: 0.995 over 47 counties)
+- [x] forecasts: ≥ 60% of units beat seasonal-naive on MASE, **or** the result is reported honestly in the scorecard (no tuning on test folds) (P12: 91.7%; model choice on folds 1–4, chosen model scored on held-out folds 5–6; ADR 0011 dev rebuild: 86.2%, held-out 74.8%)
+- [ ] alerts: recall 4/4 on injected events; false alerts ≤ 3 per 10 weeks (P13: false alerts 0.71 per 10 weeks met; recall 3/4, flood below detection; reported honestly in alerts_eval.json; ADR 0011 dev rebuild, 15 Dec 2026: recall 4/4 and 0.57 false alerts per 10 weeks, so the gate is met; tick after the final rebuild on the release machine confirms it)
+- [x] calibration: LOO R² reported with the honesty note (P12: 0.995 over 47 counties; ADR 0011: 0.9986 against the KNBS 2026 projection)
 - [x] Ask: eval ≥ 27/30 in extractive mode (CI) and in Ollama mode (local, `-m ollama`); grounding validator unit tests (hallucinated number → rejected; wrong citation → rejected) (P14: extractive 30/30, Ollama llama3.2:3b 28/30)
 
 ## Gate 4: twin
 - [x] all 47 county calibrations exist and load (P16: 47 files, largest 40 KiB; weights within 0.5% of the 04 §3 estimate; seeded replications deterministic; cohort coordinates rebuilt exactly from the seed)
 - [x] each scenario type has unit tests for its validation, guardrails (prohibited → 422; small population suppressed) and determinism given a seed (P17: tests/twin/test_scenarios.py, tests/api/test_twin_routes.py)
-- [x] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated (P17: ρ 0.08, coverage 45%, shortfall stated in backtest.json)
+- [x] back-test written; targets reported (ρ ≥ 0.6, coverage ≥ 70%) or the shortfall stated (P17: ρ 0.08, coverage 45%, shortfall stated in backtest.json; ADR 0011 dev rebuild: ρ 0.05, coverage 55%, still short, same stated cause)
 - [x] performance: each scenario ≤ 3 s locally (pytest-benchmark); memory ≤ 150 MB (tracemalloc) (P17: Nairobi, slowest cold 2.0 s, peak 6 MB; docs/perf.md)
 
 ## Gate 5: API and UI

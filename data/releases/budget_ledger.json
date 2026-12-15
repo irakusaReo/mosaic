@@ -55,2324 +55,2324 @@
  },
  "entries": [
   {
-   "release_id": "MOS-PRS-20241202-417411",
+   "release_id": "MOS-PRS-20241202-7eb372",
    "dataset": "presence_weekly",
    "period_start": "2024-12-02",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-PRS-20241209-50ed70",
+   "release_id": "MOS-PRS-20241209-b80c21",
    "dataset": "presence_weekly",
    "period_start": "2024-12-09",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-PRS-20241216-3b80ec",
+   "release_id": "MOS-PRS-20241216-5160ab",
    "dataset": "presence_weekly",
    "period_start": "2024-12-16",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-PRS-20241223-82ee07",
+   "release_id": "MOS-PRS-20241223-c38ad1",
    "dataset": "presence_weekly",
    "period_start": "2024-12-23",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-PRS-20241230-81c632",
+   "release_id": "MOS-PRS-20241230-14b151",
    "dataset": "presence_weekly",
    "period_start": "2024-12-30",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-PRS-20250106-9346a1",
+   "release_id": "MOS-PRS-20250106-78c431",
    "dataset": "presence_weekly",
    "period_start": "2025-01-06",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250113-6fd870",
+   "release_id": "MOS-PRS-20250113-454075",
    "dataset": "presence_weekly",
    "period_start": "2025-01-13",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250120-82a353",
+   "release_id": "MOS-PRS-20250120-b5761b",
    "dataset": "presence_weekly",
    "period_start": "2025-01-20",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250127-cd28f9",
+   "release_id": "MOS-PRS-20250127-566ada",
    "dataset": "presence_weekly",
    "period_start": "2025-01-27",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250203-214325",
+   "release_id": "MOS-PRS-20250203-d23626",
    "dataset": "presence_weekly",
    "period_start": "2025-02-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250210-24b380",
+   "release_id": "MOS-PRS-20250210-910a3a",
    "dataset": "presence_weekly",
    "period_start": "2025-02-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250217-524f8c",
+   "release_id": "MOS-PRS-20250217-bcca24",
    "dataset": "presence_weekly",
    "period_start": "2025-02-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250224-b4e996",
+   "release_id": "MOS-PRS-20250224-ac3fae",
    "dataset": "presence_weekly",
    "period_start": "2025-02-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250303-dee53f",
+   "release_id": "MOS-PRS-20250303-668b15",
    "dataset": "presence_weekly",
    "period_start": "2025-03-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250310-a74373",
+   "release_id": "MOS-PRS-20250310-6fdbd1",
    "dataset": "presence_weekly",
    "period_start": "2025-03-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250317-9bcfe2",
+   "release_id": "MOS-PRS-20250317-f60278",
    "dataset": "presence_weekly",
    "period_start": "2025-03-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250324-975ae3",
+   "release_id": "MOS-PRS-20250324-d83878",
    "dataset": "presence_weekly",
    "period_start": "2025-03-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250331-d15af0",
+   "release_id": "MOS-PRS-20250331-1e0eda",
    "dataset": "presence_weekly",
    "period_start": "2025-03-31",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250407-801e8b",
+   "release_id": "MOS-PRS-20250407-154691",
    "dataset": "presence_weekly",
    "period_start": "2025-04-07",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250414-25caac",
+   "release_id": "MOS-PRS-20250414-eb64f0",
    "dataset": "presence_weekly",
    "period_start": "2025-04-14",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250421-49b4fc",
+   "release_id": "MOS-PRS-20250421-31b8df",
    "dataset": "presence_weekly",
    "period_start": "2025-04-21",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250428-53f81b",
+   "release_id": "MOS-PRS-20250428-b0b917",
    "dataset": "presence_weekly",
    "period_start": "2025-04-28",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250505-21e120",
+   "release_id": "MOS-PRS-20250505-bf3eb6",
    "dataset": "presence_weekly",
    "period_start": "2025-05-05",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250512-651566",
+   "release_id": "MOS-PRS-20250512-194345",
    "dataset": "presence_weekly",
    "period_start": "2025-05-12",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250519-420281",
+   "release_id": "MOS-PRS-20250519-a583b9",
    "dataset": "presence_weekly",
    "period_start": "2025-05-19",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250526-93395c",
+   "release_id": "MOS-PRS-20250526-ccdd7b",
    "dataset": "presence_weekly",
    "period_start": "2025-05-26",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250602-b6cde3",
+   "release_id": "MOS-PRS-20250602-8c1a63",
    "dataset": "presence_weekly",
    "period_start": "2025-06-02",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250609-f54404",
+   "release_id": "MOS-PRS-20250609-2c7225",
    "dataset": "presence_weekly",
    "period_start": "2025-06-09",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250616-cf7b51",
+   "release_id": "MOS-PRS-20250616-a5abde",
    "dataset": "presence_weekly",
    "period_start": "2025-06-16",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250623-15debd",
+   "release_id": "MOS-PRS-20250623-fa84b0",
    "dataset": "presence_weekly",
    "period_start": "2025-06-23",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250630-6fd5a0",
+   "release_id": "MOS-PRS-20250630-1569e0",
    "dataset": "presence_weekly",
    "period_start": "2025-06-30",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250707-27dc01",
+   "release_id": "MOS-PRS-20250707-ec9fa4",
    "dataset": "presence_weekly",
    "period_start": "2025-07-07",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250714-35efe2",
+   "release_id": "MOS-PRS-20250714-88b104",
    "dataset": "presence_weekly",
    "period_start": "2025-07-14",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250721-617af1",
+   "release_id": "MOS-PRS-20250721-981967",
    "dataset": "presence_weekly",
    "period_start": "2025-07-21",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250728-b471c5",
+   "release_id": "MOS-PRS-20250728-2461e1",
    "dataset": "presence_weekly",
    "period_start": "2025-07-28",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250804-75d5ba",
+   "release_id": "MOS-PRS-20250804-dd9b6d",
    "dataset": "presence_weekly",
    "period_start": "2025-08-04",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250811-608295",
+   "release_id": "MOS-PRS-20250811-4ea6e6",
    "dataset": "presence_weekly",
    "period_start": "2025-08-11",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250818-3f4cb9",
+   "release_id": "MOS-PRS-20250818-5613de",
    "dataset": "presence_weekly",
    "period_start": "2025-08-18",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250825-342ec2",
+   "release_id": "MOS-PRS-20250825-64f1b2",
    "dataset": "presence_weekly",
    "period_start": "2025-08-25",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250901-6e0951",
+   "release_id": "MOS-PRS-20250901-9bdd66",
    "dataset": "presence_weekly",
    "period_start": "2025-09-01",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250908-c2a476",
+   "release_id": "MOS-PRS-20250908-3c8db5",
    "dataset": "presence_weekly",
    "period_start": "2025-09-08",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250915-375602",
+   "release_id": "MOS-PRS-20250915-1e1d43",
    "dataset": "presence_weekly",
    "period_start": "2025-09-15",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250922-32ae87",
+   "release_id": "MOS-PRS-20250922-9ebed9",
    "dataset": "presence_weekly",
    "period_start": "2025-09-22",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20250929-d8dd7f",
+   "release_id": "MOS-PRS-20250929-0d0332",
    "dataset": "presence_weekly",
    "period_start": "2025-09-29",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251006-79a6d5",
+   "release_id": "MOS-PRS-20251006-eae364",
    "dataset": "presence_weekly",
    "period_start": "2025-10-06",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251013-5c93e6",
+   "release_id": "MOS-PRS-20251013-b680a1",
    "dataset": "presence_weekly",
    "period_start": "2025-10-13",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251020-d32b2b",
+   "release_id": "MOS-PRS-20251020-27ccf5",
    "dataset": "presence_weekly",
    "period_start": "2025-10-20",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251027-c547d0",
+   "release_id": "MOS-PRS-20251027-59cde3",
    "dataset": "presence_weekly",
    "period_start": "2025-10-27",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251103-f8d185",
+   "release_id": "MOS-PRS-20251103-a25a32",
    "dataset": "presence_weekly",
    "period_start": "2025-11-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251110-0e24cf",
+   "release_id": "MOS-PRS-20251110-526e2e",
    "dataset": "presence_weekly",
    "period_start": "2025-11-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251117-9edfc3",
+   "release_id": "MOS-PRS-20251117-055eb7",
    "dataset": "presence_weekly",
    "period_start": "2025-11-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251124-01d0c1",
+   "release_id": "MOS-PRS-20251124-a6bde0",
    "dataset": "presence_weekly",
    "period_start": "2025-11-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251201-0a8832",
+   "release_id": "MOS-PRS-20251201-90d4b9",
    "dataset": "presence_weekly",
    "period_start": "2025-12-01",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251208-f0a42a",
+   "release_id": "MOS-PRS-20251208-976327",
    "dataset": "presence_weekly",
    "period_start": "2025-12-08",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251215-6caeb3",
+   "release_id": "MOS-PRS-20251215-c76703",
    "dataset": "presence_weekly",
    "period_start": "2025-12-15",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251222-ead90f",
+   "release_id": "MOS-PRS-20251222-8a171b",
    "dataset": "presence_weekly",
    "period_start": "2025-12-22",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20251229-a9c6e0",
+   "release_id": "MOS-PRS-20251229-fc48f4",
    "dataset": "presence_weekly",
    "period_start": "2025-12-29",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-PRS-20260105-10a833",
+   "release_id": "MOS-PRS-20260105-6c9af5",
    "dataset": "presence_weekly",
    "period_start": "2026-01-05",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260112-47804c",
+   "release_id": "MOS-PRS-20260112-dcfacc",
    "dataset": "presence_weekly",
    "period_start": "2026-01-12",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260119-ef091e",
+   "release_id": "MOS-PRS-20260119-debe25",
    "dataset": "presence_weekly",
    "period_start": "2026-01-19",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260126-e4a3cb",
+   "release_id": "MOS-PRS-20260126-a0502e",
    "dataset": "presence_weekly",
    "period_start": "2026-01-26",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260202-1c7e50",
+   "release_id": "MOS-PRS-20260202-d50a59",
    "dataset": "presence_weekly",
    "period_start": "2026-02-02",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260209-8ff08f",
+   "release_id": "MOS-PRS-20260209-1637d5",
    "dataset": "presence_weekly",
    "period_start": "2026-02-09",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260216-c98fef",
+   "release_id": "MOS-PRS-20260216-bf626b",
    "dataset": "presence_weekly",
    "period_start": "2026-02-16",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260223-ce127a",
+   "release_id": "MOS-PRS-20260223-40d256",
    "dataset": "presence_weekly",
    "period_start": "2026-02-23",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260302-2febab",
+   "release_id": "MOS-PRS-20260302-3010b8",
    "dataset": "presence_weekly",
    "period_start": "2026-03-02",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260309-647842",
+   "release_id": "MOS-PRS-20260309-25253b",
    "dataset": "presence_weekly",
    "period_start": "2026-03-09",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260316-c915d2",
+   "release_id": "MOS-PRS-20260316-215186",
    "dataset": "presence_weekly",
    "period_start": "2026-03-16",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260323-afb470",
+   "release_id": "MOS-PRS-20260323-6f21c7",
    "dataset": "presence_weekly",
    "period_start": "2026-03-23",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260330-9441a8",
+   "release_id": "MOS-PRS-20260330-68b29e",
    "dataset": "presence_weekly",
    "period_start": "2026-03-30",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260406-a7635f",
+   "release_id": "MOS-PRS-20260406-088684",
    "dataset": "presence_weekly",
    "period_start": "2026-04-06",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260413-6ef070",
+   "release_id": "MOS-PRS-20260413-f0fcd9",
    "dataset": "presence_weekly",
    "period_start": "2026-04-13",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260420-feeff5",
+   "release_id": "MOS-PRS-20260420-fd095f",
    "dataset": "presence_weekly",
    "period_start": "2026-04-20",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260427-762bb0",
+   "release_id": "MOS-PRS-20260427-e2fbf4",
    "dataset": "presence_weekly",
    "period_start": "2026-04-27",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260504-0c9d40",
+   "release_id": "MOS-PRS-20260504-84f29e",
    "dataset": "presence_weekly",
    "period_start": "2026-05-04",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260511-305db3",
+   "release_id": "MOS-PRS-20260511-da041d",
    "dataset": "presence_weekly",
    "period_start": "2026-05-11",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260518-1c8eb2",
+   "release_id": "MOS-PRS-20260518-b544d5",
    "dataset": "presence_weekly",
    "period_start": "2026-05-18",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260525-e23120",
+   "release_id": "MOS-PRS-20260525-21b1f3",
    "dataset": "presence_weekly",
    "period_start": "2026-05-25",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260601-851aa7",
+   "release_id": "MOS-PRS-20260601-5bf47c",
    "dataset": "presence_weekly",
    "period_start": "2026-06-01",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260608-a60860",
+   "release_id": "MOS-PRS-20260608-f1d4bb",
    "dataset": "presence_weekly",
    "period_start": "2026-06-08",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260615-396178",
+   "release_id": "MOS-PRS-20260615-110e2e",
    "dataset": "presence_weekly",
    "period_start": "2026-06-15",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260622-0ecc8e",
+   "release_id": "MOS-PRS-20260622-cf0ead",
    "dataset": "presence_weekly",
    "period_start": "2026-06-22",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260629-1628e8",
+   "release_id": "MOS-PRS-20260629-649cee",
    "dataset": "presence_weekly",
    "period_start": "2026-06-29",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260706-5e0246",
+   "release_id": "MOS-PRS-20260706-72a09a",
    "dataset": "presence_weekly",
    "period_start": "2026-07-06",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260713-b831c9",
+   "release_id": "MOS-PRS-20260713-42cf97",
    "dataset": "presence_weekly",
    "period_start": "2026-07-13",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260720-ca0c51",
+   "release_id": "MOS-PRS-20260720-05cb19",
    "dataset": "presence_weekly",
    "period_start": "2026-07-20",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260727-20a6ab",
+   "release_id": "MOS-PRS-20260727-09bcce",
    "dataset": "presence_weekly",
    "period_start": "2026-07-27",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260803-9d7bd1",
+   "release_id": "MOS-PRS-20260803-e2bbb6",
    "dataset": "presence_weekly",
    "period_start": "2026-08-03",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260810-6fe316",
+   "release_id": "MOS-PRS-20260810-cb5894",
    "dataset": "presence_weekly",
    "period_start": "2026-08-10",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260817-f25b23",
+   "release_id": "MOS-PRS-20260817-702e9e",
    "dataset": "presence_weekly",
    "period_start": "2026-08-17",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260824-5140f8",
+   "release_id": "MOS-PRS-20260824-c50750",
    "dataset": "presence_weekly",
    "period_start": "2026-08-24",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260831-9d1ea5",
+   "release_id": "MOS-PRS-20260831-a1be2a",
    "dataset": "presence_weekly",
    "period_start": "2026-08-31",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260907-e7e054",
+   "release_id": "MOS-PRS-20260907-b8bba8",
    "dataset": "presence_weekly",
    "period_start": "2026-09-07",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260914-ca6981",
+   "release_id": "MOS-PRS-20260914-355486",
    "dataset": "presence_weekly",
    "period_start": "2026-09-14",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260921-70aa6a",
+   "release_id": "MOS-PRS-20260921-ee83d3",
    "dataset": "presence_weekly",
    "period_start": "2026-09-21",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20260928-03f053",
+   "release_id": "MOS-PRS-20260928-19b6a4",
    "dataset": "presence_weekly",
    "period_start": "2026-09-28",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261005-e1a144",
+   "release_id": "MOS-PRS-20261005-bfe9c2",
    "dataset": "presence_weekly",
    "period_start": "2026-10-05",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261012-e13a24",
+   "release_id": "MOS-PRS-20261012-8e4fe2",
    "dataset": "presence_weekly",
    "period_start": "2026-10-12",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261019-fe4d16",
+   "release_id": "MOS-PRS-20261019-010aa7",
    "dataset": "presence_weekly",
    "period_start": "2026-10-19",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261026-dc3ace",
+   "release_id": "MOS-PRS-20261026-6a4531",
    "dataset": "presence_weekly",
    "period_start": "2026-10-26",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261102-b40ae9",
+   "release_id": "MOS-PRS-20261102-2e6caa",
    "dataset": "presence_weekly",
    "period_start": "2026-11-02",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261109-541f3f",
+   "release_id": "MOS-PRS-20261109-0e8616",
    "dataset": "presence_weekly",
    "period_start": "2026-11-09",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261116-7913d9",
+   "release_id": "MOS-PRS-20261116-6c60fc",
    "dataset": "presence_weekly",
    "period_start": "2026-11-16",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-PRS-20261123-c178cb",
+   "release_id": "MOS-PRS-20261123-053090",
    "dataset": "presence_weekly",
    "period_start": "2026-11-23",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20241201-2ef47f",
+   "release_id": "MOS-ODM-20241201-f935cd",
    "dataset": "od_monthly",
    "period_start": "2024-12-01",
    "epsilon": 0.5,
    "year": 2024
   },
   {
-   "release_id": "MOS-ODM-20250101-88bdac",
+   "release_id": "MOS-ODM-20250101-6e8ba6",
    "dataset": "od_monthly",
    "period_start": "2025-01-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250201-b1a117",
+   "release_id": "MOS-ODM-20250201-f791c9",
    "dataset": "od_monthly",
    "period_start": "2025-02-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250301-c44adb",
+   "release_id": "MOS-ODM-20250301-519d25",
    "dataset": "od_monthly",
    "period_start": "2025-03-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250401-bad093",
+   "release_id": "MOS-ODM-20250401-95a682",
    "dataset": "od_monthly",
    "period_start": "2025-04-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250501-0aba1e",
+   "release_id": "MOS-ODM-20250501-626126",
    "dataset": "od_monthly",
    "period_start": "2025-05-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250601-fcc47f",
+   "release_id": "MOS-ODM-20250601-f6bcfb",
    "dataset": "od_monthly",
    "period_start": "2025-06-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250701-ad2be8",
+   "release_id": "MOS-ODM-20250701-6d739d",
    "dataset": "od_monthly",
    "period_start": "2025-07-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250801-0da003",
+   "release_id": "MOS-ODM-20250801-296118",
    "dataset": "od_monthly",
    "period_start": "2025-08-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20250901-7cfa1f",
+   "release_id": "MOS-ODM-20250901-c5d26f",
    "dataset": "od_monthly",
    "period_start": "2025-09-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20251001-2865b6",
+   "release_id": "MOS-ODM-20251001-86775e",
    "dataset": "od_monthly",
    "period_start": "2025-10-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20251101-e62678",
+   "release_id": "MOS-ODM-20251101-763f08",
    "dataset": "od_monthly",
    "period_start": "2025-11-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20251201-147445",
+   "release_id": "MOS-ODM-20251201-4ac381",
    "dataset": "od_monthly",
    "period_start": "2025-12-01",
    "epsilon": 0.5,
    "year": 2025
   },
   {
-   "release_id": "MOS-ODM-20260101-6c5de0",
+   "release_id": "MOS-ODM-20260101-154147",
    "dataset": "od_monthly",
    "period_start": "2026-01-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260201-00d6a8",
+   "release_id": "MOS-ODM-20260201-85234d",
    "dataset": "od_monthly",
    "period_start": "2026-02-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260301-3f2f3a",
+   "release_id": "MOS-ODM-20260301-cc9849",
    "dataset": "od_monthly",
    "period_start": "2026-03-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260401-7d7468",
+   "release_id": "MOS-ODM-20260401-c1380b",
    "dataset": "od_monthly",
    "period_start": "2026-04-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260501-395cb9",
+   "release_id": "MOS-ODM-20260501-a5f019",
    "dataset": "od_monthly",
    "period_start": "2026-05-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260601-dd7cf6",
+   "release_id": "MOS-ODM-20260601-866d95",
    "dataset": "od_monthly",
    "period_start": "2026-06-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260701-651ed6",
+   "release_id": "MOS-ODM-20260701-f3d22c",
    "dataset": "od_monthly",
    "period_start": "2026-07-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260801-aa6d10",
+   "release_id": "MOS-ODM-20260801-77a5ec",
    "dataset": "od_monthly",
    "period_start": "2026-08-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20260901-e1ac62",
+   "release_id": "MOS-ODM-20260901-cc7228",
    "dataset": "od_monthly",
    "period_start": "2026-09-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20261001-492405",
+   "release_id": "MOS-ODM-20261001-c7a878",
    "dataset": "od_monthly",
    "period_start": "2026-10-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-ODM-20261101-d3871c",
+   "release_id": "MOS-ODM-20261101-83bec7",
    "dataset": "od_monthly",
    "period_start": "2026-11-01",
    "epsilon": 0.5,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20241202-3da3bb",
+   "release_id": "MOS-MPX-20241202-e5447a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2024-12-02",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-MPX-20241209-590548",
+   "release_id": "MOS-MPX-20241209-6914be",
    "dataset": "mpesa_index_weekly",
    "period_start": "2024-12-09",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-MPX-20241216-2e2131",
+   "release_id": "MOS-MPX-20241216-419878",
    "dataset": "mpesa_index_weekly",
    "period_start": "2024-12-16",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-MPX-20241223-947bd0",
+   "release_id": "MOS-MPX-20241223-c1bb5a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2024-12-23",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-MPX-20241230-670254",
+   "release_id": "MOS-MPX-20241230-8328f5",
    "dataset": "mpesa_index_weekly",
    "period_start": "2024-12-30",
    "epsilon": 0.25,
    "year": 2024
   },
   {
-   "release_id": "MOS-MPX-20250106-e4881c",
+   "release_id": "MOS-MPX-20250106-88e64a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-01-06",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250113-9af191",
+   "release_id": "MOS-MPX-20250113-1509b5",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-01-13",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250120-faf9e9",
+   "release_id": "MOS-MPX-20250120-5e17ff",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-01-20",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250127-8f372a",
+   "release_id": "MOS-MPX-20250127-8c1f2c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-01-27",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250203-9f81a7",
+   "release_id": "MOS-MPX-20250203-a2518c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-02-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250210-06b65c",
+   "release_id": "MOS-MPX-20250210-13aa9f",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-02-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250217-8ddf0d",
+   "release_id": "MOS-MPX-20250217-8f03a7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-02-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250224-bcebf9",
+   "release_id": "MOS-MPX-20250224-bb4588",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-02-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250303-61da21",
+   "release_id": "MOS-MPX-20250303-6f89b1",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-03-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250310-42f21f",
+   "release_id": "MOS-MPX-20250310-96d8f3",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-03-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250317-bd03bc",
+   "release_id": "MOS-MPX-20250317-f4b7e2",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-03-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250324-f56d85",
+   "release_id": "MOS-MPX-20250324-990e57",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-03-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250331-b9a6f9",
+   "release_id": "MOS-MPX-20250331-91d7a7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-03-31",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250407-76f84f",
+   "release_id": "MOS-MPX-20250407-2e920b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-04-07",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250414-c17f1f",
+   "release_id": "MOS-MPX-20250414-15403d",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-04-14",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250421-0f861b",
+   "release_id": "MOS-MPX-20250421-d7a76e",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-04-21",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250428-2725b4",
+   "release_id": "MOS-MPX-20250428-6bf0f3",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-04-28",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250505-8d0b9a",
+   "release_id": "MOS-MPX-20250505-f513c4",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-05-05",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250512-3e2601",
+   "release_id": "MOS-MPX-20250512-cb474b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-05-12",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250519-7399c4",
+   "release_id": "MOS-MPX-20250519-88e62f",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-05-19",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250526-ee8aaa",
+   "release_id": "MOS-MPX-20250526-c57998",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-05-26",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250602-3bb6c6",
+   "release_id": "MOS-MPX-20250602-0e190c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-06-02",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250609-5ec72f",
+   "release_id": "MOS-MPX-20250609-11ac11",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-06-09",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250616-63e85a",
+   "release_id": "MOS-MPX-20250616-9972ff",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-06-16",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250623-f68ed3",
+   "release_id": "MOS-MPX-20250623-514876",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-06-23",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250630-618af4",
+   "release_id": "MOS-MPX-20250630-afc04c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-06-30",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250707-75fe3c",
+   "release_id": "MOS-MPX-20250707-ba373b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-07-07",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250714-d92506",
+   "release_id": "MOS-MPX-20250714-1161f7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-07-14",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250721-e024b7",
+   "release_id": "MOS-MPX-20250721-88ef9b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-07-21",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250728-698a8d",
+   "release_id": "MOS-MPX-20250728-08174a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-07-28",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250804-500a87",
+   "release_id": "MOS-MPX-20250804-4c3e6a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-08-04",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250811-683627",
+   "release_id": "MOS-MPX-20250811-fcbc1d",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-08-11",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250818-c6e491",
+   "release_id": "MOS-MPX-20250818-834a86",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-08-18",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250825-26dd82",
+   "release_id": "MOS-MPX-20250825-a05877",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-08-25",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250901-52945f",
+   "release_id": "MOS-MPX-20250901-4ec42b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-09-01",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250908-6eb52e",
+   "release_id": "MOS-MPX-20250908-238659",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-09-08",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250915-272dff",
+   "release_id": "MOS-MPX-20250915-a52bdd",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-09-15",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250922-6e23fe",
+   "release_id": "MOS-MPX-20250922-ca5f7d",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-09-22",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20250929-fc891b",
+   "release_id": "MOS-MPX-20250929-bca808",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-09-29",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251006-59b84c",
+   "release_id": "MOS-MPX-20251006-6dedca",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-10-06",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251013-4df83b",
+   "release_id": "MOS-MPX-20251013-5aad0c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-10-13",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251020-bd8abc",
+   "release_id": "MOS-MPX-20251020-11ce80",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-10-20",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251027-5dd7c9",
+   "release_id": "MOS-MPX-20251027-1779c9",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-10-27",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251103-b86aac",
+   "release_id": "MOS-MPX-20251103-041ae3",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-11-03",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251110-80fa77",
+   "release_id": "MOS-MPX-20251110-d89166",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-11-10",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251117-94a551",
+   "release_id": "MOS-MPX-20251117-229213",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-11-17",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251124-a17980",
+   "release_id": "MOS-MPX-20251124-c9bb7a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-11-24",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251201-399a02",
+   "release_id": "MOS-MPX-20251201-e763dd",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-12-01",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251208-e97e80",
+   "release_id": "MOS-MPX-20251208-4569d8",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-12-08",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251215-d42a95",
+   "release_id": "MOS-MPX-20251215-ff5236",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-12-15",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251222-135d02",
+   "release_id": "MOS-MPX-20251222-66cea2",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-12-22",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20251229-dc938b",
+   "release_id": "MOS-MPX-20251229-094261",
    "dataset": "mpesa_index_weekly",
    "period_start": "2025-12-29",
    "epsilon": 0.25,
    "year": 2025
   },
   {
-   "release_id": "MOS-MPX-20260105-6e4f50",
+   "release_id": "MOS-MPX-20260105-f7a5c4",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-01-05",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260112-bfa31f",
+   "release_id": "MOS-MPX-20260112-0328d2",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-01-12",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260119-33d4d3",
+   "release_id": "MOS-MPX-20260119-843aac",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-01-19",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260126-0b9b10",
+   "release_id": "MOS-MPX-20260126-6e3d3b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-01-26",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260202-35aa9a",
+   "release_id": "MOS-MPX-20260202-224e34",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-02-02",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260209-5565bf",
+   "release_id": "MOS-MPX-20260209-6ed040",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-02-09",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260216-061d58",
+   "release_id": "MOS-MPX-20260216-7ae2de",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-02-16",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260223-9d94af",
+   "release_id": "MOS-MPX-20260223-37872b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-02-23",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260302-1c184a",
+   "release_id": "MOS-MPX-20260302-2aea39",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-03-02",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260309-85e478",
+   "release_id": "MOS-MPX-20260309-8b40b4",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-03-09",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260316-cfe2d8",
+   "release_id": "MOS-MPX-20260316-c751e5",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-03-16",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260323-1b93f5",
+   "release_id": "MOS-MPX-20260323-822652",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-03-23",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260330-4a5658",
+   "release_id": "MOS-MPX-20260330-0cb2e4",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-03-30",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260406-571b21",
+   "release_id": "MOS-MPX-20260406-a35ea9",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-04-06",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260413-4e1389",
+   "release_id": "MOS-MPX-20260413-07d8b5",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-04-13",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260420-8a3dc4",
+   "release_id": "MOS-MPX-20260420-17169c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-04-20",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260427-438c04",
+   "release_id": "MOS-MPX-20260427-6c6e7e",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-04-27",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260504-423a92",
+   "release_id": "MOS-MPX-20260504-c67d58",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-05-04",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260511-58b980",
+   "release_id": "MOS-MPX-20260511-74eb15",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-05-11",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260518-82e49a",
+   "release_id": "MOS-MPX-20260518-30835e",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-05-18",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260525-afcef3",
+   "release_id": "MOS-MPX-20260525-49d007",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-05-25",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260601-9bf253",
+   "release_id": "MOS-MPX-20260601-a7d6a3",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-06-01",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260608-365fb4",
+   "release_id": "MOS-MPX-20260608-5bc6e9",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-06-08",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260615-0cc5e9",
+   "release_id": "MOS-MPX-20260615-ee351b",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-06-15",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260622-1e569d",
+   "release_id": "MOS-MPX-20260622-f75dcf",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-06-22",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260629-efd180",
+   "release_id": "MOS-MPX-20260629-5a29fa",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-06-29",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260706-cdafe6",
+   "release_id": "MOS-MPX-20260706-64f587",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-07-06",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260713-a2b39a",
+   "release_id": "MOS-MPX-20260713-2c97ca",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-07-13",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260720-ff2547",
+   "release_id": "MOS-MPX-20260720-8871d7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-07-20",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260727-3d3ccf",
+   "release_id": "MOS-MPX-20260727-b1431d",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-07-27",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260803-c336a2",
+   "release_id": "MOS-MPX-20260803-1ad60d",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-08-03",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260810-32c214",
+   "release_id": "MOS-MPX-20260810-1515b8",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-08-10",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260817-63feaa",
+   "release_id": "MOS-MPX-20260817-1db00a",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-08-17",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260824-05d24c",
+   "release_id": "MOS-MPX-20260824-1639c0",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-08-24",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260831-4ee1f1",
+   "release_id": "MOS-MPX-20260831-71bb94",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-08-31",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260907-bf03ee",
+   "release_id": "MOS-MPX-20260907-35ed84",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-09-07",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260914-b28b75",
+   "release_id": "MOS-MPX-20260914-fffdd1",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-09-14",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260921-6ed0a2",
+   "release_id": "MOS-MPX-20260921-f5bcba",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-09-21",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20260928-e33481",
+   "release_id": "MOS-MPX-20260928-4a92ce",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-09-28",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20261005-9931dd",
+   "release_id": "MOS-MPX-20261005-0530f7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-10-05",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20261012-fe49b3",
+   "release_id": "MOS-MPX-20261012-0f6d4c",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-10-12",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20261019-bf90f9",
+   "release_id": "MOS-MPX-20261019-fe13a7",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-10-19",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-MPX-20261026-2ebb30",
+   "release_id": "MOS-MPX-20261026-20dc62",
    "dataset": "mpesa_index_weekly",
    "period_start": "2026-10-26",
    "epsilon": 0.25,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20241202-30e000",
+   "release_id": "MOS-NET-20241202-2ed2b0",
    "dataset": "network_weekly",
    "period_start": "2024-12-02",
    "epsilon": 0.0,
    "year": 2024
   },
   {
-   "release_id": "MOS-NET-20241209-8fa7d0",
+   "release_id": "MOS-NET-20241209-517536",
    "dataset": "network_weekly",
    "period_start": "2024-12-09",
    "epsilon": 0.0,
    "year": 2024
   },
   {
-   "release_id": "MOS-NET-20241216-e0c215",
+   "release_id": "MOS-NET-20241216-04cd36",
    "dataset": "network_weekly",
    "period_start": "2024-12-16",
    "epsilon": 0.0,
    "year": 2024
   },
   {
-   "release_id": "MOS-NET-20241223-677d4d",
+   "release_id": "MOS-NET-20241223-d8e312",
    "dataset": "network_weekly",
    "period_start": "2024-12-23",
    "epsilon": 0.0,
    "year": 2024
   },
   {
-   "release_id": "MOS-NET-20241230-0ab06b",
+   "release_id": "MOS-NET-20241230-e8b24a",
    "dataset": "network_weekly",
    "period_start": "2024-12-30",
    "epsilon": 0.0,
    "year": 2024
   },
   {
-   "release_id": "MOS-NET-20250106-a40c15",
+   "release_id": "MOS-NET-20250106-fb258c",
    "dataset": "network_weekly",
    "period_start": "2025-01-06",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250113-9b47a6",
+   "release_id": "MOS-NET-20250113-d8b621",
    "dataset": "network_weekly",
    "period_start": "2025-01-13",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250120-45fcaa",
+   "release_id": "MOS-NET-20250120-ec0c11",
    "dataset": "network_weekly",
    "period_start": "2025-01-20",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250127-597a39",
+   "release_id": "MOS-NET-20250127-e1663f",
    "dataset": "network_weekly",
    "period_start": "2025-01-27",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250203-ab19ae",
+   "release_id": "MOS-NET-20250203-b54481",
    "dataset": "network_weekly",
    "period_start": "2025-02-03",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250210-7c06a6",
+   "release_id": "MOS-NET-20250210-18a43e",
    "dataset": "network_weekly",
    "period_start": "2025-02-10",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250217-644f5f",
+   "release_id": "MOS-NET-20250217-77cbd3",
    "dataset": "network_weekly",
    "period_start": "2025-02-17",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250224-19ef3a",
+   "release_id": "MOS-NET-20250224-25db0a",
    "dataset": "network_weekly",
    "period_start": "2025-02-24",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250303-e9b5d8",
+   "release_id": "MOS-NET-20250303-6cbb89",
    "dataset": "network_weekly",
    "period_start": "2025-03-03",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250310-8bc69b",
+   "release_id": "MOS-NET-20250310-7efb36",
    "dataset": "network_weekly",
    "period_start": "2025-03-10",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250317-08a4f1",
+   "release_id": "MOS-NET-20250317-919108",
    "dataset": "network_weekly",
    "period_start": "2025-03-17",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250324-082ab2",
+   "release_id": "MOS-NET-20250324-7a04ce",
    "dataset": "network_weekly",
    "period_start": "2025-03-24",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250331-2afec2",
+   "release_id": "MOS-NET-20250331-85643e",
    "dataset": "network_weekly",
    "period_start": "2025-03-31",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250407-374417",
+   "release_id": "MOS-NET-20250407-9494e0",
    "dataset": "network_weekly",
    "period_start": "2025-04-07",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250414-d405e5",
+   "release_id": "MOS-NET-20250414-d2f437",
    "dataset": "network_weekly",
    "period_start": "2025-04-14",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250421-3e9a52",
+   "release_id": "MOS-NET-20250421-7cc174",
    "dataset": "network_weekly",
    "period_start": "2025-04-21",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250428-ad6bbb",
+   "release_id": "MOS-NET-20250428-e685b7",
    "dataset": "network_weekly",
    "period_start": "2025-04-28",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250505-b0e942",
+   "release_id": "MOS-NET-20250505-02e73a",
    "dataset": "network_weekly",
    "period_start": "2025-05-05",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250512-6cbaf1",
+   "release_id": "MOS-NET-20250512-9ba7df",
    "dataset": "network_weekly",
    "period_start": "2025-05-12",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250519-0b2af9",
+   "release_id": "MOS-NET-20250519-2e11ae",
    "dataset": "network_weekly",
    "period_start": "2025-05-19",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250526-91c0dd",
+   "release_id": "MOS-NET-20250526-6def35",
    "dataset": "network_weekly",
    "period_start": "2025-05-26",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250602-20dce0",
+   "release_id": "MOS-NET-20250602-2b6f3f",
    "dataset": "network_weekly",
    "period_start": "2025-06-02",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250609-08184b",
+   "release_id": "MOS-NET-20250609-111ba0",
    "dataset": "network_weekly",
    "period_start": "2025-06-09",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250616-53901e",
+   "release_id": "MOS-NET-20250616-ce3ecd",
    "dataset": "network_weekly",
    "period_start": "2025-06-16",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250623-b6a79e",
+   "release_id": "MOS-NET-20250623-6f0b39",
    "dataset": "network_weekly",
    "period_start": "2025-06-23",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250630-12cf4a",
+   "release_id": "MOS-NET-20250630-cc26cb",
    "dataset": "network_weekly",
    "period_start": "2025-06-30",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250707-c8a3c0",
+   "release_id": "MOS-NET-20250707-d77e75",
    "dataset": "network_weekly",
    "period_start": "2025-07-07",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250714-c80eca",
+   "release_id": "MOS-NET-20250714-1469f3",
    "dataset": "network_weekly",
    "period_start": "2025-07-14",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250721-330d5e",
+   "release_id": "MOS-NET-20250721-48b4db",
    "dataset": "network_weekly",
    "period_start": "2025-07-21",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250728-34e02b",
+   "release_id": "MOS-NET-20250728-79af9e",
    "dataset": "network_weekly",
    "period_start": "2025-07-28",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250804-02869e",
+   "release_id": "MOS-NET-20250804-74f377",
    "dataset": "network_weekly",
    "period_start": "2025-08-04",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250811-466442",
+   "release_id": "MOS-NET-20250811-c6a3ac",
    "dataset": "network_weekly",
    "period_start": "2025-08-11",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250818-868892",
+   "release_id": "MOS-NET-20250818-547101",
    "dataset": "network_weekly",
    "period_start": "2025-08-18",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250825-f1e028",
+   "release_id": "MOS-NET-20250825-9d4caa",
    "dataset": "network_weekly",
    "period_start": "2025-08-25",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250901-df3204",
+   "release_id": "MOS-NET-20250901-7d03bc",
    "dataset": "network_weekly",
    "period_start": "2025-09-01",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250908-43aa93",
+   "release_id": "MOS-NET-20250908-cf3b81",
    "dataset": "network_weekly",
    "period_start": "2025-09-08",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250915-cb691c",
+   "release_id": "MOS-NET-20250915-2dbf28",
    "dataset": "network_weekly",
    "period_start": "2025-09-15",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250922-fce1b3",
+   "release_id": "MOS-NET-20250922-177bb2",
    "dataset": "network_weekly",
    "period_start": "2025-09-22",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20250929-22ec20",
+   "release_id": "MOS-NET-20250929-7b12cf",
    "dataset": "network_weekly",
    "period_start": "2025-09-29",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251006-493da1",
+   "release_id": "MOS-NET-20251006-f63718",
    "dataset": "network_weekly",
    "period_start": "2025-10-06",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251013-c1fda8",
+   "release_id": "MOS-NET-20251013-2d3b8b",
    "dataset": "network_weekly",
    "period_start": "2025-10-13",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251020-db91cc",
+   "release_id": "MOS-NET-20251020-966896",
    "dataset": "network_weekly",
    "period_start": "2025-10-20",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251027-c7cff5",
+   "release_id": "MOS-NET-20251027-ae02bf",
    "dataset": "network_weekly",
    "period_start": "2025-10-27",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251103-526c41",
+   "release_id": "MOS-NET-20251103-48d5f8",
    "dataset": "network_weekly",
    "period_start": "2025-11-03",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251110-b8171d",
+   "release_id": "MOS-NET-20251110-d71cee",
    "dataset": "network_weekly",
    "period_start": "2025-11-10",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251117-891cd2",
+   "release_id": "MOS-NET-20251117-4451a7",
    "dataset": "network_weekly",
    "period_start": "2025-11-17",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251124-7fc727",
+   "release_id": "MOS-NET-20251124-ec500d",
    "dataset": "network_weekly",
    "period_start": "2025-11-24",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251201-f5ebbb",
+   "release_id": "MOS-NET-20251201-61a0e0",
    "dataset": "network_weekly",
    "period_start": "2025-12-01",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251208-dc0430",
+   "release_id": "MOS-NET-20251208-cb4b4c",
    "dataset": "network_weekly",
    "period_start": "2025-12-08",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251215-210364",
+   "release_id": "MOS-NET-20251215-a079dc",
    "dataset": "network_weekly",
    "period_start": "2025-12-15",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251222-fd7dfc",
+   "release_id": "MOS-NET-20251222-99dc32",
    "dataset": "network_weekly",
    "period_start": "2025-12-22",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20251229-9d5be2",
+   "release_id": "MOS-NET-20251229-ff353f",
    "dataset": "network_weekly",
    "period_start": "2025-12-29",
    "epsilon": 0.0,
    "year": 2025
   },
   {
-   "release_id": "MOS-NET-20260105-7493fe",
+   "release_id": "MOS-NET-20260105-976ab7",
    "dataset": "network_weekly",
    "period_start": "2026-01-05",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260112-6f587c",
+   "release_id": "MOS-NET-20260112-dd1633",
    "dataset": "network_weekly",
    "period_start": "2026-01-12",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260119-bc9b11",
+   "release_id": "MOS-NET-20260119-323aad",
    "dataset": "network_weekly",
    "period_start": "2026-01-19",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260126-c8b545",
+   "release_id": "MOS-NET-20260126-dcfe02",
    "dataset": "network_weekly",
    "period_start": "2026-01-26",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260202-bf0fdc",
+   "release_id": "MOS-NET-20260202-d28610",
    "dataset": "network_weekly",
    "period_start": "2026-02-02",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260209-a4c874",
+   "release_id": "MOS-NET-20260209-cca69d",
    "dataset": "network_weekly",
    "period_start": "2026-02-09",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260216-e6b200",
+   "release_id": "MOS-NET-20260216-089157",
    "dataset": "network_weekly",
    "period_start": "2026-02-16",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260223-732fc7",
+   "release_id": "MOS-NET-20260223-1e7465",
    "dataset": "network_weekly",
    "period_start": "2026-02-23",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260302-6fc5f4",
+   "release_id": "MOS-NET-20260302-b1013d",
    "dataset": "network_weekly",
    "period_start": "2026-03-02",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260309-eb952e",
+   "release_id": "MOS-NET-20260309-2896f0",
    "dataset": "network_weekly",
    "period_start": "2026-03-09",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260316-0ca73e",
+   "release_id": "MOS-NET-20260316-b4ab85",
    "dataset": "network_weekly",
    "period_start": "2026-03-16",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260323-2763d1",
+   "release_id": "MOS-NET-20260323-947416",
    "dataset": "network_weekly",
    "period_start": "2026-03-23",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260330-8b0e4c",
+   "release_id": "MOS-NET-20260330-3db940",
    "dataset": "network_weekly",
    "period_start": "2026-03-30",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260406-4345cb",
+   "release_id": "MOS-NET-20260406-bfb718",
    "dataset": "network_weekly",
    "period_start": "2026-04-06",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260413-faeaaf",
+   "release_id": "MOS-NET-20260413-1c8982",
    "dataset": "network_weekly",
    "period_start": "2026-04-13",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260420-80b377",
+   "release_id": "MOS-NET-20260420-d6674b",
    "dataset": "network_weekly",
    "period_start": "2026-04-20",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260427-d3eb38",
+   "release_id": "MOS-NET-20260427-afde40",
    "dataset": "network_weekly",
    "period_start": "2026-04-27",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260504-5a6ffa",
+   "release_id": "MOS-NET-20260504-a1210c",
    "dataset": "network_weekly",
    "period_start": "2026-05-04",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260511-fd71d8",
+   "release_id": "MOS-NET-20260511-5bca7c",
    "dataset": "network_weekly",
    "period_start": "2026-05-11",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260518-15bf16",
+   "release_id": "MOS-NET-20260518-8138e0",
    "dataset": "network_weekly",
    "period_start": "2026-05-18",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260525-98590d",
+   "release_id": "MOS-NET-20260525-22daa4",
    "dataset": "network_weekly",
    "period_start": "2026-05-25",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260601-5b04fb",
+   "release_id": "MOS-NET-20260601-9433ae",
    "dataset": "network_weekly",
    "period_start": "2026-06-01",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260608-7100c9",
+   "release_id": "MOS-NET-20260608-263170",
    "dataset": "network_weekly",
    "period_start": "2026-06-08",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260615-976217",
+   "release_id": "MOS-NET-20260615-d27f4d",
    "dataset": "network_weekly",
    "period_start": "2026-06-15",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260622-3aee6c",
+   "release_id": "MOS-NET-20260622-4ce476",
    "dataset": "network_weekly",
    "period_start": "2026-06-22",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260629-1930d1",
+   "release_id": "MOS-NET-20260629-b92836",
    "dataset": "network_weekly",
    "period_start": "2026-06-29",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260706-73eba9",
+   "release_id": "MOS-NET-20260706-2fe3cc",
    "dataset": "network_weekly",
    "period_start": "2026-07-06",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260713-9a7c5f",
+   "release_id": "MOS-NET-20260713-1d2aa1",
    "dataset": "network_weekly",
    "period_start": "2026-07-13",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260720-1e79cd",
+   "release_id": "MOS-NET-20260720-385457",
    "dataset": "network_weekly",
    "period_start": "2026-07-20",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260727-4725ef",
+   "release_id": "MOS-NET-20260727-09c9f4",
    "dataset": "network_weekly",
    "period_start": "2026-07-27",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260803-332df2",
+   "release_id": "MOS-NET-20260803-94bca4",
    "dataset": "network_weekly",
    "period_start": "2026-08-03",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260810-2a4b2e",
+   "release_id": "MOS-NET-20260810-0f6ea4",
    "dataset": "network_weekly",
    "period_start": "2026-08-10",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260817-fd1e78",
+   "release_id": "MOS-NET-20260817-25030f",
    "dataset": "network_weekly",
    "period_start": "2026-08-17",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260824-e0ee1b",
+   "release_id": "MOS-NET-20260824-f66734",
    "dataset": "network_weekly",
    "period_start": "2026-08-24",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260831-21c6f0",
+   "release_id": "MOS-NET-20260831-16dbf4",
    "dataset": "network_weekly",
    "period_start": "2026-08-31",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260907-f969be",
+   "release_id": "MOS-NET-20260907-7fa945",
    "dataset": "network_weekly",
    "period_start": "2026-09-07",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260914-2af9bf",
+   "release_id": "MOS-NET-20260914-2d5790",
    "dataset": "network_weekly",
    "period_start": "2026-09-14",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260921-cbde0c",
+   "release_id": "MOS-NET-20260921-ff56ee",
    "dataset": "network_weekly",
    "period_start": "2026-09-21",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20260928-afdab5",
+   "release_id": "MOS-NET-20260928-2de16a",
    "dataset": "network_weekly",
    "period_start": "2026-09-28",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261005-6c0ea8",
+   "release_id": "MOS-NET-20261005-3082c7",
    "dataset": "network_weekly",
    "period_start": "2026-10-05",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261012-edbeb5",
+   "release_id": "MOS-NET-20261012-ce9417",
    "dataset": "network_weekly",
    "period_start": "2026-10-12",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261019-11d04f",
+   "release_id": "MOS-NET-20261019-a57f66",
    "dataset": "network_weekly",
    "period_start": "2026-10-19",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261026-8d0ee0",
+   "release_id": "MOS-NET-20261026-0db49b",
    "dataset": "network_weekly",
    "period_start": "2026-10-26",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261102-bd9940",
+   "release_id": "MOS-NET-20261102-3397d8",
    "dataset": "network_weekly",
    "period_start": "2026-11-02",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261109-28c478",
+   "release_id": "MOS-NET-20261109-da2e3b",
    "dataset": "network_weekly",
    "period_start": "2026-11-09",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261116-1dafdd",
+   "release_id": "MOS-NET-20261116-18bc52",
    "dataset": "network_weekly",
    "period_start": "2026-11-16",
    "epsilon": 0.0,
    "year": 2026
   },
   {
-   "release_id": "MOS-NET-20261123-71a0e6",
+   "release_id": "MOS-NET-20261123-238e75",
    "dataset": "network_weekly",
    "period_start": "2026-11-23",
    "epsilon": 0.0,

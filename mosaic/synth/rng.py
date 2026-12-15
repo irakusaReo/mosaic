@@ -17,8 +17,9 @@ OFFSET: dict[str, int] = {
     "sim_counts": 201,
     "sim_home_site": 202,
     "sim_pastoral": 203,
-    "sim_mpesa_user": 204,
+    # 204 retired (sim_mpesa_user, replaced by sim_mpesa_second in ADR 0011)
     "sim_mobility_propensity": 205,
+    "sim_mpesa_second": 206,
     # stage: dynamics (03 §2.3-2.5)
     "pastoral_seasonal": 301,
     "event_drought": 311,
@@ -29,6 +30,7 @@ OFFSET: dict[str, int] = {
     "week_present_site": 323,
     "week_outage": 324,
     "mpesa_txn": 401,
+    "mpesa_txn_second": 402,
     "site_availability": 501,
 }
 

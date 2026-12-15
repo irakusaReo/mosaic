@@ -64,7 +64,7 @@ synth:
   network:                              # 03 §2.5
     availability_beta: {a: 400, b: 2}   # 03 §2.5
     load_throughput_penalty: 0.5        # 03 §2.5: throughput = base × (1 − 0.5 × min(peak_load, 1))
-    capacity_subscribers: {small: 4000, medium: 8000, large: 16000}  # ASSUMPTION (03 §2.5 gives no values); median peak_load ≈ 0.45
+    capacity_subscribers: {small: 7200, medium: 14400, large: 28800}  # ASSUMPTION (03 §2.5 gives no values); x1.8 in ADR 0011 §3.7 so the median peak_load stays ≈ 0.45 at 40.61M lines
     base_throughput_mbps: {small: 40, medium: 80, large: 150}         # ASSUMPTION (03 §2.5 gives no values)
 
 dp:

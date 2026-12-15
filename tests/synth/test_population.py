@@ -89,12 +89,29 @@ def test_capacity_classes(sites: pd.DataFrame) -> None:
 # --- SIMs -------------------------------------------------------------------------
 
 
-def test_sim_count_within_5pct_of_expectation(sims: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_national_lines_within_1pct_of_verified_target(sims: pd.DataFrame) -> None:
+    """ADR 0011 §5: synthetic lines x N within ±1% of 40.61M one-month active lines [F-19]."""
     s = get_config().synth
-    access = np.where(units["urban"], s.phone_access_urban, s.phone_access_rural)
-    expected = float((units["prior_pop"] * s.safaricom_sim_share * access / s.scale).sum())
-    print(f"SYNTHETIC national SIM count {len(sims):,} vs analytic expectation {expected:,.1f}")
-    assert abs(len(sims) - expected) <= 0.05 * expected
+    total = len(sims) * s.scale_n
+    print(f"SYNTHETIC lines {len(sims):,} x {s.scale_n} = {total:,} vs target {s.targets.lines:,}")
+    assert abs(total - s.targets.lines) <= 0.01 * s.targets.lines
+
+
+def test_national_mpesa_customers_within_1pct_of_verified_target(sims: pd.DataFrame) -> None:
+    """ADR 0011 §3.3: M-PESA customers x N within ±1% of 42.31M [F-19]."""
+    s = get_config().synth
+    total = int(sims["mpesa_customers"].sum()) * s.scale_n
+    print(f"SYNTHETIC M-PESA customers x N = {total:,} vs target {s.targets.mpesa_customers:,}")
+    assert abs(total - s.targets.mpesa_customers) <= 0.01 * s.targets.mpesa_customers
+
+
+def test_lines_per_adm2_follow_the_public_line_model(
+    sims: pd.DataFrame, units: pd.DataFrame
+) -> None:
+    n = get_config().synth.scale_n
+    got = np.bincount(sims["home_unit"], minlength=len(units))[units["adm2_id"]]
+    expected = units["expected_lines"].to_numpy() / n
+    assert np.corrcoef(got, expected)[0, 1] > 0.999
 
 
 def test_sim_schema(sims: pd.DataFrame) -> None:
@@ -103,8 +120,9 @@ def test_sim_schema(sims: pd.DataFrame) -> None:
     assert sims["home_unit"].dtype == np.int16
     assert sims["county_code"].dtype == np.int16
     assert sims["home_site"].dtype == np.int32
-    for col in ("pastoral", "mpesa_user"):
-        assert sims[col].dtype == bool
+    assert sims["pastoral"].dtype == bool
+    assert sims["mpesa_customers"].dtype == np.int8
+    assert set(sims["mpesa_customers"].unique()) <= {1, 2}
 
 
 def test_home_site_is_in_home_unit(sims: pd.DataFrame, sites: pd.DataFrame) -> None:
@@ -131,7 +149,8 @@ def test_pastoral_only_in_rural_adm2_of_pastoral_counties(
 
 def test_attribute_rates(sims: pd.DataFrame) -> None:
     cfg = get_config().synth
-    assert sims["mpesa_user"].mean() == pytest.approx(cfg.mpesa_user_prob, abs=0.01)
+    second = cfg.targets.mpesa_customers / cfg.targets.lines - 1  # ADR 0011 §3.3
+    assert (sims["mpesa_customers"] == 2).mean() == pytest.approx(second, abs=0.002)
     assert sims["mobility_propensity"].mean() == pytest.approx(1.0, abs=0.03)
     assert (sims["mobility_propensity"] > 0).all()
 

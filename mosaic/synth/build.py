@@ -20,22 +20,21 @@ POPULATION_FILES = ("sites.parquet", "sims.parquet")
 
 
 def construction_check(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> float:
-    """r between census county totals and SIM totals scaled back up.
+    """r between KNBS 2026 county totals and synthetic lines scaled back up to people.
 
-    A construction check, not validation: the SIMs were drawn from these totals.
+    A construction check, not validation: the lines were drawn from these totals.
     """
     units = pd.read_parquet(geo_dir / "units.parquet")
     sims = pd.read_parquet(out_dir / "sims.parquet", columns=["home_unit"])
-    s = cfg.synth
-    access = np.where(units["urban"], s.phone_access_urban, s.phone_access_rural)
-    per_sim = s.scale / (s.safaricom_sim_share * access)  # people represented per SIM
+    # people represented per synthetic line (ADR 0011 §3.5)
+    per_sim = cfg.synth.scale_n / units["lines_per_person"].to_numpy()
     sims_per_unit = np.bincount(sims["home_unit"], minlength=len(units))
     est = (
         pd.Series(sims_per_unit[units["adm2_id"]] * per_sim)
         .groupby(units["county_code"].to_numpy())
         .sum()
     )
-    census = units.groupby("county_code")["county_pop"].first()
+    census = units.groupby("county_code")["county_pop_2026"].first()
     return float(np.corrcoef(est.reindex(census.index), census)[0, 1])
 
 

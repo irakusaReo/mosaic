@@ -2,7 +2,8 @@
 
 SYNTHETIC data only. Reads sites.parquet and sims.parquet from the raw folder (stage 1) and
 writes the weekly truth files beside them. Each week is vectorised over all SIMs; the only
-Python loop is over the 104 weeks.
+Python loop is over the 104 weeks. Presence and M-PESA truth are streamed: one Parquet row
+group per week, so peak memory does not grow with the number of weeks (ADR 0011 §3.4).
 """
 
 from __future__ import annotations
@@ -186,6 +187,11 @@ def _write(table: pa.Table, path: Path) -> None:
     pq.write_table(table, path, compression="zstd")
 
 
+def _writer(path: Path, schema: pa.Schema) -> pq.ParquetWriter:
+    """Streaming writer: each write_table call becomes one row group (one week)."""
+    return pq.ParquetWriter(path, schema, compression="zstd")
+
+
 def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str, Any]:
     s, dyn = cfg.synth, cfg.synth.dynamics
     units, geo = load_geo(cfg, geo_dir)
@@ -217,8 +223,10 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
     base_tp = np.array([getattr(s.network.base_throughput_mbps, c) for c in CAPACITY_CLASSES])
     site_capacity, site_base = capacity[cap_idx], base_tp[cap_idx]
 
-    mp_users = np.flatnonzero(sims["mpesa_user"].to_numpy()).astype(np.int32)
-    mp_county = home_county[mp_users]
+    # ADR 0011 §3.3: every line holds one M-PESA customer, some hold two; a line's weekly
+    # transactions are the sum over its customers (MPX clips the line total to 20)
+    mp_county = home_county.astype(np.int16)
+    two = np.flatnonzero(sims["mpesa_customers"].to_numpy() == 2)
     ln = s.mpesa_weekly_txn_lognormal
 
     rngs = {
@@ -229,15 +237,30 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
             "week_present_site",
             "week_outage",
             "mpesa_txn",
+            "mpesa_txn_second",
             "site_availability",
         )
     }
-    presence = np.empty((n_weeks, n), dtype=np.int16)
+    counts = np.zeros((n_weeks, len(units)), dtype=np.int64)  # observed lines per unit per week
+    unobserved = np.zeros(n_weeks, dtype=np.int64)
     moves: list[pa.Table] = []
-    mpesa: list[pa.Table] = []
     network: list[pa.Table] = []
     prev_county: np.ndarray | None = None
     sim_idx = np.arange(n, dtype=np.int32)
+    sim_idx_arr = pa.array(sim_idx)
+    presence_schema = pa.schema(
+        [("week", pa.int16()), ("sim_idx", pa.int32()), ("unit_id", pa.int16())]
+    )
+    mpesa_schema = pa.schema(
+        [
+            ("week", pa.int16()),
+            ("sim_idx", pa.int32()),
+            ("county_code", pa.int16()),
+            ("txn", pa.int32()),
+        ]
+    )
+    presence_writer = _writer(out_dir / "weekly_presence_truth.parquet", presence_schema)
+    mpesa_writer = _writer(out_dir / "mpesa_weekly_truth.parquet", mpesa_schema)
 
     for w in range(n_weeks):
         start = s.history_start_monday + dt.timedelta(weeks=w)
@@ -275,7 +298,17 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
                 if e.availability_drop is None:
                     raise ValueError("outage event needs availability_drop in config")
                 availability[np.isin(site_county, outage_codes[i])] *= 1 - e.availability_drop
-        presence[w] = observed
+        seen = observed[observed >= 0]
+        counts[w] = np.bincount(seen, minlength=len(units))
+        unobserved[w] = n - len(seen)
+        week_col = pa.array(np.full(n, w, dtype=np.int16))
+        presence_writer.write_table(
+            pa.Table.from_arrays(
+                [week_col, sim_idx_arr, pa.array(observed, mask=observed == UNOBSERVED)],
+                schema=presence_schema,
+            ),
+            row_group_size=n,  # exactly one row group per week
+        )
 
         # county-to-county moves against the previous week (observed weeks only)
         cur_county = np.where(observed >= 0, geo.county[loc], UNOBSERVED).astype(np.int16)
@@ -295,25 +328,28 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
         prev_county = cur_county
 
         # M-PESA, attributed to the home county
-        mult = np.full(len(mp_users), s.mpesa.december_multiplier if start.month == 12 else 1.0)
+        mult = np.full(n, s.mpesa.december_multiplier if start.month == 12 else 1.0)
         for d in droughts:
             if 0 <= w - d.start < d.event.weeks:
                 mult[np.isin(mp_county, d.codes)] *= s.mpesa.drought_multiplier
-        txn = rngs["mpesa_txn"].lognormal(ln.mean_log, ln.sigma_log, len(mp_users))
-        mpesa.append(
-            pa.table(
-                {
-                    "week": pa.array(np.full(len(mp_users), w, dtype=np.int16)),
-                    "sim_idx": pa.array(mp_users),
-                    "county_code": pa.array(mp_county),
-                    "txn": pa.array(np.round(txn * mult).astype(np.int32)),
-                }
-            )
+        txn = rngs["mpesa_txn"].lognormal(ln.mean_log, ln.sigma_log, n)
+        txn[two] += rngs["mpesa_txn_second"].lognormal(ln.mean_log, ln.sigma_log, len(two))
+        mpesa_writer.write_table(
+            pa.Table.from_arrays(
+                [
+                    week_col,
+                    sim_idx_arr,
+                    pa.array(mp_county),
+                    pa.array(np.round(txn * mult).astype(np.int32)),
+                ],
+                schema=mpesa_schema,
+            ),
+            row_group_size=n,  # exactly one row group per week
         )
 
         # network KPIs per site
         present = np.bincount(present_site, minlength=n_sites)
-        load = present * s.scale / site_capacity
+        load = present * s.scale_n / site_capacity  # real lines at the site / capacity
         throughput = site_base * (1 - s.network.load_throughput_penalty * np.minimum(load, 1))
         network.append(
             pa.table(
@@ -331,29 +367,24 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
             )
         )
 
-    flat = presence.reshape(-1)
-    _write(
-        pa.table(
-            {
-                "week": pa.array(np.repeat(np.arange(n_weeks, dtype=np.int16), n)),
-                "sim_idx": pa.array(np.tile(sim_idx, n_weeks)),
-                "unit_id": pa.array(flat, mask=flat == UNOBSERVED, type=pa.int16()),
-            }
-        ),
-        out_dir / "weekly_presence_truth.parquet",
-    )
+    presence_writer.close()
+    mpesa_writer.close()
     _write(pa.concat_tables(moves), out_dir / "weekly_moves_truth.parquet")
-    _write(pa.concat_tables(mpesa), out_dir / "mpesa_weekly_truth.parquet")
     _write(pa.concat_tables(network), out_dir / "network_sites_weekly.parquet")
-    return event_effects(cfg, units, geo, presence, out_dir)
+    return event_effects(cfg, units, geo, counts, unobserved, out_dir)
 
 
 def event_effects(
-    cfg: MosaicConfig, units: pd.DataFrame, geo: Geo, presence: np.ndarray, out_dir: Path
+    cfg: MosaicConfig,
+    units: pd.DataFrame,
+    geo: Geo,
+    counts: np.ndarray,
+    unobserved_by_week: np.ndarray,
+    out_dir: Path,
 ) -> dict[str, Any]:
-    """Event effects read back from truth (SYNTHETIC), using the same definitions as the tests."""
-    n_units = len(units)
-    counts = np.stack([np.bincount(p[p >= 0], minlength=n_units) for p in presence])
+    """Event effects read back from truth (SYNTHETIC), using the same definitions as the tests.
+
+    `counts` is observed lines per (week, adm2_id); `unobserved_by_week` the lines dropped."""
     by_type = {e.type: e for e in cfg.synth.events}
 
     def present(week: int, unit_ids: list[int]) -> float:
@@ -412,7 +443,7 @@ def event_effects(
     ).to_pandas()
     base = float(net.loc[net["week"] != w0, "availability_pct"].mean())
     during = float(net.loc[net["week"] == w0, "availability_pct"].mean())
-    unobserved = int((presence[w0] == UNOBSERVED).sum())
+    unobserved = int(unobserved_by_week[w0])
     out["outage"] = {
         "county": ou.counties[0],
         "availability_baseline_pct": round(base, 2),

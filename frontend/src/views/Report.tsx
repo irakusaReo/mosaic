@@ -1,5 +1,8 @@
+import { PrinterIcon } from "lucide-react";
+
 import { useNationalReport } from "../api/hooks";
 import { QueryView } from "../components/data/States";
+import { Button } from "../components/ds";
 import { Figure } from "../components/Figure";
 import { datasetLabel, formatDay, formatMonth, formatStamp } from "../lib/format";
 import type { RouteDef } from "../routes";
@@ -10,9 +13,9 @@ export function Report({ route }: { route: RouteDef }) {
   return (
     <article className="page report" aria-labelledby="page-title">
       <div className="report__actions no-print">
-        <button type="button" className="button button--primary" onClick={() => { window.print(); }}>
+        <Button variant="primary" icon={PrinterIcon} onClick={() => { window.print(); }}>
           Print or save as PDF
-        </button>
+        </Button>
       </div>
       <p className="eyebrow">Synthetic edition</p>
       <h1 id="page-title">{route.title}</h1>

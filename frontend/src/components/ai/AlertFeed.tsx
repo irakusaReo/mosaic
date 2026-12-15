@@ -4,6 +4,7 @@ import type { Schemas } from "../../api/client";
 import { alertTypeLabel, formatDay } from "../../lib/format";
 import { AnswerText } from "../ask/AnswerBubble";
 import { Figure } from "../Figure";
+import { Badge } from "../ds";
 
 export type AlertItem = Schemas["Alert"];
 
@@ -34,7 +35,7 @@ export function AlertFeed({
         return (
           <li key={a.id} className={on ? "alert-item alert-item--on" : "alert-item"}>
             <button type="button" className="alert-item__button" aria-pressed={on} onClick={() => { onSelect(a.id); }}>
-              <span className={`badge badge--sev-${a.severity}`}>{alertTypeLabel(a.type)}</span>
+              <Badge tone={a.severity === "low" ? "neutral" : "alert"}>{alertTypeLabel(a.type)}</Badge>
               <span className="alert-item__where">{a.counties.join(", ")}</span>
               <span className="muted">
                 Week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time> · {a.severity} severity · unusualness score{" "}

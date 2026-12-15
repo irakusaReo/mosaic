@@ -53,7 +53,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
           <h2 id="latest-title">Latest releases</h2>
           <ul className="latest__list">
             {latest.map((r) => (
-              <li key={r.release_id} className="card latest__card">
+              <li key={r.release_id} className="ds-card latest__card">
                 <h3 className="latest__name">{datasetLabel(r.dataset)}</h3>
                 <p className="latest__period">
                   <time dateTime={r.period_start}>{formatDay(r.period_start)}</time> to <time dateTime={r.period_end}>{formatDay(r.period_end)}</time>

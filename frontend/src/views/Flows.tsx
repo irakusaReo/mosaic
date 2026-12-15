@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 
-import { useAllReleases, useCounties, useOD, useRelease } from "../api/hooks";
+import { useAllReleases, useBboxes, useCounties, useOD, useRelease } from "../api/hooks";
 import { SeqLegend } from "../components/data/Legend";
 import { MatrixHeatmap } from "../components/data/MatrixHeatmap";
-import { ErrorState, Loading, QueryView } from "../components/data/States";
+import { Empty, ErrorState, Loading, QueryView } from "../components/data/States";
 import { Figure, FigureTabStops } from "../components/Figure";
 import { FlowMap, type FlowArc } from "../components/map/FlowMap";
 import { classify, quantileBreaks, SEQ_TOKENS } from "../lib/classes";
@@ -12,8 +12,14 @@ import { formatMonth } from "../lib/format";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 import { Term } from "../components/Term";
+import { unionBox } from "../components/map/useFitFocus";
+import { PlacePicker } from "../components/place/PlacePicker";
+import { countyFlows } from "../lib/countyFlows";
+import { parsePlace, placePatch, type Place } from "../lib/places";
 
 const WIDTHS = [1.5, 2.5, 3.5, 5, 6.5];
+/** flows shown for one county, from the full matrix (a view choice, not a data tunable) */
+const COUNTY_FLOWS = 10;
 
 export function Flows({ route }: { route: RouteDef }) {
   const [params, setParams] = useSearchParams();
@@ -25,19 +31,46 @@ export function Flows({ route }: { route: RouteDef }) {
   const od = useOD(month);
   const manifest = useRelease(od.data?.release_id ?? "");
   const counties = useCounties();
+  const bboxes = useBboxes();
+  const countyList = useMemo(() => (counties.data?.features ?? []).map((f) => ({ code: f.properties.county_code, name: f.properties.county_name })), [counties.data]);
+  const countyCodes = useMemo(() => (counties.data ? { counties: new Set(countyList.map((c) => c.code)), unitCounty: new Map<string, number>() } : null), [counties.data, countyList]);
+  const place = parsePlace(params, countyCodes);
+  const county = place.county;
+  const countyName = countyList.find((c) => c.code === county)?.name ?? "";
+  /** a new county pushes a history entry, so Back restores the previous one; the month replaces */
+  const setPlace = (p: Place) => {
+    if (p.county === county) return;
+    const next = new URLSearchParams(params);
+    const patch = placePatch({ county: p.county });
+    if (patch.county === null) next.delete("county");
+    else next.set("county", patch.county);
+    setParams(next);
+  };
 
   const threshold = Number(manifest.data?.manifest["display_threshold"] ?? NaN);
   const ci95 = Number(manifest.data?.manifest["ci95_halfwidth"] ?? NaN);
 
+  // with a county chosen: its busiest moves to and from every county, read from the same release's matrix
+  const top = useMemo(() => {
+    if (!od.data) return [];
+    if (county === null) return od.data.top;
+    if (Number.isFinite(threshold) && Number.isFinite(ci95)) return countyFlows(od.data.matrix, county, threshold, ci95, COUNTY_FLOWS);
+    return od.data.top.filter((f) => f.origin_code === county || f.dest_code === county);
+  }, [od.data, county, threshold, ci95]);
+  const focusBox = useMemo(() => {
+    if (!bboxes.data) return null;
+    if (county === null) return bboxes.data.national;
+    const codes = new Set([county, ...top.flatMap((f) => [f.origin_code, f.dest_code])]);
+    return unionBox(bboxes.data.counties.filter((c) => codes.has(c.county_code)).map((c) => c.bbox));
+  }, [bboxes.data, county, top]);
   const { arcs, breaks, byId } = useMemo(() => {
-    const top = od.data?.top ?? [];
     const br = quantileBreaks(top.map((f) => f.value), SEQ_TOKENS.length);
     const list: FlowArc[] = top.map((f) => {
       const cls = classify(f.value, br);
       return { id: `${String(f.origin_code)}-${String(f.dest_code)}`, origin: f.origin_code, dest: f.dest_code, token: SEQ_TOKENS[cls] ?? "--seq-3", width: WIDTHS[cls] ?? 2 };
     });
     return { arcs: list, breaks: br, byId: new Map(top.map((f) => [`${String(f.origin_code)}-${String(f.dest_code)}`, f])) };
-  }, [od.data]);
+  }, [top]);
 
   return (
     <section className="page page--wide" aria-labelledby="page-title">
@@ -50,9 +83,12 @@ export function Flows({ route }: { route: RouteDef }) {
       ) : (
         <>
           <div className="controls">
+            {countyList.length > 0 ? <PlacePicker idPrefix="flows" counties={countyList} value={place} onChange={setPlace} /> : null}
             <div className="field">
               <label htmlFor="month">Month</label>
-              <select id="month" data-source="catalogue" value={month} onChange={(e) => { setParams({ month: e.target.value }, { replace: true }); }}>
+              <select id="month" data-source="catalogue" value={month} onChange={(e) => { const next = new URLSearchParams(params);
+                next.set("month", e.target.value);
+                setParams(next, { replace: true }); }}>
                 {list.map((m) => (
                   <option key={m.release_id} value={m.period_start.slice(0, 7)}>
                     {formatMonth(m.period_start)}
@@ -65,16 +101,23 @@ export function Flows({ route }: { route: RouteDef }) {
           <QueryView query={od} what="flows for this month" loadingHeight={480}>
             {(data) => (
               <>
-                <h2>Busiest flows</h2>
+                <h2>{county === null ? "Busiest flows" : `Busiest flows to and from ${countyName}`}</h2>
                 <p className="muted">
-                  The busiest <Term id="movement" /> in <time dateTime={data.month}>{formatMonth(data.month)}</time>. Arcs bend to the right of their direction of travel.
+                  The busiest <Term id="movement" /> in <time dateTime={data.month}>{formatMonth(data.month)}</time>
+                  {county === null ? null : <> that start or end in {countyName}, from the table of all county pairs below</>}. Arcs bend to the right of their direction of travel.
                 </p>
+                {county !== null && top.length === 0 ? (
+                  <Empty title={`No flows to show for ${countyName} this month`}>
+                    Every move to or from {countyName} this month is too small to publish (hidden to protect privacy).
+                  </Empty>
+                ) : null}
                 <div className="map-layout">
                   {counties.data ? (
                     <FlowMap
                       counties={counties.data}
                       arcs={arcs}
-                      label={`Map of the busiest flows between counties in ${formatMonth(data.month)}`}
+                      focus={{ county, bbox: focusBox }}
+                      label={`Map of the busiest flows between counties in ${formatMonth(data.month)}${county === null ? "" : `, to and from ${countyName}`}`}
                       tooltip={(id) => {
                         const f = byId.get(id);
                         return f ? (
@@ -115,7 +158,7 @@ export function Flows({ route }: { route: RouteDef }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {data.top.map((f) => (
+                      {top.map((f) => (
                         <tr key={`${String(f.origin_code)}-${String(f.dest_code)}`}>
                           <td>{f.origin_name}</td>
                           <td>{f.dest_name}</td>

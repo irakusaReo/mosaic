@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 // shows no error state and logs no console errors.
 const ROUTES = [
   { path: "/", h1: "Privacy-safe population and network insights", ready: "How privacy works" },
-  { path: "/map", h1: "Map explorer", ready: "Unit details", map: true },
+  { path: "/map", h1: "Map explorer", ready: "Sub-county / area", map: true },
   { path: "/flows", h1: "Movement between counties", ready: "All county pairs", map: true },
   { path: "/catalogue", h1: "Release catalogue", ready: "Page" },
   { path: "/trust", h1: "Trust and audit", ready: "Red-team summary" },
@@ -60,7 +60,12 @@ test("map layers and week slider work from the keyboard", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Change vs last week" })).toBeChecked();
   await expect(page).toHaveURL(/layer=change/);
 
-  await page.getByLabel("Unit details").selectOption({ index: 1 });
+  const county = page.getByRole("combobox", { name: "County", exact: true });
+  await county.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown"); // the first county after All Kenya
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/county=\d+/);
   await expect(page.locator(".map-side .unit-detail")).toContainText("Release");
   await settled(page);
   expect(errors).toEqual([]);

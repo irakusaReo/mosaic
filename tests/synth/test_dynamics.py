@@ -65,9 +65,24 @@ def units() -> pd.DataFrame:
     return pd.read_parquet(GEO_DIR / "units.parquet")
 
 
+class WeeklyPresence:
+    """Reads weekly_presence_truth one week (row group) at a time: the full file has
+    lines x 104 rows, too many to hold in a DataFrame at N = 20."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.file = pq.ParquetFile(path)
+        self._cache: dict[int, pd.DataFrame] = {}
+
+    def week(self, w: int) -> pd.DataFrame:
+        if w not in self._cache:
+            self._cache[w] = self.file.read_row_group(w).to_pandas()
+        return self._cache[w]
+
+
 @pytest.fixture(scope="module")
-def presence(out_dir: Path) -> pd.DataFrame:
-    return pd.read_parquet(out_dir / "weekly_presence_truth.parquet")
+def presence(out_dir: Path) -> WeeklyPresence:
+    return WeeklyPresence(out_dir / "weekly_presence_truth.parquet")
 
 
 @pytest.fixture(scope="module")
@@ -127,24 +142,39 @@ def test_manifest_covers_every_file(out_dir: Path) -> None:
 # --- schema ---------------------------------------------------------------------------
 
 
-def test_presence_schema(out_dir: Path, presence: pd.DataFrame) -> None:
+def test_presence_schema(out_dir: Path, presence: WeeklyPresence) -> None:
     schema = pq.read_schema(out_dir / "weekly_presence_truth.parquet")
     assert str(schema.field("week").type) == "int16"
     assert str(schema.field("sim_idx").type) == "int32"
     assert str(schema.field("unit_id").type) == "int16"
     n_sims = pq.read_metadata(out_dir / "sims.parquet").num_rows
     weeks = get_config().synth.history_weeks
-    assert len(presence) == n_sims * weeks
-    assert presence["week"].min() == 0 and presence["week"].max() == weeks - 1
+    meta = presence.file.metadata
+    assert meta.num_rows == n_sims * weeks
+    # streamed: one row group per week, in order (ADR 0011 §3.4)
+    assert meta.num_row_groups == weeks
+    for w in (0, weeks - 1):
+        wk = presence.week(w)
+        assert len(wk) == n_sims and set(wk["week"]) == {w}
+        assert wk["sim_idx"].tolist() == list(range(n_sims))
 
 
-def test_nulls_only_for_outage_unobserved(presence: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_mpesa_truth_is_streamed_by_week(out_dir: Path) -> None:
+    meta = pq.ParquetFile(out_dir / "mpesa_weekly_truth.parquet").metadata
+    assert meta.num_row_groups == get_config().synth.history_weeks
+
+
+def test_nulls_only_for_outage_unobserved(presence: WeeklyPresence, units: pd.DataFrame) -> None:
     outage = _event("outage")
     w0 = _week(outage)
-    null = presence["unit_id"].isna()
-    assert set(presence.loc[null, "week"]) <= set(range(w0, w0 + outage.weeks))
+    meta = presence.file.metadata
+    col = meta.schema.names.index("unit_id")
+    null_weeks = {
+        w for w in range(meta.num_row_groups) if meta.row_group(w).column(col).statistics.null_count
+    }
+    assert null_weeks <= set(range(w0, w0 + outage.weeks))
     nakuru_units = set(units.loc[units["county_code"] == _code(units, "Nakuru"), "adm2_id"])
-    wk = presence[presence["week"] == w0]
+    wk = presence.week(w0)
     observed_nakuru = wk["unit_id"].isin(nakuru_units).sum()
     n_null = int(wk["unit_id"].isna().sum())
     share = n_null / (n_null + observed_nakuru)
@@ -156,12 +186,11 @@ def test_nulls_only_for_outage_unobserved(presence: pd.DataFrame, units: pd.Data
 # --- injected events are visible in truth ----------------------------------------------
 
 
-def _count(presence: pd.DataFrame, week: int, unit_ids: set[int]) -> int:
-    wk = presence[presence["week"] == week]
-    return int(wk["unit_id"].isin(unit_ids).sum())
+def _count(presence: WeeklyPresence, week: int, unit_ids: set[int]) -> int:
+    return int(presence.week(week)["unit_id"].isin(unit_ids).sum())
 
 
-def test_drought_turkana_rural_share_falls(presence: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_drought_turkana_rural_share_falls(presence: WeeklyPresence, units: pd.DataFrame) -> None:
     """Rural share = Turkana-homed SIMs present in Turkana's non-hub ADM2s."""
     drought = _event("drought")
     code = _code(units, "Turkana")
@@ -175,7 +204,7 @@ def test_drought_turkana_rural_share_falls(presence: pd.DataFrame, units: pd.Dat
     assert change <= -0.08
 
 
-def test_drought_returns_after_event(presence: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_drought_returns_after_event(presence: WeeklyPresence, units: pd.DataFrame) -> None:
     drought = _event("drought")
     dyn = get_config().synth.dynamics
     code = _code(units, "Turkana")
@@ -186,7 +215,7 @@ def test_drought_returns_after_event(presence: pd.DataFrame, units: pd.DataFrame
     assert after == pytest.approx(before, rel=0.03)
 
 
-def test_flood_tana_river_presence_falls(presence: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_flood_tana_river_presence_falls(presence: WeeklyPresence, units: pd.DataFrame) -> None:
     """Baseline = the 3 weeks either side of the event, so pastoral dry-season moves (March)
     do not leak into the comparison."""
     flood = _event("flood")
@@ -200,7 +229,7 @@ def test_flood_tana_river_presence_falls(presence: pd.DataFrame, units: pd.DataF
     assert change <= -0.05
 
 
-def test_surge_nairobi_week_rises(presence: pd.DataFrame, units: pd.DataFrame) -> None:
+def test_surge_nairobi_week_rises(presence: WeeklyPresence, units: pd.DataFrame) -> None:
     surge = _event("surge")
     nairobi = set(units.loc[units["county_code"] == _code(units, "Nairobi"), "adm2_id"])
     w0 = _week(surge)
@@ -226,7 +255,7 @@ def test_outage_nakuru_availability_drops(network: pd.DataFrame, units: pd.DataF
 # --- moves, M-PESA, network -----------------------------------------------------------
 
 
-def test_moves_are_county_changes(out_dir: Path, presence: pd.DataFrame) -> None:
+def test_moves_are_county_changes(out_dir: Path) -> None:
     moves = pd.read_parquet(out_dir / "weekly_moves_truth.parquet")
     assert (moves["from_county"] != moves["to_county"]).all()
     assert moves["week"].min() >= 1
@@ -237,10 +266,16 @@ def test_moves_are_county_changes(out_dir: Path, presence: pd.DataFrame) -> None
 def test_mpesa_truth(out_dir: Path, units: pd.DataFrame) -> None:
     cfg = get_config().synth
     sims = pd.read_parquet(out_dir / "sims.parquet")
-    mp = pd.read_parquet(out_dir / "mpesa_weekly_truth.parquet")
-    users = set(sims.loc[sims["mpesa_user"], "sim_idx"])
-    assert set(mp["sim_idx"]) <= users
+    weeks = [w for w in range(cfg.history_weeks) if w % 4 == 0]  # every 4th week keeps RAM low
+    mp = pd.read_parquet(out_dir / "mpesa_weekly_truth.parquet", filters=[("week", "in", weeks)])
+    # every line holds at least one M-PESA customer (ADR 0011 §3.3): one row per line per week
+    assert len(mp) == len(sims) * len(weeks)
     assert (mp["txn"] >= 0).all()
+    # a line with two M-PESA customers sums both customers' transactions
+    two = sims.set_index("sim_idx")["mpesa_customers"].reindex(mp["sim_idx"]).to_numpy() == 2
+    ratio = mp.loc[two, "txn"].mean() / mp.loc[~two, "txn"].mean()
+    print(f"SYNTHETIC M-PESA two-customer line txn ratio {ratio:.3f}")
+    assert ratio == pytest.approx(2.0, abs=0.1)
     start = pd.Timestamp(cfg.history_start_monday)
     month = (start + pd.to_timedelta(mp["week"].astype(int) * 7, unit="D")).dt.month
     dec = mp.loc[month == 12, "txn"].mean() / mp.loc[month.isin([10, 11]), "txn"].mean()
@@ -264,3 +299,11 @@ def test_network_schema_and_ranges(network: pd.DataFrame) -> None:
     assert network["availability_pct"].between(0, 100).all()
     assert (network["peak_load"] >= 0).all()
     assert len(network) == get_config().synth.sites_total * get_config().synth.history_weeks
+
+
+def test_network_median_peak_load_stays_near_design(network: pd.DataFrame) -> None:
+    """Capacities are ASSUMPTION values chosen for a median peak load of about 0.45 (config
+    comment); ADR 0011 §3.7 rescales them so the new national totals keep that median."""
+    median = float(network["peak_load"].median())
+    print(f"SYNTHETIC median site peak load {median:.3f}")
+    assert 0.35 <= median <= 0.55

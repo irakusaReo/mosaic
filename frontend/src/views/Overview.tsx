@@ -102,7 +102,8 @@ export function Overview({ route }: { route: RouteDef }) {
           <p className="tile__title">Where people are and how they move</p>
           {r ? (
             <p className="tile__figure">
-              <Figure value={r.presence.total} source={r.presence.release_id} /> <span className="tile__unit">phone lines seen at night, nationally</span>
+              <Figure value={r.presence.total} source={r.presence.release_id} ci={[Math.max(0, r.presence.total - r.presence.total_ci95_halfwidth), r.presence.total + r.presence.total_ci95_halfwidth]} note="Scaled estimate: the DP count multiplied by the scale, and its margin too" />{" "}
+              <span className="tile__unit">estimated phone lines seen at night, nationally (scaled estimate)</span>
             </p>
           ) : report.isPending ? (
             <Loading label="Loading…" />

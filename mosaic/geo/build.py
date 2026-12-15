@@ -21,6 +21,7 @@ from shapely.geometry import mapping
 from mosaic.config import REPO_ROOT, MosaicConfig, get_config
 from mosaic.geo.bboxes import BBOXES_NAME, build_bboxes
 from mosaic.geo.display import DISPLAY_NAME, build_display
+from mosaic.geo.lines import add_line_model
 from mosaic.geo.names import match_counties, normalise_name
 from mosaic.geo.prior import adm2_population_prior
 from mosaic.geo.units import adm2_unit_id, build_release_units
@@ -179,6 +180,23 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
     if int(total_pop) != gcfg.expected_population_total:
         raise GeoBuildError(f"county populations sum to {total_pop}")
 
+    # ADR 0011 §3.1-3.2: KNBS mid-2026 county population and the public line model
+    seed26 = pd.read_csv(REPO_ROOT / gcfg.population_2026_csv)
+    if seed26["county_code"].tolist() != seed["county_code"].tolist():
+        raise GeoBuildError("2026 seed county codes differ from the 2019 census seed")
+    if int(seed26["pop_2026"].sum()) != gcfg.expected_population_2026_counties:
+        raise GeoBuildError("2026 seed populations do not sum to the published county total")
+    if abs(gcfg.expected_population_2026_counties - gcfg.expected_population_2026) > len(seed26):
+        raise GeoBuildError("2026 county total is further from the national figure than rounding")
+    pop26 = {
+        int(c): float(p) for c, p in zip(seed26["county_code"], seed26["pop_2026"], strict=True)
+    }
+    adm2 = gpd.GeoDataFrame(
+        add_line_model(adm2, pop26, float(cfg.synth.targets.lines)),
+        geometry="geometry",
+        crs=EQUAL_AREA_CRS,
+    )
+
     # 1.7 release units (02 §1)
     threshold = cfg.dp.min_expected_sims_per_unit
     unit_of, release = build_release_units(adm2, threshold)
@@ -207,6 +225,10 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
         "prior_pop",
         "density_prior",
         "urban",
+        "county_pop_2026",
+        "prior_pop_2026",
+        "lines_per_person",
+        "expected_lines",
         "release_unit_id",
         "x_m",
         "y_m",
@@ -257,6 +279,12 @@ def build(cfg: MosaicConfig | None = None, out_dir: Path = GEO_DIR) -> dict[str,
         "path": gcfg.counties_csv,
         "sha256": sha256_bytes((REPO_ROOT / gcfg.counties_csv).read_bytes()),
         "note": "KNBS 2019 census county totals [F-05]; see data/seed/SOURCES.md",
+    }
+    sources["population_2026"] = {
+        "path": gcfg.population_2026_csv,
+        "sha256": sha256_bytes((REPO_ROOT / gcfg.population_2026_csv).read_bytes()),
+        "note": "KNBS 2026 county projections as published (Vol. XVI, Appendix 5) [F-21]; "
+        "see data/seed/SOURCES.md",
     }
     sources["aliases"] = {"tharaka": "tharaka nithi"}
     sources["prior_note"] = (

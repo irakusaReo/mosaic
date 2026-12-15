@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import shapely
 from shapely.geometry import shape
 
@@ -28,7 +29,8 @@ def _features(path: Path) -> list[dict[str, Any]]:
 def test_display_has_the_same_units_and_properties() -> None:
     full, disp = _features(FULL), _features(DISPLAY)
     assert [f["properties"] for f in disp] == [f["properties"] for f in full]
-    assert len({f["properties"]["unit_id"] for f in disp}) == 289
+    release_units = pd.read_parquet(GEO / "release_units.parquet")
+    assert len({f["properties"]["unit_id"] for f in disp}) == len(release_units) == 290
 
 
 def test_display_is_small_and_quantised() -> None:

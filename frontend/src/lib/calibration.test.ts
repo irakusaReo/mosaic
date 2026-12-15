@@ -7,7 +7,7 @@ const CAL: Schemas["Calibration"] = {
   national: { pop_est: 47480645 },
   counties: [{ county_code: 23, pop_est: 926000.4 }, { county_code: 1, pop_est: "x" }],
   ridge: {},
-  meta: { synthetic: true, generated_at: "" },
+  meta: { synthetic: true, generated_at: "", scale_n: 20, scale_note: "" },
 };
 
 describe("calibration reads", () => {

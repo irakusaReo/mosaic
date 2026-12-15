@@ -66,9 +66,9 @@ def _codes() -> dict[str, int]:
 
 
 @cache
-def _urban() -> dict[str, bool]:
+def _lines_per_person() -> dict[str, float]:
     u = pd.read_parquet(DATA / "geo" / "release_units.parquet")
-    return {str(a): bool(b) for a, b in zip(u["unit_id"], u["urban"], strict=True)}
+    return {str(a): float(b) for a, b in zip(u["unit_id"], u["lines_per_person"], strict=True)}
 
 
 def _ai(name: str) -> dict[str, Any]:
@@ -86,15 +86,8 @@ def expected(e: dict[str, Any]) -> Expected:
         g = df[df["county_code"] == _codes()[e["county"]]]
         if k == "presence_sum":
             return Expected([m["release_id"]], [float(g["value"].sum())], [])
-        s = cfg.synth
-        f = [
-            s.scale
-            / (
-                s.safaricom_sim_share
-                * (s.phone_access_urban if _urban()[u] else s.phone_access_rural)
-            )
-            for u in g["unit_id"]
-        ]
+        # ADR 0011 §3.5: people = value x scale_n / lines_per_person (public line model)
+        f = [cfg.synth.scale_n / _lines_per_person()[u] for u in g["unit_id"]]
         people = float((g["value"].to_numpy(float) * f).sum())
         return Expected([m["release_id"]], [people], [])
     if k == "national_total":

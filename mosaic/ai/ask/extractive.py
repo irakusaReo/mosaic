@@ -198,9 +198,18 @@ def answer(question: str, it: Intent, kind: str, docs: list[Doc]) -> dict[str, A
         sims = (
             f"{county} had {f['sum']} synthetic SIMs present in the {_period(d0)} (release {rid}; "
             f"{SUM_LABEL}, "
-            f"approx. 95% error bound ±{f['sum_bound']} from {f['n']} release units)."
+            f"approx. 95% error bound ±{f['sum_bound']} from {f['n']} release units). Scaled "
+            f"estimate: {f['sum_est']} estimated phone lines, approx. 95% bound "
+            f"±{f['sum_est_bound']}."
         )
-        figures = [{"value": _num(f["sum"]), "unit": "synthetic SIMs", "source_id": d0.doc_id}]
+        figures = [
+            {"value": _num(f["sum"]), "unit": "synthetic SIMs", "source_id": d0.doc_id},
+            {
+                "value": _num(f["sum_est"]),
+                "unit": "estimated phone lines (scaled estimate)",
+                "source_id": d0.doc_id,
+            },
+        ]
         cites = [rid, d0.doc_id]
         if it.has("people"):
             text = (
@@ -261,7 +270,8 @@ def answer(question: str, it: Intent, kind: str, docs: list[Doc]) -> dict[str, A
             return _ans(
                 f"In the {_period(d0)} (release {rid}), the release unit with the highest presence "
                 f"was "
-                f"{f['top_unit']} ({f['top_county']}) with {f['top_value']} synthetic SIMs.",
+                f"{f['top_unit']} ({f['top_county']}) with {f['top_value']} synthetic SIMs "
+                f"(scaled estimate {f['top_value_est']} estimated phone lines).",
                 [rid],
                 [{"value": _num(f["top_value"]), "unit": "synthetic SIMs", "source_id": rid}],
             )
@@ -269,7 +279,9 @@ def answer(question: str, it: Intent, kind: str, docs: list[Doc]) -> dict[str, A
             return _ans(
                 f"In the {_period(d0)} (release {rid}), the national total was {f['total']} "
                 f"synthetic SIMs "
-                f"({SUM_LABEL}, approx. 95% error bound ±{f['total_bound']}).",
+                f"({SUM_LABEL}, approx. 95% error bound ±{f['total_bound']}); scaled estimate "
+                f"{f['total_est']} estimated phone lines, approx. 95% bound "
+                f"±{f['total_est_bound']}.",
                 [rid],
                 [{"value": _num(f["total"]), "unit": "synthetic SIMs", "source_id": rid}],
             )
@@ -279,7 +291,8 @@ def answer(question: str, it: Intent, kind: str, docs: list[Doc]) -> dict[str, A
             return _ans(
                 f"In release {rid}, {f['merged']} of {f['n_units']} release units are merged "
                 f"sub-counties. Units are "
-                f"merged when the census-expected number of synthetic SIMs is below "
+                f"merged when the expected number of synthetic SIMs (public line model, KNBS 2026) "
+                f"is below "
                 f"{f['min_expected']}; the rule uses "
                 "public data and is applied before any noise is added.",
                 [rid],

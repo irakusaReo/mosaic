@@ -76,7 +76,7 @@ export function SeriesChart({ series, eventWeeks, title }: { series: Schemas["Pr
             <XAxis dataKey="week" tickFormatter={(w: string) => formatDay(w)} stroke={c.axis} tick={{ fill: c.axis, fontSize: 12 }} minTickGap={48}
               label={{ value: "Week starting", position: "insideBottom", offset: -18, fill: c.axis, fontSize: 12 }} />
             <YAxis stroke={c.axis} tick={{ fill: c.axis, fontSize: 12 }} domain={["auto", "auto"]} width={56}
-              label={{ value: "Phone lines (synthetic)", angle: -90, position: "insideLeft", fill: c.axis, fontSize: 12, style: { textAnchor: "middle" } }} />
+              label={{ value: "Estimated phone lines (scaled estimate)", angle: -90, position: "insideLeft", fill: c.axis, fontSize: 12, style: { textAnchor: "middle" } }} />
             {shaded.map((w) => {
               const next = weeks[weeks.indexOf(w) + 1] ?? w;
               return <ReferenceArea key={w} x1={w} x2={next} fill={c.event} fillOpacity={0.22} stroke="none" ifOverflow="extendDomain" />;

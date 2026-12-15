@@ -959,6 +959,8 @@ export interface components {
             display_value: string;
             /** Ci95 Halfwidth */
             ci95_halfwidth: number;
+            /** Synthetic Value */
+            synthetic_value: number;
         };
         /** FlowPair */
         FlowPair: {
@@ -1080,6 +1082,10 @@ export interface components {
             generated_at: string;
             /** Release Ids */
             release_ids?: string[];
+            /** Scale N */
+            scale_n: number;
+            /** Scale Note */
+            scale_note: string;
         };
         /** Mpesa */
         Mpesa: {
@@ -1134,6 +1140,10 @@ export interface components {
             week_start: string;
             /** Total */
             total: number;
+            /** Total Ci95 Halfwidth */
+            total_ci95_halfwidth: number;
+            /** Synthetic Total */
+            synthetic_total: number;
         };
         /** NationalReport */
         NationalReport: {
@@ -1261,6 +1271,8 @@ export interface components {
             display_value: string;
             /** Ci95 Halfwidth */
             ci95_halfwidth: number;
+            /** Synthetic Value */
+            synthetic_value: number;
             /** Merged */
             merged: boolean;
         };
@@ -1417,6 +1429,8 @@ export interface components {
             display_value: string;
             /** Ci95 Halfwidth */
             ci95_halfwidth: number;
+            /** Synthetic Value */
+            synthetic_value: number;
         };
         /** SurgeOrigin */
         SurgeOrigin: {

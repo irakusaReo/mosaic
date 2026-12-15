@@ -8,9 +8,9 @@ export type GlossaryEntry = { label: string; term: string; text: string };
 
 export const GLOSSARY = {
   phoneLines: {
-    label: "phone lines",
-    term: "SIMs (synthetic)",
-    text: "Counts are of phone lines (SIM cards) seen in an area at night, in this demo's synthetic world. A phone line is not a person: one person may have several, or none. Each synthetic phone line stands for many real subscriptions, so the counts are far smaller than real ones.",
+    label: "estimated phone lines",
+    term: "Phone lines (scaled estimate)",
+    text: "Counts of phone lines (SIM cards) seen in an area at night, in this demo's synthetic world. Each synthetic line stands for a fixed number of real lines, so every published count is multiplied by that number, and so is its margin of error. This scaling is done after the privacy noise, so it costs nothing extra. A phone line is not a person: one person may have several, or none.",
   },
   peopleEstimate: {
     label: "people (model estimate)",

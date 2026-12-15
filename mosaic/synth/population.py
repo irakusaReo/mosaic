@@ -107,8 +107,8 @@ def build_sites(cfg: MosaicConfig, units: pd.DataFrame, adm2: gpd.GeoDataFrame) 
 
 def build_sims(cfg: MosaicConfig, units: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
     s = cfg.synth
-    access = np.where(units["urban"], s.phone_access_urban, s.phone_access_rural)
-    lam = units["prior_pop"].to_numpy() * s.safaricom_sim_share * access / s.scale
+    # ADR 0011 §3.2: expected real lines from the public line model, N real lines per synthetic
+    lam = units["expected_lines"].to_numpy() / s.scale_n
     counts = rng_for("sim_counts").poisson(lam)
     n = int(counts.sum())
 
@@ -127,7 +127,12 @@ def build_sims(cfg: MosaicConfig, units: pd.DataFrame, sites: pd.DataFrame) -> p
     eligible = np.repeat(eligible_unit.to_numpy(), counts)
     pastoral = eligible & (rng_for("sim_pastoral").random(n) < s.pastoral_prob_rural_pastoral_adm2)
 
-    mpesa_user = rng_for("sim_mpesa_user").random(n) < s.mpesa_user_prob
+    # ADR 0011 §3.3 (ASSUMPTION): every line holds one M-PESA customer, plus a second one with
+    # probability r - 1, r = M-PESA customers / lines [F-19]; uniform across counties
+    second = s.targets.mpesa_customers / s.targets.lines - 1
+    if not 0 <= second < 1:
+        raise ValueError(f"M-PESA second-customer probability {second:.4f} outside [0, 1)")
+    mpesa_customers = 1 + (rng_for("sim_mpesa_second").random(n) < second).astype(np.int8)
     shape = s.mobility_propensity_gamma_shape
     propensity = rng_for("sim_mobility_propensity").gamma(shape, 1.0 / shape, n)
 
@@ -138,7 +143,7 @@ def build_sims(cfg: MosaicConfig, units: pd.DataFrame, sites: pd.DataFrame) -> p
             "home_site": home_site,
             "county_code": county,
             "pastoral": pastoral,
-            "mpesa_user": mpesa_user,
+            "mpesa_customers": mpesa_customers.astype(np.int8),
             "mobility_propensity": propensity.astype(np.float32),
         }
     )
@@ -190,8 +195,7 @@ def build_population(
 
     write_manifest(cfg, out_dir, geo_dir, list(files), stage="population")
 
-    access = np.where(units["urban"], cfg.synth.phone_access_urban, cfg.synth.phone_access_rural)
-    expected = units["prior_pop"] * cfg.synth.safaricom_sim_share * access / cfg.synth.scale
+    expected = units["expected_lines"] / cfg.synth.scale_n
     by_county = sims.groupby("county_code").size()
     names = dict(zip(units["county_code"], units["county_name"], strict=True))
     ranked = by_county.rename(index=names).sort_values(ascending=False)
@@ -199,6 +203,9 @@ def build_population(
         "synthetic": True,
         "sims": len(sims),
         "sims_expected": round(float(expected.sum()), 1),
+        "scale_n": cfg.synth.scale_n,
+        "lines_x_n": len(sims) * cfg.synth.scale_n,
+        "mpesa_customers_x_n": int(sims["mpesa_customers"].sum()) * cfg.synth.scale_n,
         "sites": len(sites),
         "largest_counties_by_sims": ranked.head(5).to_dict(),
         "smallest_counties_by_sims": ranked.tail(5).to_dict(),

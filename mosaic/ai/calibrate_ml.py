@@ -1,4 +1,5 @@
-"""ML calibration (04 §3): ridge of log(census) on log(mean presence), log(area), urban share.
+"""ML calibration (04 §3): ridge of log(KNBS 2026 county population) on log(mean presence),
+log(area) and urban share (ADR 0011: the reference moved from census 2019 to KNBS 2026).
 
 Leave-one-out across counties gives the reported R² and residuals. The ridge penalty comes
 from config and is fixed before fitting; nothing is tuned on the LOO folds.
@@ -24,7 +25,7 @@ from mosaic.config import get_config
 HONESTY_NOTE = (
     "The synthetic world is generated from census totals, so this validates the pipeline, "
     "not real-world accuracy."
-)
+)  # "census totals" here: the KNBS 2026 projection built on the 2019 census (ADR 0011)
 FEATURES = ["log_presence_mean", "log_area_km2", "urban_share"]
 COUNTY_FIELDS = [
     "county_code",
@@ -32,8 +33,8 @@ COUNTY_FIELDS = [
     "n_units",
     "presence_mean",
     "pop_est",
-    "census_pop_2019",
-    "ratio_to_census",
+    "knbs_pop_2026",
+    "ratio_to_knbs_2026",
     "urban_share",
     "merged_share",
     "bias_note",
@@ -63,7 +64,7 @@ def ridge_loo(df: pd.DataFrame, alpha: float) -> dict[str, Any]:
     return {
         "alpha": alpha,
         "features": FEATURES,
-        "target": "log_census_pop_2019",
+        "target": "log_knbs_pop_2026",
         "standardised": True,
         "coef": [round(float(c), 6) for c in ridge.coef_],
         "intercept": round(float(ridge.intercept_), 6),
@@ -85,12 +86,12 @@ def build(
     alpha = get_config().ai.calibration_ridge_alpha if alpha is None else alpha
     panel = inputs.load_presence_panel(releases_dir)
     unit_tab, counties = base.calibrate(panel, units, census)
-    ridge = ridge_loo(counties.rename(columns={"census_pop_2019": "census_pop"}), alpha)
+    ridge = ridge_loo(counties.rename(columns={"knbs_pop_2026": "census_pop"}), alpha)
     counties["ridge_loo_pred"] = np.exp(ridge.pop("loo_pred_log"))
     counties["ridge_residual_log"] = ridge.pop("residuals")
     ridge["loo_r2"] = round(ridge["loo_r2"], 4)
     ridge["residuals_note"] = (
-        "log(census) minus the leave-one-out prediction, per county (residuals map)"
+        "log(KNBS 2026 population) minus the leave-one-out prediction, per county (residuals map)"
     )
 
     county_rows = [
@@ -107,26 +108,26 @@ def build(
             "inputs": [
                 "data/releases/presence_weekly",
                 "data/geo/release_units.parquet",
-                get_config().geo.counties_csv,
+                get_config().geo.population_2026_csv,
             ],
         },
         "honesty_note": HONESTY_NOTE,
         "method": {
-            "pop_est": (
-                "mean weekly presence value / (safaricom_share * phone_access(urban)) * scale"
-            ),
-            "safaricom_share": s.safaricom_sim_share,
-            "phone_access_urban": s.phone_access_urban,
-            "phone_access_rural": s.phone_access_rural,
-            "scale": s.scale,
+            "pop_est": "mean weekly presence value x scale_n / lines_per_person (release unit)",
+            "scale_n": s.scale_n,
+            "lines_target": s.targets.lines,
+            "lines_per_person_urban_rural": [
+                round(float(units.loc[units["urban"], "lines_per_person"].median()), 4),
+                round(float(units.loc[~units["urban"], "lines_per_person"].median()), 4),
+            ],
             "urban_share": (
-                "share of the county's census prior population living in urban release units"
+                "share of the county's 2026 prior population living in urban release units"
             ),
             "note": "Model estimate from synthetic data; not a headcount.",
         },
         "national": {
             "pop_est": round(float(counties["pop_est"].sum())),
-            "census_pop_2019": int(counties["census_pop_2019"].sum()),
+            "knbs_pop_2026": int(counties["knbs_pop_2026"].sum()),
         },
         "counties": county_rows,
         "ridge": ridge,
@@ -137,7 +138,9 @@ def build(
     )
     unit_tab.assign(
         presence_mean=unit_tab["presence_mean"].round(3), pop_est=unit_tab["pop_est"].round(1)
-    ).drop(columns=["prior_pop"]).to_parquet(out_dir / "calibration_units.parquet", index=False)
+    ).drop(columns=["prior_pop_2026"]).to_parquet(
+        out_dir / "calibration_units.parquet", index=False
+    )
     return {
         "counties": len(counties),
         "units": len(unit_tab),

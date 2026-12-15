@@ -2,34 +2,34 @@
  "releases:presence_weekly": {
   "items": [
    {
-    "release_id": "MOS-PRS-20261109-541f3f",
+    "release_id": "MOS-PRS-20261109-1e226a",
     "dataset": "presence_weekly",
     "period_start": "2026-11-09",
     "period_end": "2026-11-15",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "c8caeb6d26abb65c51c6c4ec7afe515d5432143c874f3642afdd64c490ae30c8"
+    "file_sha256": "24fa0b0b020ad8532e91249ef88fe54f0f241aa157240274f30ae8735f66d38c"
    },
    {
-    "release_id": "MOS-PRS-20261116-7913d9",
+    "release_id": "MOS-PRS-20261116-d37888",
     "dataset": "presence_weekly",
     "period_start": "2026-11-16",
     "period_end": "2026-11-22",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "d3b51f97b9977283b004a9f6495b40ef525513a4fc4232796d02f992a178eac6"
+    "file_sha256": "7fb5b8cd375816740dab6efaafb5c75f03fe6b56f9c9ce507874033b0bdd9c63"
    },
    {
-    "release_id": "MOS-PRS-20261123-c178cb",
+    "release_id": "MOS-PRS-20261123-4b91c8",
     "dataset": "presence_weekly",
     "period_start": "2026-11-23",
     "period_end": "2026-11-29",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "489a060a0a5f89d162827c5c1de414278b69c506c762a6fbacb3a7ce48d97ae7"
+    "file_sha256": "759c47f5c4af463482d5add8f30dfb7cf894ffff0f5800008d92342b1c630306"
    }
   ],
   "page": 1,
@@ -37,31 +37,33 @@
   "total": 3,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:02+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:16+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "releases:od_monthly": {
   "items": [
    {
-    "release_id": "MOS-ODM-20261001-492405",
+    "release_id": "MOS-ODM-20261001-f5e6f2",
     "dataset": "od_monthly",
     "period_start": "2026-10-01",
     "period_end": "2026-10-31",
     "epsilon": 0.5,
     "rows": 2162,
     "restricted": false,
-    "file_sha256": "378af7b6069e078b48f071f939a1e5d52b60be50451a3bc298709d8c820798cb"
+    "file_sha256": "22d37daa716ad1f53ce724ec5a84c928acc3570de168f6ef42227b3bfd47b379"
    },
    {
-    "release_id": "MOS-ODM-20261101-d3871c",
+    "release_id": "MOS-ODM-20261101-5ba997",
     "dataset": "od_monthly",
     "period_start": "2026-11-01",
     "period_end": "2026-11-30",
     "epsilon": 0.5,
     "rows": 2162,
     "restricted": false,
-    "file_sha256": "5d08b56f91f7c67b88528e5d716acf330325c6fa53c8927c913a83d540e6ff30"
+    "file_sha256": "b3c12e80b187e55e9c218383158b8c1a2ff67741907fe360c474ee7a9aa972e8"
    }
   ],
   "page": 1,
@@ -69,71 +71,73 @@
   "total": 2,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:02+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:16+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "releases:all": {
   "items": [
    {
-    "release_id": "MOS-PRS-20241202-417411",
+    "release_id": "MOS-PRS-20241202-12412c",
     "dataset": "presence_weekly",
     "period_start": "2024-12-02",
     "period_end": "2024-12-08",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "67d366c2838a3044a5b6e20a67aaa786978d20744a306580e0cf2bce20e2f2e0"
+    "file_sha256": "b77a584a145b04c428b37710375baba8123c17f0bd4cc3efd7bc7e74cbf64ad0"
    },
    {
-    "release_id": "MOS-PRS-20241209-50ed70",
+    "release_id": "MOS-PRS-20241209-cc0e56",
     "dataset": "presence_weekly",
     "period_start": "2024-12-09",
     "period_end": "2024-12-15",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "60ece2eb288099a6fcd806de3b6f923e6f08f34e3665ea0bd4bea4fcefeb9282"
+    "file_sha256": "faeff634c402d96a722f653ca50b74338b0cb19f3b0ff798cd68f9688b5de898"
    },
    {
-    "release_id": "MOS-PRS-20241216-3b80ec",
+    "release_id": "MOS-PRS-20241216-fc58f3",
     "dataset": "presence_weekly",
     "period_start": "2024-12-16",
     "period_end": "2024-12-22",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "12cc87a01dbff5c7cc42c76e0c33f178fff4bd4f5ad22fb387f1ce86db5ae28f"
+    "file_sha256": "00a871bf46e78708c86bfcbfe2fdd8d79243b89641a5b80aee00efc421ea8d30"
    },
    {
-    "release_id": "MOS-PRS-20241223-82ee07",
+    "release_id": "MOS-PRS-20241223-2295fb",
     "dataset": "presence_weekly",
     "period_start": "2024-12-23",
     "period_end": "2024-12-29",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "94d1ec05e90191f7c00e87fd3add97c88a721f38c281e53bd769b65c6df7c652"
+    "file_sha256": "25f8de4c3bb5860d19ad6160bce2299cb4b783d6a6160fd2c4973dd2a7194821"
    },
    {
-    "release_id": "MOS-PRS-20241230-81c632",
+    "release_id": "MOS-PRS-20241230-cf553e",
     "dataset": "presence_weekly",
     "period_start": "2024-12-30",
     "period_end": "2025-01-05",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "61d1db37c1b7ae641ddeefd48f10e2097e7adb9380668f27e20f388cc4cfae69"
+    "file_sha256": "b317f6776de36762a099741400d39b265caa244a8081355071686196b4e88dcf"
    },
    {
-    "release_id": "MOS-PRS-20250106-9346a1",
+    "release_id": "MOS-PRS-20250106-9c3964",
     "dataset": "presence_weekly",
     "period_start": "2025-01-06",
     "period_end": "2025-01-12",
     "epsilon": 0.25,
-    "rows": 289,
+    "rows": 290,
     "restricted": false,
-    "file_sha256": "0b7d8e41daf3fcc065b76e7e6baf4e2a08a6450f7496bbc7b7dc47a67ffdec56"
+    "file_sha256": "d6c7333381015d89ca408d05bc495245ebddc958d2005828fc24639144822b4f"
    }
   ],
   "page": 1,
@@ -141,12 +145,14 @@
   "total": 332,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:16+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "presence:current": {
-  "release_id": "MOS-PRS-20261123-c178cb",
+  "release_id": "MOS-PRS-20261123-4b91c8",
   "week_start": "2026-11-23",
   "week_end": "2026-11-29",
   "rows": [
@@ -154,121 +160,135 @@
     "unit_id": "U-000",
     "unit_name": "Changamwe",
     "county_code": 1,
-    "value": 510,
-    "display_value": "510",
-    "ci95_halfwidth": 11.9829,
+    "value": 228400,
+    "display_value": "228400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11420,
     "merged": false
    },
    {
     "unit_id": "U-001",
     "unit_name": "Jomvu",
     "county_code": 1,
-    "value": 514,
-    "display_value": "514",
-    "ci95_halfwidth": 11.9829,
+    "value": 227820,
+    "display_value": "227820",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11391,
     "merged": false
    },
    {
     "unit_id": "U-002",
     "unit_name": "Kisauni",
     "county_code": 1,
-    "value": 572,
-    "display_value": "572",
-    "ci95_halfwidth": 11.9829,
+    "value": 228400,
+    "display_value": "228400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11420,
     "merged": false
    },
    {
     "unit_id": "U-003",
     "unit_name": "Likoni",
     "county_code": 1,
-    "value": 486,
-    "display_value": "486",
-    "ci95_halfwidth": 11.9829,
+    "value": 223180,
+    "display_value": "223180",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11159,
     "merged": false
    },
    {
     "unit_id": "U-004",
     "unit_name": "Mvita",
     "county_code": 1,
-    "value": 560,
-    "display_value": "560",
-    "ci95_halfwidth": 11.9829,
+    "value": 231720,
+    "display_value": "231720",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11586,
     "merged": false
    },
    {
     "unit_id": "U-005",
     "unit_name": "Nyali",
     "county_code": 1,
-    "value": 486,
-    "display_value": "486",
-    "ci95_halfwidth": 11.9829,
+    "value": 224840,
+    "display_value": "224840",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11242,
     "merged": false
    },
    {
     "unit_id": "U-006",
     "unit_name": "Kinango",
     "county_code": 2,
-    "value": 511,
-    "display_value": "511",
-    "ci95_halfwidth": 11.9829,
+    "value": 252340,
+    "display_value": "252340",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 12617,
     "merged": false
    },
    {
     "unit_id": "U-007",
     "unit_name": "Lunga Lunga",
     "county_code": 2,
-    "value": 412,
-    "display_value": "412",
-    "ci95_halfwidth": 11.9829,
+    "value": 190400,
+    "display_value": "190400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 9520,
     "merged": false
    },
    {
     "unit_id": "U-008",
     "unit_name": "Matuga",
     "county_code": 2,
-    "value": 315,
-    "display_value": "315",
-    "ci95_halfwidth": 11.9829,
+    "value": 154840,
+    "display_value": "154840",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 7742,
     "merged": false
    },
    {
     "unit_id": "U-009",
     "unit_name": "Msambweni",
     "county_code": 2,
-    "value": 254,
-    "display_value": "254",
-    "ci95_halfwidth": 11.9829,
+    "value": 107800,
+    "display_value": "107800",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 5390,
     "merged": false
    },
    {
     "unit_id": "U-010",
     "unit_name": "Ganze",
     "county_code": 3,
-    "value": 516,
-    "display_value": "516",
-    "ci95_halfwidth": 11.9829,
+    "value": 231720,
+    "display_value": "231720",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11586,
     "merged": false
    },
    {
     "unit_id": "U-011",
     "unit_name": "Kaloleni",
     "county_code": 3,
-    "value": 327,
-    "display_value": "327",
-    "ci95_halfwidth": 11.9829,
+    "value": 141400,
+    "display_value": "141400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 7070,
     "merged": false
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-PRS-20261123-c178cb"
-   ]
+    "MOS-PRS-20261123-4b91c8"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "presence:previous": {
-  "release_id": "MOS-PRS-20261116-7913d9",
+  "release_id": "MOS-PRS-20261116-d37888",
   "week_start": "2026-11-16",
   "week_end": "2026-11-22",
   "rows": [
@@ -276,121 +296,135 @@
     "unit_id": "U-000",
     "unit_name": "Changamwe",
     "county_code": 1,
-    "value": 516,
-    "display_value": "516",
-    "ci95_halfwidth": 11.9829,
+    "value": 228700,
+    "display_value": "228700",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11435,
     "merged": false
    },
    {
     "unit_id": "U-001",
     "unit_name": "Jomvu",
     "county_code": 1,
-    "value": 524,
-    "display_value": "524",
-    "ci95_halfwidth": 11.9829,
+    "value": 227240,
+    "display_value": "227240",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11362,
     "merged": false
    },
    {
     "unit_id": "U-002",
     "unit_name": "Kisauni",
     "county_code": 1,
-    "value": 555,
-    "display_value": "555",
-    "ci95_halfwidth": 11.9829,
+    "value": 229040,
+    "display_value": "229040",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11452,
     "merged": false
    },
    {
     "unit_id": "U-003",
     "unit_name": "Likoni",
     "county_code": 1,
-    "value": 492,
-    "display_value": "492",
-    "ci95_halfwidth": 11.9829,
+    "value": 222060,
+    "display_value": "222060",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11103,
     "merged": false
    },
    {
     "unit_id": "U-004",
     "unit_name": "Mvita",
     "county_code": 1,
-    "value": 519,
-    "display_value": "519",
-    "ci95_halfwidth": 11.9829,
+    "value": 230380,
+    "display_value": "230380",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11519,
     "merged": false
    },
    {
     "unit_id": "U-005",
     "unit_name": "Nyali",
     "county_code": 1,
-    "value": 486,
-    "display_value": "486",
-    "ci95_halfwidth": 11.9829,
+    "value": 226080,
+    "display_value": "226080",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11304,
     "merged": false
    },
    {
     "unit_id": "U-006",
     "unit_name": "Kinango",
     "county_code": 2,
-    "value": 514,
-    "display_value": "514",
-    "ci95_halfwidth": 11.9829,
+    "value": 252120,
+    "display_value": "252120",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 12606,
     "merged": false
    },
    {
     "unit_id": "U-007",
     "unit_name": "Lunga Lunga",
     "county_code": 2,
-    "value": 419,
-    "display_value": "419",
-    "ci95_halfwidth": 11.9829,
+    "value": 189940,
+    "display_value": "189940",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 9497,
     "merged": false
    },
    {
     "unit_id": "U-008",
     "unit_name": "Matuga",
     "county_code": 2,
-    "value": 330,
-    "display_value": "330",
-    "ci95_halfwidth": 11.9829,
+    "value": 154920,
+    "display_value": "154920",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 7746,
     "merged": false
    },
    {
     "unit_id": "U-009",
     "unit_name": "Msambweni",
     "county_code": 2,
-    "value": 244,
-    "display_value": "244",
-    "ci95_halfwidth": 11.9829,
+    "value": 107260,
+    "display_value": "107260",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 5363,
     "merged": false
    },
    {
     "unit_id": "U-010",
     "unit_name": "Ganze",
     "county_code": 3,
-    "value": 541,
-    "display_value": "541",
-    "ci95_halfwidth": 11.9829,
+    "value": 231640,
+    "display_value": "231640",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11582,
     "merged": false
    },
    {
     "unit_id": "U-011",
     "unit_name": "Kaloleni",
     "county_code": 3,
-    "value": 330,
-    "display_value": "330",
-    "ci95_halfwidth": 11.9829,
+    "value": 141660,
+    "display_value": "141660",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 7083,
     "merged": false
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-PRS-20261116-7913d9"
-   ]
+    "MOS-PRS-20261116-d37888"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "network": {
-  "release_id": "MOS-NET-20261123-71a0e6",
+  "release_id": "MOS-NET-20261123-3d0fad",
   "week_start": "2026-11-23",
   "week_end": "2026-11-29",
   "rows": [
@@ -399,8 +433,8 @@
     "unit_name": "Changamwe",
     "county_code": 1,
     "availability_pct": 99.58,
-    "avg_throughput_mbps": 47.92,
-    "peak_load_pct": 179.7,
+    "avg_throughput_mbps": 48.05,
+    "peak_load_pct": 176.7,
     "sites": 11
    },
    {
@@ -408,8 +442,8 @@
     "unit_name": "Jomvu",
     "county_code": 1,
     "availability_pct": 99.68,
-    "avg_throughput_mbps": 52.35,
-    "peak_load_pct": 141.3,
+    "avg_throughput_mbps": 51.73,
+    "peak_load_pct": 137.2,
     "sites": 12
    },
    {
@@ -417,8 +451,8 @@
     "unit_name": "Kisauni",
     "county_code": 1,
     "availability_pct": 99.56,
-    "avg_throughput_mbps": 65.85,
-    "peak_load_pct": 88.1,
+    "avg_throughput_mbps": 67.73,
+    "peak_load_pct": 80.3,
     "sites": 16
    },
    {
@@ -426,8 +460,8 @@
     "unit_name": "Likoni",
     "county_code": 1,
     "availability_pct": 99.54,
-    "avg_throughput_mbps": 51.62,
-    "peak_load_pct": 119.1,
+    "avg_throughput_mbps": 50.23,
+    "peak_load_pct": 122.1,
     "sites": 14
    },
    {
@@ -435,8 +469,8 @@
     "unit_name": "Mvita",
     "county_code": 1,
     "availability_pct": 99.38,
-    "avg_throughput_mbps": 53.63,
-    "peak_load_pct": 170.5,
+    "avg_throughput_mbps": 56.03,
+    "peak_load_pct": 160.1,
     "sites": 10
    },
    {
@@ -444,8 +478,8 @@
     "unit_name": "Nyali",
     "county_code": 1,
     "availability_pct": 99.49,
-    "avg_throughput_mbps": 49.73,
-    "peak_load_pct": 173.6,
+    "avg_throughput_mbps": 48.3,
+    "peak_load_pct": 174.8,
     "sites": 11
    },
    {
@@ -453,8 +487,8 @@
     "unit_name": "Kinango",
     "county_code": 2,
     "availability_pct": 99.54,
-    "avg_throughput_mbps": 49.67,
-    "peak_load_pct": 38.1,
+    "avg_throughput_mbps": 48.74,
+    "peak_load_pct": 41.6,
     "sites": 69
    },
    {
@@ -462,8 +496,8 @@
     "unit_name": "Lunga Lunga",
     "county_code": 2,
     "availability_pct": 99.54,
-    "avg_throughput_mbps": 49.23,
-    "peak_load_pct": 47.7,
+    "avg_throughput_mbps": 48.95,
+    "peak_load_pct": 49.6,
     "sites": 43
    },
    {
@@ -471,8 +505,8 @@
     "unit_name": "Matuga",
     "county_code": 2,
     "availability_pct": 99.48,
-    "avg_throughput_mbps": 45.94,
-    "peak_load_pct": 51.3,
+    "avg_throughput_mbps": 44.9,
+    "peak_load_pct": 55.5,
     "sites": 31
    },
    {
@@ -480,8 +514,8 @@
     "unit_name": "Msambweni",
     "county_code": 2,
     "availability_pct": 99.42,
-    "avg_throughput_mbps": 53.07,
-    "peak_load_pct": 71.7,
+    "avg_throughput_mbps": 53.24,
+    "peak_load_pct": 67.1,
     "sites": 17
    },
    {
@@ -490,7 +524,7 @@
     "county_code": 3,
     "availability_pct": 99.49,
     "avg_throughput_mbps": 50.17,
-    "peak_load_pct": 45.2,
+    "peak_load_pct": 45.3,
     "sites": 55
    },
    {
@@ -498,21 +532,23 @@
     "unit_name": "Kaloleni",
     "county_code": 3,
     "availability_pct": 99.58,
-    "avg_throughput_mbps": 55.82,
-    "peak_load_pct": 59.3,
+    "avg_throughput_mbps": 56.09,
+    "peak_load_pct": 57.4,
     "sites": 25
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-NET-20261123-71a0e6"
-   ]
+    "MOS-NET-20261123-3d0fad"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "od": {
-  "release_id": "MOS-ODM-20261101-d3871c",
+  "release_id": "MOS-ODM-20261101-5ba997",
   "month": "2026-11",
   "top": [
    {
@@ -520,54 +556,60 @@
     "origin_name": "Kiambu",
     "dest_code": 47,
     "dest_name": "Nairobi",
-    "value": 429,
-    "display_value": "429",
-    "ci95_halfwidth": 23.9659
+    "value": 182160,
+    "display_value": "182160",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 9108
    },
    {
     "origin_code": 47,
     "origin_name": "Nairobi",
     "dest_code": 22,
     "dest_name": "Kiambu",
-    "value": 411,
-    "display_value": "411",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 3,
-    "origin_name": "Kilifi",
-    "dest_code": 1,
-    "dest_name": "Mombasa",
-    "value": 115,
-    "display_value": "115",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 47,
-    "origin_name": "Nairobi",
-    "dest_code": 16,
-    "dest_name": "Machakos",
-    "value": 114,
-    "display_value": "114",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 1,
-    "origin_name": "Mombasa",
-    "dest_code": 3,
-    "dest_name": "Kilifi",
-    "value": 105,
-    "display_value": "105",
-    "ci95_halfwidth": 23.9659
+    "value": 181500,
+    "display_value": "181500",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 9075
    },
    {
     "origin_code": 16,
     "origin_name": "Machakos",
     "dest_code": 47,
     "dest_name": "Nairobi",
-    "value": 98,
-    "display_value": "98",
-    "ci95_halfwidth": 23.9659
+    "value": 46880,
+    "display_value": "46880",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2344
+   },
+   {
+    "origin_code": 1,
+    "origin_name": "Mombasa",
+    "dest_code": 3,
+    "dest_name": "Kilifi",
+    "value": 46800,
+    "display_value": "46800",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2340
+   },
+   {
+    "origin_code": 3,
+    "origin_name": "Kilifi",
+    "dest_code": 1,
+    "dest_name": "Mombasa",
+    "value": 46120,
+    "display_value": "46120",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2306
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 16,
+    "dest_name": "Machakos",
+    "value": 45580,
+    "display_value": "45580",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2279
    }
   ],
   "matrix": {
@@ -590,70 +632,74 @@
    "values": [
     [
      null,
-     39,
-     105,
-     0,
-     21,
-     12
+     32080,
+     46800,
+     680,
+     480,
+     2080
     ],
     [
-     75,
+     32840,
      null,
-     17,
-     6,
-     0,
-     22
+     13900,
+     560,
+     200,
+     2320
     ],
     [
-     115,
-     7,
+     46120,
+     14220,
      null,
-     4,
-     0,
-     7
+     2220,
+     1100,
+     3140
     ],
     [
-     0,
-     5,
-     6,
+     380,
+     500,
+     2520,
      null,
-     0,
-     12
+     220,
+     680
     ],
     [
-     12,
-     0,
-     0,
-     0,
+     540,
+     680,
+     1160,
+     280,
      null,
-     0
+     320
     ],
     [
-     0,
-     0,
-     1,
-     0,
-     0,
+     2100,
+     2140,
+     3880,
+     360,
+     360,
      null
     ]
    ]
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-ODM-20261101-d3871c"
-   ]
+    "MOS-ODM-20261101-5ba997"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "release:od": {
   "manifest": {
-   "release_id": "MOS-ODM-20261101-d3871c",
+   "release_id": "MOS-ODM-20261101-5ba997",
    "dataset": "od_monthly",
    "period_start": "2026-11-01",
    "period_end": "2026-11-30",
-   "code_version": "6c42a36d0e1f94e7ba64847e286cf2f673217967",
-   "config_sha256": "4bf495c03bfeeb09c133d6b2571182c08f861ca6b00d35cc4d82ec0b4bfbe0c9",
+   "code_version": "f77b1bda8f11357542bd99159262b4811c0b6524",
+   "config_sha256": "4a55d5d69f63f329ffd4271b8795c3cb915be664cce72a12dc1d3875ad8e5add",
+   "scale_n": 20,
+   "scale_note": "Counts are synthetic lines; 1 synthetic line = 20 real one-month active lines (calibrated to Safaricom Kenya HY27 [F-19]). Estimated phone lines = value x 20 and margin = ci95_halfwidth x 20 (scaled estimate, post-processing).",
    "unit_set_sha256": "883b7a19437189134497330f6966bf92ef4988f5f6d9ad124958391a44fe5249",
    "privacy_unit": "one synthetic SIM",
    "mechanism": "laplace (OpenDP 0.16.0, discrete sampling)",
@@ -666,59 +712,61 @@
    "coverage_note": "Week-to-week county changes between observed weeks, by arrival week",
    "bias_note": "At most 4 moves per SIM per month are counted (contribution bound)",
    "rows": 2162,
-   "file_sha256": "5d08b56f91f7c67b88528e5d716acf330325c6fa53c8927c913a83d540e6ff30",
-   "csv_sha256": "dae604ca675c7a4aac8e4b202a267a31cb9327d97bc0b45b81fb9e19c604c750",
-   "created_at": "2026-12-09T21:20:00+00:00",
+   "file_sha256": "b3c12e80b187e55e9c218383158b8c1a2ff67741907fe360c474ee7a9aa972e8",
+   "csv_sha256": "ede4da9a888c49761e757040a20a26e9076cd4784ce826a8f47594e0a0809681",
+   "created_at": "2026-12-15T14:46:47+00:00",
    "synthetic": true
   },
   "preview": [
    {
     "origin_code": 1,
     "dest_code": 2,
-    "value": 39,
-    "noisy_value": 39,
-    "display_value": "39",
+    "value": 1604,
+    "noisy_value": 1604,
+    "display_value": "1604",
     "ci95_halfwidth": 23.9659
    },
    {
     "origin_code": 1,
     "dest_code": 3,
-    "value": 105,
-    "noisy_value": 105,
-    "display_value": "105",
+    "value": 2340,
+    "noisy_value": 2340,
+    "display_value": "2340",
     "ci95_halfwidth": 23.9659
    },
    {
     "origin_code": 1,
     "dest_code": 4,
-    "value": 0,
-    "noisy_value": -20,
-    "display_value": "<20",
+    "value": 34,
+    "noisy_value": 34,
+    "display_value": "34",
     "ci95_halfwidth": 23.9659
    },
    {
     "origin_code": 1,
     "dest_code": 5,
-    "value": 21,
-    "noisy_value": 21,
-    "display_value": "21",
+    "value": 24,
+    "noisy_value": 24,
+    "display_value": "24",
     "ci95_halfwidth": 23.9659
    },
    {
     "origin_code": 1,
     "dest_code": 6,
-    "value": 12,
-    "noisy_value": 12,
-    "display_value": "<20",
+    "value": 104,
+    "noisy_value": 104,
+    "display_value": "104",
     "ci95_halfwidth": 23.9659
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-ODM-20261101-d3871c"
-   ]
+    "MOS-ODM-20261101-5ba997"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "budget": {
@@ -806,68 +854,72 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:07+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:17+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "audit": {
-  "total": 363,
+  "total": 332,
   "items": [
    {
     "seq": 0,
-    "ts": "2026-12-09T21:19:08+00:00",
+    "ts": "2026-12-15T14:36:29+00:00",
     "event": "release",
-    "subject": "MOS-PRS-20241202-417411",
-    "payload_sha256": "09db9aa61e26f830388f9de736d30580b11a047595a4401471be7557de6e992b",
+    "subject": "MOS-PRS-20241202-12412c",
+    "payload_sha256": "6305fc7451dbe45686543629413054d74011f7a1414759aea67e466a23b56fca",
     "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
-    "hash": "64318e479d1dea8b1d794aa92f3b7a62b5e7ac04f5eaca6ae9ff20a1b294ae81",
-    "sig": "EvqRy2rBRyShm3h95dqBsRdYjnMbJKKuRrAviBQMGCQ4LhyV0uyw/qPwDxmTLVETlfba3AxfeHL3gKg+tlAfBA=="
+    "hash": "66d1d7b2c45f39d92361beda86ca22c1cbdc5cf206810b005b101df1869ae000",
+    "sig": "+ikGtyQpFGv7RG5ztVv1YcJine+yGdKFY/cQ0Rl8R8R4YiESiy18ATXqoNBI/GiRjYkNGyYui9l+EsJCeH5bAA=="
    },
    {
     "seq": 1,
-    "ts": "2026-12-09T21:19:08+00:00",
+    "ts": "2026-12-15T14:36:35+00:00",
     "event": "release",
-    "subject": "MOS-PRS-20241209-50ed70",
-    "payload_sha256": "18afb5223e0db3e5bfd3a5e7e05e25ad4f25456d406b009b0c5a0281844e829a",
-    "prev_hash": "64318e479d1dea8b1d794aa92f3b7a62b5e7ac04f5eaca6ae9ff20a1b294ae81",
-    "hash": "7b9fb03d9106a3815189915ca5f50b786f1dfaf08f9bb2337a80ee540052158d",
-    "sig": "nyHRWmOLyx/SE/pZWmtm4KbE1P2JE+8aBWaHcc2Rwngin33Jjj4kXm+cYMg4nT51uZtxzpsbhbmOnR0TU5oDBg=="
+    "subject": "MOS-PRS-20241209-cc0e56",
+    "payload_sha256": "bd5afb4bab70a551e1810d1969117d7085e39e4e946295d992e1764260d22002",
+    "prev_hash": "66d1d7b2c45f39d92361beda86ca22c1cbdc5cf206810b005b101df1869ae000",
+    "hash": "e3a9d80fd0ed92bd7bbe7034517e58d4c103947f2f2d5a6521d9191fadfbabdc",
+    "sig": "LjRvOqEEG8B9BbNPHjaI2I+vWiW7TvfiQzJllBtlS5g186tN/V3EDuOgORMAVDG9qFT+eSdOoDCF3rGFQhfyDQ=="
    },
    {
     "seq": 2,
-    "ts": "2026-12-09T21:19:09+00:00",
+    "ts": "2026-12-15T14:36:41+00:00",
     "event": "release",
-    "subject": "MOS-PRS-20241216-3b80ec",
-    "payload_sha256": "c8dc6002a700bb7cb93087ab9dc158effe8e1b00792944340894145fa8e9f921",
-    "prev_hash": "7b9fb03d9106a3815189915ca5f50b786f1dfaf08f9bb2337a80ee540052158d",
-    "hash": "98b3b609bfe9f4fdb5fcbd550826701cd09e1cd699b7036959a7e26d976ce31d",
-    "sig": "QY5XdbHvZn7bW08E8Vxn1tfqsFaKkVwvoTTzLIvVL7fN6c0gXqpv4bpSnWp280cZcssxxzRqQ8fPFp84PCLdAg=="
+    "subject": "MOS-PRS-20241216-fc58f3",
+    "payload_sha256": "a141df9bc4796c10b80eb1987b2c1f81c4cd7e4bc90b23f29bc08bafe5e19097",
+    "prev_hash": "e3a9d80fd0ed92bd7bbe7034517e58d4c103947f2f2d5a6521d9191fadfbabdc",
+    "hash": "2526f34e51801bb06f62b1a20aee09a29c1c9946a06e3b6196d04b0fa7ef37c1",
+    "sig": "Pl+XMJCQt8bXjvbn4ZGk7jqDkbXh/TWaSEzExMsqixxegAPGe2GOdiTCFavTRvkN9y9fLrDdzR5RO3iKWiGVBw=="
    },
    {
     "seq": 3,
-    "ts": "2026-12-09T21:19:09+00:00",
+    "ts": "2026-12-15T14:36:47+00:00",
     "event": "release",
-    "subject": "MOS-PRS-20241223-82ee07",
-    "payload_sha256": "3ea3823a9c0f9402409f581df3c04748dcbad5fcac1ef94844cc64ce6e760e64",
-    "prev_hash": "98b3b609bfe9f4fdb5fcbd550826701cd09e1cd699b7036959a7e26d976ce31d",
-    "hash": "f7361d4aa7d203523aa84704247c662046989ebdbab23045829171befc29cc3a",
-    "sig": "5PvwJ3inRk9Pl7jyyhgLb02P3YhhWB4YKVYz9SUUaxSNkiL6WCQyfRj+F91VWkkwEl49V9SGecizTLWl2QQiDw=="
+    "subject": "MOS-PRS-20241223-2295fb",
+    "payload_sha256": "10e0af164e50fedf9772b0e6b6bb42c6bf519b5357e4cce5ae9e450923ffcaf8",
+    "prev_hash": "2526f34e51801bb06f62b1a20aee09a29c1c9946a06e3b6196d04b0fa7ef37c1",
+    "hash": "c45afb4c83ba7cc31325d17251cb47aeea31d35d7a167b9bce53f81ad5fa4ca9",
+    "sig": "WYZGUw8dAfzpoihz26NxujLHRpPAaGC2HMXuGpGm7zmnYPolrockxU1rvLCptnOz5ys2QRh0accNY/hBHFq7Dg=="
    },
    {
     "seq": 4,
-    "ts": "2026-12-09T21:19:10+00:00",
+    "ts": "2026-12-15T14:36:52+00:00",
     "event": "release",
-    "subject": "MOS-PRS-20241230-81c632",
-    "payload_sha256": "c4a88e2c9413585808067987b94ae15bf2a175277af73871918ae3c33734d0c8",
-    "prev_hash": "f7361d4aa7d203523aa84704247c662046989ebdbab23045829171befc29cc3a",
-    "hash": "79387889a9703e79082c35b29f0a72bef20d8be958e67d5fe873eb716ca140d0",
-    "sig": "9ymtpAXdI/Rh6lPY+BDQTEtjxzc5g0ePdDNjCRbiOOflNpYn7jCMkjWiNwQp1OssPpKu79v6VgvZ8qzirjwzBg=="
+    "subject": "MOS-PRS-20241230-cf553e",
+    "payload_sha256": "7672b5b1cf7bec16caeb7265acf489eab71ea9e5900658d7d85531a0e0e46104",
+    "prev_hash": "c45afb4c83ba7cc31325d17251cb47aeea31d35d7a167b9bce53f81ad5fa4ca9",
+    "hash": "f2e9718cbdded549b8b8b34345a0e4baae4aabd618da928216cceabf38857dca",
+    "sig": "nq4qLI8dK73Hg295SFB4RymIMWMmpb64a03m1B9uKOiUBroZFzvn/9yKChaLTxQr4W9TDIcAf159rQC9P9C7AA=="
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:03+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:16+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "verify": {
@@ -876,7 +928,7 @@
   "first_bad_seq": null
  },
  "facts": {
-  "last_verified": "9 Dec 2026",
+  "last_verified": "15 Dec 2026",
   "facts": [
    {
     "id": "F-01",
@@ -890,8 +942,8 @@
    },
    {
     "id": "F-03",
-    "fact": "Safaricom's share of Kenyan mobile (SIM) subscriptions: 66.8% (Dec 2025), 68.9% (Mar 2026), 69.8% (Jun 2026).",
-    "source": "CA via Business Daily, 21 Sep 2026"
+    "fact": "Safaricom's share of Kenyan mobile (SIM) subscriptions: 66.8% (Dec 2025), 68.9% (Mar 2026), 69.8% (Jun 2026). No later CA quarter was published as of 15 Dec 2026.",
+    "source": "CA Sector Statistics Reports Q2, Q3 and Q4 FY2025/26 (ca.go.ke)"
    },
    {
     "id": "F-04",
@@ -962,255 +1014,279 @@
     "id": "F-17",
     "fact": "County and sub-county boundaries: geoBoundaries gbOpen KEN ADM1/ADM2 (CC BY 4.0), listed on HDX.",
     "source": "data.humdata.org"
+   },
+   {
+    "id": "F-18",
+    "fact": "Safaricom **Kenya** FY26 (year to 31 Mar 2026), Kenya KPI table: one-month active customers 39.92M (+7.6%; the \"connectivity\" row is 39.52M); one-month active M-PESA customers 40.99M (= F-01); one-month active mobile data customers 34.13M (+11.2%).",
+    "source": "Safaricom FY26 results booklet, 7 May 2026"
+   },
+   {
+    "id": "F-19",
+    "fact": "Safaricom **Kenya** HY27 (six months to 30 Sep 2026), Kenya KPI table: one-month active customers 40.61M (+7.1%; the \"connectivity\" row is 40.20M); one-month active M-PESA customers 42.31M (+11.6%); one-month active mobile data customers 35.43M (+11.1%). The 44.47M one-month active M-PESA figure in the same booklet is **Safaricom Group** (Kenya + Ethiopia), not Kenya.",
+    "source": "Safaricom HY27 results booklet (Nov 2026), \"b. Safaricom Kenya\" table and Kenya highlights"
+   },
+   {
+    "id": "F-20",
+    "fact": "KNBS projects Kenya's population at 54,227,015 for mid-2026.",
+    "source": "knbs.or.ke home page, checked 15 Dec 2026"
+   },
+   {
+    "id": "F-21",
+    "fact": "KNBS publishes single-year county population projections for 2026 (Appendix 5 C, \"Base and Projected Age Distributions, 2026-2030\", \"All Ages\" total per county), for example Nairobi City 4,978,028 and Turkana 1,102,157. The 47 county figures sum to 54,226,998, 17 below the national 54,227,015 [F-20], because KNBS rounds each table separately. National totals: 53,330,978 (2025) and 57,811,161 (2030). The shorter Summary Report has county columns for 2020 to 2025 and 2030 only.",
+    "source": "KNBS, 2019 KPHC \"Analytical Report on Population Projections\", Vol. XVI, Appendix 5 (PDF checked 15 Dec 2026, SHA-256 7be88eeb…faecb8)"
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:07+00:00",
-   "release_ids": []
+   "generated_at": "2026-12-15T14:55:17+00:00",
+   "release_ids": [],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "report": {
   "presence": {
-   "release_id": "MOS-PRS-20261123-c178cb",
+   "release_id": "MOS-PRS-20261123-4b91c8",
    "week_start": "2026-11-23",
-   "total": 91535
+   "total": 40591140,
+   "total_ci95_halfwidth": 4081.2286776851893,
+   "synthetic_total": 2029557
   },
   "counties": [
    {
     "county_code": 1,
     "county_name": "Mombasa",
-    "presence": 3128
+    "presence": 1364360
    },
    {
     "county_code": 2,
     "county_name": "Kwale",
-    "presence": 1492
+    "presence": 705380
    },
    {
     "county_code": 3,
     "county_name": "Kilifi",
-    "presence": 2630
+    "presence": 1171560
    },
    {
     "county_code": 4,
     "county_name": "Tana River",
-    "presence": 580
+    "presence": 267440
    },
    {
     "county_code": 5,
     "county_name": "Lamu",
-    "presence": 303
+    "presence": 129440
    },
    {
     "county_code": 6,
     "county_name": "Taita-Taveta",
-    "presence": 597
+    "presence": 263860
    },
    {
     "county_code": 7,
     "county_name": "Garissa",
-    "presence": 1510
+    "presence": 691860
    },
    {
     "county_code": 8,
     "county_name": "Wajir",
-    "presence": 1434
+    "presence": 660660
    },
    {
     "county_code": 9,
     "county_name": "Mandera",
-    "presence": 1510
+    "presence": 717140
    },
    {
     "county_code": 10,
     "county_name": "Marsabit",
-    "presence": 800
+    "presence": 384620
    },
    {
     "county_code": 11,
     "county_name": "Isiolo",
-    "presence": 475
+    "presence": 235500
    },
    {
     "county_code": 12,
     "county_name": "Meru",
-    "presence": 2835
+    "presence": 1189080
    },
    {
     "county_code": 13,
     "county_name": "Tharaka-Nithi",
-    "presence": 696
+    "presence": 302580
    },
    {
     "county_code": 14,
     "county_name": "Embu",
-    "presence": 1162
+    "presence": 476260
    },
    {
     "county_code": 15,
     "county_name": "Kitui",
-    "presence": 1952
+    "presence": 884340
    },
    {
     "county_code": 16,
     "county_name": "Machakos",
-    "presence": 2598
+    "presence": 1081660
    },
    {
     "county_code": 17,
     "county_name": "Makueni",
-    "presence": 1819
+    "presence": 760800
    },
    {
     "county_code": 18,
     "county_name": "Nyandarua",
-    "presence": 1177
+    "presence": 520680
    },
    {
     "county_code": 19,
     "county_name": "Nyeri",
-    "presence": 1347
+    "presence": 605360
    },
    {
     "county_code": 20,
     "county_name": "Kirinyaga",
-    "presence": 1079
+    "presence": 468960
    },
    {
     "county_code": 21,
     "county_name": "Murang'a",
-    "presence": 1930
+    "presence": 815140
    },
    {
     "county_code": 22,
     "county_name": "Kiambu",
-    "presence": 5180
+    "presence": 2315200
    },
    {
     "county_code": 23,
     "county_name": "Turkana",
-    "presence": 1695
+    "presence": 772600
    },
    {
     "county_code": 24,
     "county_name": "West Pokot",
-    "presence": 1105
+    "presence": 508260
    },
    {
     "county_code": 25,
     "county_name": "Samburu",
-    "presence": 566
+    "presence": 265500
    },
    {
     "county_code": 26,
     "county_name": "Trans-Nzoia",
-    "presence": 1770
+    "presence": 792100
    },
    {
     "county_code": 27,
     "county_name": "Uasin Gishu",
-    "presence": 2078
+    "presence": 932420
    },
    {
     "county_code": 28,
     "county_name": "Elgeyo-Marakwet",
-    "presence": 774
+    "presence": 362820
    },
    {
     "county_code": 29,
     "county_name": "Nandi",
-    "presence": 1530
+    "presence": 698540
    },
    {
     "county_code": 30,
     "county_name": "Baringo",
-    "presence": 1181
+    "presence": 543620
    },
    {
     "county_code": 31,
     "county_name": "Laikipia",
-    "presence": 899
+    "presence": 414980
    },
    {
     "county_code": 32,
     "county_name": "Nakuru",
-    "presence": 3907
+    "presence": 1751500
    },
    {
     "county_code": 33,
     "county_name": "Narok",
-    "presence": 2129
+    "presence": 983980
    },
    {
     "county_code": 34,
     "county_name": "Kajiado",
-    "presence": 2011
+    "presence": 950680
    },
    {
     "county_code": 35,
     "county_name": "Kericho",
-    "presence": 1583
+    "presence": 701480
    },
    {
     "county_code": 36,
     "county_name": "Bomet",
-    "presence": 1541
+    "presence": 684480
    },
    {
     "county_code": 37,
     "county_name": "Kakamega",
-    "presence": 3388
+    "presence": 1481800
    },
    {
     "county_code": 38,
     "county_name": "Vihiga",
-    "presence": 1284
+    "presence": 579940
    },
    {
     "county_code": 39,
     "county_name": "Bungoma",
-    "presence": 3078
+    "presence": 1316520
    },
    {
     "county_code": 40,
     "county_name": "Busia",
-    "presence": 1619
+    "presence": 720820
    },
    {
     "county_code": 41,
     "county_name": "Siaya",
-    "presence": 1819
+    "presence": 789160
    },
    {
     "county_code": 42,
     "county_name": "Kisumu",
-    "presence": 2136
+    "presence": 949080
    },
    {
     "county_code": 43,
     "county_name": "Homa Bay",
-    "presence": 2096
+    "presence": 922820
    },
    {
     "county_code": 44,
     "county_name": "Migori",
-    "presence": 1971
+    "presence": 927780
    },
    {
     "county_code": 45,
     "county_name": "Kisii",
-    "presence": 2917
+    "presence": 1203780
    },
    {
     "county_code": 46,
     "county_name": "Nyamira",
-    "presence": 1136
+    "presence": 477800
    },
    {
     "county_code": 47,
     "county_name": "Nairobi",
-    "presence": 11088
+    "presence": 4846800
    }
   ],
   "top_flows": [
@@ -1219,99 +1295,109 @@
     "origin_name": "Kiambu",
     "dest_code": 47,
     "dest_name": "Nairobi",
-    "value": 429,
-    "display_value": "429",
-    "ci95_halfwidth": 23.9659
+    "value": 182160,
+    "display_value": "182160",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 9108
    },
    {
     "origin_code": 47,
     "origin_name": "Nairobi",
     "dest_code": 22,
     "dest_name": "Kiambu",
-    "value": 411,
-    "display_value": "411",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 3,
-    "origin_name": "Kilifi",
-    "dest_code": 1,
-    "dest_name": "Mombasa",
-    "value": 115,
-    "display_value": "115",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 47,
-    "origin_name": "Nairobi",
-    "dest_code": 16,
-    "dest_name": "Machakos",
-    "value": 114,
-    "display_value": "114",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 1,
-    "origin_name": "Mombasa",
-    "dest_code": 3,
-    "dest_name": "Kilifi",
-    "value": 105,
-    "display_value": "105",
-    "ci95_halfwidth": 23.9659
+    "value": 181500,
+    "display_value": "181500",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 9075
    },
    {
     "origin_code": 16,
     "origin_name": "Machakos",
     "dest_code": 47,
     "dest_name": "Nairobi",
-    "value": 98,
-    "display_value": "98",
-    "ci95_halfwidth": 23.9659
+    "value": 46880,
+    "display_value": "46880",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2344
+   },
+   {
+    "origin_code": 1,
+    "origin_name": "Mombasa",
+    "dest_code": 3,
+    "dest_name": "Kilifi",
+    "value": 46800,
+    "display_value": "46800",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2340
+   },
+   {
+    "origin_code": 3,
+    "origin_name": "Kilifi",
+    "dest_code": 1,
+    "dest_name": "Mombasa",
+    "value": 46120,
+    "display_value": "46120",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2306
+   },
+   {
+    "origin_code": 47,
+    "origin_name": "Nairobi",
+    "dest_code": 16,
+    "dest_name": "Machakos",
+    "value": 45580,
+    "display_value": "45580",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 2279
    },
    {
     "origin_code": 2,
     "origin_name": "Kwale",
     "dest_code": 1,
     "dest_name": "Mombasa",
-    "value": 75,
-    "display_value": "75",
-    "ci95_halfwidth": 23.9659
+    "value": 32840,
+    "display_value": "32840",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 1642
+   },
+   {
+    "origin_code": 1,
+    "origin_name": "Mombasa",
+    "dest_code": 2,
+    "dest_name": "Kwale",
+    "value": 32080,
+    "display_value": "32080",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 1604
+   },
+   {
+    "origin_code": 39,
+    "origin_name": "Bungoma",
+    "dest_code": 37,
+    "dest_name": "Kakamega",
+    "value": 29200,
+    "display_value": "29200",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 1460
    },
    {
     "origin_code": 37,
     "origin_name": "Kakamega",
     "dest_code": 39,
     "dest_name": "Bungoma",
-    "value": 70,
-    "display_value": "70",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 44,
-    "origin_name": "Migori",
-    "dest_code": 45,
-    "dest_name": "Kisii",
-    "value": 58,
-    "display_value": "58",
-    "ci95_halfwidth": 23.9659
-   },
-   {
-    "origin_code": 37,
-    "origin_name": "Kakamega",
-    "dest_code": 38,
-    "dest_name": "Vihiga",
-    "value": 57,
-    "display_value": "57",
-    "ci95_halfwidth": 23.9659
+    "value": 29080,
+    "display_value": "29080",
+    "ci95_halfwidth": 479.31800000000004,
+    "synthetic_value": 1454
    }
   ],
   "od_month": "2026-11",
   "network": {
-   "release_id": "MOS-NET-20261123-71a0e6",
+   "release_id": "MOS-NET-20261123-3d0fad",
    "week_start": "2026-11-23",
-   "units": 289,
+   "units": 290,
    "mean_availability_pct": 99.5,
-   "mean_throughput_mbps": 50.04
+   "mean_throughput_mbps": 49.97
   },
   "budget": [
    {
@@ -1389,12 +1475,14 @@
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:07+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20261123-c178cb",
-    "MOS-ODM-20261101-d3871c",
-    "MOS-NET-20261123-71a0e6"
-   ]
+    "MOS-PRS-20261123-4b91c8",
+    "MOS-ODM-20261101-5ba997",
+    "MOS-NET-20261123-3d0fad"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "mpesa": {
@@ -1405,302 +1493,304 @@
   "rows": [
    {
     "week": "2026-08-10",
-    "release_id": "MOS-MPX-20260810-32c214",
+    "release_id": "MOS-MPX-20260810-79af5f",
     "county_code": 1,
     "county_name": "Mombasa",
-    "index_value": 92.36,
-    "ci95_halfwidth": 0.79
+    "index_value": 92.27,
+    "ci95_halfwidth": 0.03
    },
    {
     "week": "2026-08-10",
-    "release_id": "MOS-MPX-20260810-32c214",
+    "release_id": "MOS-MPX-20260810-79af5f",
     "county_code": 2,
     "county_name": "Kwale",
-    "index_value": 91.3,
-    "ci95_halfwidth": 1.67
+    "index_value": 92.31,
+    "ci95_halfwidth": 0.06
    },
    {
     "week": "2026-08-17",
-    "release_id": "MOS-MPX-20260817-63feaa",
+    "release_id": "MOS-MPX-20260817-4cf855",
     "county_code": 1,
     "county_name": "Mombasa",
-    "index_value": 91.84,
-    "ci95_halfwidth": 0.79
+    "index_value": 92.22,
+    "ci95_halfwidth": 0.03
    },
    {
     "week": "2026-08-17",
-    "release_id": "MOS-MPX-20260817-63feaa",
+    "release_id": "MOS-MPX-20260817-4cf855",
     "county_code": 2,
     "county_name": "Kwale",
-    "index_value": 95.79,
-    "ci95_halfwidth": 1.67
+    "index_value": 91.99,
+    "ci95_halfwidth": 0.06
    },
    {
     "week": "2026-08-24",
-    "release_id": "MOS-MPX-20260824-05d24c",
+    "release_id": "MOS-MPX-20260824-c27768",
     "county_code": 1,
     "county_name": "Mombasa",
-    "index_value": 92.34,
-    "ci95_halfwidth": 0.79
+    "index_value": 92.16,
+    "ci95_halfwidth": 0.03
    },
    {
     "week": "2026-08-24",
-    "release_id": "MOS-MPX-20260824-05d24c",
+    "release_id": "MOS-MPX-20260824-c27768",
     "county_code": 2,
     "county_name": "Kwale",
-    "index_value": 94.37,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-08-31",
-    "release_id": "MOS-MPX-20260831-4ee1f1",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 92.72,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-08-31",
-    "release_id": "MOS-MPX-20260831-4ee1f1",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 90.09,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-09-07",
-    "release_id": "MOS-MPX-20260907-bf03ee",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 92.24,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-09-07",
-    "release_id": "MOS-MPX-20260907-bf03ee",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 93.48,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-09-14",
-    "release_id": "MOS-MPX-20260914-b28b75",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 91.45,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-09-14",
-    "release_id": "MOS-MPX-20260914-b28b75",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 93.15,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-09-21",
-    "release_id": "MOS-MPX-20260921-6ed0a2",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 91.09,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-09-21",
-    "release_id": "MOS-MPX-20260921-6ed0a2",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 90.88,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-09-28",
-    "release_id": "MOS-MPX-20260928-e33481",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 92.42,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-09-28",
-    "release_id": "MOS-MPX-20260928-e33481",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 93.48,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-10-05",
-    "release_id": "MOS-MPX-20261005-9931dd",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 93.31,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-10-05",
-    "release_id": "MOS-MPX-20261005-9931dd",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 92.52,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-10-12",
-    "release_id": "MOS-MPX-20261012-fe49b3",
-    "county_code": 1,
-    "county_name": "Mombasa",
-    "index_value": 89.63,
-    "ci95_halfwidth": 0.79
-   },
-   {
-    "week": "2026-10-12",
-    "release_id": "MOS-MPX-20261012-fe49b3",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 91.19,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-10-19",
-    "release_id": "MOS-MPX-20261019-bf90f9",
-    "county_code": 1,
-    "county_name": "Mombasa",
     "index_value": 91.65,
-    "ci95_halfwidth": 0.79
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-08-31",
+    "release_id": "MOS-MPX-20260831-4f6452",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.35,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-08-31",
+    "release_id": "MOS-MPX-20260831-4f6452",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.67,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-09-07",
+    "release_id": "MOS-MPX-20260907-a6227a",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.5,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-09-07",
+    "release_id": "MOS-MPX-20260907-a6227a",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.05,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-09-14",
+    "release_id": "MOS-MPX-20260914-483eda",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.68,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-09-14",
+    "release_id": "MOS-MPX-20260914-483eda",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.67,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-09-21",
+    "release_id": "MOS-MPX-20260921-dbcfc2",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.17,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-09-21",
+    "release_id": "MOS-MPX-20260921-dbcfc2",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.46,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-09-28",
+    "release_id": "MOS-MPX-20260928-9f2dd0",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.07,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-09-28",
+    "release_id": "MOS-MPX-20260928-9f2dd0",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 91.9,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-10-05",
+    "release_id": "MOS-MPX-20261005-af4682",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 92.2,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-10-05",
+    "release_id": "MOS-MPX-20261005-af4682",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.07,
+    "ci95_halfwidth": 0.06
+   },
+   {
+    "week": "2026-10-12",
+    "release_id": "MOS-MPX-20261012-4930a8",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.72,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-10-12",
+    "release_id": "MOS-MPX-20261012-4930a8",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.18,
+    "ci95_halfwidth": 0.06
    },
    {
     "week": "2026-10-19",
-    "release_id": "MOS-MPX-20261019-bf90f9",
-    "county_code": 2,
-    "county_name": "Kwale",
-    "index_value": 91.84,
-    "ci95_halfwidth": 1.67
-   },
-   {
-    "week": "2026-10-26",
-    "release_id": "MOS-MPX-20261026-2ebb30",
+    "release_id": "MOS-MPX-20261019-41b90a",
     "county_code": 1,
     "county_name": "Mombasa",
-    "index_value": 92.18,
-    "ci95_halfwidth": 0.79
+    "index_value": 91.85,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-10-19",
+    "release_id": "MOS-MPX-20261019-41b90a",
+    "county_code": 2,
+    "county_name": "Kwale",
+    "index_value": 92.0,
+    "ci95_halfwidth": 0.06
    },
    {
     "week": "2026-10-26",
-    "release_id": "MOS-MPX-20261026-2ebb30",
+    "release_id": "MOS-MPX-20261026-105a82",
+    "county_code": 1,
+    "county_name": "Mombasa",
+    "index_value": 91.99,
+    "ci95_halfwidth": 0.03
+   },
+   {
+    "week": "2026-10-26",
+    "release_id": "MOS-MPX-20261026-105a82",
     "county_code": 2,
     "county_name": "Kwale",
-    "index_value": 93.1,
-    "ci95_halfwidth": 1.67
+    "index_value": 92.08,
+    "ci95_halfwidth": 0.06
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:05+00:00",
+   "generated_at": "2026-12-15T14:55:16+00:00",
    "release_ids": [
-    "MOS-MPX-20241202-3da3bb",
-    "MOS-MPX-20241209-590548",
-    "MOS-MPX-20241216-2e2131",
-    "MOS-MPX-20241223-947bd0",
-    "MOS-MPX-20241230-670254",
-    "MOS-MPX-20250106-e4881c",
-    "MOS-MPX-20250113-9af191",
-    "MOS-MPX-20250120-faf9e9",
-    "MOS-MPX-20250127-8f372a",
-    "MOS-MPX-20250203-9f81a7",
-    "MOS-MPX-20250210-06b65c",
-    "MOS-MPX-20250217-8ddf0d",
-    "MOS-MPX-20250224-bcebf9",
-    "MOS-MPX-20250303-61da21",
-    "MOS-MPX-20250310-42f21f",
-    "MOS-MPX-20250317-bd03bc",
-    "MOS-MPX-20250324-f56d85",
-    "MOS-MPX-20250331-b9a6f9",
-    "MOS-MPX-20250407-76f84f",
-    "MOS-MPX-20250414-c17f1f",
-    "MOS-MPX-20250421-0f861b",
-    "MOS-MPX-20250428-2725b4",
-    "MOS-MPX-20250505-8d0b9a",
-    "MOS-MPX-20250512-3e2601",
-    "MOS-MPX-20250519-7399c4",
-    "MOS-MPX-20250526-ee8aaa",
-    "MOS-MPX-20250602-3bb6c6",
-    "MOS-MPX-20250609-5ec72f",
-    "MOS-MPX-20250616-63e85a",
-    "MOS-MPX-20250623-f68ed3",
-    "MOS-MPX-20250630-618af4",
-    "MOS-MPX-20250707-75fe3c",
-    "MOS-MPX-20250714-d92506",
-    "MOS-MPX-20250721-e024b7",
-    "MOS-MPX-20250728-698a8d",
-    "MOS-MPX-20250804-500a87",
-    "MOS-MPX-20250811-683627",
-    "MOS-MPX-20250818-c6e491",
-    "MOS-MPX-20250825-26dd82",
-    "MOS-MPX-20250901-52945f",
-    "MOS-MPX-20250908-6eb52e",
-    "MOS-MPX-20250915-272dff",
-    "MOS-MPX-20250922-6e23fe",
-    "MOS-MPX-20250929-fc891b",
-    "MOS-MPX-20251006-59b84c",
-    "MOS-MPX-20251013-4df83b",
-    "MOS-MPX-20251020-bd8abc",
-    "MOS-MPX-20251027-5dd7c9",
-    "MOS-MPX-20251103-b86aac",
-    "MOS-MPX-20251110-80fa77",
-    "MOS-MPX-20251117-94a551",
-    "MOS-MPX-20251124-a17980",
-    "MOS-MPX-20251201-399a02",
-    "MOS-MPX-20251208-e97e80",
-    "MOS-MPX-20251215-d42a95",
-    "MOS-MPX-20251222-135d02",
-    "MOS-MPX-20251229-dc938b",
-    "MOS-MPX-20260105-6e4f50",
-    "MOS-MPX-20260112-bfa31f",
-    "MOS-MPX-20260119-33d4d3",
-    "MOS-MPX-20260126-0b9b10",
-    "MOS-MPX-20260202-35aa9a",
-    "MOS-MPX-20260209-5565bf",
-    "MOS-MPX-20260216-061d58",
-    "MOS-MPX-20260223-9d94af",
-    "MOS-MPX-20260302-1c184a",
-    "MOS-MPX-20260309-85e478",
-    "MOS-MPX-20260316-cfe2d8",
-    "MOS-MPX-20260323-1b93f5",
-    "MOS-MPX-20260330-4a5658",
-    "MOS-MPX-20260406-571b21",
-    "MOS-MPX-20260413-4e1389",
-    "MOS-MPX-20260420-8a3dc4",
-    "MOS-MPX-20260427-438c04",
-    "MOS-MPX-20260504-423a92",
-    "MOS-MPX-20260511-58b980",
-    "MOS-MPX-20260518-82e49a",
-    "MOS-MPX-20260525-afcef3",
-    "MOS-MPX-20260601-9bf253",
-    "MOS-MPX-20260608-365fb4",
-    "MOS-MPX-20260615-0cc5e9",
-    "MOS-MPX-20260622-1e569d",
-    "MOS-MPX-20260629-efd180",
-    "MOS-MPX-20260706-cdafe6",
-    "MOS-MPX-20260713-a2b39a",
-    "MOS-MPX-20260720-ff2547",
-    "MOS-MPX-20260727-3d3ccf",
-    "MOS-MPX-20260803-c336a2",
-    "MOS-MPX-20260810-32c214",
-    "MOS-MPX-20260817-63feaa",
-    "MOS-MPX-20260824-05d24c",
-    "MOS-MPX-20260831-4ee1f1",
-    "MOS-MPX-20260907-bf03ee",
-    "MOS-MPX-20260914-b28b75",
-    "MOS-MPX-20260921-6ed0a2",
-    "MOS-MPX-20260928-e33481",
-    "MOS-MPX-20261005-9931dd",
-    "MOS-MPX-20261012-fe49b3",
-    "MOS-MPX-20261019-bf90f9",
-    "MOS-MPX-20261026-2ebb30"
-   ]
+    "MOS-MPX-20241202-529f2f",
+    "MOS-MPX-20241209-b17dc4",
+    "MOS-MPX-20241216-53c6f9",
+    "MOS-MPX-20241223-63bf63",
+    "MOS-MPX-20241230-a5a090",
+    "MOS-MPX-20250106-14cae7",
+    "MOS-MPX-20250113-c13db8",
+    "MOS-MPX-20250120-a0d2e1",
+    "MOS-MPX-20250127-e569bb",
+    "MOS-MPX-20250203-a915e5",
+    "MOS-MPX-20250210-899629",
+    "MOS-MPX-20250217-af55a2",
+    "MOS-MPX-20250224-cbdbf9",
+    "MOS-MPX-20250303-a711d2",
+    "MOS-MPX-20250310-a82c5b",
+    "MOS-MPX-20250317-bf3aa2",
+    "MOS-MPX-20250324-503058",
+    "MOS-MPX-20250331-8069ef",
+    "MOS-MPX-20250407-b5e15e",
+    "MOS-MPX-20250414-f7ac4d",
+    "MOS-MPX-20250421-debe52",
+    "MOS-MPX-20250428-453dd8",
+    "MOS-MPX-20250505-f8269d",
+    "MOS-MPX-20250512-fb5010",
+    "MOS-MPX-20250519-044146",
+    "MOS-MPX-20250526-f2eb25",
+    "MOS-MPX-20250602-55dcaf",
+    "MOS-MPX-20250609-045ea5",
+    "MOS-MPX-20250616-f45382",
+    "MOS-MPX-20250623-540670",
+    "MOS-MPX-20250630-4e81cb",
+    "MOS-MPX-20250707-8dc27b",
+    "MOS-MPX-20250714-054ad1",
+    "MOS-MPX-20250721-22560d",
+    "MOS-MPX-20250728-5ddb7f",
+    "MOS-MPX-20250804-2ec616",
+    "MOS-MPX-20250811-3a0c96",
+    "MOS-MPX-20250818-f46863",
+    "MOS-MPX-20250825-8f6f9d",
+    "MOS-MPX-20250901-48eb74",
+    "MOS-MPX-20250908-7ce400",
+    "MOS-MPX-20250915-d965fb",
+    "MOS-MPX-20250922-35afc1",
+    "MOS-MPX-20250929-a762ea",
+    "MOS-MPX-20251006-48e460",
+    "MOS-MPX-20251013-e3ef87",
+    "MOS-MPX-20251020-7d2510",
+    "MOS-MPX-20251027-1f00b4",
+    "MOS-MPX-20251103-b34d9f",
+    "MOS-MPX-20251110-250105",
+    "MOS-MPX-20251117-07f0ed",
+    "MOS-MPX-20251124-0a03e8",
+    "MOS-MPX-20251201-9eaa50",
+    "MOS-MPX-20251208-ccf906",
+    "MOS-MPX-20251215-4c8bc3",
+    "MOS-MPX-20251222-c046d0",
+    "MOS-MPX-20251229-9df66c",
+    "MOS-MPX-20260105-be4c1e",
+    "MOS-MPX-20260112-19ac25",
+    "MOS-MPX-20260119-0c950c",
+    "MOS-MPX-20260126-af1333",
+    "MOS-MPX-20260202-bbd1aa",
+    "MOS-MPX-20260209-b227d1",
+    "MOS-MPX-20260216-de2a2a",
+    "MOS-MPX-20260223-f9904e",
+    "MOS-MPX-20260302-6f7113",
+    "MOS-MPX-20260309-93afce",
+    "MOS-MPX-20260316-3342a7",
+    "MOS-MPX-20260323-66be09",
+    "MOS-MPX-20260330-419ec7",
+    "MOS-MPX-20260406-f6fcbe",
+    "MOS-MPX-20260413-cc5e9c",
+    "MOS-MPX-20260420-e69073",
+    "MOS-MPX-20260427-7cf38b",
+    "MOS-MPX-20260504-829739",
+    "MOS-MPX-20260511-b4ab49",
+    "MOS-MPX-20260518-0cff88",
+    "MOS-MPX-20260525-255bc8",
+    "MOS-MPX-20260601-71352d",
+    "MOS-MPX-20260608-3670ef",
+    "MOS-MPX-20260615-23330f",
+    "MOS-MPX-20260622-ddd42f",
+    "MOS-MPX-20260629-21fbec",
+    "MOS-MPX-20260706-690f60",
+    "MOS-MPX-20260713-297c12",
+    "MOS-MPX-20260720-8f1f34",
+    "MOS-MPX-20260727-a45602",
+    "MOS-MPX-20260803-e3216a",
+    "MOS-MPX-20260810-79af5f",
+    "MOS-MPX-20260817-4cf855",
+    "MOS-MPX-20260824-c27768",
+    "MOS-MPX-20260831-4f6452",
+    "MOS-MPX-20260907-a6227a",
+    "MOS-MPX-20260914-483eda",
+    "MOS-MPX-20260921-dbcfc2",
+    "MOS-MPX-20260928-9f2dd0",
+    "MOS-MPX-20261005-af4682",
+    "MOS-MPX-20261012-4930a8",
+    "MOS-MPX-20261019-41b90a",
+    "MOS-MPX-20261026-105a82"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "series": {
@@ -1710,457 +1800,722 @@
   "points": [
    {
     "week": "2026-07-13",
-    "release_id": "MOS-PRS-20260713-b831c9",
-    "value": 529,
-    "display_value": "529",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260713-ade74e",
+    "value": 229000,
+    "display_value": "229000",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11450
    },
    {
     "week": "2026-07-20",
-    "release_id": "MOS-PRS-20260720-ca0c51",
-    "value": 516,
-    "display_value": "516",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260720-0c045d",
+    "value": 229280,
+    "display_value": "229280",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11464
    },
    {
     "week": "2026-07-27",
-    "release_id": "MOS-PRS-20260727-20a6ab",
-    "value": 526,
-    "display_value": "526",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260727-3bfa85",
+    "value": 227880,
+    "display_value": "227880",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11394
    },
    {
     "week": "2026-08-03",
-    "release_id": "MOS-PRS-20260803-9d7bd1",
-    "value": 507,
-    "display_value": "507",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260803-300374",
+    "value": 229840,
+    "display_value": "229840",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11492
    },
    {
     "week": "2026-08-10",
-    "release_id": "MOS-PRS-20260810-6fe316",
-    "value": 518,
-    "display_value": "518",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260810-7d6988",
+    "value": 228640,
+    "display_value": "228640",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11432
    },
    {
     "week": "2026-08-17",
-    "release_id": "MOS-PRS-20260817-f25b23",
-    "value": 515,
-    "display_value": "515",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260817-087beb",
+    "value": 228880,
+    "display_value": "228880",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11444
    },
    {
     "week": "2026-08-24",
-    "release_id": "MOS-PRS-20260824-5140f8",
-    "value": 507,
-    "display_value": "507",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260824-fcc9c2",
+    "value": 228160,
+    "display_value": "228160",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11408
    },
    {
     "week": "2026-08-31",
-    "release_id": "MOS-PRS-20260831-9d1ea5",
-    "value": 509,
-    "display_value": "509",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260831-1d7556",
+    "value": 228920,
+    "display_value": "228920",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11446
    },
    {
     "week": "2026-09-07",
-    "release_id": "MOS-PRS-20260907-e7e054",
-    "value": 536,
-    "display_value": "536",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260907-14114c",
+    "value": 228480,
+    "display_value": "228480",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11424
    },
    {
     "week": "2026-09-14",
-    "release_id": "MOS-PRS-20260914-ca6981",
-    "value": 524,
-    "display_value": "524",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260914-7be3da",
+    "value": 229080,
+    "display_value": "229080",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11454
    },
    {
     "week": "2026-09-21",
-    "release_id": "MOS-PRS-20260921-70aa6a",
-    "value": 528,
-    "display_value": "528",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260921-39bd05",
+    "value": 228400,
+    "display_value": "228400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11420
    },
    {
     "week": "2026-09-28",
-    "release_id": "MOS-PRS-20260928-03f053",
-    "value": 530,
-    "display_value": "530",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20260928-ced3b3",
+    "value": 228500,
+    "display_value": "228500",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11425
    },
    {
     "week": "2026-10-05",
-    "release_id": "MOS-PRS-20261005-e1a144",
-    "value": 522,
-    "display_value": "522",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261005-0b0e6a",
+    "value": 227900,
+    "display_value": "227900",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11395
    },
    {
     "week": "2026-10-12",
-    "release_id": "MOS-PRS-20261012-e13a24",
-    "value": 527,
-    "display_value": "527",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261012-e8d458",
+    "value": 228400,
+    "display_value": "228400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11420
    },
    {
     "week": "2026-10-19",
-    "release_id": "MOS-PRS-20261019-fe4d16",
-    "value": 513,
-    "display_value": "513",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261019-c8d6df",
+    "value": 227720,
+    "display_value": "227720",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11386
    },
    {
     "week": "2026-10-26",
-    "release_id": "MOS-PRS-20261026-dc3ace",
-    "value": 513,
-    "display_value": "513",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261026-b33870",
+    "value": 227780,
+    "display_value": "227780",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11389
    },
    {
     "week": "2026-11-02",
-    "release_id": "MOS-PRS-20261102-b40ae9",
-    "value": 508,
-    "display_value": "508",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261102-94a8a2",
+    "value": 229460,
+    "display_value": "229460",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11473
    },
    {
     "week": "2026-11-09",
-    "release_id": "MOS-PRS-20261109-541f3f",
-    "value": 512,
-    "display_value": "512",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261109-1e226a",
+    "value": 229240,
+    "display_value": "229240",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11462
    },
    {
     "week": "2026-11-16",
-    "release_id": "MOS-PRS-20261116-7913d9",
-    "value": 516,
-    "display_value": "516",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261116-d37888",
+    "value": 228700,
+    "display_value": "228700",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11435
    },
    {
     "week": "2026-11-23",
-    "release_id": "MOS-PRS-20261123-c178cb",
-    "value": 510,
-    "display_value": "510",
-    "ci95_halfwidth": 11.9829
+    "release_id": "MOS-PRS-20261123-4b91c8",
+    "value": 228400,
+    "display_value": "228400",
+    "ci95_halfwidth": 239.65800000000002,
+    "synthetic_value": 11420
    }
   ],
   "forecast": [
    {
     "week": "2026-11-30",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2026-12-07",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2026-12-14",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2026-12-21",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2026-12-28",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2027-01-04",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2027-01-11",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    },
    {
     "week": "2027-01-18",
-    "yhat": 518.12,
+    "yhat": 228465.2,
     "model": "damped_ets"
    }
   ],
   "interval": [
    {
     "week": "2026-11-30",
-    "lo80": 506.91,
-    "hi80": 529.96
+    "lo80": 227581.4,
+    "hi80": 229398.80000000002
    },
    {
     "week": "2026-12-07",
-    "lo80": 506.43,
-    "hi80": 527.89
+    "lo80": 227543.6,
+    "hi80": 229235.80000000002
    },
    {
     "week": "2026-12-14",
-    "lo80": 506.42,
-    "hi80": 528.52
+    "lo80": 227542.8,
+    "hi80": 229285.2
    },
    {
     "week": "2026-12-21",
-    "lo80": 506.57,
-    "hi80": 529.63
+    "lo80": 227554.8,
+    "hi80": 229373.0
    },
    {
     "week": "2026-12-28",
-    "lo80": 507.07,
-    "hi80": 529.99
+    "lo80": 227593.80000000002,
+    "hi80": 229401.19999999998
    },
    {
     "week": "2027-01-04",
-    "lo80": 507.6,
-    "hi80": 528.84
+    "lo80": 227635.80000000002,
+    "hi80": 229310.6
    },
    {
     "week": "2027-01-11",
-    "lo80": 507.64,
-    "hi80": 529.39
+    "lo80": 227639.0,
+    "hi80": 229353.4
    },
    {
     "week": "2027-01-18",
-    "lo80": 507.86,
-    "hi80": 529.0
+    "lo80": 227656.4,
+    "hi80": 229322.8
    }
   ],
   "forecast_note": "forecasts are computed from noisy DP releases; interval includes model error, not DP noise alone",
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20241202-417411",
-    "MOS-PRS-20241209-50ed70",
-    "MOS-PRS-20241216-3b80ec",
-    "MOS-PRS-20241223-82ee07",
-    "MOS-PRS-20241230-81c632",
-    "MOS-PRS-20250106-9346a1",
-    "MOS-PRS-20250113-6fd870",
-    "MOS-PRS-20250120-82a353",
-    "MOS-PRS-20250127-cd28f9",
-    "MOS-PRS-20250203-214325",
-    "MOS-PRS-20250210-24b380",
-    "MOS-PRS-20250217-524f8c",
-    "MOS-PRS-20250224-b4e996",
-    "MOS-PRS-20250303-dee53f",
-    "MOS-PRS-20250310-a74373",
-    "MOS-PRS-20250317-9bcfe2",
-    "MOS-PRS-20250324-975ae3",
-    "MOS-PRS-20250331-d15af0",
-    "MOS-PRS-20250407-801e8b",
-    "MOS-PRS-20250414-25caac",
-    "MOS-PRS-20250421-49b4fc",
-    "MOS-PRS-20250428-53f81b",
-    "MOS-PRS-20250505-21e120",
-    "MOS-PRS-20250512-651566",
-    "MOS-PRS-20250519-420281",
-    "MOS-PRS-20250526-93395c",
-    "MOS-PRS-20250602-b6cde3",
-    "MOS-PRS-20250609-f54404",
-    "MOS-PRS-20250616-cf7b51",
-    "MOS-PRS-20250623-15debd",
-    "MOS-PRS-20250630-6fd5a0",
-    "MOS-PRS-20250707-27dc01",
-    "MOS-PRS-20250714-35efe2",
-    "MOS-PRS-20250721-617af1",
-    "MOS-PRS-20250728-b471c5",
-    "MOS-PRS-20250804-75d5ba",
-    "MOS-PRS-20250811-608295",
-    "MOS-PRS-20250818-3f4cb9",
-    "MOS-PRS-20250825-342ec2",
-    "MOS-PRS-20250901-6e0951",
-    "MOS-PRS-20250908-c2a476",
-    "MOS-PRS-20250915-375602",
-    "MOS-PRS-20250922-32ae87",
-    "MOS-PRS-20250929-d8dd7f",
-    "MOS-PRS-20251006-79a6d5",
-    "MOS-PRS-20251013-5c93e6",
-    "MOS-PRS-20251020-d32b2b",
-    "MOS-PRS-20251027-c547d0",
-    "MOS-PRS-20251103-f8d185",
-    "MOS-PRS-20251110-0e24cf",
-    "MOS-PRS-20251117-9edfc3",
-    "MOS-PRS-20251124-01d0c1",
-    "MOS-PRS-20251201-0a8832",
-    "MOS-PRS-20251208-f0a42a",
-    "MOS-PRS-20251215-6caeb3",
-    "MOS-PRS-20251222-ead90f",
-    "MOS-PRS-20251229-a9c6e0",
-    "MOS-PRS-20260105-10a833",
-    "MOS-PRS-20260112-47804c",
-    "MOS-PRS-20260119-ef091e",
-    "MOS-PRS-20260126-e4a3cb",
-    "MOS-PRS-20260202-1c7e50",
-    "MOS-PRS-20260209-8ff08f",
-    "MOS-PRS-20260216-c98fef",
-    "MOS-PRS-20260223-ce127a",
-    "MOS-PRS-20260302-2febab",
-    "MOS-PRS-20260309-647842",
-    "MOS-PRS-20260316-c915d2",
-    "MOS-PRS-20260323-afb470",
-    "MOS-PRS-20260330-9441a8",
-    "MOS-PRS-20260406-a7635f",
-    "MOS-PRS-20260413-6ef070",
-    "MOS-PRS-20260420-feeff5",
-    "MOS-PRS-20260427-762bb0",
-    "MOS-PRS-20260504-0c9d40",
-    "MOS-PRS-20260511-305db3",
-    "MOS-PRS-20260518-1c8eb2",
-    "MOS-PRS-20260525-e23120",
-    "MOS-PRS-20260601-851aa7",
-    "MOS-PRS-20260608-a60860",
-    "MOS-PRS-20260615-396178",
-    "MOS-PRS-20260622-0ecc8e",
-    "MOS-PRS-20260629-1628e8",
-    "MOS-PRS-20260706-5e0246",
-    "MOS-PRS-20260713-b831c9",
-    "MOS-PRS-20260720-ca0c51",
-    "MOS-PRS-20260727-20a6ab",
-    "MOS-PRS-20260803-9d7bd1",
-    "MOS-PRS-20260810-6fe316",
-    "MOS-PRS-20260817-f25b23",
-    "MOS-PRS-20260824-5140f8",
-    "MOS-PRS-20260831-9d1ea5",
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb"
-   ]
+    "MOS-PRS-20241202-12412c",
+    "MOS-PRS-20241209-cc0e56",
+    "MOS-PRS-20241216-fc58f3",
+    "MOS-PRS-20241223-2295fb",
+    "MOS-PRS-20241230-cf553e",
+    "MOS-PRS-20250106-9c3964",
+    "MOS-PRS-20250113-04572c",
+    "MOS-PRS-20250120-813857",
+    "MOS-PRS-20250127-2dc323",
+    "MOS-PRS-20250203-7baca3",
+    "MOS-PRS-20250210-4e2ae3",
+    "MOS-PRS-20250217-2d686c",
+    "MOS-PRS-20250224-a95f2e",
+    "MOS-PRS-20250303-d429a5",
+    "MOS-PRS-20250310-ec8f19",
+    "MOS-PRS-20250317-6fc213",
+    "MOS-PRS-20250324-d3f60f",
+    "MOS-PRS-20250331-9b5ba3",
+    "MOS-PRS-20250407-584123",
+    "MOS-PRS-20250414-07182b",
+    "MOS-PRS-20250421-d5e168",
+    "MOS-PRS-20250428-3e72ab",
+    "MOS-PRS-20250505-d19051",
+    "MOS-PRS-20250512-123ec7",
+    "MOS-PRS-20250519-458fee",
+    "MOS-PRS-20250526-6757fc",
+    "MOS-PRS-20250602-c7b5a1",
+    "MOS-PRS-20250609-c6f4b6",
+    "MOS-PRS-20250616-ef6a96",
+    "MOS-PRS-20250623-272365",
+    "MOS-PRS-20250630-4728d0",
+    "MOS-PRS-20250707-26be8c",
+    "MOS-PRS-20250714-463c32",
+    "MOS-PRS-20250721-3c9cda",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54",
+    "MOS-PRS-20251020-6a680c",
+    "MOS-PRS-20251027-413b46",
+    "MOS-PRS-20251103-7e8819",
+    "MOS-PRS-20251110-806c4a",
+    "MOS-PRS-20251117-36554b",
+    "MOS-PRS-20251124-c4ba77",
+    "MOS-PRS-20251201-68b8d9",
+    "MOS-PRS-20251208-df5b84",
+    "MOS-PRS-20251215-baadcc",
+    "MOS-PRS-20251222-43dfe6",
+    "MOS-PRS-20251229-101558",
+    "MOS-PRS-20260105-77af4a",
+    "MOS-PRS-20260112-09b146",
+    "MOS-PRS-20260119-589d4c",
+    "MOS-PRS-20260126-54b2bb",
+    "MOS-PRS-20260202-5e4e94",
+    "MOS-PRS-20260209-2b0bbd",
+    "MOS-PRS-20260216-480649",
+    "MOS-PRS-20260223-2d0ffa",
+    "MOS-PRS-20260302-227172",
+    "MOS-PRS-20260309-03105c",
+    "MOS-PRS-20260316-5eb957",
+    "MOS-PRS-20260323-6d092b",
+    "MOS-PRS-20260330-570d57",
+    "MOS-PRS-20260406-aa2b6a",
+    "MOS-PRS-20260413-136d7c",
+    "MOS-PRS-20260420-2012e5",
+    "MOS-PRS-20260427-b97446",
+    "MOS-PRS-20260504-dfe221",
+    "MOS-PRS-20260511-df6184",
+    "MOS-PRS-20260518-e4cdc1",
+    "MOS-PRS-20260525-ec90c0",
+    "MOS-PRS-20260601-060852",
+    "MOS-PRS-20260608-46e18b",
+    "MOS-PRS-20260615-08be81",
+    "MOS-PRS-20260622-b83d50",
+    "MOS-PRS-20260629-8c24fb",
+    "MOS-PRS-20260706-e7684e",
+    "MOS-PRS-20260713-ade74e",
+    "MOS-PRS-20260720-0c045d",
+    "MOS-PRS-20260727-3bfa85",
+    "MOS-PRS-20260803-300374",
+    "MOS-PRS-20260810-7d6988",
+    "MOS-PRS-20260817-087beb",
+    "MOS-PRS-20260824-fcc9c2",
+    "MOS-PRS-20260831-1d7556",
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "alerts": {
   "alerts": [
    {
-    "id": "ALR-20260928-2a0332a6",
-    "type": "surge",
+    "id": "ALR-20260706-5b9ad493",
+    "type": "displacement",
+    "severity": "high",
+    "weeks": [
+     "2026-07-06"
+    ],
+    "units": [
+     "U-019",
+     "U-020",
+     "U-027",
+     "U-028",
+     "U-029",
+     "U-030",
+     "U-031",
+     "U-033",
+     "U-036",
+     "U-037",
+     "U-038",
+     "U-039",
+     "U-041",
+     "U-046",
+     "U-047",
+     "U-048",
+     "U-053",
+     "U-126",
+     "U-129",
+     "U-132",
+     "U-133",
+     "U-146",
+     "U-148",
+     "U-157",
+     "U-158",
+     "U-159"
+    ],
+    "unit_names": [
+     "Garsen",
+     "Lamu East",
+     "Dadaab",
+     "Dujis",
+     "Fafi",
+     "Ijara",
+     "Lagdera",
+     "Tarbaj",
+     "Wajir South",
+     "Wajir West",
+     "Banissa",
+     "Lafey",
+     "Mandera North",
+     "North Horr",
+     "Saku",
+     "Isiolo North",
+     "Igembe North",
+     "Turkana South",
+     "Kapenguria",
+     "Samburu East",
+     "Samburu North",
+     "Keiyo North",
+     "Marakwet East",
+     "Baringo North",
+     "Baringo South",
+     "Eldama Ravine"
+    ],
+    "counties": [
+     "Tana River",
+     "Lamu",
+     "Garissa",
+     "Wajir",
+     "Mandera",
+     "Marsabit",
+     "Isiolo",
+     "Meru",
+     "Turkana",
+     "West Pokot",
+     "Samburu",
+     "Elgeyo-Marakwet",
+     "Baringo"
+    ],
+    "county_codes": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     23,
+     24,
+     25,
+     28,
+     30
+    ],
+    "n_units": 26,
+    "drops": 15,
+    "rises": 11,
+    "z": 9.06,
+    "peak_unit": "U-028",
+    "peak_unit_name": "Dujis",
+    "peak_week": "2026-07-06",
+    "network_alert": true,
+    "release_ids": [
+     "MOS-PRS-20260706-e7684e",
+     "MOS-NET-20260706-36de8a"
+    ],
+    "explanation": "Possible displacement: presence fell in 15 release units and rose in 11 release units across Tana River, Lamu, Garissa, Wajir, Mandera, Marsabit, Isiolo, Meru, Turkana, West Pokot, Samburu, Elgeyo-Marakwet and Baringo in the week of 2026-07-06. The largest gap from the one-step forecast was z = 9.06 (above forecast) in Dujis. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+   },
+   {
+    "id": "ALR-20260928-14cdf61d",
+    "type": "outage",
     "severity": "high",
     "weeks": [
      "2026-09-28",
-     "2026-10-05"
+     "2026-10-05",
+     "2026-10-12",
+     "2026-10-19",
+     "2026-10-26",
+     "2026-11-02",
+     "2026-11-09",
+     "2026-11-16",
+     "2026-11-23"
     ],
     "units": [
+     "U-074",
+     "U-075",
+     "U-076",
+     "U-077",
+     "U-078",
+     "U-079",
+     "U-080",
+     "U-081",
+     "U-110",
+     "U-111",
+     "U-112",
+     "U-113",
+     "U-114",
+     "U-115",
+     "U-116",
+     "U-117",
+     "U-118",
+     "U-119",
+     "U-120",
+     "U-121",
+     "U-182",
+     "U-183",
+     "U-184",
+     "U-185",
+     "U-186",
      "U-283"
     ],
     "unit_names": [
+     "Kangundo",
+     "Kathiani",
+     "Machakos Town",
+     "Masinga",
+     "Matungulu",
+     "Mavoko",
+     "Mwala",
+     "Yatta",
+     "Gatundu North",
+     "Gatundu South",
+     "Githunguri",
+     "Juja",
+     "Kabete",
+     "Kiambaa",
+     "Kiambu",
+     "Kikuyu",
+     "Lari",
+     "Limuru",
+     "Ruiru",
+     "Thika Town",
+     "Kajiado Central",
+     "Kajiado East",
+     "Kajiado North",
+     "Kajiado South",
+     "Kajiado West",
      "Langata"
     ],
     "counties": [
+     "Machakos",
+     "Kiambu",
+     "Kajiado",
      "Nairobi"
     ],
     "county_codes": [
+     16,
+     22,
+     34,
      47
     ],
-    "n_units": 1,
-    "drops": 1,
+    "n_units": 26,
+    "drops": 26,
     "rises": 1,
-    "z": 8.93,
+    "z": 28.64,
     "peak_unit": "U-283",
     "peak_unit_name": "Langata",
     "peak_week": "2026-09-28",
-    "network_alert": false,
+    "network_alert": true,
     "release_ids": [
-     "MOS-PRS-20260928-03f053",
-     "MOS-PRS-20261005-e1a144"
+     "MOS-PRS-20260928-ced3b3",
+     "MOS-PRS-20261005-0b0e6a",
+     "MOS-PRS-20261012-e8d458",
+     "MOS-PRS-20261019-c8d6df",
+     "MOS-PRS-20261026-b33870",
+     "MOS-PRS-20261102-94a8a2",
+     "MOS-PRS-20261109-1e226a",
+     "MOS-PRS-20261116-d37888",
+     "MOS-PRS-20261123-4b91c8",
+     "MOS-NET-20260928-2f87d1",
+     "MOS-NET-20261005-b713f8",
+     "MOS-NET-20261012-34fbd5",
+     "MOS-NET-20261019-6b75fe",
+     "MOS-NET-20261026-3309d6",
+     "MOS-NET-20261102-a091e3",
+     "MOS-NET-20261109-f65c23",
+     "MOS-NET-20261116-b80e61",
+     "MOS-NET-20261123-3d0fad"
     ],
-    "explanation": "Possible surge: presence rose in 1 release unit in Nairobi in the weeks of 2026-09-28 to 2026-10-05, then fell back. The largest gap from the one-step forecast was z = 8.93 (above forecast) in Langata. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+    "explanation": "Possible network outage: availability dropped and presence dipped in Machakos, Kiambu, Kajiado and Nairobi in the weeks of 2026-09-28 to 2026-11-23 (26 release units flagged). The largest gap from the one-step forecast was z = 28.64 (above forecast) in Langata. Computed from noisy DP releases of synthetic data; a single flag can be noise."
    },
    {
-    "id": "ALR-20261026-0e798880",
+    "id": "ALR-20261026-b6c46054",
     "type": "outage",
-    "severity": "medium",
+    "severity": "high",
     "weeks": [
-     "2026-10-26"
+     "2026-10-26",
+     "2026-11-02",
+     "2026-11-09",
+     "2026-11-16"
     ],
     "units": [
+     "U-019",
+     "U-020",
+     "U-028",
+     "U-029",
+     "U-030",
+     "U-031",
+     "U-033",
+     "U-036",
+     "U-037",
+     "U-038",
+     "U-039",
+     "U-041",
+     "U-045",
+     "U-046",
+     "U-047",
+     "U-048",
+     "U-049",
+     "U-053",
+     "U-129",
+     "U-132",
+     "U-133",
+     "U-146",
+     "U-147",
+     "U-148",
+     "U-157",
+     "U-159",
+     "U-165",
      "U-166",
      "U-167",
      "U-168",
      "U-169",
      "U-170",
+     "U-171",
      "U-172",
      "U-173",
      "U-174",
      "U-175"
     ],
     "unit_names": [
+     "Garsen",
+     "Lamu East",
+     "Dujis",
+     "Fafi",
+     "Ijara",
+     "Lagdera",
+     "Tarbaj",
+     "Wajir South",
+     "Wajir West",
+     "Banissa",
+     "Lafey",
+     "Mandera North",
+     "Moyale",
+     "North Horr",
+     "Saku",
+     "Isiolo North",
+     "Isiolo South",
+     "Igembe North",
+     "Kapenguria",
+     "Samburu East",
+     "Samburu North",
+     "Keiyo North",
+     "Keiyo South",
+     "Marakwet East",
+     "Baringo North",
+     "Eldama Ravine",
+     "Bahati",
      "Gilgil",
      "Kuresoi North",
      "Kuresoi South",
      "Molo",
      "Naivasha",
+     "Nakuru Town East",
      "Nakuru Town West",
      "Njoro",
      "Rongai",
      "Subukia"
     ],
     "counties": [
+     "Tana River",
+     "Lamu",
+     "Garissa",
+     "Wajir",
+     "Mandera",
+     "Marsabit",
+     "Isiolo",
+     "Meru",
+     "West Pokot",
+     "Samburu",
+     "Elgeyo-Marakwet",
+     "Baringo",
      "Nakuru"
     ],
     "county_codes": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     24,
+     25,
+     28,
+     30,
      32
     ],
-    "n_units": 9,
-    "drops": 9,
-    "rises": 0,
-    "z": -5.46,
-    "peak_unit": "U-173",
-    "peak_unit_name": "Njoro",
+    "n_units": 37,
+    "drops": 23,
+    "rises": 21,
+    "z": -13.92,
+    "peak_unit": "U-170",
+    "peak_unit_name": "Naivasha",
     "peak_week": "2026-10-26",
     "network_alert": true,
     "release_ids": [
-     "MOS-PRS-20261026-dc3ace",
-     "MOS-NET-20261026-8d0ee0"
+     "MOS-PRS-20261026-b33870",
+     "MOS-PRS-20261102-94a8a2",
+     "MOS-PRS-20261109-1e226a",
+     "MOS-PRS-20261116-d37888",
+     "MOS-NET-20261026-3309d6",
+     "MOS-NET-20261102-a091e3",
+     "MOS-NET-20261109-f65c23",
+     "MOS-NET-20261116-b80e61"
     ],
-    "explanation": "Possible network outage: availability dropped and presence dipped in Nakuru in the week of 2026-10-26 (9 release units flagged). The largest gap from the one-step forecast was z = 5.46 (below forecast) in Njoro. Computed from noisy DP releases of synthetic data; a single flag can be noise."
-   },
-   {
-    "id": "ALR-20261102-5ccb3048",
-    "type": "unclassified",
-    "severity": "low",
-    "weeks": [
-     "2026-11-02"
-    ],
-    "units": [
-     "U-028"
-    ],
-    "unit_names": [
-     "Dujis"
-    ],
-    "counties": [
-     "Garissa"
-    ],
-    "county_codes": [
-     7
-    ],
-    "n_units": 1,
-    "drops": 1,
-    "rises": 0,
-    "z": -4.54,
-    "peak_unit": "U-028",
-    "peak_unit_name": "Dujis",
-    "peak_week": "2026-11-02",
-    "network_alert": false,
-    "release_ids": [
-     "MOS-PRS-20261102-b40ae9"
-    ],
-    "explanation": "Unusual presence change in 1 release unit in Garissa in the week of 2026-11-02; it matches none of the displacement, surge or outage rules. The largest gap from the one-step forecast was z = 4.54 (below forecast) in Dujis. Computed from noisy DP releases of synthetic data; a single flag can be noise."
+    "explanation": "Possible network outage: availability dropped and presence dipped in Tana River, Lamu, Garissa, Wajir, Mandera, Marsabit, Isiolo, Meru, West Pokot, Samburu, Elgeyo-Marakwet, Baringo and Nakuru in the weeks of 2026-10-26 to 2026-11-16 (37 release units flagged). The largest gap from the one-step forecast was z = 13.92 (below forecast) in Naivasha. Computed from noisy DP releases of synthetic data; a single flag can be noise."
    }
   ],
   "method": {
@@ -2180,19 +2535,21 @@
    "first_week_scored": "2025-07-28"
   },
   "network_alerts": {
-   "unit_weeks": 1110,
+   "unit_weeks": 1112,
    "note": "network alerts become outage alerts only together with a presence drop"
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-NET-20261026-8d0ee0",
-    "MOS-PRS-20261102-b40ae9"
-   ]
+    "MOS-NET-20261026-3309d6",
+    "MOS-NET-20261102-a091e3",
+    "MOS-NET-20261109-f65c23",
+    "MOS-NET-20261116-b80e61",
+    "MOS-NET-20261123-3d0fad"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "scorecard": {
@@ -2221,30 +2578,30 @@
    ]
   },
   "national": {
-   "n_units": 289,
-   "pct_units_beating_baseline": 91.7,
+   "n_units": 290,
+   "pct_units_beating_baseline": 86.2,
    "median": {
     "seasonal_naive": {
-     "mase": 0.9817,
-     "smape": 2.7335,
+     "mase": 0.9567,
+     "smape": 0.4031,
      "coverage80": 0.75
     },
     "damped_ets": {
-     "mase": 0.7295,
-     "smape": 2.0659,
+     "mase": 0.7527,
+     "smape": 0.3161,
      "coverage80": 0.875
     },
     "selected_held_out": {
-     "mase": 0.7392,
-     "smape": 2.0795,
+     "mase": 0.74,
+     "smape": 0.3288,
      "coverage80": 0.75
     }
    },
    "selected_counts": {
-    "seasonal_naive": 30,
-    "damped_ets": 259
+    "seasonal_naive": 47,
+    "damped_ets": 243
    },
-   "pct_units_selected_beating_baseline_held_out": 81.3,
+   "pct_units_selected_beating_baseline_held_out": 74.8,
    "fit_failures": 0
   },
   "counties": [
@@ -2255,19 +2612,19 @@
     "pct_units_beating_baseline": 100.0,
     "median": {
      "seasonal_naive": {
-      "mase": 1.0326,
-      "smape": 1.658,
-      "coverage80": 0.75
+      "mase": 0.8942,
+      "smape": 0.2658,
+      "coverage80": 0.875
      },
      "damped_ets": {
-      "mase": 0.8162,
-      "smape": 1.2973,
-      "coverage80": 0.75
+      "mase": 0.6429,
+      "smape": 0.1942,
+      "coverage80": 0.875
      },
      "selected_held_out": {
-      "mase": 0.7947,
-      "smape": 1.3636,
-      "coverage80": 0.75
+      "mase": 0.6438,
+      "smape": 0.1888,
+      "coverage80": 0.8125
      }
     }
    },
@@ -2278,18 +2635,18 @@
     "pct_units_beating_baseline": 100.0,
     "median": {
      "seasonal_naive": {
-      "mase": 0.8556,
-      "smape": 2.3294,
+      "mase": 0.9208,
+      "smape": 0.3387,
       "coverage80": 0.875
      },
      "damped_ets": {
-      "mase": 0.6209,
-      "smape": 1.4164,
+      "mase": 0.5691,
+      "smape": 0.2041,
       "coverage80": 0.875
      },
      "selected_held_out": {
-      "mase": 0.615,
-      "smape": 1.4316,
+      "mase": 0.6183,
+      "smape": 0.243,
       "coverage80": 0.875
      }
     }
@@ -2301,19 +2658,19 @@
     "pct_units_beating_baseline": 100.0,
     "median": {
      "seasonal_naive": {
-      "mase": 0.927,
-      "smape": 2.3624,
+      "mase": 0.9648,
+      "smape": 0.3576,
       "coverage80": 0.75
      },
      "damped_ets": {
-      "mase": 0.6426,
-      "smape": 1.6832,
-      "coverage80": 0.75
+      "mase": 0.7114,
+      "smape": 0.2466,
+      "coverage80": 0.875
      },
      "selected_held_out": {
-      "mase": 0.6426,
-      "smape": 1.6832,
-      "coverage80": 0.75
+      "mase": 0.716,
+      "smape": 0.2439,
+      "coverage80": 0.875
      }
     }
    }
@@ -2321,117 +2678,119 @@
   "target": {
    "pct_units_beating_baseline": 60.0,
    "met": true,
-   "note": "91.7% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."
+   "note": "86.2% of units beat the seasonal-naive baseline on backtest MASE (target 60%)."
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20241202-417411",
-    "MOS-PRS-20241209-50ed70",
-    "MOS-PRS-20241216-3b80ec",
-    "MOS-PRS-20241223-82ee07",
-    "MOS-PRS-20241230-81c632",
-    "MOS-PRS-20250106-9346a1",
-    "MOS-PRS-20250113-6fd870",
-    "MOS-PRS-20250120-82a353",
-    "MOS-PRS-20250127-cd28f9",
-    "MOS-PRS-20250203-214325",
-    "MOS-PRS-20250210-24b380",
-    "MOS-PRS-20250217-524f8c",
-    "MOS-PRS-20250224-b4e996",
-    "MOS-PRS-20250303-dee53f",
-    "MOS-PRS-20250310-a74373",
-    "MOS-PRS-20250317-9bcfe2",
-    "MOS-PRS-20250324-975ae3",
-    "MOS-PRS-20250331-d15af0",
-    "MOS-PRS-20250407-801e8b",
-    "MOS-PRS-20250414-25caac",
-    "MOS-PRS-20250421-49b4fc",
-    "MOS-PRS-20250428-53f81b",
-    "MOS-PRS-20250505-21e120",
-    "MOS-PRS-20250512-651566",
-    "MOS-PRS-20250519-420281",
-    "MOS-PRS-20250526-93395c",
-    "MOS-PRS-20250602-b6cde3",
-    "MOS-PRS-20250609-f54404",
-    "MOS-PRS-20250616-cf7b51",
-    "MOS-PRS-20250623-15debd",
-    "MOS-PRS-20250630-6fd5a0",
-    "MOS-PRS-20250707-27dc01",
-    "MOS-PRS-20250714-35efe2",
-    "MOS-PRS-20250721-617af1",
-    "MOS-PRS-20250728-b471c5",
-    "MOS-PRS-20250804-75d5ba",
-    "MOS-PRS-20250811-608295",
-    "MOS-PRS-20250818-3f4cb9",
-    "MOS-PRS-20250825-342ec2",
-    "MOS-PRS-20250901-6e0951",
-    "MOS-PRS-20250908-c2a476",
-    "MOS-PRS-20250915-375602",
-    "MOS-PRS-20250922-32ae87",
-    "MOS-PRS-20250929-d8dd7f",
-    "MOS-PRS-20251006-79a6d5",
-    "MOS-PRS-20251013-5c93e6",
-    "MOS-PRS-20251020-d32b2b",
-    "MOS-PRS-20251027-c547d0",
-    "MOS-PRS-20251103-f8d185",
-    "MOS-PRS-20251110-0e24cf",
-    "MOS-PRS-20251117-9edfc3",
-    "MOS-PRS-20251124-01d0c1",
-    "MOS-PRS-20251201-0a8832",
-    "MOS-PRS-20251208-f0a42a",
-    "MOS-PRS-20251215-6caeb3",
-    "MOS-PRS-20251222-ead90f",
-    "MOS-PRS-20251229-a9c6e0",
-    "MOS-PRS-20260105-10a833",
-    "MOS-PRS-20260112-47804c",
-    "MOS-PRS-20260119-ef091e",
-    "MOS-PRS-20260126-e4a3cb",
-    "MOS-PRS-20260202-1c7e50",
-    "MOS-PRS-20260209-8ff08f",
-    "MOS-PRS-20260216-c98fef",
-    "MOS-PRS-20260223-ce127a",
-    "MOS-PRS-20260302-2febab",
-    "MOS-PRS-20260309-647842",
-    "MOS-PRS-20260316-c915d2",
-    "MOS-PRS-20260323-afb470",
-    "MOS-PRS-20260330-9441a8",
-    "MOS-PRS-20260406-a7635f",
-    "MOS-PRS-20260413-6ef070",
-    "MOS-PRS-20260420-feeff5",
-    "MOS-PRS-20260427-762bb0",
-    "MOS-PRS-20260504-0c9d40",
-    "MOS-PRS-20260511-305db3",
-    "MOS-PRS-20260518-1c8eb2",
-    "MOS-PRS-20260525-e23120",
-    "MOS-PRS-20260601-851aa7",
-    "MOS-PRS-20260608-a60860",
-    "MOS-PRS-20260615-396178",
-    "MOS-PRS-20260622-0ecc8e",
-    "MOS-PRS-20260629-1628e8",
-    "MOS-PRS-20260706-5e0246",
-    "MOS-PRS-20260713-b831c9",
-    "MOS-PRS-20260720-ca0c51",
-    "MOS-PRS-20260727-20a6ab",
-    "MOS-PRS-20260803-9d7bd1",
-    "MOS-PRS-20260810-6fe316",
-    "MOS-PRS-20260817-f25b23",
-    "MOS-PRS-20260824-5140f8",
-    "MOS-PRS-20260831-9d1ea5",
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb"
-   ]
+    "MOS-PRS-20241202-12412c",
+    "MOS-PRS-20241209-cc0e56",
+    "MOS-PRS-20241216-fc58f3",
+    "MOS-PRS-20241223-2295fb",
+    "MOS-PRS-20241230-cf553e",
+    "MOS-PRS-20250106-9c3964",
+    "MOS-PRS-20250113-04572c",
+    "MOS-PRS-20250120-813857",
+    "MOS-PRS-20250127-2dc323",
+    "MOS-PRS-20250203-7baca3",
+    "MOS-PRS-20250210-4e2ae3",
+    "MOS-PRS-20250217-2d686c",
+    "MOS-PRS-20250224-a95f2e",
+    "MOS-PRS-20250303-d429a5",
+    "MOS-PRS-20250310-ec8f19",
+    "MOS-PRS-20250317-6fc213",
+    "MOS-PRS-20250324-d3f60f",
+    "MOS-PRS-20250331-9b5ba3",
+    "MOS-PRS-20250407-584123",
+    "MOS-PRS-20250414-07182b",
+    "MOS-PRS-20250421-d5e168",
+    "MOS-PRS-20250428-3e72ab",
+    "MOS-PRS-20250505-d19051",
+    "MOS-PRS-20250512-123ec7",
+    "MOS-PRS-20250519-458fee",
+    "MOS-PRS-20250526-6757fc",
+    "MOS-PRS-20250602-c7b5a1",
+    "MOS-PRS-20250609-c6f4b6",
+    "MOS-PRS-20250616-ef6a96",
+    "MOS-PRS-20250623-272365",
+    "MOS-PRS-20250630-4728d0",
+    "MOS-PRS-20250707-26be8c",
+    "MOS-PRS-20250714-463c32",
+    "MOS-PRS-20250721-3c9cda",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54",
+    "MOS-PRS-20251020-6a680c",
+    "MOS-PRS-20251027-413b46",
+    "MOS-PRS-20251103-7e8819",
+    "MOS-PRS-20251110-806c4a",
+    "MOS-PRS-20251117-36554b",
+    "MOS-PRS-20251124-c4ba77",
+    "MOS-PRS-20251201-68b8d9",
+    "MOS-PRS-20251208-df5b84",
+    "MOS-PRS-20251215-baadcc",
+    "MOS-PRS-20251222-43dfe6",
+    "MOS-PRS-20251229-101558",
+    "MOS-PRS-20260105-77af4a",
+    "MOS-PRS-20260112-09b146",
+    "MOS-PRS-20260119-589d4c",
+    "MOS-PRS-20260126-54b2bb",
+    "MOS-PRS-20260202-5e4e94",
+    "MOS-PRS-20260209-2b0bbd",
+    "MOS-PRS-20260216-480649",
+    "MOS-PRS-20260223-2d0ffa",
+    "MOS-PRS-20260302-227172",
+    "MOS-PRS-20260309-03105c",
+    "MOS-PRS-20260316-5eb957",
+    "MOS-PRS-20260323-6d092b",
+    "MOS-PRS-20260330-570d57",
+    "MOS-PRS-20260406-aa2b6a",
+    "MOS-PRS-20260413-136d7c",
+    "MOS-PRS-20260420-2012e5",
+    "MOS-PRS-20260427-b97446",
+    "MOS-PRS-20260504-dfe221",
+    "MOS-PRS-20260511-df6184",
+    "MOS-PRS-20260518-e4cdc1",
+    "MOS-PRS-20260525-ec90c0",
+    "MOS-PRS-20260601-060852",
+    "MOS-PRS-20260608-46e18b",
+    "MOS-PRS-20260615-08be81",
+    "MOS-PRS-20260622-b83d50",
+    "MOS-PRS-20260629-8c24fb",
+    "MOS-PRS-20260706-e7684e",
+    "MOS-PRS-20260713-ade74e",
+    "MOS-PRS-20260720-0c045d",
+    "MOS-PRS-20260727-3bfa85",
+    "MOS-PRS-20260803-300374",
+    "MOS-PRS-20260810-7d6988",
+    "MOS-PRS-20260817-087beb",
+    "MOS-PRS-20260824-fcc9c2",
+    "MOS-PRS-20260831-1d7556",
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "twin:counties": {
@@ -2441,502 +2800,515 @@
     "county_code": 1,
     "county_name": "Mombasa",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 620,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 699,
     "n_units": 6,
-    "population": 1239507.6,
+    "population": 1398440.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 2,
     "county_name": "Kwale",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 413,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 501,
     "n_units": 4,
-    "population": 825498.9,
+    "population": 1001395.6,
     "drought_method": "baseline"
    },
    {
     "county_code": 3,
     "county_name": "Kilifi",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 726,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 832,
     "n_units": 7,
-    "population": 1451850.0,
+    "population": 1663938.4,
     "drought_method": "baseline"
    },
    {
     "county_code": 4,
     "county_name": "Tana River",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 3,
-    "population": 310433.7,
+    "population": 370274.3,
     "drought_method": "transfer_assumption"
    },
    {
     "county_code": 5,
     "county_name": "Lamu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 2,
-    "population": 165794.9,
+    "population": 189220.0,
     "drought_method": "baseline"
    },
    {
     "county_code": 6,
     "county_name": "Taita-Taveta",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
-    "n_units": 3,
-    "population": 336517.3,
+    "n_units": 4,
+    "population": 374747.1,
     "drought_method": "baseline"
    },
    {
     "county_code": 7,
     "county_name": "Garissa",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 414,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 491,
     "n_units": 6,
-    "population": 828513.6,
+    "population": 981109.7,
     "drought_method": "transfer_assumption"
    },
    {
     "county_code": 8,
     "county_name": "Wajir",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 400,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 472,
     "n_units": 6,
-    "population": 799823.2,
+    "population": 944255.7,
     "drought_method": "observed"
    },
    {
     "county_code": 9,
     "county_name": "Mandera",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 420,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 510,
     "n_units": 6,
-    "population": 840705.1,
-    "drought_method": "transfer_assumption"
+    "population": 1020286.8,
+    "drought_method": "observed"
    },
    {
     "county_code": 10,
     "county_name": "Marsabit",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 4,
-    "population": 449186.0,
-    "drought_method": "transfer_assumption"
+    "population": 542565.4,
+    "drought_method": "observed"
    },
    {
     "county_code": 11,
     "county_name": "Isiolo",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 2,
-    "population": 255951.1,
-    "drought_method": "transfer_assumption"
+    "population": 326982.9,
+    "drought_method": "observed"
    },
    {
     "county_code": 12,
     "county_name": "Meru",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 785,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 846,
     "n_units": 9,
-    "population": 1569801.1,
+    "population": 1692197.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 13,
     "county_name": "Tharaka-Nithi",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 3,
-    "population": 387301.6,
+    "population": 428551.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 14,
     "county_name": "Embu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 326,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 340,
     "n_units": 4,
-    "population": 651926.0,
+    "population": 679241.5,
     "drought_method": "baseline"
    },
    {
     "county_code": 15,
     "county_name": "Kitui",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 546,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 632,
     "n_units": 8,
-    "population": 1091495.6,
+    "population": 1264072.3,
     "drought_method": "baseline"
    },
    {
     "county_code": 16,
     "county_name": "Machakos",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 711,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 768,
     "n_units": 8,
-    "population": 1422046.9,
+    "population": 1536684.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 17,
     "county_name": "Makueni",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 507,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 541,
     "n_units": 6,
-    "population": 1013711.0,
+    "population": 1081351.2,
     "drought_method": "baseline"
    },
    {
     "county_code": 18,
     "county_name": "Nyandarua",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 324,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 369,
     "n_units": 5,
-    "population": 648079.5,
+    "population": 737926.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 19,
     "county_name": "Nyeri",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 375,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 430,
     "n_units": 6,
-    "population": 749070.7,
+    "population": 860620.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 20,
     "county_name": "Kirinyaga",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 300,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 333,
     "n_units": 4,
-    "population": 589676.1,
+    "population": 666557.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 21,
     "county_name": "Murang'a",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 533,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 579,
     "n_units": 7,
-    "population": 1065327.2,
+    "population": 1158084.9,
     "drought_method": "baseline"
    },
    {
     "county_code": 22,
     "county_name": "Kiambu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 1200,
     "n_units": 12,
-    "population": 2467171.6,
+    "population": 2829404.9,
     "drought_method": "baseline"
    },
    {
     "county_code": 23,
     "county_name": "Turkana",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 459,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 543,
     "n_units": 6,
-    "population": 917297.5,
-    "drought_method": "transfer_assumption"
+    "population": 1086649.3,
+    "drought_method": "observed"
    },
    {
     "county_code": 24,
     "county_name": "West Pokot",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 312,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 366,
     "n_units": 4,
-    "population": 624120.5,
+    "population": 732847.6,
     "drought_method": "transfer_assumption"
    },
    {
     "county_code": 25,
     "county_name": "Samburu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 3,
-    "population": 319541.5,
-    "drought_method": "transfer_assumption"
+    "population": 373084.1,
+    "drought_method": "observed"
    },
    {
     "county_code": 26,
     "county_name": "Trans-Nzoia",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 494,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 562,
     "n_units": 5,
-    "population": 987256.5,
+    "population": 1124383.1,
     "drought_method": "baseline"
    },
    {
     "county_code": 27,
     "county_name": "Uasin Gishu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 569,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 662,
     "n_units": 6,
-    "population": 1138952.6,
+    "population": 1324999.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 28,
     "county_name": "Elgeyo-Marakwet",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 4,
-    "population": 461811.9,
+    "population": 526665.0,
     "drought_method": "baseline"
    },
    {
     "county_code": 29,
     "county_name": "Nandi",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 420,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 496,
     "n_units": 6,
-    "population": 839205.6,
+    "population": 992907.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 30,
     "county_name": "Baringo",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 319,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 380,
     "n_units": 6,
-    "population": 638251.1,
+    "population": 759057.2,
     "drought_method": "transfer_assumption"
    },
    {
     "county_code": 31,
     "county_name": "Laikipia",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 300,
     "n_units": 3,
-    "population": 495689.3,
+    "population": 588527.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 32,
     "county_name": "Nakuru",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 1082,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 1200,
     "n_units": 11,
-    "population": 2163355.6,
+    "population": 2488090.5,
     "drought_method": "baseline"
    },
    {
     "county_code": 33,
     "county_name": "Narok",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 590,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 699,
     "n_units": 6,
-    "population": 1180321.8,
+    "population": 1398095.3,
     "drought_method": "baseline"
    },
    {
     "county_code": 34,
     "county_name": "Kajiado",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 554,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 675,
     "n_units": 5,
-    "population": 1108937.6,
+    "population": 1349889.3,
     "drought_method": "baseline"
    },
    {
     "county_code": 35,
     "county_name": "Kericho",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 439,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 499,
     "n_units": 5,
-    "population": 878174.8,
+    "population": 998414.7,
     "drought_method": "baseline"
    },
    {
     "county_code": 36,
     "county_name": "Bomet",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 428,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 486,
     "n_units": 6,
-    "population": 855842.3,
+    "population": 971294.2,
     "drought_method": "baseline"
    },
    {
     "county_code": 37,
     "county_name": "Kakamega",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 927,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 1053,
     "n_units": 12,
-    "population": 1854924.7,
+    "population": 2106115.1,
     "drought_method": "baseline"
    },
    {
     "county_code": 38,
     "county_name": "Vihiga",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 300,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 319,
     "n_units": 5,
-    "population": 555551.7,
+    "population": 638116.9,
     "drought_method": "baseline"
    },
    {
     "county_code": 39,
     "county_name": "Bungoma",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 837,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 935,
     "n_units": 9,
-    "population": 1673399.1,
+    "population": 1870418.0,
     "drought_method": "baseline"
    },
    {
     "county_code": 40,
     "county_name": "Busia",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 444,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 512,
     "n_units": 7,
-    "population": 887701.1,
+    "population": 1024621.4,
     "drought_method": "baseline"
    },
    {
     "county_code": 41,
     "county_name": "Siaya",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 500,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 561,
     "n_units": 6,
-    "population": 1000486.4,
+    "population": 1121196.2,
     "drought_method": "baseline"
    },
    {
     "county_code": 42,
     "county_name": "Kisumu",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 576,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 653,
     "n_units": 7,
-    "population": 1152204.6,
+    "population": 1306229.6,
     "drought_method": "baseline"
    },
    {
     "county_code": 43,
     "county_name": "Homa Bay",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 577,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 656,
     "n_units": 8,
-    "population": 1154757.5,
+    "population": 1312987.0,
     "drought_method": "baseline"
    },
    {
     "county_code": 44,
     "county_name": "Migori",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 542,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 659,
     "n_units": 8,
-    "population": 1084215.7,
+    "population": 1318553.9,
     "drought_method": "baseline"
    },
    {
     "county_code": 45,
     "county_name": "Kisii",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 652,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 690,
     "n_units": 9,
-    "population": 1303110.6,
+    "population": 1379446.5,
     "drought_method": "baseline"
    },
    {
     "county_code": 46,
     "county_name": "Nyamira",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
-    "n_agents": 311,
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
+    "n_agents": 340,
     "n_units": 4,
-    "population": 621715.0,
+    "population": 679270.8,
     "drought_method": "baseline"
    },
    {
     "county_code": 47,
     "county_name": "Nairobi",
     "status": "calibrated",
-    "calibrated_at": "2026-12-10T12:03:38+00:00",
+    "calibrated_at": "2026-12-15T14:51:43+00:00",
     "n_agents": 1200,
     "n_units": 17,
-    "population": 4424431.5,
+    "population": 4975477.6,
     "drought_method": "baseline"
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb",
-    "MOS-ODM-20261101-d3871c",
-    "MOS-PRS-20250728-b471c5"
-   ]
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8",
+    "MOS-ODM-20261101-5ba997",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "twin:county": {
   "label": "Scenario, not prediction. Synthetic, derived from DP releases.",
   "county_code": 23,
   "county_name": "Turkana",
-  "calibrated_at": "2026-12-10T12:03:38+00:00",
-  "population": 917297.5,
-  "n_agents": 459,
-  "agent_weight": 1998.4695,
+  "calibrated_at": "2026-12-15T14:51:43+00:00",
+  "population": 1086649.3,
+  "n_agents": 543,
+  "agent_weight": 2001.1958,
   "suppressed_population": 0.0,
   "min_population_for_any_output": 5000,
   "units": [
@@ -2945,84 +3317,95 @@
     "unit_name": "Loima",
     "urban": false,
     "merged": false,
-    "population": 169869.9,
+    "population": 200119.6,
     "suppressed": false,
-    "baseline_share": 0.161273,
-    "drought_share": 0.148935
+    "baseline_share": 0.16208,
+    "drought_share": 0.151799
    },
    {
     "unit_id": "U-123",
     "unit_name": "Turkana Central",
     "urban": false,
     "merged": false,
-    "population": 105918.9,
+    "population": 126075.3,
     "suppressed": false,
-    "baseline_share": 0.142352,
-    "drought_share": 0.131462
+    "baseline_share": 0.141756,
+    "drought_share": 0.132846
    },
    {
     "unit_id": "U-124",
     "unit_name": "Turkana East",
     "urban": false,
     "merged": false,
-    "population": 125903.6,
+    "population": 152090.9,
     "suppressed": false,
-    "baseline_share": 0.159231,
-    "drought_share": 0.14705
+    "baseline_share": 0.16483,
+    "drought_share": 0.153951
    },
    {
     "unit_id": "U-125",
     "unit_name": "Turkana North",
     "urban": false,
     "merged": false,
-    "population": 199847.0,
+    "population": 230137.5,
     "suppressed": false,
-    "baseline_share": 0.210566,
-    "drought_share": 0.270958
+    "baseline_share": 0.203679,
+    "drought_share": 0.257193
    },
    {
     "unit_id": "U-126",
     "unit_name": "Turkana South",
     "urban": false,
     "merged": false,
-    "population": 133897.5,
+    "population": 160095.7,
     "suppressed": false,
-    "baseline_share": 0.142701,
-    "drought_share": 0.131784
+    "baseline_share": 0.142812,
+    "drought_share": 0.130298
    },
    {
     "unit_id": "U-127",
     "unit_name": "Turkana West",
     "urban": false,
     "merged": false,
-    "population": 181860.7,
+    "population": 218130.3,
     "suppressed": false,
-    "baseline_share": 0.183877,
-    "drought_share": 0.169811
+    "baseline_share": 0.184843,
+    "drought_share": 0.173913
    }
   ],
   "drought": {
-   "method": "transfer_assumption",
-   "flag": "ASSUMPTION",
-   "pastoral_share": 1.0,
-   "pattern": {
-    "hub_ratio": 1.319,
-    "rest_ratio": 0.9466
-   },
-   "source_counties": [
-    8
+   "method": "observed",
+   "release_ids": [
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54"
    ],
-   "note": "Transfer assumption: this pastoral county is not in the detected drought, so its drought shares apply the pattern observed in the detected drought counties (hub unit and other units, relative to baseline), scaled by its pastoral share (share of its prior population in rural release units).",
    "drought_window_source": "alerts",
    "pastoral_classification": "public ASAL classification (assumption), list from config",
    "drought_window": {
     "start_week": "2025-07-28",
-    "window_end": "2025-07-28",
+    "window_end": "2025-10-13",
     "counties": [
+     "Isiolo",
+     "Mandera",
+     "Marsabit",
+     "Samburu",
+     "Turkana",
      "Wajir"
     ],
     "alert_ids": [
-     "ALR-20250728-42b9fca2"
+     "ALR-20250728-7927646c",
+     "ALR-20250929-0ea9cc17",
+     "ALR-20250929-38372300"
     ],
     "config": {
      "counties": [
@@ -3037,14 +3420,10 @@
     },
     "difference": {
      "start_weeks_after_config": 1,
-     "end_weeks_after_config": -8,
-     "length_weeks_alert": 1,
+     "end_weeks_after_config": 3,
+     "length_weeks_alert": 12,
      "length_weeks_config": 10,
-     "config_counties_not_in_alert": [
-      "Mandera",
-      "Marsabit",
-      "Turkana"
-     ]
+     "config_counties_not_in_alert": []
     }
    }
   },
@@ -3053,32 +3432,32 @@
    "method": "gravity on unit centroids (prior_pop / km^decay), rescaled to the DP OD outflow",
    "gravity_distance_decay": 1.6,
    "within_county_move_share": 0.7,
-   "out_share_weekly": 0.033738,
+   "out_share_weekly": 0.016179,
    "top_destinations": [
     {
-     "county_code": 14,
-     "county_name": "Embu",
-     "share": 0.128099
+     "county_code": 25,
+     "county_name": "Samburu",
+     "share": 0.111278
     },
     {
-     "county_code": 31,
-     "county_name": "Laikipia",
-     "share": 0.115702
+     "county_code": 24,
+     "county_name": "West Pokot",
+     "share": 0.061278
     },
     {
-     "county_code": 45,
-     "county_name": "Kisii",
-     "share": 0.111572
+     "county_code": 39,
+     "county_name": "Bungoma",
+     "share": 0.048496
     },
     {
-     "county_code": 41,
-     "county_name": "Siaya",
-     "share": 0.095041
+     "county_code": 47,
+     "county_name": "Nairobi",
+     "share": 0.043983
     },
     {
-     "county_code": 35,
-     "county_name": "Kericho",
-     "share": 0.061983
+     "county_code": 27,
+     "county_name": "Uasin Gishu",
+     "share": 0.042481
     }
    ]
   },
@@ -3088,22 +3467,36 @@
   },
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb",
-    "MOS-ODM-20261101-d3871c"
-   ]
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8",
+    "MOS-ODM-20261101-5ba997",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "twin:backtest": {
@@ -3111,31 +3504,31 @@
   "drought_window_source": "alerts",
   "calibration_cutoff": "2025-07-28",
   "calibration_release_ids": [
-   "MOS-PRS-20250505-21e120",
-   "MOS-PRS-20250512-651566",
-   "MOS-PRS-20250519-420281",
-   "MOS-PRS-20250526-93395c",
-   "MOS-PRS-20250602-b6cde3",
-   "MOS-PRS-20250609-f54404",
-   "MOS-PRS-20250616-cf7b51",
-   "MOS-PRS-20250623-15debd",
-   "MOS-PRS-20250630-6fd5a0",
-   "MOS-PRS-20250707-27dc01",
-   "MOS-PRS-20250714-35efe2",
-   "MOS-PRS-20250721-617af1",
-   "MOS-ODM-20250601-fcc47f"
+   "MOS-PRS-20250505-d19051",
+   "MOS-PRS-20250512-123ec7",
+   "MOS-PRS-20250519-458fee",
+   "MOS-PRS-20250526-6757fc",
+   "MOS-PRS-20250602-c7b5a1",
+   "MOS-PRS-20250609-c6f4b6",
+   "MOS-PRS-20250616-ef6a96",
+   "MOS-PRS-20250623-272365",
+   "MOS-PRS-20250630-4728d0",
+   "MOS-PRS-20250707-26be8c",
+   "MOS-PRS-20250714-463c32",
+   "MOS-PRS-20250721-3c9cda",
+   "MOS-ODM-20250601-115681"
   ],
   "observed_release_ids": [
-   "MOS-PRS-20250721-617af1",
-   "MOS-PRS-20250728-b471c5",
-   "MOS-PRS-20250804-75d5ba",
-   "MOS-PRS-20250811-608295",
-   "MOS-PRS-20250818-3f4cb9",
-   "MOS-PRS-20250825-342ec2",
-   "MOS-PRS-20250901-6e0951",
-   "MOS-PRS-20250908-c2a476",
-   "MOS-PRS-20250915-375602",
-   "MOS-PRS-20250922-32ae87"
+   "MOS-PRS-20250721-3c9cda",
+   "MOS-PRS-20250728-10c2ab",
+   "MOS-PRS-20250804-3a684a",
+   "MOS-PRS-20250811-e50349",
+   "MOS-PRS-20250818-227e30",
+   "MOS-PRS-20250825-dcca2b",
+   "MOS-PRS-20250901-ef4de3",
+   "MOS-PRS-20250908-5bb2a6",
+   "MOS-PRS-20250915-7ac922",
+   "MOS-PRS-20250922-154516"
   ],
   "baseline_weeks": [
    "2025-05-05",
@@ -3164,47 +3557,47 @@
    "spearman_rho": 0.6,
    "coverage": 0.7
   },
-  "spearman_rho": 0.0751,
-  "coverage": 0.4545,
+  "spearman_rho": 0.0503,
+  "coverage": 0.5455,
   "n_units": 22,
   "met": false,
   "shortfall": [
-   "Spearman rho 0.08 is below the target 0.60.",
-   "Coverage 45% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
+   "Spearman rho 0.05 is below the target 0.60.",
+   "Coverage 55% is below the target 70%: the p5-p95 bands show seed noise only, not model or DP error."
   ],
   "hypothesis": "Every release unit in the four drought counties is classed rural, so the spec's affected set ('all rural units') also displaces people from, and blocks moves into, each county's hub unit (its highest pre-event share). In the observed releases the hub gains population during the drought while the other units lose some (see diagnostic), which fits displaced people moving to the county hub rather than out of the county. The scenario sends every displaced cohort out of the county instead, so the hubs rank wrongly (low rho) and fall outside the bands (low coverage). A second, smaller cause: the p5-p95 bands hold seed noise only, not DP noise or model error. Testing this would need a scenario variant that leaves the hub open, judged on a different event, not on this window.",
   "diagnostic": [
    {
     "county_name": "Wajir",
     "hub_unit": "Wajir South",
-    "hub_observed_change": 0.3317,
-    "hub_simulated_p50": -0.2054,
-    "other_units_observed_mean": -0.0886,
-    "other_units_simulated_p50_mean": -0.1338
+    "hub_observed_change": 0.3717,
+    "hub_simulated_p50": -0.1466,
+    "other_units_observed_mean": -0.0856,
+    "other_units_simulated_p50_mean": -0.124
    },
    {
     "county_name": "Mandera",
     "hub_unit": "Mandera North",
-    "hub_observed_change": 0.2756,
-    "hub_simulated_p50": -0.1361,
-    "other_units_observed_mean": -0.0958,
-    "other_units_simulated_p50_mean": -0.1556
+    "hub_observed_change": 0.3007,
+    "hub_simulated_p50": -0.1235,
+    "other_units_observed_mean": -0.1079,
+    "other_units_simulated_p50_mean": -0.1349
    },
    {
     "county_name": "Marsabit",
     "hub_unit": "North Horr",
-    "hub_observed_change": 0.1674,
-    "hub_simulated_p50": -0.153,
-    "other_units_observed_mean": -0.0858,
-    "other_units_simulated_p50_mean": -0.1297
+    "hub_observed_change": 0.155,
+    "hub_simulated_p50": -0.1349,
+    "other_units_observed_mean": -0.0854,
+    "other_units_simulated_p50_mean": -0.1059
    },
    {
     "county_name": "Turkana",
     "hub_unit": "Turkana North",
-    "hub_observed_change": 0.2284,
-    "hub_simulated_p50": -0.1738,
-    "other_units_observed_mean": -0.1135,
-    "other_units_simulated_p50_mean": -0.1384
+    "hub_observed_change": 0.2199,
+    "hub_simulated_p50": -0.135,
+    "other_units_observed_mean": -0.1082,
+    "other_units_simulated_p50_mean": -0.1325
    }
   ],
   "units": [
@@ -3215,13 +3608,13 @@
     "county_name": "Wajir",
     "urban": false,
     "affected": true,
-    "observed_change": -0.0845,
+    "observed_change": -0.0973,
     "simulated_change": {
-     "p5": -0.1904,
-     "p50": -0.1481,
-     "p95": -0.1054
+     "p5": -0.1965,
+     "p50": -0.1323,
+     "p95": -0.086
     },
-    "inside_band": false
+    "inside_band": true
    },
    {
     "unit_id": "U-033",
@@ -3230,11 +3623,11 @@
     "county_name": "Wajir",
     "urban": false,
     "affected": true,
-    "observed_change": -0.0799,
+    "observed_change": -0.065,
     "simulated_change": {
-     "p5": -0.1297,
-     "p50": -0.0511,
-     "p95": -0.0086
+     "p5": -0.1534,
+     "p50": -0.1026,
+     "p95": -0.0468
     },
     "inside_band": true
    },
@@ -3245,11 +3638,11 @@
     "county_name": "Wajir",
     "urban": false,
     "affected": true,
-    "observed_change": -0.1777,
+    "observed_change": -0.134,
     "simulated_change": {
-     "p5": -0.2032,
-     "p50": -0.1382,
-     "p95": -0.0938
+     "p5": -0.1761,
+     "p50": -0.125,
+     "p95": -0.0828
     },
     "inside_band": true
    },
@@ -3260,42 +3653,44 @@
     "county_name": "Wajir",
     "urban": false,
     "affected": true,
-    "observed_change": -0.0908,
+    "observed_change": -0.1124,
     "simulated_change": {
-     "p5": -0.2351,
-     "p50": -0.1786,
-     "p95": -0.1479
+     "p5": -0.1807,
+     "p50": -0.1241,
+     "p95": -0.0906
     },
-    "inside_band": false
+    "inside_band": true
    }
   ],
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20250505-21e120",
-    "MOS-PRS-20250512-651566",
-    "MOS-PRS-20250519-420281",
-    "MOS-PRS-20250526-93395c",
-    "MOS-PRS-20250602-b6cde3",
-    "MOS-PRS-20250609-f54404",
-    "MOS-PRS-20250616-cf7b51",
-    "MOS-PRS-20250623-15debd",
-    "MOS-PRS-20250630-6fd5a0",
-    "MOS-PRS-20250707-27dc01",
-    "MOS-PRS-20250714-35efe2",
-    "MOS-PRS-20250721-617af1",
-    "MOS-ODM-20250601-fcc47f",
-    "MOS-PRS-20250728-b471c5",
-    "MOS-PRS-20250804-75d5ba",
-    "MOS-PRS-20250811-608295",
-    "MOS-PRS-20250818-3f4cb9",
-    "MOS-PRS-20250825-342ec2",
-    "MOS-PRS-20250901-6e0951",
-    "MOS-PRS-20250908-c2a476",
-    "MOS-PRS-20250915-375602",
-    "MOS-PRS-20250922-32ae87"
-   ]
+    "MOS-PRS-20250505-d19051",
+    "MOS-PRS-20250512-123ec7",
+    "MOS-PRS-20250519-458fee",
+    "MOS-PRS-20250526-6757fc",
+    "MOS-PRS-20250602-c7b5a1",
+    "MOS-PRS-20250609-c6f4b6",
+    "MOS-PRS-20250616-ef6a96",
+    "MOS-PRS-20250623-272365",
+    "MOS-PRS-20250630-4728d0",
+    "MOS-PRS-20250707-26be8c",
+    "MOS-PRS-20250714-463c32",
+    "MOS-PRS-20250721-3c9cda",
+    "MOS-ODM-20250601-115681",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   }
  },
  "twin:facility:normal": {
@@ -3324,51 +3719,77 @@
   "replications": 10,
   "horizon_weeks": 8,
   "assumptions": [
-   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method transfer_assumption); distances are great-circle (haversine).",
+   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method observed); distances are great-circle (haversine).",
    "Agents are cohorts of about 2,000 people built from DP presence releases; none is a person or SIM.",
    "Movement follows a gravity kernel rescaled to the DP OD outflow of the latest month.",
    "Bands are the 5th and 95th percentiles over seeded replications; they omit model error."
   ],
   "notes": [],
   "release_ids": [
-   "MOS-PRS-20260907-e7e054",
-   "MOS-PRS-20260914-ca6981",
-   "MOS-PRS-20260921-70aa6a",
-   "MOS-PRS-20260928-03f053",
-   "MOS-PRS-20261005-e1a144",
-   "MOS-PRS-20261012-e13a24",
-   "MOS-PRS-20261019-fe4d16",
-   "MOS-PRS-20261026-dc3ace",
-   "MOS-PRS-20261102-b40ae9",
-   "MOS-PRS-20261109-541f3f",
-   "MOS-PRS-20261116-7913d9",
-   "MOS-PRS-20261123-c178cb",
-   "MOS-ODM-20261101-d3871c"
+   "MOS-PRS-20260907-14114c",
+   "MOS-PRS-20260914-7be3da",
+   "MOS-PRS-20260921-39bd05",
+   "MOS-PRS-20260928-ced3b3",
+   "MOS-PRS-20261005-0b0e6a",
+   "MOS-PRS-20261012-e8d458",
+   "MOS-PRS-20261019-c8d6df",
+   "MOS-PRS-20261026-b33870",
+   "MOS-PRS-20261102-94a8a2",
+   "MOS-PRS-20261109-1e226a",
+   "MOS-PRS-20261116-d37888",
+   "MOS-PRS-20261123-4b91c8",
+   "MOS-ODM-20261101-5ba997",
+   "MOS-PRS-20250728-10c2ab",
+   "MOS-PRS-20250804-3a684a",
+   "MOS-PRS-20250811-e50349",
+   "MOS-PRS-20250818-227e30",
+   "MOS-PRS-20250825-dcca2b",
+   "MOS-PRS-20250901-ef4de3",
+   "MOS-PRS-20250908-5bb2a6",
+   "MOS-PRS-20250915-7ac922",
+   "MOS-PRS-20250922-154516",
+   "MOS-PRS-20250929-eeaa56",
+   "MOS-PRS-20251006-e2b009",
+   "MOS-PRS-20251013-3eee54"
   ],
-  "calibrated_at": "2026-12-10T12:03:38+00:00",
+  "calibrated_at": "2026-12-15T14:51:43+00:00",
   "backtest": {
    "ref": "data/artifacts/twin/backtest.json",
    "status": "drought counties back-tested (05 \u00a75); see the report"
   },
-  "duration_ms": 28,
+  "duration_ms": 4,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb",
-    "MOS-ODM-20261101-d3871c"
-   ]
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8",
+    "MOS-ODM-20261101-5ba997",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   },
   "type": "facility_placement",
   "condition": "normal",
@@ -3381,15 +3802,15 @@
      "lon": 35.358
     },
     "population": {
-     "p5": 24880.9,
-     "p50": 30976.3,
-     "p95": 36172.3
+     "p5": 12707.6,
+     "p50": 22013.2,
+     "p95": 28016.7
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 24880.9,
-     "p50": 30976.3,
-     "p95": 36172.3
+     "p5": 12707.6,
+     "p50": 22013.2,
+     "p95": 28016.7
     }
    },
    {
@@ -3399,15 +3820,15 @@
      "lon": 35.18
     },
     "population": {
-     "p5": 31775.7,
-     "p50": 37970.9,
-     "p95": 48163.1
+     "p5": 36721.9,
+     "p50": 43025.7,
+     "p95": 60035.9
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 31775.7,
-     "p50": 37970.9,
-     "p95": 48163.1
+     "p5": 36721.9,
+     "p50": 43025.7,
+     "p95": 60035.9
     }
    },
    {
@@ -3417,22 +3838,22 @@
      "lon": 35.788
     },
     "population": {
-     "p5": 15987.8,
-     "p50": 23981.6,
-     "p95": 31076.2
+     "p5": 23614.1,
+     "p50": 37022.1,
+     "p95": 45127.0
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 15987.8,
-     "p50": 23981.6,
-     "p95": 31076.2
+     "p5": 23614.1,
+     "p50": 37022.1,
+     "p95": 45127.0
     }
    }
   ],
   "combined": {
-   "p5": 80838.1,
-   "p50": 91929.6,
-   "p95": 105019.6
+   "p5": 84150.3,
+   "p50": 102061.0,
+   "p95": 121572.6
   },
   "best_site": 2
  },
@@ -3462,51 +3883,77 @@
   "replications": 10,
   "horizon_weeks": 8,
   "assumptions": [
-   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method transfer_assumption); distances are great-circle (haversine).",
+   "Cohort positions are resampled with the condition's unit shares (drought: 05 \u00a71.2, method observed); distances are great-circle (haversine).",
    "Agents are cohorts of about 2,000 people built from DP presence releases; none is a person or SIM.",
    "Movement follows a gravity kernel rescaled to the DP OD outflow of the latest month.",
    "Bands are the 5th and 95th percentiles over seeded replications; they omit model error."
   ],
   "notes": [],
   "release_ids": [
-   "MOS-PRS-20260907-e7e054",
-   "MOS-PRS-20260914-ca6981",
-   "MOS-PRS-20260921-70aa6a",
-   "MOS-PRS-20260928-03f053",
-   "MOS-PRS-20261005-e1a144",
-   "MOS-PRS-20261012-e13a24",
-   "MOS-PRS-20261019-fe4d16",
-   "MOS-PRS-20261026-dc3ace",
-   "MOS-PRS-20261102-b40ae9",
-   "MOS-PRS-20261109-541f3f",
-   "MOS-PRS-20261116-7913d9",
-   "MOS-PRS-20261123-c178cb",
-   "MOS-ODM-20261101-d3871c"
+   "MOS-PRS-20260907-14114c",
+   "MOS-PRS-20260914-7be3da",
+   "MOS-PRS-20260921-39bd05",
+   "MOS-PRS-20260928-ced3b3",
+   "MOS-PRS-20261005-0b0e6a",
+   "MOS-PRS-20261012-e8d458",
+   "MOS-PRS-20261019-c8d6df",
+   "MOS-PRS-20261026-b33870",
+   "MOS-PRS-20261102-94a8a2",
+   "MOS-PRS-20261109-1e226a",
+   "MOS-PRS-20261116-d37888",
+   "MOS-PRS-20261123-4b91c8",
+   "MOS-ODM-20261101-5ba997",
+   "MOS-PRS-20250728-10c2ab",
+   "MOS-PRS-20250804-3a684a",
+   "MOS-PRS-20250811-e50349",
+   "MOS-PRS-20250818-227e30",
+   "MOS-PRS-20250825-dcca2b",
+   "MOS-PRS-20250901-ef4de3",
+   "MOS-PRS-20250908-5bb2a6",
+   "MOS-PRS-20250915-7ac922",
+   "MOS-PRS-20250922-154516",
+   "MOS-PRS-20250929-eeaa56",
+   "MOS-PRS-20251006-e2b009",
+   "MOS-PRS-20251013-3eee54"
   ],
-  "calibrated_at": "2026-12-10T12:03:38+00:00",
+  "calibrated_at": "2026-12-15T14:51:43+00:00",
   "backtest": {
    "ref": "data/artifacts/twin/backtest.json",
    "status": "drought counties back-tested (05 \u00a75); see the report"
   },
-  "duration_ms": 24,
+  "duration_ms": 4,
   "meta": {
    "synthetic": true,
-   "generated_at": "2026-12-10T13:03:06+00:00",
+   "generated_at": "2026-12-15T14:55:17+00:00",
    "release_ids": [
-    "MOS-PRS-20260907-e7e054",
-    "MOS-PRS-20260914-ca6981",
-    "MOS-PRS-20260921-70aa6a",
-    "MOS-PRS-20260928-03f053",
-    "MOS-PRS-20261005-e1a144",
-    "MOS-PRS-20261012-e13a24",
-    "MOS-PRS-20261019-fe4d16",
-    "MOS-PRS-20261026-dc3ace",
-    "MOS-PRS-20261102-b40ae9",
-    "MOS-PRS-20261109-541f3f",
-    "MOS-PRS-20261116-7913d9",
-    "MOS-PRS-20261123-c178cb",
-    "MOS-ODM-20261101-d3871c"
-   ]
+    "MOS-PRS-20260907-14114c",
+    "MOS-PRS-20260914-7be3da",
+    "MOS-PRS-20260921-39bd05",
+    "MOS-PRS-20260928-ced3b3",
+    "MOS-PRS-20261005-0b0e6a",
+    "MOS-PRS-20261012-e8d458",
+    "MOS-PRS-20261019-c8d6df",
+    "MOS-PRS-20261026-b33870",
+    "MOS-PRS-20261102-94a8a2",
+    "MOS-PRS-20261109-1e226a",
+    "MOS-PRS-20261116-d37888",
+    "MOS-PRS-20261123-4b91c8",
+    "MOS-ODM-20261101-5ba997",
+    "MOS-PRS-20250728-10c2ab",
+    "MOS-PRS-20250804-3a684a",
+    "MOS-PRS-20250811-e50349",
+    "MOS-PRS-20250818-227e30",
+    "MOS-PRS-20250825-dcca2b",
+    "MOS-PRS-20250901-ef4de3",
+    "MOS-PRS-20250908-5bb2a6",
+    "MOS-PRS-20250915-7ac922",
+    "MOS-PRS-20250922-154516",
+    "MOS-PRS-20250929-eeaa56",
+    "MOS-PRS-20251006-e2b009",
+    "MOS-PRS-20251013-3eee54"
+   ],
+   "scale_n": 20,
+   "scale_note": "Counts are estimated phone lines (scaled estimate): the DP release value x 20, and the margin x 20. One synthetic line stands for 20 real lines, calibrated to Safaricom's published Kenya total [F-19]. Scaling is post-processing, so it costs no privacy budget [F-12]. Synthetic demo data, not real counts."
   },
   "type": "facility_placement",
   "condition": "drought",
@@ -3519,15 +3966,15 @@
      "lon": 35.358
     },
     "population": {
-     "p5": 31975.5,
-     "p50": 36971.7,
-     "p95": 43266.9
+     "p5": 13608.1,
+     "p50": 23013.8,
+     "p95": 35121.0
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 31975.5,
-     "p50": 36971.7,
-     "p95": 43266.9
+     "p5": 13608.1,
+     "p50": 23013.8,
+     "p95": 35121.0
     }
    },
    {
@@ -3537,15 +3984,15 @@
      "lon": 35.18
     },
     "population": {
-     "p5": 27978.6,
-     "p50": 36971.7,
-     "p95": 46564.3
+     "p5": 34020.3,
+     "p50": 39023.3,
+     "p95": 54432.5
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 27978.6,
-     "p50": 36971.7,
-     "p95": 46564.3
+     "p5": 34020.3,
+     "p50": 39023.3,
+     "p95": 54432.5
     }
    },
    {
@@ -3555,23 +4002,23 @@
      "lon": 35.788
     },
     "population": {
-     "p5": 17786.4,
-     "p50": 22982.4,
-     "p95": 33274.5
+     "p5": 18511.1,
+     "p50": 34020.3,
+     "p95": 45127.0
     },
     "suppressed": false,
     "marginal_gain": {
-     "p5": 17786.4,
-     "p50": 22982.4,
-     "p95": 33274.5
+     "p5": 18511.1,
+     "p50": 34020.3,
+     "p95": 45127.0
     }
    }
   ],
   "combined": {
-   "p5": 89731.3,
-   "p50": 95926.5,
-   "p95": 106118.7
+   "p5": 75945.4,
+   "p50": 103061.6,
+   "p95": 114268.3
   },
-  "best_site": 1
+  "best_site": 2
  }
 }

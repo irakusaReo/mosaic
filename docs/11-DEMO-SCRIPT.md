@@ -1,10 +1,10 @@
 # 11 — Seven-minute demo script (Hack World Cup)
 
-**0:00 Hook (Overview).** "Safaricom and KNBS started a mobile-data pilot for official statistics in 2019 and signed a strategic partnership on 4 May 2026 [F-06]. Mosaic is the product layer: insight releases that are useful *and* provably privacy-bounded. Everything you'll see runs on synthetic data for all 47 counties."
+**0:00 Hook (Overview).** "Safaricom and KNBS started a mobile-data pilot for official statistics in 2019 and signed a strategic partnership on 4 May 2026 [F-06]. Mosaic is the product layer: insight releases that are useful *and* provably privacy-bounded. Everything you'll see runs on synthetic data for all 47 counties, sized to Safaricom's reported 40.61 million one-month active Kenya customers [F-19] and the KNBS 2026 county projections [F-20, F-21]."
 
 **0:45 How privacy works (Overview → explainer).** Publish once, license many; noise added once; budget documented; merge small areas; no query API. Line: "Risk is bounded, not zero, and we show the bound."
 
-**1:45 Map (V1).** Slide to August 2025 and switch to "Change". Turkana and Marsabit light up. Hover: value, ±95% error, release ID.
+**1:45 Map (V1).** Slide to August 2025 and switch to "Change". Turkana and Marsabit light up. Hover: estimated phone lines, ±95% error, release ID. Line: "Each synthetic line stands for 20 real lines, so the count and its margin are multiplied by 20 after the noise: a scaled estimate, free under DP [F-12]."
 
 **2:30 Alerts and forecasts (V2).** The drought alert was detected from DP releases alone. Show the forecast with its interval and the scorecard against the baseline.
 

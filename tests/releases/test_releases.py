@@ -158,3 +158,55 @@ def test_second_run_without_rebuild_fails_on_budget(tmp_path: Path) -> None:
     with pytest.raises(BudgetExceeded):
         build_releases(releases_dir=tmp_path, rebuild=False)
     assert sorted(p.name for p in tmp_path.iterdir()) == [LEDGER_NAME]  # nothing written
+
+
+# --- rescale (ADR 0011 §3.5, §5) ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("dataset", ["presence_weekly", "od_monthly", "mpesa_index_weekly"])
+def test_dp_manifests_carry_the_scale(dataset: str) -> None:
+    n = get_config().synth.scale_n
+    for m in _manifests(dataset):
+        assert m["scale_n"] == n
+        assert f"value x {n}" in str(m["scale_note"]) and "[F-19]" in str(m["scale_note"])
+
+
+def national_margin_95(n_units: int, noise_scale: float) -> float:
+    """95% margin of a sum of n_units independent Laplace(noise_scale) draws (normal approx.):
+    each draw has variance 2 b^2, so the sum has sd b * sqrt(2 n)."""
+    return 1.959964 * noise_scale * float(np.sqrt(2 * n_units))
+
+
+def test_released_national_presence_sum_matches_truth_within_margin() -> None:
+    """Released national sum vs the synthetic truth it was drawn from (raw world, local only).
+
+    Each week's released sum should sit inside its 95% margin about 95% of the time; with 104
+    weeks a handful outside is expected, so the test asks for at least 85% inside and none
+    beyond 4 sd. Truth per week = rows in the week's row group minus outage-unobserved nulls."""
+    raw = REPO_ROOT / "data" / "raw_synthetic" / "weekly_presence_truth.parquet"
+    if not raw.exists():
+        pytest.skip("raw synthetic world not built (run `make synth`)")
+    meta = pq.ParquetFile(raw).metadata
+    col = meta.schema.names.index("unit_id")
+    truth = [
+        meta.row_group(w).num_rows - meta.row_group(w).column(col).statistics.null_count
+        for w in range(meta.num_row_groups)
+    ]
+    start = get_config().synth.history_start_monday
+    inside, z_max = 0, 0.0
+    manifests = _manifests("presence_weekly")
+    for m in manifests:
+        week = (pd.Timestamp(str(m["period_start"])).date() - start).days // 7
+        stem = f"{m['period_start']}__{m['release_id']}"
+        released = int(
+            pd.read_parquet(RELEASES / "presence_weekly" / f"{stem}.parquet")["value"].sum()
+        )
+        b = float(m["noise_scale"])  # type: ignore[arg-type]
+        n_units = int(m["rows"])  # type: ignore[call-overload]
+        margin = national_margin_95(n_units, b)
+        diff = released - truth[week]
+        inside += abs(diff) <= margin
+        z_max = max(z_max, abs(diff) / (b * np.sqrt(2 * n_units)))
+    print(f"SYNTHETIC national presence: {inside}/{len(manifests)} weeks inside the 95% margin")
+    assert inside >= 0.85 * len(manifests)
+    assert z_max < 4

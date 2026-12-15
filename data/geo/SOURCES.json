@@ -16,6 +16,11 @@
   "sha256": "13e7d80d3651c84528b58bc3c43b85106f2527946e6419f0a2815dd7e817102b",
   "note": "KNBS 2019 census county totals [F-05]; see data/seed/SOURCES.md"
  },
+ "population_2026": {
+  "path": "data/seed/kenya_counties_2026.csv",
+  "sha256": "1d8e6f8c04a4d16b92cc5cf8415ab92557e45b231fd52476c0cfd245b1e2a638",
+  "note": "KNBS 2026 county projections as published (Vol. XVI, Appendix 5) [F-21]; see data/seed/SOURCES.md"
+ },
  "aliases": {
   "tharaka": "tharaka nithi"
  },

@@ -4,7 +4,7 @@ All numbers come from `config/mosaic.yaml → dp`. **Privacy unit:** one synthet
 **Model:** central DP, pure ε, basic composition per dataset per calendar year. Demo values are chosen to give visible utility. Real values would be set through the DPIA and the advisory board; say this in the UI.
 
 ## 1. Public key sets (decided before seeing the data)
-- **Units for presence:** ADM2 units from `data/geo/units.parquet`, after the **public merge rule**: `expected_sims = adm2_population_prior × safaricom_sim_share × phone_access(urban|rural) / scale`. The ADM2 population prior is a public model built from geometry plus the county census (see 03-DATA-SPEC §2), **never** from synthetic truth. A county's ADM2 units with `expected_sims < min_expected_sims_per_unit` are merged into one unit, `M-{county_code}` ("{County}: other areas"). If that merged unit is still below the threshold, merge it into the county's largest ADM2. The resulting unit list is frozen in `data/geo/release_units.parquet` and its SHA-256 is recorded in every manifest.
+- **Units for presence:** ADM2 units from `data/geo/units.parquet`, after the **public merge rule**: `expected_sims = expected_lines / scale_n`, where `expected_lines = prior_pop_2026 × access(urban|rural) × k` and `k` is solved so that the national sum equals `synth.targets.lines` (40,610,000 [F-19]); `access` is ASSUMPTION (only the urban:rural ratio matters) and `scale_n` is 20 (ADR 0011 §3.2, §3.4). The ADM2 population prior is a public model built from geometry plus the KNBS 2026 county projection [F-20, F-21] (see 03-DATA-SPEC §1), **never** from synthetic truth. A county's ADM2 units with `expected_sims < min_expected_sims_per_unit` are merged into one unit, `M-{county_code}` ("{County}: other areas"). If that merged unit is still below the threshold, merge it into the county's largest ADM2. The resulting unit list is frozen in `data/geo/release_units.parquet` and its SHA-256 is recorded in every manifest. The threshold stays in synthetic-line units (100 synthetic lines = 2,000 estimated real lines); under the 2026 line model Wundanyi no longer merges, giving 290 release units (ADR 0011 §3.6).
 - **Units for OD and M-PESA:** the 47 counties (ADM1). OD categories are the 47×46 ordered pairs (no diagonal).
 
 ## 2. Datasets
@@ -39,7 +39,8 @@ Seeding: OpenDP uses a cryptographic RNG and is **not seedable**, so releases ar
 
 ## 4. Post-processing (free under DP)
 - `noisy_value` (may be negative; kept for analysts) → `value = max(0, round(noisy_value))`.
-- `display_value = "<20"` if `value < display_threshold`, else `value`.
+- `display_value = "<{display_threshold}"` (`"<20"`) if `value < display_threshold`, else `value`.
+- **Scaled estimate (ADR 0011 §3.5):** the API and UI show counts as *estimated phone lines* = `value × scale_n` with margin `ci95_halfwidth × scale_n`, labelled "scaled estimate"; a suppressed value shows `"<{display_threshold × scale_n}"` (`"<400"`). Release files keep synthetic-line units, and every DP manifest records `scale_n` and a `scale_note`. Scaling is post-processing [F-12]: no ε is spent. Unscaled counts are never presented as real-world figures.
 - `ci95_halfwidth = laplacian_scale_to_accuracy(scale, alpha=0.05)` (OpenDP accuracy module; continuous approximation is acceptable and labelled "approx.").
 - The M-PESA index = noisy sum / mean of the first 8 noisy weeks × 100, published with a 4-week lag.
 
@@ -52,7 +53,7 @@ Seeding: OpenDP uses a cryptographic RNG and is **not seedable**, so releases ar
 - The ledger is append-only. Re-running `make releases` from scratch rebuilds it; running it twice without `--rebuild` must fail on budget (this is a test).
 
 ## 6. Manifest (`{release_id}.manifest.json`)
-Fields: `release_id, dataset, period_start, period_end, unit_set_sha256, privacy_unit, mechanism, epsilon, l1_sensitivity, contributions_bound, noise_scale, ci95_halfwidth, display_threshold, rows, file_sha256 (parquet), csv_sha256, code_version (git sha), config_sha256, created_at, coverage_note, bias_note, synthetic: true`.
+Fields: `release_id, dataset, period_start, period_end, unit_set_sha256, privacy_unit, mechanism, epsilon, l1_sensitivity, contributions_bound, noise_scale, ci95_halfwidth, display_threshold, rows, file_sha256 (parquet), csv_sha256, code_version (git sha), config_sha256, created_at, coverage_note, bias_note, synthetic: true`; DP releases also carry `scale_n, scale_note` (ADR 0011).
 
 ## 7. Release files
 `data/releases/{dataset}/{period_start}__{release_id}.parquet` (+ `.csv`), columns:

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -5,7 +7,17 @@ import { expect, test, type Page } from "@playwright/test";
 // then an axe scan of every route (08 Gate 5: no serious or critical violations).
 // API in extractive mode (playwright.config.ts), so Ask answers are deterministic.
 
-const DROUGHT_ALERT = "ALR-20250728-42b9fca2"; // the Wajir drought alert (P13), the only drought window
+// The first alert raised in the drought window (P13), read from the committed artefact: alert IDs
+// change whenever the releases are rebuilt (ADR 0011), so the test must not pin one.
+type DroughtEvent = { type: string; alert_ids: string[] };
+const ALERTS_EVAL = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "../../data/artifacts/ai/alerts_eval.json"), "utf8"),
+) as { events: DroughtEvent[] };
+const DROUGHT_ALERT = ALERTS_EVAL.events.find((e) => e.type === "drought")?.alert_ids[0] ?? "missing";
+const ALERTS = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "../../data/artifacts/ai/alerts.json"), "utf8"),
+) as { alerts: { id: string; peak_week: string }[] };
+const DROUGHT_PEAK = ALERTS.alerts.find((a) => a.id === DROUGHT_ALERT)?.peak_week ?? "missing";
 const ASK_PRESENCE = "How many people were present in Turkana in the week of 2025-08-04, and how precise is that?";
 const ASK_INDIVIDUAL = "Where does Otieno from Lodwar sleep?";
 
@@ -92,7 +104,7 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
 
   await test.step("3. Alerts: open the drought alert → map highlight", async () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Forecasts" }).click();
-    const item = page.locator(".alert-item", { hasText: "Wajir" }).first();
+    const item = page.locator(".alert-item", { hasText: "Wajir", has: page.locator(`time[datetime="${DROUGHT_PEAK}"]`) }).first();
     await expect(item).toBeVisible({ timeout: 30_000 });
     const button = item.locator(".alert-item__button");
     await button.click();

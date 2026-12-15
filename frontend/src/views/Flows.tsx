@@ -47,8 +47,10 @@ export function Flows({ route }: { route: RouteDef }) {
     setParams(next);
   };
 
-  const threshold = Number(manifest.data?.manifest["display_threshold"] ?? NaN);
-  const ci95 = Number(manifest.data?.manifest["ci95_halfwidth"] ?? NaN);
+  // ADR 0011: the API serves scaled estimates (value x N), so the manifest's threshold and margin scale too
+  const scale = od.data?.meta.scale_n ?? NaN;
+  const threshold = Number(manifest.data?.manifest["display_threshold"] ?? NaN) * scale;
+  const ci95 = Number(manifest.data?.manifest["ci95_halfwidth"] ?? NaN) * scale;
 
   // with a county chosen: its busiest moves to and from every county, read from the same release's matrix
   const top = useMemo(() => {
@@ -125,7 +127,7 @@ export function Flows({ route }: { route: RouteDef }) {
                             <p className="unit-detail__name">
                               {f.origin_name} to {f.dest_name}
                             </p>
-                            <Figure value={f.value} source={data.release_id} ci={[Math.max(0, f.value - f.ci95_halfwidth), f.value + f.ci95_halfwidth]} /> moves (phone lines, synthetic)
+                            <Figure value={f.value} source={data.release_id} ci={[Math.max(0, f.value - f.ci95_halfwidth), f.value + f.ci95_halfwidth]} /> moves (estimated phone lines, scaled estimate)
                           </div>
                         ) : null;
                       }}
@@ -136,7 +138,7 @@ export function Flows({ route }: { route: RouteDef }) {
                     <Loading label="Loading the map…" height={480} />
                   )}
                   <aside className="map-side">
-                    <SeqLegend breaks={breaks} source={data.release_id} title="Moves between counties this month (phone lines, synthetic); wider arcs carry more" />
+                    <SeqLegend breaks={breaks} source={data.release_id} title="Moves between counties this month (estimated phone lines, scaled estimate); wider arcs carry more" />
                     <p className="muted">
                       Source: <code data-source={data.release_id}>{data.release_id}</code>
                     </p>

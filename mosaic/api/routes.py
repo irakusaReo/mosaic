@@ -44,6 +44,23 @@ def _records(df: pd.DataFrame) -> list[dict[str, Any]]:
     return [{str(k): v for k, v in r.items()} for r in df.to_dict("records")]
 
 
+def _scaled(df: pd.DataFrame) -> pd.DataFrame:
+    """ADR 0011 §3.5: serve counts as estimated phone lines (value x N, margin x N).
+
+    Post-processing of published DP values [F-12]; `synthetic_value` keeps the release value.
+    """
+    cfg = get_config()
+    n, threshold = cfg.synth.scale_n, cfg.dp.display_threshold
+    out = df.copy()
+    out["synthetic_value"] = out["value"].astype(int)
+    out["value"] = out["synthetic_value"] * n
+    out["ci95_halfwidth"] = out["ci95_halfwidth"].astype(float) * n
+    out["display_value"] = [
+        f"<{threshold * n}" if v < threshold else str(v * n) for v in out["synthetic_value"]
+    ]
+    return out
+
+
 def _gate(manifest: dict[str, Any], preview: bool) -> None:
     if manifest["dataset"] in RESTRICTED and not preview:
         raise HTTPException(403, "Restricted release: add preview=true to view this demo index.")
@@ -199,7 +216,7 @@ def _week(request: Request, dataset: str, week: dt.date) -> dict[str, Any]:
 def presence(request: Request, week: dt.date) -> s.Presence:
     """The presence release whose week contains `week` (any day of the week resolves)."""
     m = _week(request, "presence_weekly", week)
-    df = _repo(request).table(m["release_id"])
+    df = _scaled(_repo(request).table(m["release_id"]))
     cols = list(s.PresenceRow.model_fields)
     return s.Presence(
         release_id=m["release_id"],
@@ -218,11 +235,13 @@ def presence_series(request: Request, unit_id: str) -> s.PresenceSeries:
     unit = repo.units[repo.units["unit_id"] == unit_id]
     if unit.empty:
         raise HTTPException(404, f"No release unit {unit_id}.")
-    pts = repo.presence_all[repo.presence_all["unit_id"] == unit_id].sort_values("week")
+    pts = _scaled(repo.presence_all[repo.presence_all["unit_id"] == unit_id].sort_values("week"))
     cols = list(s.SeriesPoint.model_fields)
     forecast = interval = note = None
     if repo.forecasts is not None:
-        fc = repo.forecasts[repo.forecasts["unit_id"] == unit_id].sort_values("week")
+        fc = repo.forecasts[repo.forecasts["unit_id"] == unit_id].sort_values("week").copy()
+        n = get_config().synth.scale_n
+        fc[["yhat", "lo80", "hi80"]] = fc[["yhat", "lo80", "hi80"]].astype(float) * n
         forecast = [s.ForecastPoint(**r) for r in _records(fc[["week", "yhat", "model"]])]
         interval = [s.IntervalPoint(**r) for r in _records(fc[["week", "lo80", "hi80"]])]
         card = repo.artifact("forecast_scorecard.json")
@@ -250,8 +269,9 @@ def _flows(repo: Repository, df: pd.DataFrame) -> list[s.Flow]:
             value=int(r["value"]),
             display_value=str(r["display_value"]),
             ci95_halfwidth=float(r["ci95_halfwidth"]),
+            synthetic_value=int(r["synthetic_value"]),
         )
-        for r in _records(df)
+        for r in _records(_scaled(df))
     ]
 
 
@@ -275,7 +295,7 @@ def od(
     pos = {c: i for i, c in enumerate(codes)}
     grid: list[list[int | None]] = [[None] * len(codes) for _ in codes]
     for o, d_, v in zip(df["origin_code"], df["dest_code"], df["value"], strict=True):
-        grid[pos[int(o)]][pos[int(d_)]] = int(v)
+        grid[pos[int(o)]][pos[int(d_)]] = int(v) * get_config().synth.scale_n
     n = top or get_config().api.od_top_default
     return s.OD(
         release_id=m["release_id"],
@@ -596,7 +616,9 @@ def report_national(request: Request) -> s.NationalReport:
     if not repo.of("presence_weekly") or not repo.of("od_monthly"):
         raise HTTPException(503, "No releases are published yet (make releases).")
     p = repo.of("presence_weekly")[-1]
-    pres = repo.table(p["release_id"]).groupby("county_code")["value"].sum()
+    ptab = repo.table(p["release_id"])
+    scale = get_config().synth.scale_n
+    pres = ptab.groupby("county_code")["value"].sum() * scale
     counties = [
         s.CountyPresence(county_code=c, county_name=n, presence=int(pres.get(c, 0)))
         for c, n in repo.counties.items()
@@ -609,6 +631,9 @@ def report_national(request: Request) -> s.NationalReport:
             release_id=p["release_id"],
             week_start=p["period_start"],
             total=sum(c.presence for c in counties),
+            total_ci95_halfwidth=float((ptab["ci95_halfwidth"].astype(float) ** 2).sum() ** 0.5)
+            * scale,
+            synthetic_total=int(ptab["value"].sum()),
         ),
         counties=counties,
         top_flows=_flows(

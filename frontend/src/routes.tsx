@@ -37,7 +37,7 @@ export const ROUTES: readonly RouteDef[] = [
     path: "/map",
     label: "Map",
     title: "Map explorer",
-    summary: "Each area of Kenya coloured by how many phone lines were seen there at night, week by week.",
+    summary: "Each area of Kenya coloured by the estimated number of phone lines seen there at night, week by week.",
     why: "Shows where activity rises or falls, for example when people leave an area during a drought.",
     next: { to: "/forecasts", label: "See the alerts for unusual weeks" },
     nav: true,

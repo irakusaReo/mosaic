@@ -36,29 +36,25 @@ def test_urban_flag_uses_density_threshold() -> None:
     assert out["urban"].tolist() == [True, False]
 
 
-def test_expected_sims_formula_matches_02_section1() -> None:
-    s = get_config().synth
-    assert expected_sims(100_000.0, urban=True) == pytest.approx(
-        100_000 * s.safaricom_sim_share * s.phone_access_urban / s.scale
-    )
-    assert expected_sims(100_000.0, urban=False) == pytest.approx(
-        100_000 * s.safaricom_sim_share * s.phone_access_rural / s.scale
-    )
+def test_expected_sims_is_expected_lines_over_scale_n() -> None:
+    # ADR 0011 §3.6: expected synthetic lines = expected real lines / N
+    assert expected_sims(2_000.0) == pytest.approx(2_000.0 / get_config().synth.scale_n)
 
 
 def _units(rows: list[tuple[int, str, int, float, bool, float]]) -> pd.DataFrame:
-    return pd.DataFrame(
+    df = pd.DataFrame(
         rows, columns=["adm2_id", "adm2_name", "county_code", "prior_pop", "urban", "area_km2"]
     ).assign(county_name="Testland")
+    # one real line per person, so expected_lines = prior_pop (ADR 0011 §3.2)
+    return df.assign(prior_pop_2026=df["prior_pop"], expected_lines=df["prior_pop"])
 
 
 THRESHOLD = 100
 
 
 def _pop_for(sims: float) -> float:
-    """Rural prior population that gives `sims` expected SIMs."""
-    s = get_config().synth
-    return sims * s.scale / (s.safaricom_sim_share * s.phone_access_rural)
+    """Prior population that gives `sims` expected synthetic lines (one line per person)."""
+    return sims * get_config().synth.scale_n
 
 
 def test_units_above_threshold_stay_separate() -> None:

@@ -197,7 +197,7 @@ def _ai_build(stage: str) -> int:
     if stage in ("calibrate", "all"):
         start = time.perf_counter()
         summary["calibrate"] = calibrate_ml.build(
-            inputs.RELEASES_DIR, inputs.load_release_units(), inputs.load_census(), out
+            inputs.RELEASES_DIR, inputs.load_release_units(), inputs.load_population_2026(), out
         )
         summary["calibrate_s"] = round(time.perf_counter() - start, 1)
     if stage in ("forecast", "all"):
@@ -209,7 +209,7 @@ def _ai_build(stage: str) -> int:
         summary["alerts"] = alerts.build(
             inputs.RELEASES_DIR,
             inputs.load_release_units(),
-            inputs.load_census(),
+            inputs.load_population_2026(),
             inputs.load_adjacency(),
             out,
         )

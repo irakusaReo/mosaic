@@ -87,10 +87,19 @@ def load_adjacency(geo_dir: Path = GEO_DIR) -> dict[int, set[int]]:
 
 
 def load_release_units(geo_dir: Path = GEO_DIR) -> pd.DataFrame:
-    """Release units from the public geo build (03 §1): area, urban, merged, census prior."""
+    """Release units from the public geo build (03 §1, ADR 0011): area, urban, merged, the
+    2026 prior population and the public lines-per-person model."""
     df = pd.read_parquet(geo_dir / "release_units.parquet")
     df["county_code"] = df["county_code"].astype("int64")
-    return df[["unit_id", "unit_name", "county_code", "merged", "urban", "area_km2", "prior_pop"]]
+    cols = ["unit_id", "unit_name", "county_code", "merged", "urban", "area_km2", "prior_pop"]
+    return df[[*cols, "prior_pop_2026", "lines_per_person"]]
+
+
+def load_population_2026() -> pd.DataFrame:
+    """KNBS mid-2026 county population (seed, as published; [F-21]; ADR 0011 §3.1)."""
+    df = pd.read_csv(REPO_ROOT / get_config().geo.population_2026_csv)
+    df["county_code"] = df["county_code"].astype("int64")
+    return df[["county_code", "county_name", "pop_2026"]]
 
 
 def load_census() -> pd.DataFrame:

@@ -1159,6 +1159,10 @@
       "title": "Origin Name",
       "type": "string"
      },
+     "synthetic_value": {
+      "title": "Synthetic Value",
+      "type": "integer"
+     },
      "value": {
       "title": "Value",
       "type": "integer"
@@ -1171,7 +1175,8 @@
      "dest_name",
      "value",
      "display_value",
-     "ci95_halfwidth"
+     "ci95_halfwidth",
+     "synthetic_value"
     ],
     "title": "Flow",
     "type": "object"
@@ -1475,6 +1480,14 @@
       "title": "Release Ids",
       "type": "array"
      },
+     "scale_n": {
+      "title": "Scale N",
+      "type": "integer"
+     },
+     "scale_note": {
+      "title": "Scale Note",
+      "type": "string"
+     },
      "synthetic": {
       "const": true,
       "default": true,
@@ -1483,7 +1496,9 @@
      }
     },
     "required": [
-     "generated_at"
+     "generated_at",
+     "scale_n",
+     "scale_note"
     ],
     "title": "Meta",
     "type": "object"
@@ -1605,9 +1620,17 @@
       "title": "Release Id",
       "type": "string"
      },
+     "synthetic_total": {
+      "title": "Synthetic Total",
+      "type": "integer"
+     },
      "total": {
       "title": "Total",
       "type": "integer"
+     },
+     "total_ci95_halfwidth": {
+      "title": "Total Ci95 Halfwidth",
+      "type": "number"
      },
      "week_start": {
       "title": "Week Start",
@@ -1617,7 +1640,9 @@
     "required": [
      "release_id",
      "week_start",
-     "total"
+     "total",
+     "total_ci95_halfwidth",
+     "synthetic_total"
     ],
     "title": "NationalPresence",
     "type": "object"
@@ -1944,6 +1969,10 @@
       "title": "Merged",
       "type": "boolean"
      },
+     "synthetic_value": {
+      "title": "Synthetic Value",
+      "type": "integer"
+     },
      "unit_id": {
       "title": "Unit Id",
       "type": "string"
@@ -1964,6 +1993,7 @@
      "value",
      "display_value",
      "ci95_halfwidth",
+     "synthetic_value",
      "merged"
     ],
     "title": "PresenceRow",
@@ -2360,6 +2390,10 @@
       "title": "Release Id",
       "type": "string"
      },
+     "synthetic_value": {
+      "title": "Synthetic Value",
+      "type": "integer"
+     },
      "value": {
       "title": "Value",
       "type": "integer"
@@ -2374,7 +2408,8 @@
      "release_id",
      "value",
      "display_value",
-     "ci95_halfwidth"
+     "ci95_halfwidth",
+     "synthetic_value"
     ],
     "title": "SeriesPoint",
     "type": "object"

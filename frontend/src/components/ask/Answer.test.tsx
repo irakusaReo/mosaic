@@ -4,7 +4,7 @@ import { renderWithProviders } from "../../test/render";
 import { AnswerBubble, type AskResult } from "./AnswerBubble";
 import { CitationChip, citationPeriod, citationTarget } from "./CitationChip";
 
-const META = { synthetic: true as const, generated_at: "2026-12-10T00:00:00+00:00", release_ids: ["MOS-PRS-20250804-75d5ba"] };
+const META = { synthetic: true as const, generated_at: "2026-12-10T00:00:00+00:00", release_ids: ["MOS-PRS-20250804-75d5ba"], scale_n: 20, scale_note: "" };
 
 const GROUNDED: AskResult = {
   answer:

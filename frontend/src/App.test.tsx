@@ -176,7 +176,7 @@ describe("overview first run (UX-01)", () => {
     // the people estimate sits beside the phone-line count, with its own source, never instead of it
     const estimate = await screen.findByText("people (model estimate)");
     expect(estimate.parentElement?.querySelector('[data-source="calibration"]')).not.toBeNull();
-    expect(screen.getByText("phone lines seen at night, nationally")).toBeInTheDocument();
+    expect(screen.getByText("estimated phone lines seen at night, nationally (scaled estimate)")).toBeInTheDocument();
   });
 
   it("labels alert types in plain words", async () => {

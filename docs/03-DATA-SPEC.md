@@ -8,7 +8,8 @@ Everything here is **synthetic** except the inputs marked [F-xx]. All numbers co
 3. Assign each ADM2 to its ADM1 by representative point-in-polygon. Assert every ADM2 has exactly one county, and print the ADM2 count; do not assume it.
 4. Compute areas in an equal-area CRS (EPSG:6933). Print the national total and assert it lies in **[560,000, 600,000] km²** (an engineering sanity bound on the boundary file, not a published fact).
 5. Assert that the county populations sum to `expected_population_total` (47,564,296) [F-05].
-6. **ADM2 population prior (public model, ASSUMPTION):** within each county, `w = area_km2 ** 0.35`; for Nairobi and Mombasa use `w = 1`; `prior_pop = county_pop × w / Σw`. Then `density_prior = prior_pop / area` and `urban = density_prior ≥ urban_density_per_km2`. Document in the UI that this is a model, not census data.
+5a. **County population 2026 (ADR 0011 §3.1):** `data/seed/kenya_counties_2026.csv` holds the published KNBS 2026 county projections (`pop_2026`, Vol. XVI Appendix 5) plus the 2025 and 2030 columns for reference [F-21]. Assert 47 counties, that the sum equals `geo.expected_population_2026_counties` (54,226,998), and that it is within rounding (one person per county) of the national 54,227,015 [F-20].
+6. **ADM2 population prior (public model, ASSUMPTION):** within each county, `w = area_km2 ** 0.35`; for Nairobi and Mombasa use `w = 1`; `prior_pop = county_pop × w / Σw`. Then `density_prior = prior_pop / area` and `urban = density_prior ≥ urban_density_per_km2`. Document in the UI that this is a model, not census data. `prior_pop_2026 = prior_pop / county_pop × county_pop_2026` (same within-county shares). **Public line model (ADR 0011 §3.2):** `expected_lines = prior_pop_2026 × access(urban|rural) × k`, with `k` solved so that Σ `expected_lines` = `synth.targets.lines` (40,610,000 one-month active Kenya customers, HY27 [F-19]); `lines_per_person = expected_lines / prior_pop_2026`.
 7. Build `release_units` with the merge rule from 02-DP-SPEC §1.
 8. Outputs: `data/geo/adm1.geojson`, `adm2.geojson` (simplified, coordinates rounded to 5 dp), `units.parquet` (adm2 attributes), `release_units.parquet`, `release_units.geojson`, `county_adjacency.json` (touching polygons), `SOURCES.json`. Size: ≤ 8 MB total.
 
@@ -19,9 +20,10 @@ All randomness: `rng = np.random.default_rng(cfg.seed + OFFSET[step])` with fixe
 - Place each site uniformly at random inside its ADM2 polygon (rejection sampling in projected CRS). Capacity class is drawn from {small, medium, large} with probabilities by urban flag.
 Allocation exponents and capacity-class probabilities: `config.synth.site_alloc_*`, `config.synth.site_capacity_probs` (ASSUMPTION).
 ### 2.2 SIMs
-- `n_sims(adm2) ~ Poisson(prior_pop × safaricom_sim_share × access(urban) / scale)`. Expect about 95k SIMs nationally; print the number.
-- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site` (uniform among the home ADM2's sites), `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_user` (Bernoulli 0.85), `mobility_propensity` (Gamma, mean 1).
-Attribute probabilities and the propensity Gamma shape: `config.synth.pastoral_prob_rural_pastoral_adm2`, `mpesa_user_prob`, `mobility_propensity_gamma_shape` (ASSUMPTION; mean fixed at 1).
+- `n_sims(adm2) ~ Poisson(expected_lines / scale_n)` with `scale_n = 20` (ADR 0011 §3.4: the smallest N that keeps `make synth` under 5 minutes and 2 GB, measured). That gives about 2.03M synthetic lines; × 20 ≈ 40.6M, within ±1% of the target [F-19] (test).
+- Attributes: `sim_idx` (int32, internal only), `home_unit` (ADM2), `home_site` (uniform among the home ADM2's sites), `county_code`, `pastoral` (Bernoulli 0.5 if a rural ADM2 in a pastoral county), `mpesa_customers` (int8, 1 or 2), `mobility_propensity` (Gamma, mean 1).
+- **M-PESA (ADR 0011 §3.3, ASSUMPTION):** M-PESA is *not* modelled as a subset of lines, because Safaricom reports more M-PESA customers (42.31M) than one-month active lines (40.61M) [F-19]. Every line carries one M-PESA customer, plus a second with probability `r − 1`, where `r = targets.mpesa_customers / targets.lines` (≈ 1.042). Σ `mpesa_customers × scale_n` is within ±1% of 42.31M (test). The privacy unit stays the line, with the MPX clip of 20 per line.
+Attribute probabilities and the propensity Gamma shape: `config.synth.pastoral_prob_rural_pastoral_adm2`, `mobility_propensity_gamma_shape` (ASSUMPTION; mean fixed at 1).
 ### 2.3 Weekly location (104 weeks from `history_start_monday`)
 For each week, compute each SIM's **modal night unit** (vectorised):
 - **Baseline:** home, except with probability `inter_county_weekly_move_prob × mobility_propensity`, in which case the SIM is away at a destination drawn from a gravity model over ADM2 centroids (mass = prior_pop; decay exponent = `gravity_distance_decay`; 70% within county).
@@ -41,14 +43,14 @@ Implementation notes (P04; constants in `config.synth.dynamics`):
 - `mpesa_weekly_truth`: `week:int16, sim_idx:int32, county_code:int16 (home), txn:int32` (unclipped; MPX clips to 20).
 - `network_sites_weekly`: `week, site_id, adm2_id, county_code, capacity_class, present_sims, availability_pct, peak_load, throughput_mbps`. Capacities and base throughputs are ASSUMPTION values in `config.synth.network`.
 ### 2.4 M-PESA weekly (synthetic)
-`txn ~ round(LogNormal(mean_log, sigma_log))` for `mpesa_user` SIMs; December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
+`txn ~ round(LogNormal(mean_log, sigma_log))` per M-PESA customer on the line (a line with two customers sums two draws); December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
 ### 2.5 Network weekly (synthetic, non-personal)
-Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale / capacity`, `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply. The network release aggregates site KPIs to **release units** (02 §1), so the map, the network layers and the twin's `network_capacity` scenario share one unit set.
+Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale_n / capacity` (capacities ×1.8 in ADR 0011 §3.7 so the median peak load stays about 0.45), `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply. The network release aggregates site KPIs to **release units** (02 §1), so the map, the network layers and the twin's `network_capacity` scenario share one unit set.
 
 ## 3. Outputs (`data/raw_synthetic/`, gitignored)
 `sites.parquet`, `sims.parquet`, `weekly_presence_truth.parquet (week:int16, sim_idx:int32, unit_id:int16 or null if unobserved)`, `weekly_moves_truth.parquet`, `mpesa_weekly_truth.parquet`, `network_sites_weekly.parquet`, `SYNTH_MANIFEST.json` (seed, config sha, row counts, file sha256).
 
 ## 4. Acceptance
 - Two runs with the same seed give identical file SHA-256s (test).
-- Generation takes under 5 minutes on a laptop; peak RAM is under 2 GB.
-- County SIM totals / (share × access / scale) correlate with the census at r > 0.99 by construction. Report it, but label it "construction check, not validation".
+- Generation takes under 5 minutes on a laptop; peak RAM is under 2 GB. Presence and M-PESA truth are streamed with one Parquet row group per week, so readers load one week at a time.
+- County line totals × scale_n / lines_per_person correlate with the KNBS 2026 county projection at r > 0.99 by construction. Report it, but label it "construction check, not validation".

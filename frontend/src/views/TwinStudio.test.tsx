@@ -201,6 +201,6 @@ describe("Twin Studio guided flow (UX-02, UX-03, D3)", () => {
     const summary = await screen.findByText(/covers the most people in normal conditions/);
     expect(summary).toHaveTextContent(/^Site 2/);
     const values = [...summary.querySelectorAll("[data-figure] data")].map((d) => d.getAttribute("value"));
-    expect(values).toEqual(["38000", "31800", "48200", "91900", "80800", "105000"]);
+    expect(values).toEqual(["43000", "36700", "60000", "102000", "84200", "122000"]);
   });
 });

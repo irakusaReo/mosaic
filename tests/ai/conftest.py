@@ -20,6 +20,8 @@ UNITS = pd.DataFrame(
         "urban": [True, False, False, True],
         "area_km2": [20.0, 400.0, 900.0, 30.0],
         "prior_pop": [200_000.0, 100_000.0, 150_000.0, 250_000.0],
+        "prior_pop_2026": [220_000.0, 110_000.0, 165_000.0, 275_000.0],
+        "lines_per_person": [0.95, 0.7, 0.7, 0.95],
     }
 )
 
@@ -113,6 +115,6 @@ def toy_census() -> pd.DataFrame:
         {
             "county_code": [1, 2],
             "county_name": ["One", "Two"],
-            "population_2019": [900_000, 1_300_000],
+            "pop_2026": [990_000, 1_430_000],
         }
     )

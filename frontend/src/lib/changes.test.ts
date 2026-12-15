@@ -9,6 +9,7 @@ const row = (unit_id: string, value: number, county_code = 47, display?: string)
   value,
   display_value: display ?? String(value),
   ci95_halfwidth: H,
+  synthetic_value: value,
   merged: false,
 });
 const week = (i: number, rows: Schemas["PresenceRow"][]): Schemas["Presence"] => ({
@@ -16,7 +17,7 @@ const week = (i: number, rows: Schemas["PresenceRow"][]): Schemas["Presence"] =>
   week_start: `2026-01-0${String(i)}`,
   week_end: `2026-01-0${String(i)}`,
   rows,
-  meta: { synthetic: true, generated_at: "" },
+  meta: { synthetic: true, generated_at: "", scale_n: 20, scale_note: "" },
 });
 
 // 8 weeks: A goes 100 → 120 (a clear rise), B goes 200 → 190 (a fall), C goes 300 → 304 (noise), D is in another county

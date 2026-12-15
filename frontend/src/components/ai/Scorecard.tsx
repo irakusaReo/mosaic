@@ -13,8 +13,8 @@ export function Scorecard({ card, countyCode }: { card: Card; countyCode: number
   const met = nat.pct_units_beating_baseline >= target;
   const src = "Forecast scorecard (synthetic)";
   return (
-    <section className="card scorecard" aria-labelledby="scorecard-title" data-source={src}>
-      <h2 id="scorecard-title" className="card__title">
+    <section className="ds-card scorecard" aria-labelledby="scorecard-title" data-source={src}>
+      <h2 id="scorecard-title" className="ds-card__title">
         Back-test scorecard
       </h2>
       <p className="scorecard__headline">

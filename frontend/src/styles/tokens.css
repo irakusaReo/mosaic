@@ -67,6 +67,7 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --content-max: 76rem;
+  --icon-size: 20px;     /* [EXT] Lucide icons */
 
   /* ---- radius ---- */
   --radius-input: 0px;   /* [PW] square inputs */

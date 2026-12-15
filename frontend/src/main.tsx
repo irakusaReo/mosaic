@@ -5,6 +5,7 @@ import "@fontsource/figtree/latin-600.css";
 import "@fontsource/figtree/latin-700.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/ds.css";
 import "./styles/views.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

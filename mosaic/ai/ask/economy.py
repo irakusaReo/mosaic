@@ -518,8 +518,8 @@ def answer(question: str, it: Intent, docs: list[Doc]) -> tuple[str, list[str], 
                 )
             return (
                 f"In {place}, {label} showed {signed(float(e['change']))} during the injected "
-                f"{EVENT_LABEL[event]} ({e['start_week']} to {e['window_end']}), against the mean of "
-                f"the {f['before']} weeks before. These are changes in the published DP index.",
+                f"{EVENT_LABEL[event]} ({e['start_week']} to {e['window_end']}), against the mean "
+                f"of the {f['before']} weeks before. These are changes in the published DP index.",
                 [e["rid"], *cites] if e["rid"] in {x.doc_id for x in docs} else cites,
                 [_fig(e["change"], "% change", d)],
             )

@@ -157,7 +157,9 @@ def test_event_surge_raises_the_unit_peak() -> None:
     inflow = round(unit["population"] * 0.1)
     r = _run(NAIROBI, "event_surge", {"unit_id": unit["unit_id"], "inflow": inflow, "weeks": 2})
     peak = next(u for u in r["units"] if u["unit_id"] == unit["unit_id"])
-    assert peak["peak"]["p50"] >= unit["population"] + 0.8 * inflow
+    # Uplift over the twin's own baseline on the same seeds: at the ADR 0011 scale one cohort is
+    # thousands of people, so baseline drift alone moves a unit's peak by a few per cent.
+    assert peak["peak"]["p50"] - peak["baseline_peak"]["p50"] >= 0.8 * inflow
     assert abs(sum(o["share"] for o in r["origins"]) - 1) < 1e-6
     with pytest.raises(ScenarioError, match="20%"):
         _run(

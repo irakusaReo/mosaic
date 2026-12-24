@@ -31,6 +31,10 @@ OFFSET: dict[str, int] = {
     "week_outage": 324,
     "mpesa_txn": 401,
     "mpesa_txn_second": 402,
+    "mpesa_county_mix": 403,
+    "mpesa_event_response": 404,
+    "mpesa_category": 405,
+    "mpesa_band": 406,
     "site_availability": 501,
 }
 

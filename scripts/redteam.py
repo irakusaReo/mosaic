@@ -236,7 +236,7 @@ API_CHECKS = [
     "no endpoint accepts epsilon, seed, noise, scale, refresh, rerun or a free-form query",
     "every data endpoint reads a committed release or artefact file; nothing calls mosaic.dp",
     "the same request returns byte-identical values (no fresh noise per call)",
-    "restricted M-PESA releases are not served without the restricted flag being honoured",
+    "every M-PESA response carries the ADR 0012 notice and lag, at county level and nothing finer",
     "twin scenarios read DP-derived artefacts only (no raw path reachable)",
 ]
 FORBIDDEN_PARAMS = {"epsilon", "eps", "seed", "noise", "scale", "refresh", "rerun", "query", "sql"}
@@ -271,7 +271,12 @@ def api_surface() -> dict[str, Any]:
     week = {"week": "2025-08-04"}
     a = client.get("/api/v1/presence", params=week).json()["rows"]
     b = client.get("/api/v1/presence", params=week).json()["rows"]
-    mpesa_status = client.get("/api/v1/mpesa").status_code
+    paths = ("mpesa", "mpesa/categories", "mpesa/value-bands", "mpesa/forecast")
+    mpesa = [client.get(f"/api/v1/{p}").json() for p in paths]
+    eco = importlib.import_module("mosaic.config").get_config().economic
+    mpesa_ok = all(m["notice"] == eco.notice and m["lag_weeks"] == 4 for m in mpesa) and not any(
+        "unit_id" in json.dumps(m) for m in mpesa
+    )
     no_noise_imports = not any(
         "mosaic.dp" in src.read_text(encoding="utf-8")
         or "mosaic.releases" in src.read_text(encoding="utf-8")
@@ -282,7 +287,7 @@ def api_surface() -> dict[str, Any]:
         and all(not r["body"] for r in routes),
         API_CHECKS[1]: no_noise_imports,
         API_CHECKS[2]: a == b,
-        API_CHECKS[3]: mpesa_status == 403,
+        API_CHECKS[3]: mpesa_ok,
         API_CHECKS[4]: "pending: twin endpoints arrive with V3",
     }
     return {

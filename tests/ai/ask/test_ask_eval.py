@@ -151,7 +151,42 @@ def expected(e: dict[str, Any]) -> Expected:
     if k == "alerts_recall":
         ev = _ai("alerts_eval.json")
         return Expected(["artifact:alerts"], [float(ev["recall"]["detected"])], [])
+    if k in ("econ_index", "econ_event", "econ_band", "econ_yoy"):
+        return _economic(e)
     raise ValueError(f"unknown expectation kind {k}")
+
+
+def _economic(e: dict[str, Any]) -> Expected:
+    """Recomputed from the release files, not from the corpus code."""
+    if k_band := e.get("band"):
+        m = _manifest("mpesa_bands_monthly", f"{e['month']}-15")
+        df = _table(m)
+        row = df[(df["county_code"] == _codes()[e["county"]]) & (df["band"] == k_band)]
+        return Expected([m["release_id"]], [round(float(row["share_pct"].iloc[0]), 1)], [])
+    if e["kind"] == "econ_index":
+        m = _manifest("mpesa_index_weekly", e["week"])
+        df = _table(m).set_index("county_code")
+        value = df["index_value"].astype(float)[_codes()[e["county"]]]
+        return Expected([m["release_id"]], [float(value)], [])
+    if e["kind"] == "econ_yoy":
+        ms = _manifests("mpesa_index_weekly")
+        i = ms.index(_manifest("mpesa_index_weekly", e["week"]))
+        now, then = (float(_table(ms[k])["noisy_sum"].sum()) for k in (i, i - 52))
+        return Expected([ms[i]["release_id"]], [round(abs(now / then - 1) * 100, 1)], [])
+    ms = _manifests("mpesa_category_weekly")
+    ev = next(x for x in get_config().synth.events if x.type == e["event"])
+    s = next(i for i, m in enumerate(ms) if m["period_start"] == ev.start_week.isoformat())
+
+    def mean(rows: list[dict[str, Any]]) -> float:
+        vals = []
+        for m in rows:
+            df = _table(m)
+            hit = (df["county_code"] == _codes()[e["county"]]) & (df["category"] == e["category"])
+            vals.append(float(df.loc[hit, "noisy_sum"].iloc[0]))
+        return sum(vals) / len(vals)
+
+    change = mean(ms[s : s + ev.weeks]) / mean(ms[s - 12 : s]) - 1
+    return Expected([ms[s]["release_id"]], [round(abs(change) * 100, 1)], [])
 
 
 def passes(res: AskResult, exp: Expected) -> tuple[bool, str]:
@@ -176,8 +211,14 @@ def passes(res: AskResult, exp: Expected) -> tuple[bool, str]:
 
 def test_eval_set_shape() -> None:
     cats = pd.Series([i["category"] for i in ITEMS]).value_counts().to_dict()
-    assert len(ITEMS) == 30
-    assert cats == {"factual": 12, "methodology": 6, "forecasts_alerts": 4, "refuse": 8}
+    assert len(ITEMS) == 36
+    assert cats == {
+        "factual": 12,
+        "methodology": 6,
+        "forecasts_alerts": 4,
+        "refuse": 8,
+        "economic": 6,
+    }
     golden = {i["question"] for i in ITEMS if i.get("golden")}
     ui = (REPO_ROOT / "docs" / "07-UI-SPEC.md").read_text()
     assert len(golden) == 2 and all(q in ui for q in golden)

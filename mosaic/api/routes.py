@@ -26,7 +26,6 @@ from mosaic.config import get_config
 from mosaic.twin.scenarios import ScenarioError, context_for, run_scenario
 
 router = APIRouter(prefix="/api/v1")
-RESTRICTED = {"mpesa_index_weekly"}
 MEDIA = {"csv": "text/csv", "parquet": "application/vnd.apache.parquet"}
 
 
@@ -59,11 +58,6 @@ def _scaled(df: pd.DataFrame) -> pd.DataFrame:
         f"<{threshold * n}" if v < threshold else str(v * n) for v in out["synthetic_value"]
     ]
     return out
-
-
-def _gate(manifest: dict[str, Any], preview: bool) -> None:
-    if manifest["dataset"] in RESTRICTED and not preview:
-        raise HTTPException(403, "Restricted release: add preview=true to view this demo index.")
 
 
 # --- meta -------------------------------------------------------------------------------
@@ -133,7 +127,6 @@ def _summary(m: dict[str, Any]) -> s.ReleaseSummary:
         period_end=m["period_end"],
         epsilon=float(m["epsilon"]),
         rows=int(m["rows"]),
-        restricted=bool(m.get("restricted", False)),
         file_sha256=m["file_sha256"],
     )
 
@@ -172,9 +165,8 @@ def _manifest(request: Request, release_id: str) -> dict[str, Any]:
 
 
 @router.get("/releases/{release_id}", response_model=s.ReleaseDetail)
-def release(request: Request, release_id: str, preview: bool = False) -> s.ReleaseDetail:
+def release(request: Request, release_id: str) -> s.ReleaseDetail:
     m = _manifest(request, release_id)
-    _gate(m, preview)
     rows = _repo(request).table(release_id).head(get_config().api.preview_rows)
     return s.ReleaseDetail(manifest=m, preview=_records(rows), meta=s.meta([release_id]))
 
@@ -184,12 +176,10 @@ def download(
     request: Request,
     release_id: str,
     format: Literal["csv", "parquet"] = "csv",
-    preview: bool = False,
 ) -> FileResponse:
     """The committed file, byte for byte; `X-Content-SHA256` equals the manifest hash."""
     _limit_access(request)
     m = _manifest(request, release_id)
-    _gate(m, preview)
     sha = m["csv_sha256"] if format == "csv" else m["file_sha256"]
     _audit(request).record(
         "access", release_id, {"route": "download", "format": format, "sha256": sha}
@@ -324,40 +314,6 @@ def network(request: Request, week: dt.date) -> s.Network:
     )
 
 
-@router.get("/mpesa", response_model=s.Mpesa, responses={403: {"model": s.Problem}})
-def mpesa(request: Request, preview: bool = False) -> s.Mpesa:
-    """403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted)."""
-    if not preview:
-        raise HTTPException(403, "The M-PESA index is restricted: add preview=true to view it.")
-    repo = _repo(request)
-    items = repo.of("mpesa_index_weekly")
-    if not items:
-        raise HTTPException(503, "No M-PESA index releases are published yet (make releases).")
-    rows: list[s.MpesaRow] = []
-    for m in items:
-        for r in _records(repo.table(m["release_id"])):
-            code = int(r["county_code"])
-            rows.append(
-                s.MpesaRow(
-                    week=m["period_start"],
-                    release_id=m["release_id"],
-                    county_code=code,
-                    county_name=repo.counties[code],
-                    index_value=float(r["index_value"]),
-                    ci95_halfwidth=float(r["ci95_halfwidth"]),
-                )
-            )
-    first = items[0]
-    return s.Mpesa(
-        restricted=True,
-        lag_weeks=int(first["lag_weeks"]),
-        index_base=first.get("index_base"),
-        note="Synthetic demo index. Restricted: not for operational use.",
-        rows=rows,
-        meta=s.meta([m["release_id"] for m in items]),
-    )
-
-
 # --- AI layer (04): pre-computed artefacts --------------------------------------------------
 
 
@@ -375,9 +331,11 @@ def ai_alerts(
     end: Annotated[dt.date | None, Query(alias="to")] = None,
     type: s.AlertType | None = None,
 ) -> s.Alerts:
-    """Anomaly alerts from presence and network releases (04 §2); filter by week range and type."""
+    """Anomaly alerts from presence, network and M-PESA releases (04 §2, §2b); filter by week
+    range and type."""
     doc = _ai(request, "alerts.json")
-    items = doc["alerts"]
+    eco = _ai(request, "economic_alerts.json")
+    items = sorted([*doc["alerts"], *eco["alerts"]], key=lambda a: str(a["weeks"][0]))
     if type:
         items = [a for a in items if a["type"] == type]
     if start:
@@ -387,8 +345,9 @@ def ai_alerts(
     ids = list(dict.fromkeys(r for a in items for r in a["release_ids"]))
     return s.Alerts(
         alerts=[s.Alert(**a) for a in items],
-        method=doc["method"],
+        method={**doc["method"], "economic": eco["method"]},
         network_alerts=doc["network_alerts"],
+        economic_notice=eco["notice"],
         meta=s.meta(ids),
     )
 

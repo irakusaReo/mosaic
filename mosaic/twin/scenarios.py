@@ -23,12 +23,20 @@ import pandas as pd
 from pydantic import ValidationError
 
 from mosaic.config import REPO_ROOT, get_config
+from mosaic.twin import economic as eco
 from mosaic.twin.geometry import contains, haversine_km, polygons_of
 from mosaic.twin.model import AWAY, CohortAgent, CountyTwin, TwinCalibration
 from mosaic.twin.params import MODELS
 
 LABEL = "Scenario, not prediction"
-LIBRARY = ("facility_placement", "displacement", "event_surge", "road_change", "network_capacity")
+LIBRARY = (
+    "facility_placement",
+    "displacement",
+    "event_surge",
+    "road_change",
+    "network_capacity",
+    "economic_shock",
+)
 COMMON_ASSUMPTIONS = [
     "Agents are cohorts of about 2,000 people built from DP presence releases; "
     "none is a person or SIM.",
@@ -55,6 +63,7 @@ class ScenarioContext:
     county_names: dict[int, str]
     peak_load: dict[str, float]
     network_release_id: str | None
+    economy: dict[str, Any] | None = None  # econ_elasticities.json (05 §1b)
     _cache: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -100,7 +109,14 @@ def context_for(county_code: int, data_dir: Path = REPO_ROOT / "data") -> Scenar
         county_names=names,
         peak_load=peak,
         network_release_id=net_id,
+        economy=_economy(data_dir / "artifacts" / "twin" / eco.ELASTICITIES),
     )
+
+
+@lru_cache(maxsize=2)
+def _economy(path: Path) -> dict[str, Any] | None:
+    """One shared copy for all county contexts."""
+    return dict(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
 
 
 def _latest_peak_load(folder: Path) -> tuple[dict[str, float], str | None]:
@@ -173,6 +189,49 @@ def _baseline_runs(ctx: ScenarioContext) -> np.ndarray:
     return out
 
 
+# --- economic outputs shared by the scenarios (05 §3, ADR 0012) ------------------------------
+
+HIDDEN: dict[str, float | None] = {"p5": None, "p50": None, "p95": None}
+
+
+def _econ(ctx: ScenarioContext) -> dict[str, Any]:
+    if ctx.economy is None:
+        raise ScenarioError("the economic elasticities are not built yet (make twin)")
+    return ctx.economy
+
+
+def _unit_rates(ctx: ScenarioContext, keys: list[str]) -> np.ndarray:
+    """Weekly transactions per person by unit, for the sum of `keys`, rescaled to the county."""
+    act = _econ(ctx)["activity"]
+    cols = [act["keys"].index(k) for k in keys]
+    rural, urban = (float(sum(act[f"{r}_rate"][c] for c in cols)) for r in ("rural", "urban"))
+    rate = np.array([urban if u["urban"] else rural for u in ctx.units])
+    pop = np.array([u["population"] for u in ctx.units])
+    county = float(sum(act["counties"][str(ctx.code)]["weekly_transactions"][c] for c in cols))
+    out: np.ndarray = rate * county / float((rate * pop).sum())
+    return out
+
+
+def _county_rate(ctx: ScenarioContext, code: int) -> float:
+    """Mean weekly transactions per person of a county (all categories)."""
+    c = _econ(ctx)["activity"]["counties"][str(code)]
+    return float(c["weekly_transactions"][0]) / float(c["population"])
+
+
+def _econ_meta(ctx: ScenarioContext) -> dict[str, Any]:
+    cfg = get_config()
+    return {
+        "notice": cfg.economic.notice,
+        "lag_weeks": int(cfg.dp.datasets["mpesa_index_weekly"].lag_weeks or 0),
+        "release_ids": list(_econ(ctx)["activity"]["release_ids"]),
+    }
+
+
+def _elasticity(ctx: ScenarioContext, shock: str) -> dict[str, Any]:
+    out: dict[str, Any] = _econ(ctx)["events"][shock]
+    return out
+
+
 # --- 1. facility placement ----------------------------------------------------------------
 
 
@@ -192,7 +251,12 @@ def _facility(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
     weight = float(ctx.cal.cohort_weight.mean())
     lons = np.array([p["lon"] for p in pins])
     lats = np.array([p["lat"] for p in pins])
-    site_pop, combined, gains = [], [], []
+    site_type = str(params["site_type"])
+    keys = eco.SITE_KEYS[site_type]
+    rates = _unit_rates(ctx, keys)
+    unit_pop = np.array([u["population"] for u in ctx.units])
+    average_unit = float((rates * unit_pop).sum()) / len(unit_pop)  # index 100
+    site_pop, combined, gains, activity = [], [], [], []
     for seed in _seeds():
         rng = np.random.default_rng(seed)
         counts = rng.multinomial(ctx.cal.n_agents, shares / shares.sum())
@@ -207,6 +271,8 @@ def _facility(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
         )
         within = d <= radius
         site_pop.append(within.sum(axis=1) * weight)
+        spend = rates[ctx.cal.cohort_unit[idx]] * weight
+        activity.append((within * spend[None, :]).sum(axis=1) / average_unit * 100)
         any_site = within.any(axis=0)
         combined.append(any_site.sum() * weight)
         gains.append(
@@ -215,7 +281,7 @@ def _facility(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
                 for s in range(len(pins))
             ]
         )
-    sp, gn = np.array(site_pop), np.array(gains)
+    sp, gn, ac = np.array(site_pop), np.array(gains), np.array(activity)
     floor = _floor()
     sites: list[dict[str, Any]] = []
     for s, pin in enumerate(pins):
@@ -230,21 +296,37 @@ def _facility(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
                 "marginal_gain": {"p5": None, "p50": None, "p95": None}
                 if hidden
                 else _band(gn[:, s], floor),
+                "activity_index": dict(HIDDEN) if hidden else _band(ac[:, s]),
             }
         )
     shown = [x for x in sites if not x["suppressed"]]
     best = max(shown, key=lambda x: float(x["population"]["p50"]))["site"] if shown else None
     return {
+        "site_type": site_type,
         "condition": condition,
         "radius_km": radius,
         "sites": sites,
+        "economic": {
+            **_econ_meta(ctx),
+            "categories": keys,
+            "index_base": f"100 = an average sub-county of {ctx.county_name}",
+        },
         "combined": _band(np.array(combined), floor),
         "best_site": best,
         "assumptions": [
             "Cohort positions are resampled with the condition's unit shares (drought: 05 §1.2, "
             f"method {ctx.drought['method']}); distances are great-circle (haversine).",
+            "Catchment activity = people in range x a weekly transaction rate for urban or rural "
+            "areas, fitted across the 47 counties and rescaled to this county's releases. No "
+            "M-PESA data exists below county level, so this is a model estimate. The rate is the "
+            "normal one, also in a drought.",
         ],
-        "params": {"points": pins, "radius_km": radius, "condition": condition},
+        "params": {
+            "site_type": site_type,
+            "points": pins,
+            "radius_km": radius,
+            "condition": condition,
+        },
     }
 
 
@@ -276,6 +358,7 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
     weeks = get_config().twin.horizon_weeks
     kernel = blocked_kernel(ctx.cal, affected)
     per_rep: list[list[dict[str, float]]] = []
+    left: list[list[float]] = []  # last week: displaced people by affected home unit
     for seed in _seeds():
         m = CountyTwin(ctx.cal, seed=seed, displaced_kernel=kernel)
         for a in m.agents:
@@ -291,6 +374,11 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
                     dest[key] = dest.get(key, 0.0) + a.weight
             rep.append(dest)
         per_rep.append(rep)
+        gone = dict.fromkeys(sorted(affected), 0.0)
+        for a in m.agents:
+            if a.displaced:
+                gone[a.home] += a.weight * (a.unit != a.home)
+        left.append([gone[u] for u in sorted(affected)])
     floor = _floor()
     out_weeks = []
     for w in range(weeks):
@@ -327,17 +415,79 @@ def _displacement(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any
     return {
         "displacement_type": kind,
         "weeks": out_weeks,
+        "economic": _displaced_economy(ctx, sorted(affected), np.array(left), per_rep),
         "assumptions": [
             f"At week 0, {severity:.0%} of cohort weight homed in the affected units is displaced.",
             "Displaced cohorts move by the kernel with affected units blocked; those that "
             "leave the county go to destinations in proportion to its OD row and stay "
             "away over the horizon.",
+            "Displaced people keep transacting at the average rate of the areas they left "
+            "(ASSUMPTION: releases record the home county, so this cannot be observed). Lost "
+            "activity counts only the people who left, not a fall among those who stay; the "
+            "Economic shock scenario covers that.",
         ],
         "params": {
             "affected_units": sorted(ctx.cal.unit_ids[i] for i in affected),
             "severity": severity,
             "type": kind,
         },
+    }
+
+
+def _displaced_economy(
+    ctx: ScenarioContext, affected: list[int], left: np.ndarray, per_rep: list[Any]
+) -> dict[str, Any]:
+    """Activity lost at the origins and pressure on the hosts in the last week of the horizon."""
+    floor = _floor()
+    rates = _unit_rates(ctx, ["total"])
+    pop = np.array([u["population"] for u in ctx.units])
+    origins = []
+    for j, i in enumerate(affected):
+        hidden = pop[i] < floor
+        lost = np.minimum(left[:, j] / max(pop[i], 1.0), 1.0) * 100
+        origins.append(
+            {
+                "unit_id": ctx.cal.unit_ids[i],
+                "unit_name": ctx.units[i]["unit_name"],
+                "activity_lost_pct": dict(HIDDEN) if hidden else _band(lost),
+                "suppressed": bool(hidden),
+            }
+        )
+    weight = pop[affected]
+    guest_rate = float((rates[affected] * weight).sum() / max(float(weight.sum()), 1.0))
+    counties = _econ(ctx)["activity"]["counties"]
+    hosts = []
+    for k in sorted({k for rep in per_rep for k in rep[-1]}):
+        arrivals = np.array([rep[-1].get(k, 0.0) for rep in per_rep])
+        if k.startswith("C-"):
+            if k[2:] not in counties:
+                continue
+            code = int(k[2:])
+            residents, host_rate = float(counties[k[2:]]["population"]), _county_rate(ctx, code)
+            kind, name = "county", ctx.county_names.get(code, k)
+        else:
+            i = ctx.cal.unit_ids.index(k)
+            residents, host_rate = float(pop[i]), float(rates[i])
+            kind, name = "unit", str(ctx.units[i]["unit_name"])
+        # both the guests and the residents must reach the minimum, or arrivals could be read back
+        if residents < floor or float(np.median(arrivals)) < floor:
+            continue
+        share = arrivals / residents * 100
+        hosts.append(
+            {
+                "destination": k,
+                "kind": kind,
+                "name": name,
+                "arrivals_pct": _band(share),
+                "added_activity_pct": _band(share * guest_rate / host_rate),
+            }
+        )
+    hosts.sort(key=lambda h: -float(h["added_activity_pct"]["p50"] or 0))
+    return {
+        **_econ_meta(ctx),
+        "week": get_config().twin.horizon_weeks,
+        "origins": origins,
+        "hosts": hosts,
     }
 
 
@@ -407,11 +557,48 @@ def _surge(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
             }
             for c, p in zip(codes, probs, strict=True)
         ],
+        "economic": _surge_economy(ctx, u, inflow, weeks, codes, probs),
         "assumptions": [
             note,
+            "Uplift = visitors at their home counties' average rate, plus the county-wide response "
+            "measured in the injected one-week surge, scaled by the inflow's share of the unit "
+            "population against that event's (at most 1.5 times). It rests on one event.",
             f"{k} temporary cohorts stay in the unit for {weeks} week(s), then leave.",
         ],
         "params": {"unit_id": ctx.cal.unit_ids[u], "inflow": float(inflow), "weeks": weeks},
+    }
+
+
+def _surge_economy(
+    ctx: ScenarioContext, u: int, inflow: float, weeks: int, codes: list[int], probs: np.ndarray
+) -> dict[str, Any]:
+    """Expected uplift in the unit's merchant payments and total activity while the event runs."""
+    cfg = get_config()
+    est, act = _elasticity(ctx, "event"), _econ(ctx)["activity"]
+    pop = float(ctx.units[u]["population"])
+    reference = eco.mpesa_events()["surge"].inflow_share or 1.0
+    severity = min(inflow / max(pop, 1.0) / reference, cfg.economic.twin.severity[1])
+    rng = np.random.default_rng([cfg.seed + cfg.economic.twin.seed_offset, ctx.code, u])
+    noise = np.zeros(len(act["keys"]))
+    change = eco.draw_log_change(est, noise, severity, weeks, weeks, rng).mean(axis=1)
+    out = {}
+    for key in ("merchant", "total"):
+        j = act["keys"].index(key)
+        origin = [
+            act["counties"][str(c)]["weekly_transactions"][j]
+            / act["counties"][str(c)]["population"]
+            for c in codes
+        ]
+        visitor = float(np.dot(origin, probs)) if codes else 0.0
+        added = inflow * visitor / (pop * float(_unit_rates(ctx, [key])[u]))
+        lift = ((1 + added) * np.exp(change[:, j]) - 1) * 100
+        out[f"{key}_uplift_pct"] = dict(HIDDEN) if pop < _floor() else _band(lift)
+    return {
+        **_econ_meta(ctx),
+        **out,
+        "weeks": weeks,
+        "severity": round(severity, 2),
+        "based_on_one_event": bool(est["based_on_one_event"]),
     }
 
 
@@ -533,12 +720,103 @@ def _network(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# --- 6. economic shock (ADR 0012) ------------------------------------------------------------
+
+
+def _economic_shock(ctx: ScenarioContext, params: dict[str, Any]) -> dict[str, Any]:
+    cfg = get_config()
+    tw, horizon = cfg.economic.twin, cfg.twin.horizon_weeks
+    doc = _econ(ctx)
+    act = doc["activity"]
+    shock, severity = str(params["shock"]), float(params["severity"])
+    duration = int(params["duration_weeks"])
+    extra = sorted({int(c) for c in params["extra_counties"]} - {ctx.code})
+    est = _elasticity(ctx, shock)
+    keys: list[str] = act["keys"]
+    cats = keys[1:]
+    counties = []
+    for code in [ctx.code, *extra]:
+        c = act["counties"][str(code)]
+        row: dict[str, Any] = {
+            "county_code": code,
+            "county_name": c["county_name"],
+            "suppressed": c["population"] < _floor(),
+            "baseline_index": None,
+            "weeks": [],
+        }
+        counties.append(row)
+        if row["suppressed"]:
+            continue
+        row["baseline_index"] = c["baseline_index"][0]
+        rng = np.random.default_rng([cfg.seed + tw.seed_offset, code])
+        noise = np.array(c["weekly_noise"])
+        change = np.exp(eco.draw_log_change(est, noise, severity, duration, horizon, rng))
+        level = np.array(c["weekly_transactions"][1:], float)
+        mix = change[:, :, 1:] * level
+        mix = mix / mix.sum(axis=2, keepdims=True) * 100
+        row["baseline_mix"] = {
+            k: round(float(v), 1) for k, v in zip(cats, level / level.sum() * 100, strict=True)
+        }
+        row["weeks"] = [
+            {
+                "week": w + 1,
+                "shock_active": w < duration,
+                "total": eco.bands(change[:, w, 0] * 100),
+                "categories": {k: eco.bands(change[:, w, j + 1] * 100) for j, k in enumerate(cats)},
+                "mix": {k: eco.bands(mix[:, w, j]) for j, k in enumerate(cats)},
+            }
+            for w in range(horizon)
+        ]
+    beyond = severity > 1 or duration > int(est["weeks"])
+    return {
+        **_econ_meta(ctx),
+        "shock": shock,
+        "index_base": "100 = the county's mean over the last 12 published weeks (no shock)",
+        "counties": counties,
+        "elasticity": {
+            k: est[k]
+            for k in (
+                "event_type",
+                "counties",
+                "start_week",
+                "weeks",
+                "n_counties",
+                "based_on_one_event",
+                "spread_from",
+                "mean_change_pct",
+                "spread_pct_points",
+            )
+        }
+        | {"method": doc["method"]["elasticity"], "uncertainty": doc["method"]["uncertainty"]},
+        "beyond_history": beyond,
+        "replications": tw.draws,
+        "own_assumptions": True,
+        "assumptions": [
+            "Elasticities come only from DP releases during the injected synthetic event, and "
+            "describe the published index, not true volume.",
+            "The effect grows in proportion to severity on the log scale (ASSUMPTION); 1 means as "
+            "strong as the injected event.",
+            "The baseline is flat: no season, trend or December rise is added.",
+            "Each county is projected on its own; no spill-over between counties is modelled.",
+            "Bands are the 5th and 95th percentiles over seeded draws of the between-county "
+            "spread and the weekly noise in the releases.",
+        ],
+        "params": {
+            "shock": shock,
+            "severity": severity,
+            "duration_weeks": duration,
+            "extra_counties": extra,
+        },
+    }
+
+
 RUNNERS: dict[str, Callable[[ScenarioContext, dict[str, Any]], dict[str, Any]]] = {
     "facility_placement": _facility,
     "displacement": _displacement,
     "event_surge": _surge,
     "road_change": _road,
     "network_capacity": _network,
+    "economic_shock": _economic_shock,
 }
 
 
@@ -560,7 +838,10 @@ def run_scenario(ctx: ScenarioContext, kind: str, params: dict[str, Any]) -> dic
     start = time.perf_counter()
     body = RUNNERS[kind](ctx, valid)
     extra_ids = body.pop("extra_release_ids", [])
-    assumptions = body.pop("assumptions") + COMMON_ASSUMPTIONS
+    # the economic shock runs no agents, so the cohort assumptions do not apply to it
+    own = body.pop("own_assumptions", False)
+    assumptions = body.pop("assumptions") + ([] if own else COMMON_ASSUMPTIONS)
+    econ_ids = body.get("economic", {}).get("release_ids", []) + body.pop("release_ids", [])
     clean = body.pop("params")
     suppressed = '"p50": null' in json.dumps(body)
     notes = ["below minimum population"] if suppressed else []
@@ -576,7 +857,7 @@ def run_scenario(ctx: ScenarioContext, kind: str, params: dict[str, Any]) -> dic
         **body,
         "assumptions": assumptions,
         "notes": notes,
-        "release_ids": ctx.release_ids + extra_ids,
+        "release_ids": econ_ids if own else ctx.release_ids + extra_ids + econ_ids,
         "calibrated_at": ctx.calibrated_at,
         "backtest": ctx.backtest,
         "duration_ms": round((time.perf_counter() - start) * 1000),

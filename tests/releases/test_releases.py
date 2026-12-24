@@ -27,10 +27,12 @@ EXPECTED_COUNTS = {
     "presence_weekly": 104,
     "od_monthly": 24,
     "mpesa_index_weekly": 100,
+    "mpesa_category_weekly": 100,
+    "mpesa_bands_monthly": 23,
     "network_weekly": 104,
 }
 FORBIDDEN = re.compile(r"sim|msisdn|imsi|(^|_)lat($|_)|(^|_)lon($|_)|latitude|longitude", re.I)
-ID_RE = re.compile(r"^MOS-(PRS|ODM|MPX|NET)-\d{8}-[0-9a-f]{6}$")
+ID_RE = re.compile(r"^MOS-(PRS|ODM|MPX|MPC|MPV|NET)-\d{8}-[0-9a-f]{6}$")
 
 
 def _manifests(dataset: str) -> list[dict[str, object]]:
@@ -87,9 +89,40 @@ def test_presence_unit_set_hash_matches_release_units() -> None:
     assert {m["unit_set_sha256"] for m in _manifests("network_weekly")} == {digest}
 
 
-def test_mpesa_is_restricted_and_lagged() -> None:
+MPESA = ["mpesa_index_weekly", "mpesa_category_weekly", "mpesa_bands_monthly"]
+
+
+@pytest.mark.parametrize("dataset", MPESA)
+def test_mpesa_manifests_carry_notice_lag_and_prohibited_uses(dataset: str) -> None:
+    for m in _manifests(dataset):
+        assert "restricted" not in m  # ADR 0012 removed the gate
+        assert m["lag_weeks"] == 4
+        assert m["demo_notice"] == get_config().economic.notice
+        assert m["prohibited_uses"] == get_config().economic.prohibited_uses
+
+
+def test_value_band_months_are_all_past_the_lag() -> None:
+    last_week = max(str(m["period_start"]) for m in _manifests("mpesa_index_weekly"))
+    last_month = max(str(m["period_end"]) for m in _manifests("mpesa_bands_monthly"))
+    assert pd.Timestamp(last_month) <= pd.Timestamp(last_week) + pd.Timedelta(days=6)
+
+
+@pytest.mark.parametrize(
+    ("dataset", "cell"), [("mpesa_category_weekly", "category"), ("mpesa_bands_monthly", "band")]
+)
+def test_mpesa_cells_cover_every_public_key_and_shares_sum_to_100(dataset: str, cell: str) -> None:
+    econ = get_config().economic
+    keys = econ.categories if cell == "category" else econ.bands
+    for path in (RELEASES / dataset).glob("*.parquet"):
+        df = pd.read_parquet(path)
+        assert len(df) == 47 * len(keys)
+        assert df.groupby("county_code")[cell].apply(list).map(lambda x: x == keys).all()
+        assert df.groupby("county_code")["share_pct"].sum().between(99.9, 100.1).all()
+        assert (df["share_pct"] >= 0).all() and (df["ci95_halfwidth"] > 0).all()
+
+
+def test_mpesa_index_is_lagged_by_four_weeks() -> None:
     ms = _manifests("mpesa_index_weekly")
-    assert all(m["restricted"] is True and m["lag_weeks"] == 4 for m in ms)
     last_presence = max(str(m["period_start"]) for m in _manifests("presence_weekly"))
     last_mpesa = max(str(m["period_start"]) for m in ms)
     assert (pd.Timestamp(last_presence) - pd.Timestamp(last_mpesa)).days == 28
@@ -147,7 +180,10 @@ def test_ledger_totals_per_year() -> None:
     ds = led["datasets"]
     assert ds["presence_weekly"]["by_year"]["2025"] == {"spent": 13.0, "releases": 52}
     assert ds["od_monthly"]["by_year"]["2025"] == {"spent": 6.0, "releases": 12}
-    assert ds["mpesa_index_weekly"]["by_year"]["2025"] == {"spent": 13.0, "releases": 52}
+    assert ds["mpesa_index_weekly"]["by_year"]["2025"] == {"spent": 2.6, "releases": 52}
+    assert ds["mpesa_category_weekly"]["by_year"]["2025"] == {"spent": 5.2, "releases": 52}
+    assert ds["mpesa_bands_monthly"]["by_year"]["2025"] == {"spent": 1.2, "releases": 12}
+    assert sum(d["by_year"]["2025"]["spent"] for d in ds.values()) == pytest.approx(28.0)
     net = [e for e in led["entries"] if e["dataset"] == "network_weekly"]
     assert len(net) == 104 and all(e["epsilon"] == 0 for e in net)
     assert len(led["entries"]) == sum(EXPECTED_COUNTS.values())
@@ -163,7 +199,7 @@ def test_second_run_without_rebuild_fails_on_budget(tmp_path: Path) -> None:
 # --- rescale (ADR 0011 §3.5, §5) ------------------------------------------------------------
 
 
-@pytest.mark.parametrize("dataset", ["presence_weekly", "od_monthly", "mpesa_index_weekly"])
+@pytest.mark.parametrize("dataset", ["presence_weekly", "od_monthly", *MPESA])
 def test_dp_manifests_carry_the_scale(dataset: str) -> None:
     n = get_config().synth.scale_n
     for m in _manifests(dataset):

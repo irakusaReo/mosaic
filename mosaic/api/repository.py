@@ -15,9 +15,17 @@ from typing import Any
 import pandas as pd
 
 from mosaic.api.settings import Settings
+from mosaic.calibration.economy import BANDS, CATEGORY, INDEX, CountySeries, load_series
 from mosaic.config import get_config
 
-DATASETS = ("presence_weekly", "od_monthly", "mpesa_index_weekly", "network_weekly")
+DATASETS = (
+    "presence_weekly",
+    "od_monthly",
+    INDEX,
+    CATEGORY,
+    BANDS,
+    "network_weekly",
+)
 AUDIT_LOG = "audit.log.jsonl"
 LEDGER = "budget_ledger.json"
 FACT_ROW = re.compile(r"^\|\s*(F-\d+)\s*\|(.+)\|(.+)\|\s*$")
@@ -68,6 +76,21 @@ class Repository:
             df = pd.read_parquet(self.path(m["release_id"], "parquet"), columns=cols)
             frames.append(df.assign(week=m["period_start"], release_id=m["release_id"]))
         return pd.concat(frames, ignore_index=True)
+
+    # --- M-PESA releases as county arrays (ADR 0012); small, so all of them stay in memory --
+
+    @lru_cache(maxsize=3)  # noqa: B019  (one Repository per app)
+    def economy(self, dataset: str) -> CountySeries:
+        return load_series(dataset, self.s.releases_dir)
+
+    @cached_property
+    def economic_forecasts(self) -> pd.DataFrame | None:
+        path = self.s.artifacts_dir / "ai" / "economic_forecasts.parquet"
+        if not path.exists():
+            return None
+        df = pd.read_parquet(path)
+        df["week"] = df["week"].astype(str)
+        return df
 
     # --- AI artefacts (04), read-only ---------------------------------------------------
 

@@ -2,7 +2,7 @@
 
 Inputs: DP releases and manifests (data/releases), geo release units, the county seed, the AI
 artefacts (calibration, forecast scorecard, alerts) and the methodology docs. Outputs:
-data/artifacts/ai/ask_docs.jsonl and ask_index.pkl. The restricted M-PESA index is left out.
+data/artifacts/ai/ask_docs.jsonl and ask_index.pkl. Economic documents: see economy.py.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from typing import Any, cast
 import pandas as pd
 from rank_bm25 import BM25Okapi
 
+from mosaic.ai.ask import economy
 from mosaic.ai.ask.numbers import fmt, fmt_int, parse_numbers, tokenize
 from mosaic.ai.ask.types import Doc
 from mosaic.config import REPO_ROOT, get_config
@@ -519,6 +520,7 @@ def build(
         *presence_docs(releases_dir, units, counties, factors),
         *od_docs(releases_dir, counties),
         *network_docs(releases_dir, units, counties),
+        *economy.docs(releases_dir, ai_dir, counties, _doc),
         *artefact_docs(ai_dir),
         *twin_docs(ai_dir.parent / "twin"),
         *method_docs(docs_dir),

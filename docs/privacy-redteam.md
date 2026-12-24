@@ -114,15 +114,15 @@ scanner normally rejects any coordinate finer than a unit centroid, so it has **
 | No endpoint accepts `epsilon`, `seed`, `noise`, `scale`, `refresh`, `rerun` or a free-form query; no V1 route takes a request body | **pass**. Parameters are only `week`, `month`, `top`, `unit_id`, `dataset`, `from`, `to`, `page`, `limit`, `offset`, `format`, `preview` and `release_id` |
 | Every data endpoint reads a committed file; nothing in `mosaic/api` imports `mosaic.dp` or `mosaic.releases` | **pass**. This is also enforced by the import-linter contract `api-serves-files-only` |
 | The same request returns identical values (no fresh noise per call) | **pass** |
-| Restricted M-PESA data is not served without `preview=true` | **pass**: `/mpesa` and restricted `/releases/{id}` both return 403 |
+| Every M-PESA response carries the ADR 0012 notice and lag, at county level and nothing finer | **pass** (24 Dec 2026; the 403 gate of the first review was removed by ADR 0012) |
 | Twin scenarios read DP-derived artefacts only | pending: the twin endpoints arrive with V3 |
 
 ## Limits (read these before quoting the numbers)
 
 1. **The yearly budget is the real protection, and it is generous.** Each weekly release is strongly protected (ε = 0.25). A year of them, for a SIM seen every week, is only protected at ε = 13, and the combined attack above reaches an AUC of about 0.83. This is a property of the configured caps (02 §2), not a bug. Tightening it means a smaller ε per week (more noise), fewer releases, or a lower annual cap. That decision belongs to the product owner.
-2. **Only one composition is tested.** We tested presence alone. A SIM also appears in OD flows (ε 6 a year) and the M-PESA index (ε 13 a year). The ledger caps each dataset separately, so the combined worst case is their sum.
+2. **Only one composition is tested.** We tested presence alone. A SIM also appears in OD flows (ε 6 a year) and three M-PESA datasets (ε 2.6, 5.2 and 1.2 a year, ADR 0012). The ledger caps each dataset separately, so the combined worst case is their sum: ε 28 a year.
 3. **The attacker is idealised.** Real attackers never know where every other SIM was. The numbers above are an upper bound on what anyone could learn, not a forecast.
-4. **Only presence is attacked directly.** OD and M-PESA use the same OpenDP building blocks, and their privacy maps are unit-tested (Gate 2). We did not run separate trials on them.
+4. **Only presence is attacked directly.** OD and M-PESA use the same OpenDP building blocks, and their privacy maps are unit-tested (Gate 2). The two datasets with several cells per line (M-PESA categories and value bands) rely on a joint clip: a line's cells are scaled down together so they sum to at most 20 or 40 transactions. A property test removes each line in turn and checks that the whole output moves by no more than that bound. We did not run separate trials on them.
 5. **The noise cannot be seeded.** Re-runs give slightly different figures. Every run so far has landed within sampling error of the theoretical values.
 6. **Network KPIs carry no noise.** They describe sites, not people (02 §1), and are recorded in the ledger at ε = 0.
 7. **Synthetic only.** These results describe the mechanism on a synthetic world. They say nothing about real Safaricom data, which this demo never uses.

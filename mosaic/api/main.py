@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from mosaic.api.economic import router as economic_router
 from mosaic.api.events import RuntimeAudit
 from mosaic.api.repository import Repository
 from mosaic.api.routes import router
@@ -129,6 +130,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["X-Mosaic-Synthetic", "X-Content-SHA256", "Content-Disposition"],
     )
+    app.include_router(economic_router)  # first: /twin/economic before /twin/{county_code}
     app.include_router(router)
     return app
 

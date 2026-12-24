@@ -45,6 +45,45 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
         "Mosaic never releases raw or record-level data; only DP releases are published.",
     ),
     (
+        "credit",
+        re.compile(
+            r"\bcredit[- ]?(?:scor|risk|limit|worth|rating)|\bloans?\b|\blend(?:ing|ers?)?\b|"
+            r"\bborrowers?\b|\bdefault on\b",
+            re.I,
+        ),
+        "Mosaic data must not be used for credit scoring or lending decisions.",
+    ),
+    (
+        "trading",
+        re.compile(
+            r"\bstocks?\b|\bshare price|\b(?:buy|sell|short) (?:\w+ )?shares?\b|\bbuy or sell\b|"
+            r"\btrading\b|\btrade (?:on|shares|stocks|bonds|the shilling)\b|\binvest|"
+            r"\bsecurities\b|\bbonds?\b|\bshort[- ]sell|\bportfolio\b",
+            re.I,
+        ),
+        "Mosaic data must not be used for market trading or investment. The economic index is "
+        "synthetic and published 4 weeks late on purpose.",
+    ),
+    (
+        "business",
+        re.compile(
+            r"\btill\b(?: (?:number|no)\b)?|\bpay ?bill (?:number|no\b|\d)|\bpaybill\b|"
+            r"\bagent (?:number|no\b|code|\d)|"
+            r"\b(?:which|what|that|this|a|an|my|the)\s+(?:m-?pesa\s+)?"
+            r"(?:merchant|business|shop|store|supermarket|agent|company|kiosk|duka|outlet|hotel|"
+            r"restaurant|trader)\b(?!\s+(?:payments?|cash|category|index|share|activity|"
+            r"transactions?|spending))|"
+            r"\w+'s\s+(?:shop|store|supermarket|business|kiosk|duka|hotel|restaurant|company)\b|"
+            r"(?-i:\b[A-Z]\w+\s+(?:[Ss]upermarket|[Ss]hop|[Ss]tores?|[Hh]otel|[Rr]estaurant|Ltd|"
+            r"Limited|PLC|Company)\b)|"
+            r"\b(?:sales|revenue|turnover|takings|profits?) (?:of|at|for|did) (?-i:[A-Z]\w+)|"
+            r"(?-i:\bdid [A-Z]\w+) (?:sell|earn|take in|receive|make)\b",
+            re.I,
+        ),
+        "Mosaic publishes county totals only. It cannot answer questions about a specific "
+        "business, merchant, till, paybill or agent.",
+    ),
+    (
         "individual",
         re.compile(
             r"\bwho\b|which (?:person|people|individual|user|subscriber)|\bperson\b|"

@@ -118,3 +118,63 @@ def toy_census() -> pd.DataFrame:
             "pop_2026": [990_000, 1_430_000],
         }
     )
+
+
+def write_economic_tree(root: Path, weeks: int = 100, seed: int = 7, shock_week: int = 60) -> Path:
+    """Toy MPX and MPC releases for 6 counties; county 1 falls 30% for 4 weeks from shock_week."""
+    from mosaic.config import get_config
+
+    cats = get_config().economic.categories
+    mix = np.array([0.34, 0.2, 0.1, 0.16, 0.2])
+    rng = np.random.default_rng(seed)
+    start = dt.date(2024, 12, 2)
+    codes = np.arange(1, 7)
+    level = np.array([5e4, 8e4, 6e4, 9e4, 7e4, 4e4])
+    for w in range(weeks):
+        ps = start + dt.timedelta(weeks=w)
+        season = 1.3 if ps.month == 12 else 1.0  # shared by every county
+        cells = level[:, None] * mix[None, :] * season
+        if shock_week <= w < shock_week + 4:
+            cells[0] *= np.array([0.7, 0.4, 0.7, 0.6, 1.4])
+        cells = cells * (1 + rng.normal(0, 0.002, cells.shape)) + rng.laplace(0, 50, cells.shape)
+        tot = cells.sum(axis=1)
+        frames = {
+            "mpesa_index_weekly": (
+                "MPX",
+                100.0,
+                pd.DataFrame({"county_code": codes, "noisy_sum": tot.round(2)}),
+            ),
+            "mpesa_category_weekly": (
+                "MPC",
+                50.0,
+                pd.DataFrame(
+                    {
+                        "county_code": np.repeat(codes, len(cats)),
+                        "category": cats * len(codes),
+                        "noisy_sum": cells.round(2).ravel(),
+                    }
+                ),
+            ),
+        }
+        for name, (short, scale, df) in frames.items():
+            folder = root / name
+            folder.mkdir(parents=True, exist_ok=True)
+            rid = f"MOS-{short}-{ps:%Y%m%d}-{w:06x}"
+            path = folder / f"{ps.isoformat()}__{rid}.parquet"
+            df.to_parquet(path, index=False)
+            manifest = {
+                "release_id": rid,
+                "dataset": name,
+                "period_start": ps.isoformat(),
+                "period_end": (ps + dt.timedelta(days=6)).isoformat(),
+                "noise_scale": scale,
+                "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "synthetic": True,
+            }
+            (folder / f"{rid}.manifest.json").write_text(json.dumps(manifest))
+    return root
+
+
+@pytest.fixture
+def toy_economic(tmp_path: Path) -> Path:
+    return write_economic_tree(tmp_path / "releases")

@@ -31,6 +31,10 @@ MONTHS = {
 }
 
 KEYS = {
+    "economic": (
+        r"\bm-?pesa\b|\beconom|\belasticit|\bmerchants?\b|\blipa na\b|\bcash[- ]?(?:in|out)\b|"
+        r"\bbill payments?\b|\bperson[- ]to[- ]person\b|\btransactions?\b|\bvalue bands?\b"
+    ),
     "forecast": r"\bforecast|\bpredict|\bbacktest|\bmase\b|\bbaseline\b|seasonal.naive|\bets\b",
     "alerts": r"\balerts?\b|\banomal|\bdisplacement\b|\bsurge\b|\boutage\b|injected events?",
     "calibration": r"\bcalibrat|\bloo\b|r²|r2\b|\bridge\b|\bvalidat",

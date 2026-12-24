@@ -14,6 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from mosaic.config import get_config
 
 _SC = get_config().twin.scenario
+_EC = get_config().economic.twin
+SiteType = Literal["clinic", "school", "depot", "retail_outlet", "agent_outlet", "tower"]
 UnitId = Annotated[str, Field(min_length=1, max_length=16)]
 
 
@@ -27,6 +29,7 @@ class Point(_Params):
 
 
 class FacilityPlacement(_Params):
+    site_type: SiteType = "clinic"
     points: Annotated[list[Point], Field(min_length=1, max_length=_SC.max_sites)]
     radius_km: Annotated[float, Field(ge=_SC.radius_km[0], le=_SC.radius_km[1])] = 5.0
     condition: Literal["normal", "drought"] = "normal"
@@ -56,10 +59,20 @@ class NetworkCapacity(_Params):
     growth_pct: Annotated[float, Field(ge=_SC.growth_pct[0], le=_SC.growth_pct[1])]
 
 
+class EconomicShock(_Params):
+    shock: Literal["drought", "flood", "price_supply", "event"]
+    severity: Annotated[float, Field(ge=_EC.severity[0], le=_EC.severity[1])] = 1.0
+    duration_weeks: Annotated[int, Field(ge=_EC.duration_weeks[0], le=_EC.duration_weeks[1])]
+    extra_counties: Annotated[
+        list[Annotated[int, Field(ge=1, le=47)]], Field(max_length=_EC.max_extra_counties)
+    ] = []
+
+
 MODELS: dict[str, type[_Params]] = {
     "facility_placement": FacilityPlacement,
     "displacement": Displacement,
     "event_surge": EventSurge,
     "road_change": RoadChange,
     "network_capacity": NetworkCapacity,
+    "economic_shock": EconomicShock,
 }

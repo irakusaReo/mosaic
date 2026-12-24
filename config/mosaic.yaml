@@ -50,6 +50,8 @@ synth:
     - {type: flood,    counties: ["Tana River"], start_week: "2026-04-27", weeks: 3, displaced_share: 0.08}
     - {type: surge,    counties: [Nairobi], start_week: "2026-09-28", weeks: 1, inflow_share: 0.05}
     - {type: outage,   counties: [Nakuru], start_week: "2026-10-26", weeks: 1, availability_drop: 0.35}
+    # ADR 0012 §3: M-PESA only, no effect on presence (ASSUMPTION, an invented event)
+    - {type: price_shock, counties: [Kisumu, Kakamega, Kisii, Machakos], start_week: "2026-02-02", weeks: 6}
   mpesa_weekly_txn_lognormal: {mean_log: 2.2, sigma_log: 0.9}   # ASSUMPTION
   dynamics:                             # 03 §2.3 weekly location
     gravity_within_county_share: 0.70   # 03 §2.3 "70% within county"
@@ -61,7 +63,23 @@ synth:
     outage_unobserved_share: 0.20       # 03 §2.3
   mpesa:                                # 03 §2.4
     december_multiplier: 1.25
-    drought_multiplier: 0.85
+    category_mix:                       # ADR 0012 §3, ASSUMPTION: share of a line's transactions, by home unit
+      urban: {p2p: 0.30, merchant: 0.30, bill: 0.12, cash_in: 0.13, cash_out: 0.15}
+      rural: {p2p: 0.35, merchant: 0.15, bill: 0.07, cash_in: 0.18, cash_out: 0.25}
+    county_mix_concentration: 200       # ASSUMPTION: Dirichlet concentration of the county variation around the mix
+    event_multipliers:                  # ASSUMPTION: category volume during an event at full intensity
+      drought:     {p2p: 0.85, merchant: 0.55, bill: 0.75, cash_in: 0.65, cash_out: 1.15}
+      flood:       {p2p: 0.90, merchant: 0.60, bill: 0.70, cash_in: 0.60, cash_out: 1.10}
+      surge:       {p2p: 1.05, merchant: 1.25, bill: 1.00, cash_in: 1.10, cash_out: 1.20}
+      price_shock: {p2p: 1.00, merchant: 0.75, bill: 0.90, cash_in: 0.85, cash_out: 1.10}
+    event_response_range: [0.75, 1.25]  # ASSUMPTION: seeded per-county factor on the log multipliers
+    band_probs:                         # ASSUMPTION: share of each category's transactions per value band (economic.bands)
+      p2p:      [0.15, 0.35, 0.35, 0.12, 0.03]
+      merchant: [0.30, 0.40, 0.22, 0.07, 0.01]
+      bill:     [0.05, 0.25, 0.45, 0.20, 0.05]
+      cash_in:  [0.05, 0.25, 0.45, 0.20, 0.05]
+      cash_out: [0.05, 0.30, 0.45, 0.17, 0.03]
+    drought_band_shift: 0.10            # ASSUMPTION: at full drought intensity this share of each band moves one band down
   network:                              # 03 §2.5
     availability_beta: {a: 400, b: 2}   # 03 §2.5
     load_throughput_penalty: 0.5        # 03 §2.5: throughput = base × (1 − 0.5 × min(peak_load, 1))
@@ -75,7 +93,9 @@ dp:
   datasets:
     presence_weekly:   {epsilon: 0.25, contributions: 1,  annual_cap: 13.0, unit: adm2_merged, cadence: weekly}
     od_monthly:        {epsilon: 0.5,  contributions: 4,  annual_cap: 6.0,  unit: adm1,        cadence: monthly}
-    mpesa_index_weekly: {epsilon: 0.25, contributions: 20, annual_cap: 13.0, unit: adm1,        cadence: weekly, restricted: true, lag_weeks: 4}
+    mpesa_index_weekly: {epsilon: 0.05, contributions: 20, annual_cap: 2.6,  unit: adm1,        cadence: weekly, lag_weeks: 4}
+    mpesa_category_weekly: {epsilon: 0.10, contributions: 20, annual_cap: 5.2, unit: adm1,      cadence: weekly, lag_weeks: 4}    # ADR 0012: joint clip over the 5 categories
+    mpesa_bands_monthly:   {epsilon: 0.10, contributions: 40, annual_cap: 1.2, unit: adm1,      cadence: monthly, lag_weeks: 4}   # ADR 0012: joint clip over the 5 bands
   min_expected_sims_per_unit: 100   # PUBLIC-data merge rule (census-based expectation), applied BEFORE noise
   display_threshold: 20             # noisy values below this displayed as "<20" (post-processing)
   ci_alpha: 0.05                    # 95% Laplace bound = scale * ln(1/alpha)
@@ -100,6 +120,26 @@ api:                                # V1 read-only API (06)
   rss_limit_mb: 300                 # P09: RSS after warm-up must stay below this
   default_origins: ["http://localhost:5173"]
   research_trips_max: 10000         # 04 §5: n <= 10,000
+
+economic:                           # Economic Signals (ADR 0012)
+  notice: "Demo only, synthetic data. A real launch of M-PESA economic indicators would require consultation with CBK and KNBS, embargo and lag rules, and is market-sensitive."
+  categories: [p2p, merchant, bill, cash_in, cash_out]   # public keys, fixed before seeing the data
+  bands: [kes_0_99, kes_100_499, kes_500_2499, kes_2500_9999, kes_10000_plus]   # KES per transaction, public keys (ASSUMPTION)
+  index_base_weeks: 8               # 02 §4: index = noisy sum / mean of the first 8 noisy weeks x 100
+  low_precision_share: 0.10         # 02 §4: a value whose 95% margin exceeds this share of it is "low precision"
+  year_weeks: 52                    # year-on-year change compares with the week 52 weeks earlier
+  prohibited_uses: ["Credit scoring or lending decisions about individuals", "Market-trading use", "Singling out a business, merchant or agent"]
+  alerts:                           # 04 §2b
+    target_false_per_10_weeks: 3
+    match_return_weeks: {drought: 4, flood: 1, surge: 1, price_shock: 1}   # ASSUMPTION: after-effects that still count as the event
+  twin:                             # 05 §1b, §3, §5 economic inputs and the economic_shock scenario
+    draws: 2000                     # seeded draws behind every economic band
+    seed_offset: 1700
+    recovery_weeks: {drought: 4, flood: 1, surge: 1, price_shock: 1}   # weeks of recovery estimated after each event
+    severity: [0.25, 1.5]           # 1 = as strong as the injected event
+    duration_weeks: [1, 8]
+    max_extra_counties: 3
+    target_coverage: 0.70           # 05 §5, fixed before the first run
 
 network:                            # non-personal, no DP, aggregated to ADM2
   kpis: [availability_pct, avg_throughput_mbps, peak_load_pct]
@@ -150,7 +190,7 @@ twin:
   max_scenario_seconds_render: 15
   facility_radius_km_default: 5
   min_population_for_any_output: 5000
-  prohibited_scenario_types: [law_enforcement, protest_monitoring, individual_tracking, crowd_control]
+  prohibited_scenario_types: [law_enforcement, protest_monitoring, individual_tracking, crowd_control, credit_scoring, market_trading, merchant_targeting]
   people_per_agent: 2000              # 05 §1.4: N_c = clamp(round(P_c / 2000), min, max)
   baseline_weeks: 12                  # 05 §1.1: last 12 presence releases
   gravity_distance_decay: 1.6         # ASSUMPTION: same exponent as the synthetic generator (05 §1.5 "decay from config")

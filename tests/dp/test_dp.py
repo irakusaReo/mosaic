@@ -6,6 +6,8 @@ import math
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from mosaic.config import get_config
 from mosaic.dp import (
@@ -15,6 +17,8 @@ from mosaic.dp import (
     ci95,
     clip_and_sum,
     count_unknown_labels,
+    joint_clip,
+    joint_clip_and_sum,
     make_count_release,
     make_sum_release,
 )
@@ -39,6 +43,41 @@ def test_sum_release_privacy_map_matches_config() -> None:
     rel = make_sum_release(47, clip=ds.contributions, epsilon=ds.epsilon)
     assert rel.measurement.map(d_in=float(ds.contributions)) <= ds.epsilon + 1e-12
     assert rel.scale == pytest.approx(ds.contributions / ds.epsilon)
+
+
+@pytest.mark.parametrize(
+    ("dataset", "cells"), [("mpesa_category_weekly", 5), ("mpesa_bands_monthly", 5)]
+)
+def test_joint_release_privacy_map_matches_config(dataset: str, cells: int) -> None:
+    """The whole county x cell vector costs one epsilon: L1 sensitivity = the joint clip."""
+    ds = DATASETS[dataset]
+    rel = make_sum_release(47 * cells, clip=ds.contributions, epsilon=ds.epsilon)
+    assert rel.measurement.map(d_in=float(ds.contributions)) <= ds.epsilon + 1e-12
+    assert rel.scale == pytest.approx(ds.contributions / ds.epsilon)
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    rows=st.lists(st.lists(st.integers(0, 5000), min_size=5, max_size=5), min_size=1, max_size=30),
+    clip=st.sampled_from([20.0, 40.0]),
+)
+def test_removing_any_line_moves_the_joint_sums_by_at_most_the_clip(
+    rows: list[list[int]], clip: float
+) -> None:
+    v = np.array(rows)
+    idx = [i % 3 for i in range(len(v))]
+    full = joint_clip_and_sum(v, idx, 3, clip)
+    for i in range(len(v)):
+        keep = np.arange(len(v)) != i
+        without = joint_clip_and_sum(v[keep], [g for j, g in enumerate(idx) if j != i], 3, clip)
+        assert np.abs(full - without).sum() <= clip * (1 + 1e-9)
+
+
+def test_joint_clip_keeps_the_mix_and_leaves_small_rows_alone() -> None:
+    out = joint_clip(np.array([[1, 2, 3], [60, 30, 10], [0, 0, 0]]), 20.0)
+    assert out[0].tolist() == [1, 2, 3]
+    assert out[1].tolist() == pytest.approx([12, 6, 2])
+    assert out[2].tolist() == [0, 0, 0]
 
 
 def test_construction_refuses_a_map_above_epsilon(monkeypatch: pytest.MonkeyPatch) -> None:

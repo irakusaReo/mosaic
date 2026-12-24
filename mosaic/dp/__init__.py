@@ -12,6 +12,8 @@ from mosaic.dp.mechanisms import (
     ci95,
     clip_and_sum,
     count_unknown_labels,
+    joint_clip,
+    joint_clip_and_sum,
     make_count_release,
     make_sum_release,
 )
@@ -26,6 +28,8 @@ __all__ = [
     "ci95",
     "clip_and_sum",
     "count_unknown_labels",
+    "joint_clip",
+    "joint_clip_and_sum",
     "make_count_release",
     "make_sum_release",
 ]

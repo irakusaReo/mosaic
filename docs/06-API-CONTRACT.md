@@ -18,18 +18,23 @@ Every JSON response includes the header `X-Mosaic-Synthetic: true` and the body 
 | GET `/presence/series?unit_id=` | weekly series + forecast + interval | AI artefact join |
 | GET `/od?month=YYYY-MM&top=50` | top flows + matrix | |
 | GET `/network?week=` | network KPIs by unit | |
-| GET `/mpesa?preview=true` | 403 unless `preview=true`; then the lagged synthetic index with a `restricted` flag | |
+| GET `/mpesa` | weekly index by county plus the national index, with year-on-year and vs-baseline change, margins and release IDs | no gate (ADR 0012); `notice` and `lag_weeks` in the body |
+| GET `/mpesa/categories?county_code=` | weekly index and share by category for one county, or national when omitted | same `notice` |
+| GET `/mpesa/value-bands?county_code=` | monthly share of transactions by value band | same `notice` |
+| GET `/mpesa/events` | injected events for the chart overlays (type, counties, weeks) | from public config, labelled synthetic |
+| GET `/mpesa/forecast?county_code=` | nowcast (steps 1–4) and forecast (5–8) with 80% interval, plus the scorecard row | 04 §1b |
+| GET `/twin/economic` | elasticities with uncertainty, and the economic back-test | 05 §1b, §5 |
 | GET `/privacy/budget` | ledger summary by dataset and year | |
 | GET `/privacy/audit?limit=&offset=` | audit entries (committed + runtime) | |
 | POST `/privacy/audit/verify` | verify the hash chain and signatures | `{ok, checked, first_bad_seq?}` |
 | GET `/ai/forecast-scorecard` | backtest metrics | |
-| GET `/ai/alerts?from=&to=&type=` | alerts list | |
+| GET `/ai/alerts?from=&to=&type=` | alerts list | types include `econ_drop`, `econ_rise`, `cash_out_spike` (04 §2b) |
 | GET `/ai/calibration` | county estimates + validation + honesty note | |
 | POST `/ai/ask` | `{question}` → `{answer, citations, figures, grounded, mode, refused, refusal_reason}` | rate limit 20/min/IP; question ≤ 500 chars |
 | GET `/research/synthetic-trips?release_id=&n=` | CSV | n ≤ 10,000 |
 | GET `/twin/counties` | list of 47 with calibration status | |
 | GET `/twin/{county_code}` | cohort summary (unit totals, not cohorts), kernels meta | |
-| POST `/twin/{county_code}/scenario` | `{type, params}` → result per 05 §3, typed in OpenAPI as a union discriminated by `type` (`FacilityResult`, `DisplacementResult`, `SurgeResult`, `RoadResult`, `NetworkResult`); displacement's drought or flood is `displacement_type` | 422 on prohibited or invalid input; timeout 20 s |
+| POST `/twin/{county_code}/scenario` | `{type, params}` → result per 05 §3, typed in OpenAPI as a union discriminated by `type` (`FacilityResult`, `DisplacementResult`, `SurgeResult`, `RoadResult`, `NetworkResult`, `EconomicShockResult`; the first three gain an `economic` block); displacement's drought or flood is `displacement_type` | 422 on prohibited or invalid input; timeout 20 s |
 | GET `/twin/backtest` | back-test report | |
 | GET `/report/national` | data for the public report page | |
 
@@ -42,9 +47,9 @@ Security: no auth (demo). Simple in-memory per-IP rate limit on `/ai/ask` and `/
 - The API may import `mosaic.audit`, `mosaic.config` and (from P14) `mosaic.ai.ask` for retrieval over committed artefacts; the import-linter contract `api-serves-files-only` forbids `mosaic.dp` and `mosaic.releases`.
 - Meta: problem+json errors and GeoJSON responses also carry `meta` (GeoJSON as a foreign member). The `X-Mosaic-Synthetic: true` header is on every response, including files and errors.
 - `/health` also reports `audit_signing` (whether runtime audit events can be signed).
-- `/releases/{id}` and `/download` of a restricted dataset (M-PESA) need `preview=true`, like `/mpesa`; otherwise 403. Downloads send `X-Content-SHA256` (the manifest hash) and write a signed `access` event to the runtime log; `POST /privacy/audit/verify` writes a `verify` event after checking.
+- `/releases/{id}` and `/download` serve M-PESA releases like any other (ADR 0012 removed the 403 and the `preview` parameter). Downloads send `X-Content-SHA256` (the manifest hash) and write a signed `access` event to the runtime log; `POST /privacy/audit/verify` writes a `verify` event after checking.
 - `/presence?week=` and `/network?week=` accept any day; it resolves to the release whose week contains it. `/od?month=YYYY-MM&top=` takes `top` from 1 to `config.api.od_top_max` (default `od_top_default`); the matrix diagonal is null.
-- `/mpesa?preview=true` returns every lagged weekly county index row (100 weeks x 47).
+- `/mpesa` returns every lagged weekly county index row (100 weeks x 47).
 - `/presence/series`: `forecast` (week, yhat, model) and `interval` (week, lo80, hi80) come from `data/artifacts/ai/forecasts.parquet`, with `forecast_note` (the 04 §1 honesty text); they are null only if the AI artefacts are missing.
 - `/ai/alerts`, `/ai/forecast-scorecard` and `/ai/calibration` serve the committed artefacts (503 if not built). `/ai/alerts` filters by `from`/`to` (week overlap) and `type`; `meta.release_ids` lists the releases behind the alerts returned.
 - `POST /ai/ask` (P14): the body is `{question}` with 1 to `config.ai.ask.max_question_chars` characters (422 otherwise). In-memory sliding window of `rate_limit_per_minute` per client IP (429). The response adds `confidence` and `meta` (release IDs cited). 503 if the configured Ollama model is not installed. `MOSAIC_OLLAMA_BASE_URL` overrides the base URL. The audit event stores only the SHA-256 of the question.

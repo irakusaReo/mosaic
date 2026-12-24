@@ -12,12 +12,16 @@ All numbers come from `config/mosaic.yaml → dp`. **Privacy unit:** one synthet
 |---|---|---|---|---|---|---|
 | `presence_weekly` (PRS) | each SIM's modal night unit for the week | 1 unit per SIM per week | 1 | 0.25 | weekly | 13.0 |
 | `od_monthly` (ODM) | week-to-week county changes per SIM in the month | first 4 moves per SIM per month | 4 | 0.5 | monthly | 6.0 |
-| `mpesa_index_weekly` (MPX) | SIM weekly txn count, clipped to 20, summed by home county | clip 20 | 20 | 0.25 | weekly (4-week lag) | 13.0 |
+| `mpesa_index_weekly` (MPX) | SIM weekly txn count, clipped to 20, summed by home county | clip 20 | 20 | 0.05 | weekly (4-week lag) | 2.6 |
+| `mpesa_category_weekly` (MPC) | SIM weekly txn counts in 5 categories, scaled so the SIM's 5 counts sum to ≤ 20, summed by home county × category | joint clip 20 over all categories | 20 | 0.10 | weekly (4-week lag) | 5.2 |
+| `mpesa_bands_monthly` (MPV) | SIM monthly txn counts in 5 value bands, scaled so the SIM's 5 counts sum to ≤ 40, summed by home county × band | joint clip 40 over all bands | 40 | 0.10 | monthly (4-week lag) | 1.2 |
 | `network_weekly` (NET) | site KPIs averaged by release unit (the same merged unit set as presence) | n/a (non-personal) | n/a | 0 (ledger entry, never counts towards a cap) | weekly | n/a |
 
-`mpesa_index_weekly` has a 4-week lag: the last 4 history weeks are never released, so there are **100** MPX releases, and the preview ends 4 weeks before the latest presence week.
+**Lag (documented safeguard, shown on the page):** the last 4 history weeks are never released for any M-PESA dataset. There are **100** MPX and **100** MPC releases, ending 4 weeks before the latest presence week, and **23** MPV releases (Dec 2024 to Oct 2026): a month is released only when all its weeks are past the lag. A week belongs to the month of its Monday.
 
-Annual totals per SIM, stated plainly in the UI: presence 13, OD 6, M-PESA 13 → **32 ε per year under basic composition**. Say "demo setting; production values via DPIA".
+**Joint clip (MPC, MPV).** For a SIM with counts x₁…x₅ and total T, the released input is xᵢ × min(1, C / T). The five values sum to at most C, so adding or removing one SIM changes the whole county × category vector by at most C in L1. The sensitivity is C, not 5C, and each SIM keeps its own mix. Each SIM has one home county per release. Public keys: 47 × 5 = 235 cells, fixed in advance, empty cells included.
+
+Annual totals per SIM (phone line), stated plainly in the UI: presence 13, OD 6, M-PESA 9 (index 2.6 + categories 5.2 + value bands 1.2) → **28 ε per year under basic composition**, down from 32 before ADR 0012. Say "demo setting; production values via DPIA". This is a large ε in absolute terms, and the UI does not call it small. The index's ε was cut fivefold to pay for the new datasets; ADR 0012 §2 has the expected margins and the options considered.
 
 ## 3. Mechanisms (OpenDP; verify the current API in the docs first)
 Preferred, with an end-to-end OpenDP chain so the privacy map is checked by the library:
@@ -31,9 +35,9 @@ assert meas.map(d_in=CONTRIBUTIONS) <= EPS + 1e-12
 noisy = meas(labels)   # note: count_by_categories appends an "unknown" bucket — drop it after asserting it is ~0
 ```
 If the installed version names these constructors differently, adapt **after reading the docs**, keep the assertion on `meas.map(...)`, and record the API used in an ADR note.
-M-PESA sums: compute clipped per-county sums, then apply `make_laplace` over `vector_domain(atom_domain(T=float, nan=False))` with `l1_distance(T=float)`, scale = 20/0.25, and assert `map(d_in=20.0) <= 0.25`.
+M-PESA sums: compute clipped per-county sums, then apply `make_laplace` over `vector_domain(atom_domain(T=float, nan=False))` with `l1_distance(T=float)`, scale = clip/ε, and assert `map(d_in=clip) <= ε`: MPX 20/0.05 = 400, MPC 20/0.10 = 200 over 235 cells, MPV 40/0.10 = 400 over 235 cells.
 
-> **Pre-verified (9 Dec 2026, OpenDP 0.16.0):** the snippet above returns `map = 0.25` (presence) and `0.5` (OD at d_in=4); the M-PESA vector Laplace returns `0.25`; `laplacian_scale_to_accuracy(4.0, alpha=0.05) = 11.98` (= 4·ln 20). `count_by_categories` output has **len(categories)+1** entries, with the last being the "unknown" bucket; drop it. Re-verify if your installed version differs.
+> **Pre-verified (9 Dec 2026, OpenDP 0.16.0):** the snippet above returns `map = 0.25` (presence) and `0.5` (OD at d_in=4); the M-PESA vector Laplace returns `0.25` (at the earlier ε of 0.25; the new settings get their own privacy-map tests); `laplacian_scale_to_accuracy(4.0, alpha=0.05) = 11.98` (= 4·ln 20). `count_by_categories` output has **len(categories)+1** entries, with the last being the "unknown" bucket; drop it. Re-verify if your installed version differs.
 
 Seeding: OpenDP uses a cryptographic RNG and is **not seedable**, so releases are not bit-reproducible. Reproducibility is therefore defined as: same truth, same keys, same ε, and the *manifest* records the noise scale. Tests check distributions, not exact values.
 
@@ -43,6 +47,10 @@ Seeding: OpenDP uses a cryptographic RNG and is **not seedable**, so releases ar
 - **Scaled estimate (ADR 0011 §3.5):** the API and UI show counts as *estimated phone lines* = `value × scale_n` with margin `ci95_halfwidth × scale_n`, labelled "scaled estimate"; a suppressed value shows `"<{display_threshold × scale_n}"` (`"<400"`). Release files keep synthetic-line units, and every DP manifest records `scale_n` and a `scale_note`. Scaling is post-processing [F-12]: no ε is spent. Unscaled counts are never presented as real-world figures.
 - `ci95_halfwidth = laplacian_scale_to_accuracy(scale, alpha=0.05)` (OpenDP accuracy module; continuous approximation is acceptable and labelled "approx.").
 - The M-PESA index = noisy sum / mean of the first 8 noisy weeks × 100, published with a 4-week lag.
+- **Category index** (MPC) = noisy cell / mean of that cell's first 8 noisy weeks × 100. **Category share** = max(0, cell) / Σ max(0, cells) in the county-week. MPX and MPC are separate draws, so the categories do not sum exactly to the index; the UI says so and never adds them up to replace it.
+- **Band share** (MPV) = max(0, cell) / Σ max(0, cells) in the county-month, with an approx. margin.
+- **National figures** = sums of county values; margin `1.96·sqrt(2n)·b` (normal approximation, labelled "approx."). Year-on-year and vs-baseline changes combine the margins of both periods.
+- A category whose margin exceeds 10% of its value is marked "low precision".
 
 ## 5. Budget ledger (`data/releases/budget_ledger.json`)
 ```json
@@ -59,14 +67,16 @@ Fields: `release_id, dataset, period_start, period_end, unit_set_sha256, privacy
 `data/releases/{dataset}/{period_start}__{release_id}.parquet` (+ `.csv`), columns:
 - presence: `unit_id, unit_name, county_code, value, noisy_value, display_value, ci95_halfwidth, merged:boolean`
 - od: `origin_code, dest_code, value, noisy_value, display_value, ci95_halfwidth`
-- mpesa: `county_code, index_value, noisy_sum, ci95_halfwidth, lag_weeks`
+- mpesa index: `county_code, index_value, noisy_sum, ci95_halfwidth, lag_weeks`
+- mpesa category: `county_code, category, index_value, share_pct, noisy_sum, ci95_halfwidth, lag_weeks`
+- mpesa bands: `county_code, band, share_pct, noisy_sum, ci95_halfwidth, lag_weeks`
 - network (release units): `unit_id, availability_pct, avg_throughput_mbps, peak_load_pct, sites`
 
 Implementation notes (P06):
 - `make releases` charges the existing ledger (publish-once); `make releases-rebuild` (`--rebuild`) wipes the dataset folders and the ledger first. Every release is charged in a preflight before any raw file is read, so a refused run writes nothing.
 - Release IDs use a random 6-hex suffix. Manifests are `{dataset}/{release_id}.manifest.json`. `unit_set_sha256` is the SHA-256 of `release_units.parquet` (presence, network) or of the canonical JSON list of `[county_code, county_name]` pairs (OD, M-PESA).
 - OD moves are assigned to the month of their arrival week's Monday.
-- M-PESA: the `ci95_halfwidth` column is on the index scale (per county); the manifest value is on the noisy-sum scale. The manifest also carries `restricted`, `lag_weeks` and `index_base`.
+- M-PESA: the `ci95_halfwidth` column is on the index scale (per county); the manifest value is on the noisy-sum scale. The manifest also carries `lag_weeks`, `index_base` and, for all M-PESA datasets, `demo_notice` (the ADR 0012 notice) and `prohibited_uses`. `restricted` is removed (ADR 0012).
 - Network: `peak_load_pct` = mean site `peak_load` × 100 per release unit; the manifest has `epsilon: 0` and `mechanism: none`.
 
 ## 8. Audit log (`data/releases/audit.log.jsonl`)
@@ -78,3 +88,4 @@ Keys: a dev key is generated into `.keys/` (gitignored). The public key is commi
 2. **Small-cell:** confirm that no published unit has `expected_sims < threshold`.
 3. **Linkage:** assert that no SIM IDs, coordinates finer than unit centroids, or timestamps finer than a week appear in releases or artefacts (leak scanner).
 4. **Repeated query:** confirm the API has no parameter that triggers new noise draws.
+5. **Joint clip:** for MPC and MPV, compare neighbouring datasets that differ by the worst-case SIM (all volume in one cell, and spread over five) and confirm the L1 change is ≤ the clip.

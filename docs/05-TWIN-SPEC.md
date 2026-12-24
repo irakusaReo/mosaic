@@ -11,6 +11,12 @@ For each county `c`:
 5. **Mobility kernel:** an intra-county unit-to-unit transition matrix from a gravity model on unit centroids (decay from config), rescaled so the outflow share matches the county's DP OD outflow rate (sum of outflows / P_c); inter-county destinations ∝ that county's row in the latest OD release.
 6. Write `data/artifacts/twin/{county_code}.json` (≤ 120 KB each): cohorts, units, kernels, release_ids, calibration timestamp, back-test reference, and the drought-distribution method (`observed`, `transfer_assumption` with its pastoral share, or `baseline`).
 
+### 1b. Economic inputs (ADR 0012, `mosaic.twin.economic`, `make twin`)
+Inputs are the MPX and MPC releases, the calibrated populations and public geo data only.
+- **Activity per person** = the county's mean noisy sum over the last 12 published weeks × `scale_n` / `P_c`. It is a rate of clipped transactions, not shillings.
+- **Urban and rural rates:** a regression of activity per person on urban population share over the 47 counties, used to spread a county's activity over its units (ASSUMPTION, ecological regression), then rescaled to the county total.
+- **Elasticities** (`data/artifacts/twin/econ_elasticities.json`), per event type and category and for the total index, by event-study difference-in-differences: the log change of each affected county against its own 12 pre-event weeks, minus the median log change of the unaffected counties. Averaged over the affected counties by week since the start, and by week of recovery. Uncertainty = between-county spread plus DP noise. The file records the method, release IDs, number of counties and `based_on_one_event` for the flood and the surge.
+
 **Implementation notes (P16):**
 - **Drought window (P16 follow-up):** primary source is the drought detection in `data/artifacts/ai/alerts.json`: the alert(s) P13's evaluation linked to the drought event, whose weeks and counties set the window. The configured window is a cross-check only (the two must overlap; the difference in weeks and the configured counties the alert missed are recorded); with no matching alert the build falls back to config. Each calibration records `drought_window_source` (`alerts` or `config_fallback`) and `pastoral_classification` ("public ASAL classification (assumption), list from config"). With the current alerts the window is 1 week (2025-07-28) in Wajir, so Wajir is `observed` and the other 9 pastoral counties are `transfer_assumption`. Drought VALUES come only from DP presence releases; a test traces every file the calibration opens and checks none is under `data/raw_synthetic`.
 - Transfer pattern: in each drought county, the drought/baseline ratio of the hub (highest baseline unit) and of the other units; averaged over the 4 counties. A pastoral county's drought shares are baseline × (1 + pastoral_share × (ratio − 1)), renormalised.
@@ -28,13 +34,21 @@ For each county `c`:
 ## 3. Scenario library (`mosaic.twin.scenarios`)
 | Type | Inputs | Mechanics | Output |
 |---|---|---|---|
-| `facility_placement` | county, ≤3 points (lat/lon inside county), radius_km (1–50), condition normal or drought | uses the cohort positions for the condition (drought = cohorts re-sampled with drought shares); haversine distance | population within radius per site (median, p5, p95), marginal gain if sites are combined, best site |
-| `displacement` | county, affected units, severity 0.05–0.5, type drought or flood | at t0, `severity` of cohort weight in affected units becomes `displaced`; displaced cohorts move via the kernel with affected destinations blocked; run horizon | outflows by destination unit or county per week, with bands |
-| `event_surge` | county, unit, inflow (people, ≤ 20% of unit pop), weeks 1–2 | adds temporary cohorts from adjacent counties ∝ OD | peak population per unit, with bands |
+| `facility_placement`, shown as **Site placement** | county, `site_type` (clinic, school, depot, retail_outlet, agent_outlet, tower; default clinic), ≤3 points (lat/lon inside county), radius_km (1–50), condition normal or drought | uses the cohort positions for the condition (drought = cohorts re-sampled with drought shares); haversine distance | population within radius per site (median, p5, p95), marginal gain if sites are combined, best site; **plus a catchment economic activity index** per site (100 = an average sub-county of this county) with the category that matters for the site type: merchant payments for retail, cash-in and cash-out for agents, total otherwise |
+| `displacement` | county, affected units, severity 0.05–0.5, type drought or flood | at t0, `severity` of cohort weight in affected units becomes `displaced`; displaced cohorts move via the kernel with affected destinations blocked; run horizon | outflows by destination unit or county per week, with bands; **plus** activity lost in the origin areas (%), and pressure on each host area: arrivals as % of its residents and the added activity (%) |
+| `event_surge` | county, unit, inflow (people, ≤ 20% of unit pop), weeks 1–2 | adds temporary cohorts from adjacent counties ∝ OD | peak population per unit, with bands; **plus** the expected uplift range in merchant payments and in the total index during the surge weeks |
 | `road_change` | county, unit A, unit B, friction reduction 10–60% | multiplies the gravity kernel between A and B; re-normalises | change in flows A↔B and in unit populations after 8 weeks |
 | `network_capacity` | county, growth % (0–50) | combines twin unit populations with the network release (peak_load) to project load | units where projected peak_load > 0.85, ranked |
+| `economic_shock` (ADR 0012) | county, optionally up to 3 more counties, `shock` (drought, flood, price_supply, event), severity 0.25–1.5 (1 = as strong as the injected event), duration 1–8 weeks | baseline = mean of the last 12 published weeks (no seasonality); each category's log elasticity × severity while the shock lasts, then the estimated recovery; seeded draws over elasticity uncertainty and DP noise | total index, category indices and category mix per week over 8 weeks, with p5–p95 bands, per county |
+
+**Economic outputs, rules that apply to all of them**
+- They change what is reported, never how people move. The movement model and its back-test are untouched.
+- Displaced people are assumed to transact at their origin county's rate where they stay (ASSUMPTION: the releases record the home county, so this cannot be observed).
+- Log-linear scaling with severity is an ASSUMPTION. Above 1 the response is marked "beyond anything in the history".
+- An economic output is hidden whenever the population behind it is below the minimum, and derived totals cannot reveal a hidden one.
 
 ## 4. Guardrails (enforced in code, tested)
+- `prohibited_scenario_types` also gains `credit_scoring`, `market_trading` and `merchant_targeting` (ADR 0012).
 - A request type in `prohibited_scenario_types`, or anything not in the library → `422` with the reason.
 - A unit- or site-level output with a weighted population < `min_population_for_any_output` → suppressed ("below minimum population").
 - Inputs are validated: points must lie inside the county, numeric ranges as above, and coordinates rounded to 3 dp in logs.
@@ -43,6 +57,8 @@ For each county `c`:
 
 ## 5. Back-test (`mosaic.twin.backtest`)
 For the drought counties, calibrate using only releases **before** `2025-07-21`. Run the `displacement` scenario (type drought, severity 0.12, affected = all rural units) over the drought window. Compare the simulated unit shares with the DP releases observed during the window: report the Spearman ρ of unit changes and the % of units whose observed value lies inside the p5–p95 band. Write `backtest.json`. **Target: ρ ≥ 0.6 and coverage ≥ 70%.** If missed, report it honestly; do not tune on the test window.
+
+**Economic back-test (ADR 0012 §5).** Leave one county out: for each of the four drought counties, elasticities come from the other three and the baseline from releases before 2025-07-21. The `economic_shock` prediction (drought, severity 1, 10 weeks for this test) is compared with that county's MPX and MPC releases. Write `econ_backtest.json`: band coverage over county-category-weeks, mean absolute error, and the error of assuming no shock. **Targets: coverage ≥ 70% and an error below the no-shock error.** No tuning on the window. The report states that all four counties share one synthetic event, so this checks the method, not real-world skill.
 
 ## 6. Performance
 A single scenario takes ≤ `max_scenario_seconds_local` (3 s) on a laptop and ≤ 15 s on Render free, with memory under 150 MB. Cache calibration JSON in an LRU (≤ 10 counties). Measure and record the timings in `docs/perf.md`.

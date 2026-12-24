@@ -111,7 +111,7 @@ scanner normally rejects any coordinate finer than a unit centroid, so it has **
 
 | Check | Result (P09, 16 V1 routes) |
 |---|---|
-| No endpoint accepts `epsilon`, `seed`, `noise`, `scale`, `refresh`, `rerun` or a free-form query; no V1 route takes a request body | **pass**. Parameters are only `week`, `month`, `top`, `unit_id`, `dataset`, `from`, `to`, `page`, `limit`, `offset`, `format`, `preview` and `release_id` |
+| No endpoint accepts `epsilon`, `seed`, `noise`, `scale`, `refresh`, `rerun` or a free-form query; only Ask (a question) and twin scenarios take a request body, and neither body has such a field | **pass**. Parameters are only `week`, `month`, `top`, `unit_id`, `dataset`, `from`, `to`, `page`, `limit`, `offset`, `format`, `county_code`, `type`, `n` and `release_id` |
 | Every data endpoint reads a committed file; nothing in `mosaic/api` imports `mosaic.dp` or `mosaic.releases` | **pass**. This is also enforced by the import-linter contract `api-serves-files-only` |
 | The same request returns identical values (no fresh noise per call) | **pass** |
 | Every M-PESA response carries the ADR 0012 notice and lag, at county level and nothing finer | **pass** (24 Dec 2026; the 403 gate of the first review was removed by ADR 0012) |

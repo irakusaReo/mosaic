@@ -52,11 +52,11 @@
 - [x] repo artefact size ≤ 60 MB; no secrets in git (`gitleaks` or `git grep` checks) (P20: 31 of 60 MB; `tests/audit/test_key_handling.py::test_no_private_key_in_tracked_files` plus a `git grep` for private-key headers: no hits)
 
 ## Gate 7: Economic Signals (ADR 0012)
-- [ ] DP: privacy map ≤ ε for MPX, MPC and MPV; the joint clip bounds the worst-case line to 20 and 40 in L1 (property test); the 2025 ledger spends exactly 2.6, 5.2 and 1.2, 28.0 in total; a second run raises `BudgetExceeded`
-- [ ] synth: categories sum to `txn` and bands to the month's `txn`; event effects present; deterministic; under 5 minutes and 2 GB
-- [ ] leak scan covers the new datasets and artefacts; no output below county level except labelled twin estimates
-- [ ] API contract: no 403 on M-PESA; notice and lag in every economic response; OpenAPI snapshot updated
-- [ ] AI: economic scorecard and alert evaluation written, targets met or the miss stated; Ask ≥ 33/36
-- [ ] twin: `economic_shock` validation, guardrails, determinism and ≤ 3 s; economic blocks hidden below the minimum population; `econ_backtest.json` written, targets met or the miss stated
-- [ ] Playwright: economic page, economic-shock scenario, site placement with economic output; axe on the new views
+- [x] DP: privacy map ≤ ε for MPX, MPC and MPV; the joint clip bounds the worst-case line to 20 and 40 in L1 (property test); the 2025 ledger spends exactly 2.6, 5.2 and 1.2, 28.0 in total; a second run raises `BudgetExceeded`
+- [x] synth: categories sum to `txn` and bands to the month's `txn`; event effects present; deterministic; under 5 minutes and 2 GB
+- [x] leak scan covers the new datasets and artefacts; no output below county level except labelled twin estimates
+- [x] API contract: no 403 on M-PESA; notice and lag in every economic response; OpenAPI snapshot updated
+- [x] AI: economic scorecard and alert evaluation written, targets met or the miss stated; Ask ≥ 33/36
+- [x] twin: `economic_shock` validation, guardrails, determinism and ≤ 3 s; economic blocks hidden below the minimum population; `econ_backtest.json` written, targets met or the miss stated
+- [x] Playwright: economic page, economic-shock scenario, site placement with economic output; axe on the new views
 - [ ] `make rebuild-all`, `make verify` and `make e2e` on the machine that holds the audit key; privacy review and fact check clean

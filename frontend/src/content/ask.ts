@@ -7,7 +7,7 @@ export const SUGGESTION_GROUPS: readonly { who: string; questions: readonly stri
       "How many moves went from Machakos to Nairobi in August 2025?",
     ],
   },
-  { who: "Analyst", questions: ["How often did the forecasts beat a simple seasonal guess in the back-tests?"] },
+  { who: "Analyst", questions: ["How often did the forecasts beat a simple seasonal guess in the back-tests?", "How did merchant payments in Turkana change during the drought?"] },
   { who: "Statistician", questions: ["Why are some areas merged in a release?"] },
   {
     who: "Privacy board",

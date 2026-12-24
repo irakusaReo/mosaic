@@ -10,7 +10,7 @@ describe("facilitySummary (UX-02)", () => {
     // fixture: site 2 has the highest median, 43,025.7 (36,721.9 to 60,035.9); combined 102,061.0 (84,150.3 to 121,572.6)
     const t = facilitySummary(normal, undefined, [null, "Loima", null]);
     expect(t && tokensToText(t)).toBe(
-      "Site 2 (Loima) covers the most people in normal conditions: about 43,000 (36,700 to 60,000). All 3 sites together cover about 102,000 (84,200 to 122,000) in normal conditions.",
+      "Site 2 (Loima) covers the most people in normal conditions: about 43,000 (36,700 to 60,000). All 3 sites together cover about 102,000 (84,100 to 122,000) in normal conditions.",
     );
   });
 

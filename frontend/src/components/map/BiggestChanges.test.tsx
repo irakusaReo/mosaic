@@ -13,7 +13,6 @@ const WEEKS: Schemas["ReleaseSummary"][] = Array.from({ length: 8 }, (_, i) => (
   period_end: day(i),
   epsilon: 1,
   rows: 3,
-  restricted: false,
   file_sha256: "",
 }));
 

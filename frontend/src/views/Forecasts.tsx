@@ -8,6 +8,8 @@ import { Scorecard } from "../components/ai/Scorecard";
 import { SeriesChart } from "../components/charts/SeriesChart";
 import { Empty, ErrorState, Loading } from "../components/data/States";
 import { UnitMap } from "../components/map/UnitMap";
+import { EconomicNotice } from "../components/economic/EconomicNotice";
+import { isEconomicAlert } from "../content/economic";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 
@@ -35,11 +37,14 @@ export function Forecasts({ route }: { route: RouteDef }) {
   );
 
   const alertList = useMemo(() => alerts.data?.alerts ?? [], [alerts.data]);
-  const latestAlert = [...alertList].sort((a, b) => b.peak_week.localeCompare(a.peak_week))[0];
+  const [kind, setKind] = useState<"people" | "economic" | null>(null);
+  const latestAlert = alertList.filter((a) => !isEconomicAlert(a.type)).sort((a, b) => b.peak_week.localeCompare(a.peak_week))[0];
   const fallbackUnit = options.find((o) => o.unit_id === latestAlert?.peak_unit) ?? options[0];
   const unitId = params.get("unit") ?? fallbackUnit?.unit_id ?? "";
   const alertId = params.get("alert");
   const chosenAlert = alertList.find((a) => a.id === alertId) ?? null;
+  const economic = (kind ?? (chosenAlert && isEconomicAlert(chosenAlert.type) ? "economic" : "people")) === "economic";
+  const feed = alertList.filter((a) => isEconomicAlert(a.type) === economic);
   const unit = options.find((o) => o.unit_id === unitId);
   const series = usePresenceSeries(unitId);
   const [query, setQuery] = useState("");
@@ -57,7 +62,9 @@ export function Forecasts({ route }: { route: RouteDef }) {
   const tokens = useMemo(() => {
     const t: Record<string, string> = {};
     const on = new Set(chosenAlert?.units ?? []);
-    for (const o of options) t[o.unit_id] = on.has(o.unit_id) ? HIGHLIGHT : OTHER;
+    // an economic alert is about a whole county, so all of it is highlighted
+    const whole = new Set(chosenAlert && isEconomicAlert(chosenAlert.type) ? chosenAlert.county_codes : []);
+    for (const o of options) t[o.unit_id] = on.has(o.unit_id) || whole.has(o.county_code) ? HIGHLIGHT : OTHER;
     return t;
   }, [options, chosenAlert]);
 
@@ -135,23 +142,34 @@ export function Forecasts({ route }: { route: RouteDef }) {
             <Empty title="No alerts">No week stood out from its forecast.</Empty>
           ) : (
             <>
+              <fieldset className="segmented">
+                <legend>Alerts about</legend>
+                {(["people", "economic"] as const).map((k) => (
+                  <label key={k} className={(k === "economic") === economic ? "segmented__opt segmented__opt--on" : "segmented__opt"}>
+                    <input type="radio" name="alert-kind" checked={(k === "economic") === economic} onChange={() => { setKind(k); set({ alert: null }); }} />
+                    {k === "people" ? "People and network" : "M-PESA activity"}
+                  </label>
+                ))}
+              </fieldset>
+              {economic ? <EconomicNotice compact /> : null}
               {miniUnits ? (
                 <div className="mini-map">
                   <UnitMap
                     key={chosenAlert?.id ?? "all"}
                     units={miniUnits}
                     tokens={tokens}
-                    selected={chosenAlert?.peak_unit ?? null}
+                    selected={chosenAlert && !isEconomicAlert(chosenAlert.type) ? chosenAlert.peak_unit : null}
                     onSelect={(id) => { set({ unit: id }); }}
                     tooltip={(id) => options.find((o) => o.unit_id === id)?.label ?? id}
                     label={chosenAlert ? `Map of release units; the units of alert ${chosenAlert.id} are highlighted` : "Map of release units; choose an alert to highlight its units"}
                   />
-                  <p className="muted map-note">{chosenAlert ? `Showing ${chosenAlert.counties.join(", ")}; areas highlighted: ${chosenAlert.unit_names.join(", ")}.` : "Choose an alert to highlight its areas."}</p>
+                  <p className="muted map-note">{chosenAlert ? isEconomicAlert(chosenAlert.type) ? `Showing ${chosenAlert.counties.join(", ")}. This alert is about the whole county.` : `Showing ${chosenAlert.counties.join(", ")}; areas highlighted: ${chosenAlert.unit_names.join(", ")}.` : "Choose an alert to highlight its areas."}</p>
                 </div>
               ) : null}
-              <AlertFeed alerts={alertList} threshold={alertThreshold(alerts.data.method)} selected={alertId} onSelect={(id) => {
+              {feed.length === 0 ? <Empty title="No alerts of this kind" /> : null}
+              <AlertFeed alerts={feed} threshold={alertThreshold(alerts.data.method)} selected={alertId} onSelect={(id) => {
                 const a = alertList.find((x) => x.id === id);
-                set({ alert: id === alertId ? null : id, unit: a?.peak_unit ?? unitId });
+                set({ alert: id === alertId ? null : id, unit: a && !isEconomicAlert(a.type) ? a.peak_unit : unitId });
               }} />
               <p className="muted">
                 The <Term id="unusualness" /> says how far a week is from typical weeks. Alerts are computed from privacy-protected releases of synthetic data, so a

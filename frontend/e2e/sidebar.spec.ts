@@ -8,12 +8,12 @@ import { expect, test, type Page } from "@playwright/test";
 const NAV: readonly { name: RegExp; path: string; h1: RegExp }[] = [
   { name: /^Map$/, path: "/map", h1: /Map explorer/ },
   { name: /^Flows$/, path: "/flows", h1: /Movement between counties/ },
+  { name: /^Economic Signals$/, path: "/economic", h1: /Economic signals/ },
   { name: /^Forecasts$/, path: "/forecasts", h1: /Forecasts and alerts/ },
   { name: /^Ask Mosaic$/, path: "/ask", h1: /Ask Mosaic/ },
   { name: /^Twin Studio$/, path: "/twin", h1: /Twin Studio/ },
   { name: /^Trust & audit$/, path: "/trust", h1: /Trust and audit/ },
   { name: /^Catalogue$/, path: "/catalogue", h1: /Release catalogue/ },
-  { name: /^Economic Signals \(restricted\)$/, path: "/economic", h1: /Economic signals/ },
   { name: /^Report$/, path: "/report", h1: /Kenya Mobility and Connectivity Report/ },
   { name: /^About$/, path: "/about", h1: /About Mosaic/ },
 ];
@@ -128,8 +128,8 @@ for (const route of ["/map", "/flows", "/twin"]) {
     await expect(canvas).toBeVisible({ timeout: 30_000 });
     const wide = (await canvas.boundingBox())?.width ?? 0;
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect.poll(async () => (await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(wide); // the sidebar may still be moving
     await expectMapFitsContainer(page);
-    expect((await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(wide);
     await page.locator(".maplibregl-canvas").first().screenshot({ path: `../docs/ux/after-dira/map-resize${route.replaceAll("/", "-")}-collapsed.png` });
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await expectMapFitsContainer(page);

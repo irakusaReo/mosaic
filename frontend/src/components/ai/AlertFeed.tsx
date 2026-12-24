@@ -4,6 +4,7 @@ import type { Schemas } from "../../api/client";
 import { alertTypeLabel, formatDay } from "../../lib/format";
 import { AnswerText } from "../ask/AnswerBubble";
 import { Figure } from "../Figure";
+import { isEconomicAlert } from "../../content/economic";
 import { Badge } from "../ds";
 
 export type AlertItem = Schemas["Alert"];
@@ -51,10 +52,18 @@ export function AlertFeed({
             {on ? (
               <div className="alert-item__body">
                 <p>{AnswerText({ text: a.explanation, source: a.release_ids[0] ?? "synthetic" })}</p>
-                <p className="muted">Units: {a.unit_names.join(", ")}</p>
-                <Link className="alert-item__link" to={`/map?week=${a.peak_week}&unit=${a.peak_unit}`}>
-                  Open the Map explorer at this week
-                </Link>
+                {isEconomicAlert(a.type) ? (
+                  <Link className="alert-item__link" to={`/economic?county=${String(a.county_codes[0] ?? 0)}&week=${a.peak_week}`}>
+                    Open Economic signals at this week
+                  </Link>
+                ) : (
+                  <>
+                    <p className="muted">Units: {a.unit_names.join(", ")}</p>
+                    <Link className="alert-item__link" to={`/map?week=${a.peak_week}&unit=${a.peak_unit}`}>
+                      Open the Map explorer at this week
+                    </Link>
+                  </>
+                )}
               </div>
             ) : null}
           </li>

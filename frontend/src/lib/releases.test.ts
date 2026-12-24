@@ -8,7 +8,6 @@ const r = (release_id: string, dataset: Schemas["ReleaseSummary"]["dataset"], pe
   period_end: period_start,
   epsilon: 1,
   rows: 1,
-  restricted: false,
   file_sha256: "",
 });
 // API order: by dataset, then period

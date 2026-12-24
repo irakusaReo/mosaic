@@ -1,8 +1,6 @@
-import { LockIcon } from "lucide-react";
-import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
-import { ApiError, type Schemas } from "../api/client";
+import type { Schemas } from "../api/client";
 import { useRelease, useReleaseList, type ReleaseQuery } from "../api/hooks";
 import { Drawer } from "../components/data/Drawer";
 import { Empty, ErrorState, Loading } from "../components/data/States";
@@ -14,7 +12,9 @@ import { filterReleases, latestPerDataset, sortReleases, type Order } from "../l
 import { Term } from "../components/Term";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
-import { Badge, Button, Icon } from "../components/ds";
+import { Badge, Button } from "../components/ds";
+import { EconomicNotice } from "../components/economic/EconomicNotice";
+import { isEconomicSource } from "../content/economic";
 
 type Dataset = NonNullable<ReleaseQuery["dataset"]>;
 
@@ -59,7 +59,6 @@ export function Catalogue({ route }: { route: RouteDef }) {
                   <time dateTime={r.period_start}>{formatDay(r.period_start)}</time> to <time dateTime={r.period_end}>{formatDay(r.period_end)}</time>
                 </p>
                 <p className="muted">{r.epsilon === 0 ? "No noise added: network performance is not about people." : "Noise added once, before publishing, to protect privacy."}</p>
-                {r.restricted ? <p><Badge tone="restricted">Restricted</Badge></p> : null}
                 <Button variant="secondary" className="latest__open" onClick={() => { set({ id: r.release_id }); }}>
                   View details<span className="visually-hidden"> of the latest {datasetLabel(r.dataset)} release</span>
                 </Button>
@@ -153,7 +152,7 @@ export function Catalogue({ route }: { route: RouteDef }) {
                   <td className="num">
                     <Figure value={r.rows} source={r.release_id} />
                   </td>
-                  <td>{r.restricted ? <Badge tone="restricted">Restricted</Badge> : <Badge>Open</Badge>}</td>
+                  <td>{isEconomicSource(r.release_id) ? <Badge tone="warn">Demo only</Badge> : <Badge>Open</Badge>}</td>
                 </tr>
               ))}
             </tbody>
@@ -182,46 +181,30 @@ export function Catalogue({ route }: { route: RouteDef }) {
 }
 
 function ReleaseDetail({ id }: { id: string }) {
-  const [preview, setPreview] = useState(false);
-  const detail = useRelease(id, preview);
-  const restricted = detail.error instanceof ApiError && detail.error.status === 403;
-
-  if (restricted) {
-    return (
-      <div className="restricted">
-        <Icon icon={LockIcon} className="lock-icon" />
-        <p className="restricted__title">Restricted in this demo</p>
-        <p>A real launch would require consultation with CBK and KNBS.</p>
-        <label className="check check--strong">
-          <input type="checkbox" checked={preview} onChange={(e) => { setPreview(e.target.checked); }} />
-          Show the restricted preview (synthetic data, labelled, for demonstration only)
-        </label>
-      </div>
-    );
-  }
+  const detail = useRelease(id);
   if (detail.isError) return <ErrorState error={detail.error} what="this release" onRetry={() => void detail.refetch()} />;
   if (detail.isPending) return <Loading label="Loading the manifest…" />;
-  return <Manifest data={detail.data} preview={preview} />;
+  return <Manifest data={detail.data} />;
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : v === null || v === undefined ? "" : JSON.stringify(v));
 const num = (v: unknown) => (typeof v === "number" ? v : null);
 
-function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: boolean }) {
+function Manifest({ data }: { data: Schemas["ReleaseDetail"] }) {
   const m = data.manifest;
   const id = str(m["release_id"]);
   const eps = num(m["epsilon"]);
   const ci = num(m["ci95_halfwidth"]);
   const threshold = num(m["display_threshold"]);
   const scale = num(m["noise_scale"]);
-  const restricted = id.startsWith("MOS-MPX-");
+  const economic = isEconomicSource(id);
+  const prohibited = Array.isArray(m["prohibited_uses"]) ? m["prohibited_uses"].filter((x): x is string => typeof x === "string") : [];
   const dp = eps !== null && eps > 0;
-  const q = preview ? "&preview=true" : "";
   const cols = data.preview[0] ? Object.keys(data.preview[0]) : [];
 
   return (
     <div className="manifest">
-      {restricted ? <p><Badge tone="restricted">Restricted preview: synthetic, lagged, not for operational use</Badge></p> : null}
+      {economic ? <EconomicNotice /> : null}
       <dl className="manifest__grid">
         <div>
           <dt>Dataset</dt>
@@ -305,16 +288,24 @@ function Manifest({ data, preview }: { data: Schemas["ReleaseDetail"]; preview: 
       {str(m["coverage_note"]) ? <p className="muted">Coverage: {str(m["coverage_note"])}</p> : null}
       {str(m["bias_note"]) ? <p className="muted">Bias: {str(m["bias_note"])}</p> : null}
 
+      {prohibited.length > 0 ? (
+        <>
+          <h3>Not to be used for</h3>
+          <ul>{prohibited.map((u) => <li key={u}>{u}</li>)}</ul>
+          <p className="muted"><Link to="/trust#licence-title">Every prohibited use in the licence</Link></p>
+        </>
+      ) : null}
+
       <h3>Downloads</h3>
       <ul className="downloads">
         <li>
-          <a href={`${API_BASE_URL}/api/v1/releases/${encodeURIComponent(id)}/download?format=csv${q}`} download>
+          <a href={`${API_BASE_URL}/api/v1/releases/${encodeURIComponent(id)}/download?format=csv`} download>
             CSV
           </a>{" "}
           <span className="muted">SHA-256</span> <code className="hash" data-source={id}>{str(m["csv_sha256"])}</code>
         </li>
         <li>
-          <a href={`${API_BASE_URL}/api/v1/releases/${encodeURIComponent(id)}/download?format=parquet${q}`} download>
+          <a href={`${API_BASE_URL}/api/v1/releases/${encodeURIComponent(id)}/download?format=parquet`} download>
             Parquet
           </a>{" "}
           <span className="muted">SHA-256</span> <code className="hash" data-source={id}>{str(m["file_sha256"])}</code>

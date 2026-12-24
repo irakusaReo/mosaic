@@ -242,6 +242,26 @@ API_CHECKS = [
 FORBIDDEN_PARAMS = {"epsilon", "eps", "seed", "noise", "scale", "refresh", "rerun", "query", "sql"}
 
 
+# The only routes that take a body: a question for retrieval-only Ask, and a twin scenario (05, 06).
+BODY_ROUTES = {"/api/v1/ai/ask", "/api/v1/twin/{county_code}/scenario"}
+
+
+def _body_fields(node: Any, schemas: dict[str, Any], seen: set[str]) -> set[str]:
+    """Every property name reachable from a request body schema."""
+    if isinstance(node, list):
+        return set().union(*(_body_fields(n, schemas, seen) for n in node)) if node else set()
+    if not isinstance(node, dict):
+        return set()
+    out = {k.lower() for k in node.get("properties", {})}
+    ref = str(node.get("$ref", "")).rpartition("/")[2]
+    if ref and ref not in seen:
+        seen.add(ref)
+        out |= _body_fields(schemas[ref], schemas, seen)
+    for value in node.values():
+        out |= _body_fields(value, schemas, seen)
+    return out
+
+
 def api_surface() -> dict[str, Any]:
     """Automatic part of 02 §9.4, from the generated OpenAPI spec (FastAPI >= 0.137 keeps a
     route tree, so walking app.routes is not reliable) plus a repeat-request check."""
@@ -258,7 +278,8 @@ def api_surface() -> dict[str, Any]:
         for method, op in ops.items():
             params = [p["name"] for p in op.get("parameters", [])]
             body = "requestBody" in op
-            bad = sorted({x.lower() for x in params} & FORBIDDEN_PARAMS)
+            fields = _body_fields(op.get("requestBody", {}), spec["components"]["schemas"], set())
+            bad = sorted(({x.lower() for x in params} | fields) & FORBIDDEN_PARAMS)
             routes.append(
                 {
                     "method": method.upper(),
@@ -284,7 +305,7 @@ def api_surface() -> dict[str, Any]:
     )
     results = {
         API_CHECKS[0]: not any(r["forbidden"] for r in routes)
-        and all(not r["body"] for r in routes),
+        and {r["path"] for r in routes if r["body"]} <= BODY_ROUTES,
         API_CHECKS[1]: no_noise_imports,
         API_CHECKS[2]: a == b,
         API_CHECKS[3]: mpesa_ok,

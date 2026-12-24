@@ -5,7 +5,7 @@ Specs live in `docs/`. Tunable numbers live in `config/mosaic.yaml`. Real-world 
 
 ## 1. What we are building
 A **demo** of Mosaic for Safaricom's Hack World Cup. It runs on **synthetic data only** for all 47 Kenyan counties:
-- **V1**: differentially private, publish-once releases (presence, OD flows, network KPIs, and a gated M-PESA index), a catalogue, a trust and audit ledger, and a map.
+- **V1**: differentially private, publish-once releases (presence, OD flows, network KPIs, and lagged M-PESA indicators, ADR 0012), a catalogue, a trust and audit ledger, and a map.
 - **V2 (AI layer)**: forecasts with backtests, anomaly alerts, ML calibration, and **Ask Mosaic** (retrieval-only Q&A with citations).
 - **V3 (digital twin)**: a Mesa agent-based twin for each county, with a scenario library and uncertainty bands.
 Full brief: `docs/MOSAIC_BRIEF.md`.

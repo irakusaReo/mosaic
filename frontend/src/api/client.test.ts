@@ -9,16 +9,16 @@ describe("api client", () => {
   });
 
   it("throws ApiError carrying the RFC 7807 problem on 4xx", async () => {
-    const problem = { type: "about:blank", title: "Restricted dataset", status: 403, detail: "preview required" };
-    vi.mocked(fetch).mockResolvedValue(json(problem, 403));
-    const result = await api.GET("/api/v1/mpesa", { params: { query: { preview: false } } });
+    const problem = { type: "about:blank", title: "Not built yet", status: 503, detail: "make releases" };
+    vi.mocked(fetch).mockResolvedValue(json(problem, 503));
+    const result = await api.GET("/api/v1/mpesa");
     expect(() => unwrap(result)).toThrow(ApiError);
     try {
       unwrap(result);
     } catch (e) {
       expect(e).toBeInstanceOf(ApiError);
-      expect((e as ApiError).status).toBe(403);
-      expect((e as ApiError).message).toBe("Restricted dataset");
+      expect((e as ApiError).status).toBe(503);
+      expect((e as ApiError).message).toBe("Not built yet");
     }
   });
 });

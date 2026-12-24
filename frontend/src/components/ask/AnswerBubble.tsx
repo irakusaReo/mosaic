@@ -5,6 +5,8 @@ import { Figure } from "../Figure";
 import { Term } from "../Term";
 import { AREA_ALTERNATIVES } from "../../content/ask";
 import { CitationChip, uniqueCitations } from "./CitationChip";
+import { isEconomicSource } from "../../content/economic";
+import { EconomicNotice } from "../economic/EconomicNotice";
 import { Badge } from "../ds";
 
 export type AskResult = Schemas["AskResponse"];
@@ -15,6 +17,9 @@ export const REFUSAL_LABEL: Record<string, string> = {
   protest: "protest or crowd monitoring",
   real_customers: "real customer data",
   raw_data: "raw or record-level data",
+  credit: "credit scoring or lending",
+  trading: "market-trading use",
+  business: "question about a specific business",
 };
 
 export const MODE_LABEL: Record<string, string> = { ollama: "written by a local language model", extractive: "quoted from releases" };
@@ -86,6 +91,7 @@ export function AnswerBubble({ question, result, onAsk }: { question: string; re
         <Badge>{MODE_BADGE[result.mode] ?? result.mode}</Badge>
       </div>
       <p className="answer__text">{AnswerText({ text: result.answer, source: primary })}</p>
+      {result.citations.some(isEconomicSource) ? <EconomicNotice compact /> : null}
       {result.figures.length > 0 ? (
         <ul className="answer__figures" aria-label="Figures">
           {result.figures.map((f, i) => (

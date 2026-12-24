@@ -13,6 +13,7 @@
 - Series: `index_value` per county and week (MPX), 100 points, plus the national index. Same models, folds, horizon, selection rule and metrics as above.
 - The last published index week is 4 weeks behind presence. So steps 1 to 4 are the **nowcast** (weeks that have passed but are not yet published) and steps 5 to 8 are the **forecast**. Both are model output, and the UI never shows them as published data.
 - Output: `economic_forecasts.parquet (county_code, week, step, kind, yhat, lo80, hi80, model)` and `economic_scorecard.json`, with every metric reported as it comes out. Known weakness to state: the damped ETS has no seasonal term, so it misses the December rise.
+- Result: the damped ETS beats the seasonal-naive baseline in 63.8% of counties (target 60%). The model picked per county beats it in only 46.8% on the folds kept aside, and the ETS 80% interval held every scored value, so it is too wide. National index: seasonal-naive, held-out MASE 0.81, interval coverage 31%, so its band is too narrow. Measured on the 24 Dec 2026 development build; the signed rebuild draws new noise, so its numbers will differ slightly.
 - Not a trading signal: the notice from ADR 0012 travels with the artefact and the API response.
 
 ## 2. Anomaly detection and alerts (`mosaic.ai.alerts`)
@@ -33,6 +34,7 @@ Implementation notes (P13; values in `config.ai.alerts`):
 - Signal: the one-step residual and robust z of §2, on the log of each county's index and of its cash-out index, **minus the national median log change** that week, so December does not alert in all 47 counties.
 - Types: `econ_drop`, `econ_rise`, `cash_out_spike`. Threshold `anomaly_robust_z`; calibrated county population ≥ `anomaly_min_population`. Adjacent counties in the same week form one alert. County level only.
 - Evaluated apart from the presence alerts, on the four injected events with an M-PESA effect (drought, flood, surge, price shock). Targets fixed in advance: recall 4/4, false alerts ≤ 3 per 10 weeks. The presence targets are unchanged.
+- Result: 4 of 4 events found, no false alert in 66 scored weeks (22 alerts). The injected effects are strong and the index is precise, so this shows that the method works, not how it would do on real shocks. Measured on the 24 Dec 2026 development build; the signed rebuild draws new noise, so its numbers will differ slightly.
 
 ## 3. ML calibration (`mosaic.calibration` + `mosaic.ai.calibrate_ml`)
 - Base: `pop_est = value / (safaricom_sim_share × access(urban)) × scale`, aggregated to county level.
@@ -62,7 +64,7 @@ A rules classifier refuses: individual-level questions (patterns such as "who", 
 
 Implementation notes (P14; values in `config.ai.ask`):
 - Modules: `numbers` (number, date and ID parsing), `policy`, `intent`, `corpus` (pipeline; `make ai` stage `ask`), `index`, `extractive`, `providers` (Ollama), `validator`, `engine` (`Asker`).
-- Corpus: 11,281 docs (release cards, county docs per presence, OD and network release, calibration, forecast scorecard, alerts and the alert evaluation, methodology sections). The M-PESA index was left out while it was restricted; ADR 0012 adds the economic docs listed in §4.1. Doc text is generated from fields, so every number in an extractive answer is copied from a doc. The per-week people estimate is Σ value_u · scale / (share · access_u) with approx. bound `1.96·sqrt(2·Σf_u²)·b`. Doc IDs: a release card is its `release_id`; a county doc is `{release_id}#cNN`; artefacts are `artifact:calibration[#cNN]`, `artifact:forecast_scorecard[#cNN]`, `artifact:alerts[#ALR-…]`; methodology is `doc:{file}#{heading-slug}`. Size: `ask_docs.jsonl` 12 MB and `ask_index.pkl` 7 MB.
+- Corpus: 12,908 docs, up from 11,287 before ADR 0012 (release cards, county docs per presence, OD and network release, calibration, forecast scorecard, alerts and the alert evaluation, methodology sections). The M-PESA index was left out while it was restricted; ADR 0012 adds the economic docs listed in §4.1. Doc text is generated from fields, so every number in an extractive answer is copied from a doc. The per-week people estimate is Σ value_u · scale / (share · access_u) with approx. bound `1.96·sqrt(2·Σf_u²)·b`. Doc IDs: a release card is its `release_id`; a county doc is `{release_id}#cNN`; artefacts are `artifact:calibration[#cNN]`, `artifact:forecast_scorecard[#cNN]`, `artifact:alerts[#ALR-…]`; methodology is `doc:{file}#{heading-slug}`. Size: `ask_docs.jsonl` 12 MB and `ask_index.pkl` 7 MB.
 - Retrieval: documents matched by intent (county, week or month, dataset), then BM25 top `top_k`. Only the first `context_docs` (4) go to the LLM: with 8, `llama3.2:3b` on this laptop's CPU passed the 120 s `chat_timeout_s`.
 - Ollama (docs.ollama.com/api/chat, checked 10 Dec 2026): request `{model, messages, stream:false, format:<JSON schema>, options:{temperature, seed}}`; the reply's `message.content` is a JSON string following the schema. Before chatting, `/api/tags` must list `ollama_chat_model`; if not, `ModelMissingError` says to run `ollama pull <model>` and `/ai/ask` returns 503. Another model is never used. The probe allows 0.75 × `reachability_timeout_s` for connect and read, so an unreachable or silent server falls back to extractive in under 2 s. Square brackets round cited IDs are stripped (formatting only).
 - Validator: also rejects a release or alert ID written in the answer that no retrieved doc contains, and a date not in the retrieved docs.
@@ -75,4 +77,4 @@ Implementation notes (P14; values in `config.ai.ask`):
 Implementation (P13): the CSV's first line is `# Derived from DP release X; not real trips. Synthetic demo data.` and the response carries `X-Mosaic-Derived-From`. Columns: trip, origin_code, origin_name, dest_code, dest_name. The draw is seeded from `config.seed` and the request (release_id, n), so the same request returns the same file; each call writes an `access` event to the runtime audit log.
 
 ## 6. Artefact size
-`data/artifacts/ai/` ≤ 30 MB (25 MB before ADR 0012; 21 MB used on 24 Dec 2026).
+`data/artifacts/ai/` ≤ 30 MB (25 MB before ADR 0012; 28 MB used on the 24 Dec 2026 development build).

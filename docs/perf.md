@@ -203,3 +203,19 @@ Measured in the cloud dev container (4 vCPU, 16 GB), dev audit key, so the data 
 | `make verify` | about 4 min | not measured | 486 pytest, 276 Vitest; artefacts 33 MB of the 60 MB budget |
 
 Both limits in ADR 0011 §3.4 (5 minutes and 2 GB for `make synth`) hold at N = 20, so N stays at 20.
+
+## Economic Signals (ADR 0012, 24 Dec 2026)
+
+Measured in the cloud dev container (4 vCPU, 16 GB), dev audit key, so the data was not committed.
+
+| Step | Wall time | Peak RSS | Notes |
+|---|---|---|---|
+| `make synth` | 80.6 s | 1,091 MiB | now with five categories and five value bands |
+| `mosaic releases build --rebuild` | 478 s | not measured | 455 releases, up from 332 |
+| `scripts/api_rss.py` (120 calls per pass, no Ask or twin) | 5 s | 228.5 MB | limit 300 MB |
+| Economic shock, four counties, warm | 0.04 s | not measured | limit 3 s |
+| Event surge with economic output, Nairobi | 0.32 s | not measured | limit 3 s |
+
+**Memory with Ask and the twin.** Ask loads its index on the first question. In one process, resident memory goes from 201 MB (all pages) to 340 MB after one question and 354 MB after 12 counties and 100 weeks of presence. The server used for the full browser suite peaked at 443 MB (`VmHWM`). Render free has 512 MB, so the margin is thin. The Ask corpus grew from 13.4 MB to 18.1 MB with the economic documents; shrinking it is the first thing to try if Render restarts.
+
+Sizes: `data/releases` 14 MB, `data/artifacts` 29 MB, `data/geo` 3 MB, against the 60 MB budget.

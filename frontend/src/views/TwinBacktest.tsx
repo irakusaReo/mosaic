@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 
-import { useTwinBacktest } from "../api/hooks";
+import { useTwinBacktest, useTwinEconomic } from "../api/hooks";
 import { QueryView } from "../components/data/States";
 import { Figure } from "../components/Figure";
 import { BandBar } from "../components/twin/BandBar";
+import { EconomicBacktest } from "../components/twin/Economic";
 import type { RouteDef } from "../routes";
 import { PageHeader } from "../components/PageHeader";
 
@@ -12,6 +13,7 @@ const SRC = "twin-backtest";
 /** 05 §5: the drought back-test of the county twin, with its shortfall and hypothesis. */
 export function TwinBacktest({ route }: { route: RouteDef }) {
   const bt = useTwinBacktest();
+  const economic = useTwinEconomic();
   return (
     <section className="page page--wide" aria-labelledby="page-title">
       <p>
@@ -103,6 +105,7 @@ export function TwinBacktest({ route }: { route: RouteDef }) {
           );
         }}
       </QueryView>
+      <QueryView query={economic} what="the economic back-test">{(d) => <EconomicBacktest doc={d} />}</QueryView>
     </section>
   );
 }

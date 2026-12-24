@@ -4,7 +4,7 @@ type Summary = Schemas["ReleaseSummary"];
 export type Order = "newest" | "oldest";
 
 /** Dataset order used to break ties between releases of the same period (matches the API's order). */
-const DATASET_ORDER = ["presence_weekly", "od_monthly", "network_weekly", "mpesa_index_weekly"];
+const DATASET_ORDER = ["presence_weekly", "od_monthly", "network_weekly", "mpesa_index_weekly", "mpesa_category_weekly", "mpesa_bands_monthly"];
 const rank = (d: string) => {
   const i = DATASET_ORDER.indexOf(d);
   return i < 0 ? DATASET_ORDER.length : i;

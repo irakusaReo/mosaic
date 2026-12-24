@@ -4,8 +4,8 @@
 1. Synthetic data only; the banner is always visible.
 2. Publish-once releases; no open query API; no endpoint that re-draws noise.
 3. Minimum populations: merge before noise, suppress display below 20, alerts ≥ 5,000 people, twin outputs ≥ 5,000 people.
-4. Prohibited uses (licence text and enforced checks): law enforcement, protest or crowd monitoring, crowd control, individual tracking or singling out, re-identification attempts, onward sale of releases.
-5. M-PESA Economic Signals are restricted in this demo ("a real launch would require consultation with CBK and KNBS"); the preview is lagged 4 weeks and labelled.
+4. Prohibited uses (licence text and enforced checks): law enforcement, protest or crowd monitoring, crowd control, individual tracking or singling out, re-identification attempts, onward sale of releases, **credit scoring or lending decisions about individuals, and market-trading use** (ADR 0012).
+5. M-PESA Economic Signals are open in this demo (ADR 0012) with safeguards: DP, publish-once and budgeted; lagged 4 weeks; county level at the finest; no merchant, agent or individual output; Ask refuses questions about specific businesses or people. Every economic view shows: "Demo only, synthetic data. A real launch of M-PESA economic indicators would require consultation with CBK and KNBS, embargo and lag rules, and is market-sensitive."
 6. Every release, access, Ask question (hashed) and scenario run is audit-logged; the chain is verifiable in the UI.
 7. AI and twin consume DP outputs only (import-linter). The twin models cohorts, never individuals.
 8. Every twin output is labelled "Scenario, not prediction" with uncertainty bands and a link to the back-test.
@@ -14,6 +14,7 @@
 - Never say "anonymous", "impossible to re-identify" or "100% private". Say "differentially private with a documented privacy budget; risk is bounded, not zero."
 - Never say or imply that real Safaricom or M-PESA data is used.
 - Never say "Mosaic sells your data" or "marketplace"; say "insight releases".
+- Economic figures are "transactions" or "index points", never shillings, sales, income or GDP. Never call the index a real M-PESA statistic.
 - Facts only from VERIFIED_FACTS with their IDs.
 - No claims about hosting timings or limits (Render) or third-party pricing (OpenFreeMap) in UI copy; those stay as engineering constraints in docs.
 

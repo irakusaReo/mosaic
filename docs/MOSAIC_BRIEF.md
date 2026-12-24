@@ -12,7 +12,7 @@ Mosaic is a privacy-safe population and network insights product. It turns netwo
 ## Three products (launched in order of regulatory risk)
 1. **Network Intelligence:** coverage, capacity and quality by area. Not personal data, so no DP is needed, but it is aggregated by sub-county.
 2. **Mobility Insights:** weekly presence by sub-county (merged upward where populations are small) and monthly county-to-county origin–destination (OD) flows, all with DP.
-3. **Economic Activity Signals:** a weekly county M-PESA activity index, **gated**. The demo shows it as "Restricted in this demo: a real launch would require consultation with CBK and KNBS." A toggle shows a lagged synthetic version, clearly labelled.
+3. **Economic Activity Signals:** a weekly county M-PESA activity index, also by category, plus monthly value bands. Open in the demo (ADR 0012), lagged 4 weeks, with a persistent notice: "Demo only, synthetic data. A real launch of M-PESA economic indicators would require consultation with CBK and KNBS, embargo and lag rules, and is market-sensitive."
 
 ## Privacy model: "publish once, license many"
 - A fixed catalogue of tables. Each release is computed **once** with central DP under a documented per-dataset budget, then the identical output is served to every user [F-12].

@@ -40,10 +40,11 @@ Implementation notes (P04; constants in `config.synth.dynamics`):
 - Order of overrides within a week: baseline → pastoral → drought → flood → surge → outage (unobserved).
 - Away SIMs are placed at a uniformly chosen site of their destination ADM2, for network load. Unobserved SIMs still count towards load.
 - `weekly_moves_truth`: `week:int16, sim_idx:int32, from_county:int16, to_county:int16`, one row per week-to-week county change between observed weeks.
-- `mpesa_weekly_truth`: `week:int16, sim_idx:int32, county_code:int16 (home), txn:int32` (unclipped; MPX clips to 20).
+- `mpesa_weekly_truth`: `week:int16, sim_idx:int32, county_code:int16 (home), txn:int32` plus one count column per category (unclipped; `txn` is their sum; the release clips).
+- `mpesa_bands_monthly_truth`: `month:int16, sim_idx:int32, county_code:int16 (home)` plus one count column per value band, one row group per month. The bands sum to the line's `txn` over the month's weeks (test).
 - `network_sites_weekly`: `week, site_id, adm2_id, county_code, capacity_class, present_sims, availability_pct, peak_load, throughput_mbps`. Capacities and base throughputs are ASSUMPTION values in `config.synth.network`.
 ### 2.4 M-PESA weekly (synthetic)
-`txn ~ round(LogNormal(mean_log, sigma_log))` per M-PESA customer on the line (a line with two customers sums two draws); December ×1.25; drought-affected counties ×0.85 during the event. Truth is attributed to the SIM's home county.
+`txn ~ round(LogNormal(mean_log, sigma_log))` per M-PESA customer on the line (a line with two customers sums two draws); December ×1.25. Each line's transactions are split by a multinomial over five categories (`p2p, merchant, bill, cash_in, cash_out`). The mix is urban or rural by home unit, with a seeded county variation. Events multiply each category's volume (drought, flood, surge and one new price shock), scaled per county by a seeded factor of 0.75 to 1.25; this replaces the single drought ×0.85. Monthly value-band counts are drawn from category-dependent band probabilities. All values: ADR 0012 §3 (ASSUMPTION). Truth is attributed to the SIM's home county.
 ### 2.5 Network weekly (synthetic, non-personal)
 Per site: `availability ~ Beta(400, 2)` scaled to %, `peak_load = present_sims × scale_n / capacity` (capacities ×1.8 in ADR 0011 §3.7 so the median peak load stays about 0.45), `throughput = base[capacity] × (1 − 0.5 × min(peak_load, 1))`; outage events apply. The network release aggregates site KPIs to **release units** (02 §1), so the map, the network layers and the twin's `network_capacity` scenario share one unit set.
 

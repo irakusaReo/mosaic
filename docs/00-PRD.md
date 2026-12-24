@@ -21,7 +21,8 @@ In a 7-minute Hack World Cup demo, show that Mosaic can turn network-derived sig
 - **R3** As Otieno, I can view monthly county-to-county flows (top flows as arcs, plus a matrix view).
 - **R4** As a board member, I can see each dataset's budget spent against its cap per year, and verify the audit hash-chain and signatures in one click.
   *AC:* "Verify chain" returns OK; tampering with one line in a test copy makes verification fail (covered by a test).
-- **R5** The M-PESA Economic Signals dataset is shown as **"Restricted in this demo: a real launch would require consultation with CBK and KNBS."** A "demo preview" toggle reveals a 4-week-lagged synthetic index with a prominent label.
+- **R5** As a county economist, I can explore M-PESA **Economic Signals** without a gate: the national index, a county map, up to 4 counties compared, a breakdown by category, value bands, year-on-year change and event overlays (ADR 0012).
+  *AC:* every economic view shows the notice "Demo only, synthetic data. A real launch of M-PESA economic indicators would require consultation with CBK and KNBS, embargo and lag rules, and is market-sensitive."; the 4-week publication lag is stated on the page as a safeguard; every figure has a release ID and a margin of error; every release downloads; no output is an amount in shillings or below county level, except twin estimates labelled as such.
 - **R6** A public "Kenya Mobility and Connectivity Report" page (synthetic edition) summarises national trends and is printable.
 
 ### V2: AI layer
@@ -38,6 +39,12 @@ In a 7-minute Hack World Cup demo, show that Mosaic can turn network-derived sig
 - **T4** Event surge, road change (reduced friction between two units) and network-capacity scenarios.
 - **T5** Every result is labelled "Scenario, not prediction", shows uncertainty, and links to the back-test scorecard (the twin replays the 2025 drought from pre-event data and is compared with later DP releases).
 - **T6** Guardrails: prohibited scenario types are rejected; outputs are refused for populations below the minimum; every run is written to the audit log.
+
+### Economic Signals across V2 and V3 (ADR 0012)
+- **E1** Nowcast and forecast of each county's index, with a scorecard from the same back-test method as A1, reported as it comes out.
+- **E2** Economic-shock alerts: sharp falls, sharp rises and cash-out spikes. *AC:* recall on the injected economic events and false alerts per 10 weeks are reported against targets fixed in advance (4/4 and ≤ 3).
+- **E3** Ask Mosaic answers questions about the economic releases with citations, and refuses questions about specific businesses or people, credit scoring and trading. *AC:* 6 extra eval items, ≥ 90% of the 36 pass.
+- **E4** Twin Studio has an **Economic shock** scenario, and Displacement, Site placement and Event surge gain economic outputs. *AC:* results carry bands and "Scenario, not prediction"; elasticities come only from DP releases; the drought back-test is shown.
 
 ## Non-goals
 Real data, authentication or billing, an open query API, blockchain or tokens, mobile apps, multi-language UI.

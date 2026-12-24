@@ -38,7 +38,7 @@ class GeoConfig(_Strict):
 
 
 class SynthEvent(_Strict):
-    type: Literal["drought", "flood", "surge", "outage"]
+    type: Literal["drought", "flood", "surge", "outage", "price_shock"]
     counties: list[str]
     start_week: dt.date
     weeks: int
@@ -81,7 +81,20 @@ class DynamicsConfig(_Strict):
 
 class MpesaSimConfig(_Strict):
     december_multiplier: float
-    drought_multiplier: float
+    category_mix: dict[Literal["urban", "rural"], dict[str, float]]
+    county_mix_concentration: float = Field(gt=0)
+    event_multipliers: dict[str, dict[str, float]]
+    event_response_range: tuple[float, float]
+    band_probs: dict[str, list[float]]
+    drought_band_shift: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _shares_sum_to_one(self) -> MpesaSimConfig:
+        rows = [list(m.values()) for m in self.category_mix.values()]
+        for row in [*rows, *self.band_probs.values()]:
+            if abs(sum(row) - 1.0) > 1e-9:
+                raise ValueError(f"M-PESA shares must sum to 1, got {row}")
+        return self
 
 
 class BetaParams(_Strict):
@@ -137,7 +150,6 @@ class DPDataset(_Strict):
     annual_cap: float
     unit: Literal["adm2_merged", "adm1"]
     cadence: Literal["weekly", "monthly"]
-    restricted: bool = False
     lag_weeks: int = 0
 
 
@@ -174,6 +186,33 @@ class APIConfig(_Strict):
     rss_limit_mb: int = Field(ge=1)
     default_origins: list[str]
     research_trips_max: int = Field(ge=1)
+
+
+class EconomicAlertsConfig(_Strict):
+    target_false_per_10_weeks: float = Field(gt=0)
+    match_return_weeks: dict[str, int]
+
+
+class EconomicTwinConfig(_Strict):
+    draws: int = Field(ge=100)
+    seed_offset: int
+    recovery_weeks: dict[str, int]
+    severity: tuple[float, float]
+    duration_weeks: tuple[int, int]
+    max_extra_counties: int = Field(ge=0)
+    target_coverage: float = Field(gt=0, le=1)
+
+
+class EconomicConfig(_Strict):
+    notice: str
+    categories: list[str] = Field(min_length=2)
+    bands: list[str] = Field(min_length=2)
+    index_base_weeks: int = Field(ge=1)
+    low_precision_share: float = Field(gt=0)
+    year_weeks: int = Field(ge=1)
+    prohibited_uses: list[str]
+    alerts: EconomicAlertsConfig
+    twin: EconomicTwinConfig
 
 
 class NetworkConfig(_Strict):
@@ -280,6 +319,7 @@ class MosaicConfig(_Strict):
     synth: SynthConfig
     dp: DPConfig
     api: APIConfig
+    economic: EconomicConfig
     network: NetworkConfig
     ai: AIConfig
     twin: TwinConfig

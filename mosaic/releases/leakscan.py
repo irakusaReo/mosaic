@@ -66,6 +66,7 @@ WEEK_START_KEYS = {
     "window_end",
     "first_week_scored",
     "calibration_cutoff",  # twin back-test (05 §5): the Monday the detected drought starts
+    "last_published_week",  # economic scorecard (04 §1b): the last released index week
     "baseline_weeks",  # twin back-test: first and last Monday of the pre-event baseline
 }
 # Free-text keys whose embedded ISO dates must all be week starts (alert explanations, 04 §2).

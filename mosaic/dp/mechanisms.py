@@ -91,6 +91,38 @@ def clip_and_sum(
     return np.bincount(idx, weights=v, minlength=n_categories).astype(np.float64)
 
 
+def joint_clip(values: np.ndarray[Any, Any], clip: float) -> np.ndarray[Any, np.dtype[np.float64]]:
+    """Scale each row (one privacy unit, several cells) so that its total is at most `clip`.
+
+    The row's mix is kept: x_i * min(1, clip / total). Its L1 norm is then <= clip, so a unit
+    moves the whole vector of cells by at most `clip`, however many cells it touches (02 §2).
+    """
+    v = np.asarray(values, dtype=np.float64)
+    if v.ndim != 2 or (v < 0).any():
+        raise ValueError("joint_clip expects a matrix of non-negative counts")
+    total = v.sum(axis=1)
+    factor = np.minimum(1.0, clip / np.maximum(total, clip))
+    out: np.ndarray[Any, np.dtype[np.float64]] = v * factor[:, None]
+    return out
+
+
+def joint_clip_and_sum(
+    values: np.ndarray[Any, Any], group_idx: Sequence[int], n_groups: int, clip: float
+) -> np.ndarray[Any, np.dtype[np.float64]]:
+    """Per-group, per-cell sums of jointly clipped rows, flattened as group x cell.
+
+    One row per privacy unit, so the flat vector has L1 sensitivity `clip`.
+    """
+    v = joint_clip(values, clip)
+    idx = np.asarray(group_idx, dtype=np.int64)
+    if len(v) != len(idx):
+        raise ValueError("values and group_idx differ in length")
+    if len(idx) and (idx.min() < 0 or idx.max() >= n_groups):
+        raise ValueError("group index out of range")
+    cols = [np.bincount(idx, weights=v[:, j], minlength=n_groups) for j in range(v.shape[1])]
+    return np.stack(cols, axis=1).ravel().astype(np.float64)
+
+
 def make_count_release(
     categories: Sequence[str], contributions: int, epsilon: float
 ) -> CountRelease:

@@ -18,7 +18,9 @@ const ALL_PAGES = [
   { route: "/catalogue", name: "catalogue" },
   { route: "/catalogue?dataset=od_monthly", name: "catalogue-drawer", drawer: true },
   { route: "/trust", name: "trust", full: true },
-  { route: "/economic", name: "economic", preview: true },
+  { route: "/economic?county=23&compare=42,47", name: "economic", map: true, full: true },
+  { route: "/map?layer=economic", name: "map-economic", map: true },
+  { route: "/twin?county=23&tab=economic", name: "twin-economic", run: true, full: true },
   { route: "/report", name: "report", full: true },
   { route: "/about", name: "about", full: true },
   { route: "/forecasts", name: "forecasts", map: true, full: true },
@@ -37,7 +39,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
     await ctx.addInitScript((t) => localStorage.setItem("mosaic-theme", t), theme);
     const page = await ctx.newPage();
-    for (const { route, name, map, full, drawer, preview, ask } of PAGES) {
+    for (const { route, name, map, full, drawer, run, ask } of PAGES) {
       await page.goto(BASE + route, { waitUntil: "networkidle" });
       await page.getByRole("heading", { level: 1 }).waitFor();
       await page.waitForFunction(() => !document.querySelector("[aria-busy='true']"), null, { timeout: 30_000 });
@@ -56,9 +58,9 @@ try {
         await page.locator(".link-button").first().click();
         await page.getByRole("heading", { name: "Error bound" }).waitFor({ timeout: 20_000 });
       }
-      if (preview) {
-        await page.getByRole("checkbox", { name: /Show the restricted preview/ }).check();
-        await page.locator(".recharts-surface").waitFor({ timeout: 20_000 });
+      if (run) {
+        await page.getByRole("button", { name: "Run scenario" }).click();
+        await page.getByTestId("shock-results").waitFor({ timeout: 30_000 });
         await page.waitForTimeout(500);
       }
       const actual = await page.evaluate(() => document.documentElement.dataset.theme);

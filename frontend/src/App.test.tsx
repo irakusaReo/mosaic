@@ -9,6 +9,7 @@ import FX from "./test/fixtures.json";
 
 // jsdom has no WebGL: the map components are exercised in the browser (Playwright), not here.
 vi.mock("./components/map/UnitMap", () => ({ UnitMap: () => <div data-testid="unit-map" /> }));
+vi.mock("./components/map/CountyMap", () => ({ CountyMap: () => <div data-testid="county-map" /> }));
 vi.mock("./components/map/FlowMap", () => ({ FlowMap: () => <div data-testid="flow-map" /> }));
 vi.mock("./components/twin/TwinMap", () => ({ TwinMap: () => <div data-testid="twin-map" /> }));
 
@@ -59,7 +60,13 @@ function mockApi() {
       if (p === "/twin/counties") return FX["twin:counties"];
       if (p === "/twin/backtest") return FX["twin:backtest"];
       if (p === "/twin/23") return FX["twin:county"];
-      if (p === "/mpesa") return q.get("preview") === "true" ? FX.mpesa : undefined;
+      if (p === "/mpesa") return FX.mpesa;
+      if (p === "/mpesa/categories") return FX["mpesa:categories"];
+      if (p === "/mpesa/value-bands") return FX["mpesa:bands"];
+      if (p === "/mpesa/events") return FX["mpesa:events"];
+      if (p === "/mpesa/forecast") return FX["mpesa:forecast"];
+      if (p === "/twin/economic") return FX["twin:economic"];
+      if (/^\/releases\/MOS-MP/.test(p)) return FX["release:mpx"];
       return undefined;
     })();
     return Promise.resolve(body === undefined ? json({ title: "Not found", status: 404 }, 404) : json(body));
@@ -106,12 +113,37 @@ describe("app shell", () => {
     expect(rawNumberText(main)).toEqual([]);
   });
 
-  it("shows the restricted copy and keeps the M-PESA preview behind a toggle", async () => {
-    renderWithProviders(<App />, { route: "/economic" });
-    expect(await screen.findByText("Restricted in this demo: a real launch would require consultation with CBK and KNBS.")).toBeInTheDocument();
-    expect(screen.queryByText(/Restricted preview · Synthetic/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Show the restricted preview/ }));
-    expect(await screen.findByText(/Restricted preview · Synthetic/)).toBeInTheDocument();
+  it("puts the M-PESA notice in the catalogue drawer of an M-PESA release, with its prohibited uses", async () => {
+    renderWithProviders(<App />, { route: `/catalogue?id=${FX["release:mpx"].manifest.release_id}` });
+    const notice = await screen.findByRole("note", { name: "M-PESA notice" });
+    expect(notice).toHaveTextContent(FX.mpesa.notice);
+    expect(screen.getByText("Credit scoring or lending decisions about individuals")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CSV" }).getAttribute("href")).not.toContain("preview");
+  });
+
+  it("shows the national index and the notice on the overview tile", async () => {
+    renderWithProviders(<App />, { route: "/" });
+    const tile = (await screen.findByText("national activity index")).closest("a") as HTMLElement;
+    expect(tile).toHaveAttribute("href", "/economic");
+    expect(within(tile).getByRole("note", { name: "M-PESA notice" })).toBeInTheDocument();
+    expect(tile.querySelector("data")).toHaveAttribute("value", String(FX.mpesa.national.index_value.at(-1)));
+  });
+
+  it("keeps economic alerts in their own list, with the notice", async () => {
+    renderWithProviders(<App />, { route: "/forecasts" });
+    fireEvent.click(await screen.findByRole("radio", { name: "M-PESA activity" }));
+    expect(screen.getByRole("note", { name: "M-PESA notice" })).toBeInTheDocument();
+    const items = document.querySelectorAll(".alert-item");
+    expect(items.length).toBe(FX.alerts.alerts.filter((a) => a.units.length === 0).length);
+    fireEvent.click(within(items[0] as HTMLElement).getByRole("button"));
+    expect(screen.getByRole("link", { name: "Open Economic signals at this week" })).toHaveAttribute("href", expect.stringMatching(/^\/economic\?county=\d+&week=/));
+  });
+
+  it("shows the economic layer on the map with the notice, and 'Not published yet' inside the lag", async () => {
+    renderWithProviders(<App />, { route: "/map?layer=economic" });
+    // the presence fixture's newest week is inside the four-week lag
+    expect(await screen.findByText("Not published yet")).toBeInTheDocument();
+    expect(screen.getByRole("note", { name: "M-PESA notice" })).toHaveTextContent(FX.mpesa.notice);
   });
 
   it("lists every verified fact with its F-ID on /about", async () => {
@@ -171,7 +203,7 @@ describe("overview first run (UX-01)", () => {
     if (!start) throw new Error("no start-here section");
     expect(within(start).getByRole("link", { name: /Explore the map/ })).toHaveAttribute("href", "/map");
     expect(within(start).getByRole("link", { name: /Ask a question/ })).toHaveAttribute("href", "/ask");
-    expect(within(start).getByRole("link", { name: /Plan a clinic/ })).toHaveAttribute("href", "/twin?county=23&tab=clinic");
+    expect(within(start).getByRole("link", { name: /Plan a clinic/ })).toHaveAttribute("href", "/twin?county=23&tab=site");
     expect(screen.getByRole("heading", { name: "Why it is safe" })).toBeInTheDocument();
     // the people estimate sits beside the phone-line count, with its own source, never instead of it
     const estimate = await screen.findByText("people (model estimate)");

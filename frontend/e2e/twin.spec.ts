@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-// 07 golden path step 5: Twin → Turkana → Clinic placement → drop 3 pins → compare normal vs
+// 07 golden path step 5: Twin → Turkana → Site placement → drop 3 pins → compare normal vs
 // drought → best site with bands. Screenshots of the end state go to docs/screens (P18).
 const SCREENS = path.resolve(import.meta.dirname, "../../docs/screens");
 const PREFIX = process.env.SCREENS_PREFIX ?? "p18";
@@ -43,7 +43,7 @@ test("golden path: Turkana, three clinic sites, normal vs drought, best site wit
   await county.fill("Turkana");
   await page.keyboard.press("Enter");
   await expect(county).toHaveValue("Turkana");
-  await expect(page.getByRole("tab", { name: "Clinic placement" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Site placement" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".twin-map[data-ready]")).toBeVisible({ timeout: 30_000 });
 
   await dropPins(page, 3);

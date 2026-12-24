@@ -76,7 +76,7 @@ export function SeqLegend({
 }
 
 /** Diverging legend for change: blue = fewer, grey = little change, red = more. */
-export function DivLegend({ breaks, source, unit = "%", title }: { breaks: readonly [number, number, number]; source: string; unit?: string; title: string }) {
+export function DivLegend({ breaks, source, unit = "%", title, merged = true }: { breaks: readonly [number, number, number]; source: string; unit?: string; title: string; merged?: boolean }) {
   const [b1, b2, b3] = breaks;
   const rows: { cls: number; text: React.ReactNode }[] = [
     { cls: -3, text: <>fall of <Figure value={b3} unit={unit} digits={1} source={source} /> or more</> },
@@ -98,10 +98,12 @@ export function DivLegend({ breaks, source, unit = "%", title }: { breaks: reado
             <span>{r.text}</span>
           </li>
         ))}
-        <li>
-          <Swatch className="swatch--merged privacy-merged" />
-          <span>Small areas combined to protect privacy (hatched)</span>
-        </li>
+        {merged ? (
+          <li>
+            <Swatch className="swatch--merged privacy-merged" />
+            <span>Small areas combined to protect privacy (hatched)</span>
+          </li>
+        ) : null}
       </ul>
     </div>
     </FigureTabStops>

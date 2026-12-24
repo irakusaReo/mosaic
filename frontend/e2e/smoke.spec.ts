@@ -12,7 +12,7 @@ const ROUTES = [
   { path: "/ask", h1: "Ask Mosaic", ready: "Suggested questions" },
   { path: "/twin", h1: "Twin Studio", ready: "See the full back-test" },
   { path: "/twin/backtest", h1: "Twin back-test", ready: "Hypothesis" },
-  { path: "/economic", h1: "Economic signals (restricted)", ready: "Restricted in this demo" },
+  { path: "/economic", h1: "Economic signals", ready: "Compare up to four places", map: true },
   { path: "/report", h1: "Kenya Mobility and Connectivity Report (synthetic edition)", ready: "Sources" },
   { path: "/about", h1: "About Mosaic", ready: "Verified facts" },
 ];
@@ -66,7 +66,7 @@ test("map layers and week slider work from the keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown"); // the first county after All Kenya
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/county=\d+/);
-  await expect(page.locator(".map-side .unit-detail")).toContainText("Release");
+  await expect(page.locator(".map-side .unit-detail").first()).toContainText("Release");
   await settled(page);
   expect(errors).toEqual([]);
 });
@@ -128,5 +128,5 @@ test("choosing an alert highlights it and links to the Map explorer at its week"
   await expect(page.getByRole("group", { name: /units of alert ALR-/ })).toBeVisible();
   await page.getByRole("link", { name: "Open the Map explorer at this week" }).click();
   await expect(page).toHaveURL(/\/map\?week=\d{4}-\d{2}-\d{2}&unit=U-\d{3}/);
-  await expect(page.locator(".map-side .unit-detail")).toContainText("Release", { timeout: 30_000 });
+  await expect(page.locator(".map-side .unit-detail").first()).toContainText("Release", { timeout: 30_000 });
 });

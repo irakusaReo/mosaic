@@ -2,9 +2,9 @@
 
 Mosaic is a demonstration of privacy-safe population and network insights, built for Safaricom's internal Hack World Cup. It covers all 47 Kenyan counties in three layers:
 
-- **V1, releases.** Differentially private presence, movement (OD) and network releases, published once, plus a gated M-PESA index. Each comes with a catalogue, a privacy budget, a signed audit log and a map.
-- **V2, AI layer.** Forecasts with back-tests, anomaly alerts, calibration to census population, and **Ask Mosaic**, a retrieval-only Q&A that cites a release for every number.
-- **V3, digital twin.** A Mesa agent-based twin for each county, with a scenario library and uncertainty bands.
+- **V1, releases.** Differentially private presence, movement (OD) and network releases, published once, plus **Economic Signals**: three M-PESA datasets (activity index, categories, value bands), open in the demo, published 4 weeks late and always shown with a notice (ADR 0012). Each comes with a catalogue, a privacy budget, a signed audit log and a map.
+- **V2, AI layer.** Forecasts with back-tests, anomaly alerts (people, network and M-PESA), calibration to census population, and **Ask Mosaic**, a retrieval-only Q&A that cites a release for every number.
+- **V3, digital twin.** A Mesa agent-based twin for each county, with a scenario library (including an economic shock) and uncertainty bands.
 
 The idea is Safaricom's own "Describe → Predict → Simulate → Act" roadmap [F-07], delivered on a privacy budget.
 

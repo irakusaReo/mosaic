@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     ai_build = ai_sub.add_parser("build", help="build AI artefacts into data/artifacts/ai")
     ai_build.add_argument(
         "--stage",
-        choices=["calibrate", "forecast", "alerts", "ask", "all"],
+        choices=["calibrate", "forecast", "alerts", "economic", "ask", "all"],
         default="all",
         help="calibrate = pop_est and ridge LOO (04 §3); forecast = backtests, forecasts (04 §1)",
     )
@@ -68,9 +68,10 @@ def build_parser() -> argparse.ArgumentParser:
     twin_build = twin_sub.add_parser("build", help="build twin artefacts into data/artifacts/twin")
     twin_build.add_argument(
         "--stage",
-        choices=["calibrate", "backtest", "all"],
+        choices=["calibrate", "economic", "backtest", "all"],
         default="all",
         help="calibrate = per-county cohorts, kernels and drought shares (05 §1); "
+        "economic = elasticities, activity rates and economic back-test (05 §1b, §5); "
         "backtest = drought back-test (05 §5)",
     )
     return parser
@@ -85,6 +86,13 @@ def _twin_build(stage: str) -> int:
     summary: dict[str, object] = {"synthetic": True, "stage": stage, "out": "data/artifacts/twin"}
     if stage in ("calibrate", "all"):
         summary["calibrate"] = calibrate.build()
+    if stage in ("economic", "all"):
+        from mosaic.twin import economic
+
+        summary["economic"] = {
+            "elasticities": economic.build(),
+            "backtest": economic.run_backtest(),
+        }
     if stage in ("backtest", "all"):
         bt = backtest.run()
         summary["backtest"] = {
@@ -214,6 +222,12 @@ def _ai_build(stage: str) -> int:
             out,
         )
         summary["alerts_s"] = round(time.perf_counter() - start, 1)
+    if stage in ("economic", "all"):
+        from mosaic.ai import economic
+
+        start = time.perf_counter()
+        summary["economic"] = economic.build(inputs.RELEASES_DIR, out)
+        summary["economic_s"] = round(time.perf_counter() - start, 1)
     if stage in ("ask", "all"):
         from mosaic.ai.ask import corpus
 

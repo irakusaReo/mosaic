@@ -30,6 +30,7 @@ from mosaic.dp import (
     bound_contributions,
     ci95,
     clip_and_sum,
+    joint_clip_and_sum,
     make_count_release,
     make_sum_release,
 )
@@ -43,6 +44,8 @@ DATASET_CODES = {
     "presence_weekly": "PRS",
     "od_monthly": "ODM",
     "mpesa_index_weekly": "MPX",
+    "mpesa_category_weekly": "MPC",
+    "mpesa_bands_monthly": "MPV",
     "network_weekly": "NET",
 }
 MANIFEST_FIELDS = (
@@ -69,7 +72,6 @@ MANIFEST_FIELDS = (
     "bias_note",
     "synthetic",
 )
-MPX_BASE_WEEKS = 8  # 02 §4: index = noisy sum / mean of the first 8 noisy weeks x 100
 
 
 # --- pure post-processing (02 §4) -------------------------------------------------------------
@@ -138,19 +140,19 @@ def plan(cfg: MosaicConfig) -> list[Planned]:
                 "od_monthly", m0, m1, ds["od_monthly"].epsilon, _new_id("od_monthly", m0, taken), i
             )
         )
-    mpx = ds["mpesa_index_weekly"]
-    for w in range(weeks - mpx.lag_weeks):
-        p0 = start + dt.timedelta(weeks=w)
-        out.append(
-            Planned(
-                "mpesa_index_weekly",
-                p0,
-                p0 + dt.timedelta(days=6),
-                mpx.epsilon,
-                _new_id("mpesa_index_weekly", p0, taken),
-                w,
-            )
-        )
+    for name in ("mpesa_index_weekly", "mpesa_category_weekly"):
+        for w in range(weeks - ds[name].lag_weeks):
+            p0 = start + dt.timedelta(weeks=w)
+            p1 = p0 + dt.timedelta(days=6)
+            out.append(Planned(name, p0, p1, ds[name].epsilon, _new_id(name, p0, taken), w))
+    # value bands: a month is released only when every one of its weeks is past the lag (02 §2)
+    name = "mpesa_bands_monthly"
+    last_open = start + dt.timedelta(weeks=weeks - ds[name].lag_weeks - 1)
+    for i, m0 in enumerate(_months(start, weeks)):
+        m1 = m0.replace(day=calendar.monthrange(m0.year, m0.month)[1])
+        last_monday = m1 - dt.timedelta(days=m1.weekday())
+        if last_monday <= last_open:
+            out.append(Planned(name, m0, m1, ds[name].epsilon, _new_id(name, m0, taken), i))
     for w in range(weeks):
         p0 = start + dt.timedelta(weeks=w)
         out.append(
@@ -328,6 +330,30 @@ def _od(
         w.write(p, df, fields)
 
 
+def _check_period(frame: pd.DataFrame, column: str, p: Planned) -> None:
+    """The raw row group must hold this period only, with one row per line (the privacy unit),
+    so that the clip bounds everything a line contributes to the release."""
+    if not (frame[column] == p.index).all():
+        raise ValueError(f"M-PESA row group {p.index} holds another {column}")
+    if frame["sim_idx"].duplicated().any():
+        raise ValueError(f"M-PESA truth has more than one row per line in a {column}")
+
+
+def _mpesa_fields(cfg: MosaicConfig, dataset: str, scale: float, county_sha: str) -> dict[str, Any]:
+    """Manifest fields shared by the three M-PESA datasets (02 §7, ADR 0012)."""
+    return _dp_fields(dataset, cfg, scale, county_sha) | {
+        "lag_weeks": cfg.dp.datasets[dataset].lag_weeks,
+        "demo_notice": cfg.economic.notice,
+        "prohibited_uses": cfg.economic.prohibited_uses,
+        "ci95_note": "manifest ci95_halfwidth is on the noisy_sum scale; the column is on the "
+        "scale of the published index or share",
+    }
+
+
+def _index_note(cfg: MosaicConfig) -> str:
+    return f"mean of the first {cfg.economic.index_base_weeks} noisy weekly sums = 100"
+
+
 def _mpesa(
     cfg: MosaicConfig, items: list[Planned], w: Writer, raw: Path, county_sha: str, codes: list[int]
 ) -> None:
@@ -337,12 +363,9 @@ def _mpesa(
     tx = pq.ParquetFile(raw / "mpesa_weekly_truth.parquet")  # one row group per week
     noisy_sums = []
     for p in items:
-        wk = tx.read_row_group(p.index).to_pandas()
-        if not (wk["week"] == p.index).all():
-            raise ValueError(f"M-PESA row group {p.index} holds another week")
-        # one row per line-week (a line's customers already summed), so the clip bounds each line
-        if wk["sim_idx"].duplicated().any():
-            raise ValueError("M-PESA truth has more than one row per line in a week")
+        cols = ["week", "sim_idx", "county_code", "txn"]
+        wk = tx.read_row_group(p.index, columns=cols).to_pandas()
+        _check_period(wk, "week", p)
         sums = clip_and_sum(
             wk["txn"].to_numpy(),
             wk["county_code"].map(pos).to_numpy(),
@@ -350,18 +373,15 @@ def _mpesa(
             float(ds.contributions),
         )
         noisy_sums.append(rel.release(list(sums)))
-    base = np.mean(np.stack(noisy_sums[:MPX_BASE_WEEKS]), axis=0)  # post-processing only
+    # post-processing only from here on
+    base = np.mean(np.stack(noisy_sums[: cfg.economic.index_base_weeks]), axis=0)
     half = ci95(rel.scale)
-    fields = _dp_fields("mpesa_index_weekly", cfg, rel.scale, county_sha) | {
-        "restricted": True,
-        "lag_weeks": ds.lag_weeks,
-        "index_base": f"mean of the first {MPX_BASE_WEEKS} noisy weekly sums = 100",
+    fields = _mpesa_fields(cfg, "mpesa_index_weekly", rel.scale, county_sha) | {
+        "index_base": _index_note(cfg),
         "coverage_note": "Synthetic lines' weekly M-PESA transaction counts (all M-PESA "
         "customers on the line) by home county",
-        "bias_note": "Each line-week clipped to 20 transactions; heavy users and lines with two "
-        "M-PESA customers are understated",
-        "ci95_note": "manifest ci95_halfwidth is on the noisy_sum scale; the column is on the "
-        "index scale",
+        "bias_note": f"Each line-week clipped to {ds.contributions} transactions; heavy users and "
+        "lines with two M-PESA customers are understated, and so are changes during a shock",
     }
     for p, noisy in zip(items, noisy_sums, strict=True):
         df = pd.DataFrame(
@@ -371,6 +391,107 @@ def _mpesa(
                 "noisy_sum": np.round(noisy, 2),
                 "ci95_halfwidth": np.round(half / np.abs(base) * 100, 2),
                 "lag_weeks": np.full(len(codes), ds.lag_weeks, dtype="int16"),
+            }
+        )
+        w.write(p, df, fields)
+
+
+def shares_pct(cells: np.ndarray[Any, Any]) -> np.ndarray[Any, np.dtype[np.float64]]:
+    """Share of each cell in its row, in percent, with negative noisy cells set to 0 (02 §4)."""
+    v = np.maximum(np.asarray(cells, dtype=np.float64), 0.0)
+    total = v.sum(axis=1, keepdims=True)
+    out: np.ndarray[Any, np.dtype[np.float64]] = v / np.where(total > 0, total, 1.0) * 100
+    return out
+
+
+def _joint_draws(
+    cfg: MosaicConfig,
+    dataset: str,
+    items: list[Planned],
+    path: Path,
+    period_col: str,
+    cells: list[str],
+    codes: list[int],
+) -> tuple[list[np.ndarray[Any, Any]], float]:
+    """One DP draw per period over all county x cell sums, from jointly clipped lines."""
+    ds = cfg.dp.datasets[dataset]
+    rel = make_sum_release(len(codes) * len(cells), clip=ds.contributions, epsilon=ds.epsilon)
+    lookup = np.full(max(codes) + 1, -1, dtype=np.int64)
+    lookup[codes] = np.arange(len(codes))
+    source = pq.ParquetFile(path)
+    out = []
+    for p in items:
+        cols = [period_col, "sim_idx", "county_code", *cells]
+        frame = source.read_row_group(p.index, columns=cols).to_pandas()
+        _check_period(frame, period_col, p)
+        sums = joint_clip_and_sum(
+            frame[cells].to_numpy(),
+            lookup[frame["county_code"].to_numpy()],
+            len(codes),
+            float(ds.contributions),
+        )
+        out.append(rel.release(list(sums)).reshape(len(codes), len(cells)))
+    return out, rel.scale
+
+
+def _mpesa_category(
+    cfg: MosaicConfig, items: list[Planned], w: Writer, raw: Path, county_sha: str, codes: list[int]
+) -> None:
+    name, cats = "mpesa_category_weekly", cfg.economic.categories
+    ds = cfg.dp.datasets[name]
+    path = raw / "mpesa_weekly_truth.parquet"
+    draws, scale = _joint_draws(cfg, name, items, path, "week", cats, codes)
+    base = np.mean(np.stack(draws[: cfg.economic.index_base_weeks]), axis=0)
+    half = ci95(scale)
+    fields = _mpesa_fields(cfg, name, scale, county_sha) | {
+        "index_base": _index_note(cfg) + " (per county and category)",
+        "coverage_note": "Synthetic lines' weekly M-PESA transaction counts by category and home "
+        "county: " + ", ".join(cats),
+        "bias_note": f"Each line-week is scaled so its categories sum to at most "
+        f"{ds.contributions} transactions. Drawn separately from mpesa_index_weekly, so the "
+        "categories do not sum exactly to that index",
+    }
+    for p, noisy in zip(items, draws, strict=True):
+        df = pd.DataFrame(
+            {
+                "county_code": np.repeat(np.array(codes, dtype="int16"), len(cats)),
+                "category": cats * len(codes),
+                "index_value": np.round(noisy / base * 100, 2).ravel(),
+                "share_pct": np.round(shares_pct(noisy), 2).ravel(),
+                "noisy_sum": np.round(noisy, 2).ravel(),
+                "ci95_halfwidth": np.round(half / np.abs(base) * 100, 2).ravel(),
+                "lag_weeks": np.full(noisy.size, ds.lag_weeks, dtype="int16"),
+            }
+        )
+        w.write(p, df, fields)
+
+
+def _mpesa_bands(
+    cfg: MosaicConfig, items: list[Planned], w: Writer, raw: Path, county_sha: str, codes: list[int]
+) -> None:
+    name, bands = "mpesa_bands_monthly", cfg.economic.bands
+    ds = cfg.dp.datasets[name]
+    path = raw / "mpesa_bands_monthly_truth.parquet"
+    draws, scale = _joint_draws(cfg, name, items, path, "month", bands, codes)
+    half = ci95(scale)
+    fields = _mpesa_fields(cfg, name, scale, county_sha) | {
+        "coverage_note": "Synthetic lines' monthly M-PESA transaction counts by value band (KES "
+        "per transaction) and home county; a week belongs to the month of its Monday",
+        "bias_note": f"Each line-month is scaled so its bands sum to at most {ds.contributions} "
+        "transactions, so heavy users weigh less. Counts of transactions, not amounts",
+    }
+    for p, noisy in zip(items, draws, strict=True):
+        total = np.maximum(noisy, 0).sum(axis=1, keepdims=True)
+        df = pd.DataFrame(
+            {
+                "county_code": np.repeat(np.array(codes, dtype="int16"), len(bands)),
+                "band": bands * len(codes),
+                "share_pct": np.round(shares_pct(noisy), 2).ravel(),
+                "noisy_sum": np.round(noisy, 2).ravel(),
+                "ci95_halfwidth": np.round(
+                    np.broadcast_to(half / np.maximum(total, 1.0) * 100, noisy.shape), 2
+                ).ravel(),
+                "lag_weeks": np.full(noisy.size, ds.lag_weeks, dtype="int16"),
             }
         )
         w.write(p, df, fields)
@@ -472,6 +593,18 @@ def build_releases(
         (
             "mpesa_index_weekly",
             lambda: _mpesa(cfg, by["mpesa_index_weekly"], writer, raw_dir, county_sha, codes),
+        ),
+        (
+            "mpesa_category_weekly",
+            lambda: _mpesa_category(
+                cfg, by["mpesa_category_weekly"], writer, raw_dir, county_sha, codes
+            ),
+        ),
+        (
+            "mpesa_bands_monthly",
+            lambda: _mpesa_bands(
+                cfg, by["mpesa_bands_monthly"], writer, raw_dir, county_sha, codes
+            ),
         ),
         (
             "network_weekly",

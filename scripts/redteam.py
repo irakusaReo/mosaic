@@ -236,10 +236,30 @@ API_CHECKS = [
     "no endpoint accepts epsilon, seed, noise, scale, refresh, rerun or a free-form query",
     "every data endpoint reads a committed release or artefact file; nothing calls mosaic.dp",
     "the same request returns byte-identical values (no fresh noise per call)",
-    "restricted M-PESA releases are not served without the restricted flag being honoured",
+    "every M-PESA response carries the ADR 0012 notice and lag, at county level and nothing finer",
     "twin scenarios read DP-derived artefacts only (no raw path reachable)",
 ]
 FORBIDDEN_PARAMS = {"epsilon", "eps", "seed", "noise", "scale", "refresh", "rerun", "query", "sql"}
+
+
+# The only routes that take a body: a question for retrieval-only Ask, and a twin scenario (05, 06).
+BODY_ROUTES = {"/api/v1/ai/ask", "/api/v1/twin/{county_code}/scenario"}
+
+
+def _body_fields(node: Any, schemas: dict[str, Any], seen: set[str]) -> set[str]:
+    """Every property name reachable from a request body schema."""
+    if isinstance(node, list):
+        return set().union(*(_body_fields(n, schemas, seen) for n in node)) if node else set()
+    if not isinstance(node, dict):
+        return set()
+    out = {k.lower() for k in node.get("properties", {})}
+    ref = str(node.get("$ref", "")).rpartition("/")[2]
+    if ref and ref not in seen:
+        seen.add(ref)
+        out |= _body_fields(schemas[ref], schemas, seen)
+    for value in node.values():
+        out |= _body_fields(value, schemas, seen)
+    return out
 
 
 def api_surface() -> dict[str, Any]:
@@ -258,7 +278,8 @@ def api_surface() -> dict[str, Any]:
         for method, op in ops.items():
             params = [p["name"] for p in op.get("parameters", [])]
             body = "requestBody" in op
-            bad = sorted({x.lower() for x in params} & FORBIDDEN_PARAMS)
+            fields = _body_fields(op.get("requestBody", {}), spec["components"]["schemas"], set())
+            bad = sorted(({x.lower() for x in params} | fields) & FORBIDDEN_PARAMS)
             routes.append(
                 {
                     "method": method.upper(),
@@ -271,7 +292,12 @@ def api_surface() -> dict[str, Any]:
     week = {"week": "2025-08-04"}
     a = client.get("/api/v1/presence", params=week).json()["rows"]
     b = client.get("/api/v1/presence", params=week).json()["rows"]
-    mpesa_status = client.get("/api/v1/mpesa").status_code
+    paths = ("mpesa", "mpesa/categories", "mpesa/value-bands", "mpesa/forecast")
+    mpesa = [client.get(f"/api/v1/{p}").json() for p in paths]
+    eco = importlib.import_module("mosaic.config").get_config().economic
+    mpesa_ok = all(m["notice"] == eco.notice and m["lag_weeks"] == 4 for m in mpesa) and not any(
+        "unit_id" in json.dumps(m) for m in mpesa
+    )
     no_noise_imports = not any(
         "mosaic.dp" in src.read_text(encoding="utf-8")
         or "mosaic.releases" in src.read_text(encoding="utf-8")
@@ -279,10 +305,10 @@ def api_surface() -> dict[str, Any]:
     )
     results = {
         API_CHECKS[0]: not any(r["forbidden"] for r in routes)
-        and all(not r["body"] for r in routes),
+        and {r["path"] for r in routes if r["body"]} <= BODY_ROUTES,
         API_CHECKS[1]: no_noise_imports,
         API_CHECKS[2]: a == b,
-        API_CHECKS[3]: mpesa_status == 403,
+        API_CHECKS[3]: mpesa_ok,
         API_CHECKS[4]: "pending: twin endpoints arrive with V3",
     }
     return {

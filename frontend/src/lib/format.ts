@@ -15,7 +15,9 @@ export const DATASET_LABEL: Record<string, string> = {
   presence_weekly: "Phone lines by area (weekly)",
   od_monthly: "Movement between counties (monthly)",
   network_weekly: "Network performance (weekly)",
-  mpesa_index_weekly: "M-PESA activity index (weekly, restricted)",
+  mpesa_index_weekly: "M-PESA activity index (weekly)",
+  mpesa_category_weekly: "M-PESA activity by category (weekly)",
+  mpesa_bands_monthly: "M-PESA transactions by size (monthly)",
 };
 export const datasetLabel = (d: string) => DATASET_LABEL[d] ?? d;
 
@@ -24,6 +26,9 @@ export const ALERT_TYPE_LABEL: Record<string, string> = {
   displacement: "People leaving an area",
   surge: "Crowd surge",
   outage: "Network outage",
+  econ_drop: "Sharp fall in activity",
+  econ_rise: "Sharp rise in activity",
+  cash_out_spike: "Cash-out spike",
   unclassified: "Unusual change",
 };
 export const alertTypeLabel = (t: string) => ALERT_TYPE_LABEL[t] ?? t;

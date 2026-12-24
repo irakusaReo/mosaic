@@ -35,6 +35,7 @@ ai:
 	$(UV) mosaic ai build --stage calibrate
 	$(UV) mosaic ai build --stage forecast
 	$(UV) mosaic ai build --stage alerts
+	$(UV) mosaic ai build --stage economic
 	$(UV) mosaic ai build --stage ask
 
 twin:

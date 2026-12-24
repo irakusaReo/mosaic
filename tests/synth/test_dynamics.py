@@ -23,6 +23,7 @@ WEEKLY_FILES = (
     "weekly_presence_truth.parquet",
     "weekly_moves_truth.parquet",
     "mpesa_weekly_truth.parquet",
+    "mpesa_bands_monthly_truth.parquet",
     "network_sites_weekly.parquet",
 )
 ALL_FILES = ("sites.parquet", "sims.parquet", *WEEKLY_FILES, "SYNTH_MANIFEST.json")
@@ -283,6 +284,39 @@ def test_mpesa_truth(out_dir: Path, units: pd.DataFrame) -> None:
     assert dec == pytest.approx(cfg.mpesa.december_multiplier, abs=0.06)
     home = sims.set_index("sim_idx")["county_code"]
     assert (home.reindex(mp["sim_idx"]).to_numpy() == mp["county_code"].to_numpy()).all()
+
+
+def _category_totals(out_dir: Path, week: int, code: int) -> pd.Series:
+    f = pq.ParquetFile(out_dir / "mpesa_weekly_truth.parquet")
+    df = f.read_row_group(week).to_pandas()
+    cats = get_config().economic.categories
+    assert (df[cats].sum(axis=1) == df["txn"]).all()  # the categories are a split of txn
+    return df.loc[df["county_code"] == code, [*cats, "txn"]].sum()
+
+
+@pytest.mark.parametrize("kind", ["drought", "flood", "surge", "price_shock"])
+def test_events_move_mpesa_categories_as_configured(
+    out_dir: Path, units: pd.DataFrame, kind: str
+) -> None:
+    """At full intensity each category moves by its log multiplier x a county factor (ADR 0012)."""
+    e, mp = _event(kind), get_config().synth.mpesa
+    code = _code(units, e.counties[0])
+    at = _week(e) + (get_config().synth.dynamics.drought_ramp_weeks - 1 if kind == "drought" else 0)
+    ratio = _category_totals(out_dir, at, code) / _category_totals(out_dir, _week(e) - 1, code)
+    lo, hi = mp.event_response_range
+    for c, m in mp.event_multipliers[kind].items():
+        bounds = sorted([m**lo, m**hi])
+        print(f"SYNTHETIC {kind} {e.counties[0]} {c}: x{ratio[c]:.3f} (range {bounds})")
+        assert bounds[0] - 0.06 <= ratio[c] <= bounds[1] + 0.06
+
+
+def test_value_bands_split_the_months_transactions(out_dir: Path) -> None:
+    f = pq.ParquetFile(out_dir / "mpesa_bands_monthly_truth.parquet")
+    assert f.metadata.num_row_groups == 24
+    bands = f.read_row_group(0).to_pandas()  # December 2024: weeks 0 to 4
+    weekly = pq.ParquetFile(out_dir / "mpesa_weekly_truth.parquet")
+    txn = sum(weekly.read_row_group(w, columns=["txn"]).column(0).to_numpy() for w in range(5))
+    assert (bands[get_config().economic.bands].sum(axis=1).to_numpy() == txn).all()
 
 
 def test_network_schema_and_ranges(network: pd.DataFrame) -> None:

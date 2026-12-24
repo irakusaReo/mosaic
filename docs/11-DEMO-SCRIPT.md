@@ -8,9 +8,11 @@
 
 **2:30 Alerts and forecasts (V2).** The drought alert was detected from DP releases alone. Show the forecast with its interval and the scorecard against the baseline.
 
+**Economic signals (inside the alerts beat, about 20 s).** Economic Signals → Turkana: the index and merchant payments drop in the 2025 drought while cash-out rises. Read the notice aloud: "Demo only, synthetic data. A real launch would require consultation with CBK and KNBS, embargo and lag rules, and is market-sensitive." Point at "Published 4 weeks late on purpose". *Not rehearsed yet.*
+
 **3:15 Ask Mosaic (V2, extractive on the deployed app).** Ask about Turkana presence in the week of 4 Aug 2025: a grounded answer with a citation chip. Then ask where a named person sleeps: a refusal. Line: "Every number is checked against a published release before it is shown." The "Extractive" badge is expected: the public demo runs with no LLM.
 
-**4:15 Twin Studio (V3).** Turkana → Clinic placement → drop 3 pins → normal vs drought → the best site, with bands. Show the "Scenario, not prediction" label and the back-test card.
+**4:15 Twin Studio (V3).** Turkana → Site placement (clinic) → drop 3 pins → normal vs drought → the best site, with bands. Then the Economic shock tab: drought, four weeks, Run. Merchant payments shrink and cash-out grows. Show the "Scenario, not prediction" label and the back-test card.
 
 **5:30 Trust (governance).** Budget gauges, then Verify chain → OK. Prohibited uses. The DPIA 60-day rule [F-08]; the ODPC PET and AI guidance notes [F-09, F-10].
 

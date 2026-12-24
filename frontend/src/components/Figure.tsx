@@ -33,6 +33,10 @@ const NAMED_SOURCES: Record<string, string> = {
   scenario: "Twin scenario output (synthetic, derived from DP releases): scenario, not prediction",
   "twin-backtest": "Twin back-test (data/artifacts/twin/backtest.json)",
   alerts: "Anomaly alerts (data/artifacts/ai/alerts.json, computed from DP releases)",
+  config: "Published settings (config/mosaic.yaml)",
+  "economic-forecast": "Model estimate from published M-PESA releases (data/artifacts/ai/economic_forecasts.parquet): not a release",
+  "economic-backtest": "Economic back-test (data/artifacts/twin/econ_backtest.json)",
+  elasticities: "Effects estimated from published M-PESA releases (data/artifacts/twin/econ_elasticities.json)",
   calibration: "Calibrated population estimate (model estimate from DP releases, data/artifacts/ai/calibration.json)",
 };
 

@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { TwinMapProps } from "../components/twin/TwinMap";
 import { ROUTES } from "../routes";
 import { json, renderWithProviders } from "../test/render";
+import { roundEstimate } from "../lib/calibration";
 import { SCENARIO_LABEL, TABS, TwinStudio } from "./TwinStudio";
 
 import FX from "../test/fixtures.json";
@@ -46,6 +47,7 @@ function mockApi(scenario: (body: Posted) => Promise<Response>) {
     if (p === "/twin/counties") return json(FX["twin:counties"]);
     if (p === "/twin/23") return json(FX["twin:county"]);
     if (p === "/twin/backtest") return json(FX["twin:backtest"]);
+    if (p === "/twin/economic") return json(FX["twin:economic"]);
     if (p === "/geo/units") return json(UNITS);
     if (p === "/twin/23/scenario" && req.method === "POST") {
       const body = (await req.json()) as Posted;
@@ -80,14 +82,14 @@ describe("Twin Studio (07 /twin)", () => {
     expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
     await waitFor(() => { expect(screen.getByRole("combobox", { name: "County" })).toHaveValue("Mombasa"); });
     fireEvent.keyDown(screen.getByRole("combobox", { name: "County" }), { key: "ArrowDown" });
-    expect(screen.getAllByRole("option")).toHaveLength(47); // all 47, no "All Kenya"
+    expect(within(screen.getByRole("listbox", { name: "County" })).getAllByRole("option")).toHaveLength(47); // all 47, no "All Kenya"
     fireEvent.keyDown(screen.getByRole("combobox", { name: "County" }), { key: "Escape" });
     chooseCounty("Turkana");
     await screen.findByTestId("twin-map");
     expect(screen.getByTestId("scenario-label")).toHaveTextContent(SCENARIO_LABEL);
   });
 
-  it("offers all five library scenarios as tabs and switches the map mode", async () => {
+  it("offers every library scenario as tabs and switches the map mode", async () => {
     mockApi(facility);
     await openTurkana();
     const tabs = screen.getAllByRole("tab");
@@ -163,11 +165,11 @@ describe("Twin Studio (07 /twin)", () => {
 });
 
 describe("Twin Studio guided flow (UX-02, UX-03, D3)", () => {
-  it("opens on Turkana with clinic placement, never on an empty view", async () => {
+  it("opens on Turkana with site placement, never on an empty view", async () => {
     mockApi(facility);
     renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin" });
     expect(await screen.findByTestId("twin-map")).toHaveAttribute("data-mode", "pins");
-    expect(screen.getByRole("tab", { name: "Clinic placement" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Site placement" })).toHaveAttribute("aria-selected", "true");
     for (const step of ["Choose a county", "Choose what to plan", "Place sites and set the options", "Results"]) expect(screen.getByRole("heading", { level: 2, name: step })).toBeInTheDocument();
   });
 
@@ -199,8 +201,48 @@ describe("Twin Studio guided flow (UX-02, UX-03, D3)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Drop pins" }));
     fireEvent.click(screen.getByRole("button", { name: "Run with normal conditions" }));
     const summary = await screen.findByText(/covers the most people in normal conditions/);
-    expect(summary).toHaveTextContent(/^Site 2/);
+    const r = FX["twin:facility:normal"];
+    const best = r.sites.find((s) => s.site === r.best_site);
+    expect(summary).toHaveTextContent(new RegExp(`^Site ${String(r.best_site)}`));
     const values = [...summary.querySelectorAll("[data-figure] data")].map((d) => d.getAttribute("value"));
-    expect(values).toEqual(["43000", "36700", "60000", "102000", "84200", "122000"]);
+    // the site's band, then all sites together, rounded for reading
+    expect(values).toEqual([best?.population, r.combined].flatMap((b) => [b?.p50, b?.p5, b?.p95]).map((v) => String(roundEstimate(v ?? 0))));
+  });
+});
+
+describe("Twin Studio economics (ADR 0012)", () => {
+  it("places any of six site types and shows the activity index of the catchment with the notice", async () => {
+    const posted = mockApi(facility);
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin?county=23&tab=clinic" }); // old links still work
+    await screen.findByTestId("twin-map");
+    const type = screen.getByLabelText("What are you placing?");
+    expect([...type.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Clinic", "School", "Depot", "Retail outlet", "Agent outlet", "Tower"]);
+    fireEvent.change(type, { target: { value: "agent_outlet" } });
+    expect(screen.getByLabelText("How far people travel to the agent outlet (km)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Drop pins" }));
+    fireEvent.click(screen.getByRole("button", { name: "Run with normal conditions" }));
+    expect(await screen.findByRole("columnheader", { name: /M-PESA activity nearby/ })).toBeInTheDocument();
+    expect(posted[0]?.params.site_type).toBe("agent_outlet");
+    const values = [...document.querySelectorAll('[data-testid="activity-index"] .band-figures > [data-figure] data')].map((d) => d.getAttribute("value"));
+    expect(values).toEqual(FX["twin:facility:normal"].sites.map((s) => String(s.activity_index.p50)));
+    expect(screen.getByRole("note", { name: "M-PESA notice" })).toBeInTheDocument();
+  });
+
+  it("runs an economic shock for several counties and shows path, mix, evidence and back-test", async () => {
+    const posted = mockApi(() => Promise.resolve(json(FX["twin:shock"])));
+    renderWithProviders(<TwinStudio route={ROUTE} />, { route: "/twin?county=23&tab=economic" });
+    expect(await screen.findByText(/We hid each drought county in turn/)).toBeInTheDocument();
+    expect(screen.getByRole("note", { name: "M-PESA notice" })).toBeInTheDocument();
+    expect(screen.queryByTestId("twin-map")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Also run for another county"), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Run scenario" }));
+    const results = await screen.findByTestId("shock-results");
+    expect(posted[0]).toEqual({ type: "economic_shock", params: { shock: "drought", severity: 1, duration_weeks: 4, extra_counties: [10] } });
+    expect(results).toHaveTextContent("Scenario, not prediction");
+    expect(within(results).getByRole("radio", { name: "Marsabit" })).toBeInTheDocument();
+    expect(results.querySelectorAll(".econ-mix li")).toHaveLength(9); // no shock, then eight weeks
+    expect(within(results).getByText(/Measured from published releases during one injected event/)).toHaveTextContent("Turkana, Marsabit, Wajir, Mandera");
+    fireEvent.click(within(results).getByRole("radio", { name: "Marsabit" }));
+    expect(within(results).getByText(/Projected activity index, Marsabit/)).toBeInTheDocument();
   });
 });

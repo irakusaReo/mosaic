@@ -15,12 +15,17 @@ export const queryKeys = {
   units: ["geo", "units"] as const,
   bboxes: ["geo", "bboxes"] as const,
   releases: (q: ReleaseQuery) => ["releases", q] as const,
-  release: (id: string, preview: boolean) => ["release", id, preview] as const,
+  release: (id: string) => ["release", id] as const,
   presence: (week: string) => ["presence", week] as const,
   presenceSeries: (unitId: string) => ["presence-series", unitId] as const,
   od: (month: string, top?: number) => ["od", month, top] as const,
   network: (week: string) => ["network", week] as const,
-  mpesa: (preview: boolean) => ["mpesa", preview] as const,
+  mpesa: ["mpesa"] as const,
+  mpesaCategories: (code: number) => ["mpesa", "categories", code] as const,
+  mpesaBands: (code: number) => ["mpesa", "value-bands", code] as const,
+  mpesaEvents: ["mpesa", "events"] as const,
+  mpesaForecast: (code: number) => ["mpesa", "forecast", code] as const,
+  twinEconomic: ["twin", "economic"] as const,
   budget: ["privacy", "budget"] as const,
   audit: (limit?: number, offset?: number) => ["privacy", "audit", limit, offset] as const,
   report: ["report", "national"] as const,
@@ -128,13 +133,13 @@ export const useReleaseList = () =>
     },
   });
 
-export const useRelease = (id: string, preview = false) =>
+export const useRelease = (id: string) =>
   useQuery({
-    queryKey: queryKeys.release(id, preview),
+    queryKey: queryKeys.release(id),
     queryFn: async ({ signal }) =>
       unwrap(
         await api.GET("/api/v1/releases/{release_id}", {
-          params: { path: { release_id: id }, query: { preview } },
+          params: { path: { release_id: id } },
           signal,
         }),
       ),
@@ -189,15 +194,52 @@ export const useNetwork = (week: string) =>
     enabled: week.length > 0,
   });
 
-/** Restricted dataset: without preview the API answers 403, which the caller shows as a lock. */
-/** `enabled: false` skips the request (Economic only asks once the preview toggle is on). */
-export const useMpesa = (preview: boolean, { enabled = true }: { enabled?: boolean } = {}) =>
+/** Weekly M-PESA activity index for every county and Kenya (ADR 0012). Published releases never change. */
+export const useMpesa = () =>
   useQuery({
-    enabled,
-    queryKey: queryKeys.mpesa(preview),
-    queryFn: async ({ signal }) =>
-      unwrap(await api.GET("/api/v1/mpesa", { params: { query: { preview } }, signal })),
-    retry: false,
+    queryKey: queryKeys.mpesa,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/mpesa", { signal })),
+    staleTime: Infinity,
+  });
+
+export const useMpesaCategories = (code: number) =>
+  useQuery({
+    queryKey: queryKeys.mpesaCategories(code),
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/mpesa/categories", { params: { query: { county_code: code } }, signal })),
+    staleTime: Infinity,
+  });
+
+export const useMpesaBands = (code: number) =>
+  useQuery({
+    queryKey: queryKeys.mpesaBands(code),
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/mpesa/value-bands", { params: { query: { county_code: code } }, signal })),
+    staleTime: Infinity,
+  });
+
+export const useMpesaEvents = () =>
+  useQuery({
+    queryKey: queryKeys.mpesaEvents,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/mpesa/events", { signal })),
+    staleTime: Infinity,
+  });
+
+/** Nowcast and forecast for each code; `null` keeps an empty comparison slot. */
+export const useMpesaForecasts = (codes: readonly (number | null)[]) =>
+  useQueries({
+    queries: codes.map((code) => ({
+      queryKey: queryKeys.mpesaForecast(code ?? -1),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => unwrap(await api.GET("/api/v1/mpesa/forecast", { params: { query: { county_code: code ?? 0 } }, signal })),
+      enabled: code !== null,
+      staleTime: Infinity,
+    })),
+  });
+
+/** Economic elasticities and their back-test (05 §1b, §5). */
+export const useTwinEconomic = () =>
+  useQuery({
+    queryKey: queryKeys.twinEconomic,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/api/v1/twin/economic", { signal })),
+    staleTime: Infinity,
   });
 
 export const useBudget = () =>
@@ -281,7 +323,7 @@ export const useTwinBacktest = () =>
     staleTime: Infinity,
   });
 
-export type ScenarioResult = Schemas["FacilityResult"] | Schemas["DisplacementResult"] | Schemas["SurgeResult"] | Schemas["RoadResult"] | Schemas["NetworkResult"];
+export type ScenarioResult = Schemas["FacilityResult"] | Schemas["DisplacementResult"] | Schemas["SurgeResult"] | Schemas["RoadResult"] | Schemas["NetworkResult"] | Schemas["EconomicShockResult"];
 export type ScenarioRequest = { county: number; type: string; params: Record<string, unknown> };
 
 /** Run one library scenario (05 §3). Never retried: the server rate-limits runs per client. */

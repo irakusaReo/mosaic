@@ -20,6 +20,13 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from mosaic.config import MosaicConfig, SynthEvent
+from mosaic.synth.mpesa import (
+    LineSplitter,
+    MpesaWorld,
+    bands_schema,
+    month_weeks,
+    weekly_schema,
+)
 from mosaic.synth.population import CAPACITY_CLASSES
 from mosaic.synth.rng import rng_for
 
@@ -27,6 +34,7 @@ WEEKLY_FILES = (
     "weekly_presence_truth.parquet",
     "weekly_moves_truth.parquet",
     "mpesa_weekly_truth.parquet",
+    "mpesa_bands_monthly_truth.parquet",
     "network_sites_weekly.parquet",
 )
 UNOBSERVED = -1
@@ -122,7 +130,7 @@ def resolve_events(
     out: list[Displacement] = []
     dyn = cfg.synth.dynamics
     for e in cfg.synth.events:
-        if e.type == "outage":
+        if e.type in ("outage", "price_shock"):  # neither moves anyone (ADR 0012 §3)
             continue
         codes = county_codes(units, e.counties)
         rng = rng_for(f"event_{e.type}")
@@ -156,12 +164,12 @@ def resolve_events(
     return out
 
 
-def _intensity(cfg: MosaicConfig, d: Displacement, w: int) -> float:
-    k = w - d.start
-    if d.event.type == "drought":
+def event_intensity(cfg: MosaicConfig, e: SynthEvent, w: int) -> float:
+    k = w - week_index(cfg, e.start_week)
+    if e.type == "drought":
         dyn = cfg.synth.dynamics
-        return drought_intensity(k, d.event.weeks, dyn.drought_ramp_weeks, dyn.drought_return_weeks)
-    return 1.0 if 0 <= k < d.event.weeks else 0.0
+        return drought_intensity(k, e.weeks, dyn.drought_ramp_weeks, dyn.drought_return_weeks)
+    return 1.0 if 0 <= k < e.weeks else 0.0
 
 
 def _share(e: SynthEvent) -> float:
@@ -211,7 +219,6 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
     events = resolve_events(cfg, units, geo, home)
     outages = [e for e in s.events if e.type == "outage"]
     outage_codes = {i: county_codes(units, e.counties) for i, e in enumerate(outages)}
-    droughts = [d for d in events if d.event.type == "drought"]
 
     # site lookups (sites are ordered by adm2_id)
     site_unit = sites["adm2_id"].to_numpy()
@@ -228,6 +235,19 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
     mp_county = home_county.astype(np.int16)
     two = np.flatnonzero(sims["mpesa_customers"].to_numpy() == 2)
     ln = s.mpesa_weekly_txn_lognormal
+    world = MpesaWorld.build(
+        cfg,
+        home_county,
+        geo.urban[home],
+        lambda names: county_codes(units, names),
+        lambda e, w: event_intensity(cfg, e, w),
+    )
+    months = month_weeks(s.history_start_monday, n_weeks)
+    month_of = {w: i for i, ws in enumerate(months) for w in ws}
+    n_groups, n_cats = world.mix.shape
+    by_category, by_band = LineSplitter("mpesa_category", n), LineSplitter("mpesa_band", n)
+    month_txn = np.zeros(n, dtype=np.int32)  # line totals of the running month
+    month_cats = np.zeros((n_groups, n_cats))  # group category totals of the running month
 
     rngs = {
         k: rng_for(k)
@@ -251,16 +271,10 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
     presence_schema = pa.schema(
         [("week", pa.int16()), ("sim_idx", pa.int32()), ("unit_id", pa.int16())]
     )
-    mpesa_schema = pa.schema(
-        [
-            ("week", pa.int16()),
-            ("sim_idx", pa.int32()),
-            ("county_code", pa.int16()),
-            ("txn", pa.int32()),
-        ]
-    )
+    mpesa_schema, band_schema = weekly_schema(cfg), bands_schema(cfg)
     presence_writer = _writer(out_dir / "weekly_presence_truth.parquet", presence_schema)
     mpesa_writer = _writer(out_dir / "mpesa_weekly_truth.parquet", mpesa_schema)
+    bands_writer = _writer(out_dir / "mpesa_bands_monthly_truth.parquet", band_schema)
 
     for w in range(n_weeks):
         start = s.history_start_monday + dt.timedelta(weeks=w)
@@ -275,7 +289,7 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
             loc[seasonal] = seasonal_dest
         # displacement events (drought, flood, surge)
         for d in events:
-            f = _intensity(cfg, d, w)
+            f = event_intensity(cfg, d.event, w)
             if f > 0:
                 moved = d.eligible & (d.draw < _share(d.event) * f)
                 loc[moved] = d.dest[moved]
@@ -328,24 +342,47 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
         prev_county = cur_county
 
         # M-PESA, attributed to the home county
-        mult = np.full(n, s.mpesa.december_multiplier if start.month == 12 else 1.0)
-        for d in droughts:
-            if 0 <= w - d.start < d.event.weeks:
-                mult[np.isin(mp_county, d.codes)] *= s.mpesa.drought_multiplier
+        december = s.mpesa.december_multiplier if start.month == 12 else 1.0
+        volume, mix = world.week(w)
         txn = rngs["mpesa_txn"].lognormal(ln.mean_log, ln.sigma_log, n)
         txn[two] += rngs["mpesa_txn_second"].lognormal(ln.mean_log, ln.sigma_log, len(two))
+        total = np.round(txn * december * volume[world.group]).astype(np.int32)
+        cats = by_category.split(total, mix, world.group)
         mpesa_writer.write_table(
             pa.Table.from_arrays(
                 [
                     week_col,
                     sim_idx_arr,
                     pa.array(mp_county),
-                    pa.array(np.round(txn * mult).astype(np.int32)),
+                    pa.array(total),
+                    *[pa.array(cats[:, j]) for j in range(n_cats)],
                 ],
                 schema=mpesa_schema,
             ),
             row_group_size=n,  # exactly one row group per week
         )
+        del txn  # keeps peak memory under the 2 GB limit (03 §4)
+        month_txn += total
+        for j in range(n_cats):
+            month_cats[:, j] += np.bincount(world.group, weights=cats[:, j], minlength=n_groups)
+        mi = month_of[w]
+        if w == months[mi][-1]:  # the month's last week: split its transactions by value band
+            probs = world.band_probs(month_cats, months[mi])
+            bands = by_band.split(month_txn, probs, world.group)
+            bands_writer.write_table(
+                pa.Table.from_arrays(
+                    [
+                        pa.array(np.full(n, mi, dtype=np.int16)),
+                        sim_idx_arr,
+                        pa.array(mp_county),
+                        *[pa.array(bands[:, j]) for j in range(bands.shape[1])],
+                    ],
+                    schema=band_schema,
+                ),
+                row_group_size=n,  # exactly one row group per month
+            )
+            month_txn[:] = 0
+            month_cats[:] = 0
 
         # network KPIs per site
         present = np.bincount(present_site, minlength=n_sites)
@@ -369,6 +406,7 @@ def build_dynamics(cfg: MosaicConfig, out_dir: Path, geo_dir: Path) -> dict[str,
 
     presence_writer.close()
     mpesa_writer.close()
+    bands_writer.close()
     _write(pa.concat_tables(moves), out_dir / "weekly_moves_truth.parquet")
     _write(pa.concat_tables(network), out_dir / "network_sites_weekly.parquet")
     return event_effects(cfg, units, geo, counts, unobserved, out_dir)

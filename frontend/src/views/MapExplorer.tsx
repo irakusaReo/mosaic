@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import type { Schemas } from "../api/client";
-import { useAllReleases, useBboxes, useCalibration, useCounties, useNetwork, usePresence, useUnits } from "../api/hooks";
+import { useAllReleases, useBboxes, useCalibration, useCounties, useMpesa, useNetwork, usePresence, useUnits } from "../api/hooks";
 import { BiggestChanges } from "../components/map/BiggestChanges";
 import type { Comparison } from "../lib/changes";
 import { DivLegend, SeqLegend } from "../components/data/Legend";
@@ -19,8 +19,13 @@ import { countyNetwork, countyPresence } from "../lib/aggregate";
 import { countyPeople, roundEstimate } from "../lib/calibration";
 import { parsePlace, placePatch, type Place, type PlaceIndex } from "../lib/places";
 import { Term } from "../components/Term";
+import { EconomicFigures } from "../components/economic/EconomicFigures";
+import { EconomicNotice } from "../components/economic/EconomicNotice";
+import { choropleth, KENYA, parseMeasure, ranking, weekIndex, type Mpesa } from "../lib/economy";
+import { MeasureSwitch } from "../components/economic/MeasureSwitch";
 
 // MapLibre (about 1 MB) loads after the controls and legend, so the page reads at once on a phone.
+const CountyMap = lazy(() => import("../components/map/CountyMap").then((m) => ({ default: m.CountyMap })));
 const UnitMap = lazy(() => import("../components/map/UnitMap").then((m) => ({ default: m.UnitMap })));
 
 export const LAYERS = [
@@ -28,6 +33,7 @@ export const LAYERS = [
   { id: "change", label: "Change vs last week", hint: "Estimated phone lines this week against the week before" },
   { id: "availability", label: "Network availability", hint: "Share of time sites were up" },
   { id: "peak", label: "Peak load", hint: "Busiest-hour load against capacity" },
+  { id: "economic", label: "Economic activity", hint: "M-PESA activity by county, published late on purpose" },
 ] as const;
 export type LayerId = (typeof LAYERS)[number]["id"];
 
@@ -68,6 +74,8 @@ export function MapExplorer({ route }: { route: RouteDef }) {
   const previous = idx > 0 ? list[idx - 1] : undefined;
   const bboxes = useBboxes();
   const calibration = useCalibration();
+  const mpesa = useMpesa();
+  const measure = parseMeasure(params.get("view"));
 
   const presence = usePresence(layer === "presence" || layer === "change" ? (current?.period_start ?? "") : "");
   const prevPresence = usePresence(layer === "change" ? (previous?.period_start ?? "") : "");
@@ -83,7 +91,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
     setParams(next, { replace: !push });
   };
 
-  const model = useMemo(() => buildModel(layer, presence.data, prevPresence.data, network.data), [layer, presence.data, prevPresence.data, network.data]);
+  const model = useMemo(() => layer === "economic" ? null : buildModel(layer, presence.data, prevPresence.data, network.data), [layer, presence.data, prevPresence.data, network.data]);
   const countyName = useMemo(() => new Map((counties.data?.features ?? []).map((f) => [f.properties.county_code, f.properties.county_name])), [counties.data]);
   const countyList = useMemo(() => [...countyName].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name)), [countyName]);
   const placeIndex = useMemo<PlaceIndex | null>(
@@ -111,6 +119,17 @@ export function MapExplorer({ route }: { route: RouteDef }) {
   }, [bboxes.data, place.unit, place.county]);
   const rankCounty = place.county ?? NAIROBI;
   const comparison: Comparison = params.get("cmp") === "wow" ? "wow" : "4v4";
+
+  /** County-level M-PESA figures, on every layer; a sub-county shows its county's figures and says so. */
+  const economicPanel = place.county !== null && mpesa.data && current ? (
+    <EconomicFigures
+      mpesa={mpesa.data}
+      code={place.county}
+      week={current.period_start}
+      heading={`M-PESA activity, ${countyName.get(place.county) ?? ""} county`}
+      note={selected ? "This is the county’s figure. Economic releases are never published for a sub-county." : undefined}
+    />
+  ) : null;
 
   const active = layer === "change" ? presence : layer === "presence" ? presence : network;
   const activeError = active.isError ? active.error : layer === "change" && prevPresence.isError ? prevPresence.error : null;
@@ -167,7 +186,30 @@ export function MapExplorer({ route }: { route: RouteDef }) {
             </div>
           </div>
 
-          {units.isError ? (
+          {layer === "economic" ? (
+            <EconomicNotice />
+          ) : null}
+          {layer === "economic" ? (
+            mpesa.isError ? (
+              <ErrorState error={mpesa.error} what="the M-PESA activity index" onRetry={() => void mpesa.refetch()} />
+            ) : counties.isError ? (
+              <ErrorState error={counties.error} what="the county boundaries" onRetry={() => void counties.refetch()} />
+            ) : !mpesa.data || !counties.data ? (
+              <Loading label="Loading the map…" height={480} />
+            ) : (
+              <EconomicLayer
+                mpesa={mpesa.data}
+                counties={counties.data}
+                week={current.period_start}
+                measure={measure}
+                onMeasure={(v) => { set({ view: v === "yoy" ? null : v }); }}
+                county={place.county}
+                bbox={place.county !== null ? (bboxes.data?.counties.find((c) => c.county_code === place.county)?.bbox ?? null) : (bboxes.data?.national ?? null)}
+                onSelect={(code) => { setPlace({ county: code, unit: null }); }}
+                panel={economicPanel}
+              />
+            )
+          ) : units.isError ? (
             <ErrorState error={units.error} what="unit boundaries" onRetry={() => void units.refetch()} />
           ) : activeError ? (
             <ErrorState error={activeError} what="this layer" onRetry={() => void active.refetch()} />
@@ -210,6 +252,7 @@ export function MapExplorer({ route }: { route: RouteDef }) {
                   ) : (
                     <p className="muted">Choose a county or area above, or click an area on the map.</p>
                   )}
+                  {economicPanel}
                 </section>
               </aside>
             </div>
@@ -229,6 +272,64 @@ export function MapExplorer({ route }: { route: RouteDef }) {
         </>
       )}
     </section>
+  );
+}
+
+/** 07 "Economic activity" layer: county shapes only, with "Not published yet" for weeks inside the lag. */
+function EconomicLayer({ mpesa, counties, week, measure, onMeasure, county, bbox, onSelect, panel }: {
+  mpesa: Mpesa;
+  counties: NonNullable<ReturnType<typeof useCounties>["data"]>;
+  week: string;
+  measure: ReturnType<typeof parseMeasure>;
+  onMeasure: (m: ReturnType<typeof parseMeasure>) => void;
+  county: number | null;
+  bbox: readonly number[] | null;
+  onSelect: (code: number) => void;
+  panel: ReactNode;
+}) {
+  const i = weekIndex(mpesa, week);
+  const rows = useMemo(() => (i < 0 ? [] : ranking(mpesa, i, measure)), [mpesa, i, measure]);
+  const paint = useMemo(() => choropleth(rows, measure), [rows, measure]);
+  const release = mpesa.periods[i]?.release_id ?? "synthetic";
+  const lastWeek = mpesa.periods.at(-1)?.start ?? "";
+  return (
+    <>
+      <div className="controls"><MeasureSwitch measure={measure} onChange={onMeasure} name="map-econ-view" /></div>
+      {rows.length === 0 ? (
+        i < 0 && week > lastWeek ? (
+          <Empty title="Not published yet">
+            Economic releases come out <Figure value={mpesa.lag_weeks} source="config" note="Publication lag" /> weeks late on purpose. The latest published week starts on <time dateTime={lastWeek}>{formatDay(lastWeek)}</time>.
+          </Empty>
+        ) : (
+          <Empty title="No value for this week">The change on a year ago needs a release from a year earlier. Choose a later week, or show the index.</Empty>
+        )
+      ) : (
+        <div className="map-layout">
+          <Suspense fallback={<Loading label="Loading the map…" height={480} />}>
+            <CountyMap
+              counties={counties}
+              tokens={paint.tokens}
+              selected={county}
+              onSelect={onSelect}
+              bbox={bbox}
+              label="Map of counties coloured by economic activity"
+              tooltip={(code) => <EconomicFigures mpesa={mpesa} code={code} week={week} compact />}
+            />
+          </Suspense>
+          <aside className="map-side">
+            {paint.div ? (
+              <DivLegend breaks={paint.div} source={release} title="M-PESA activity, change on a year ago (%)" merged={false} />
+            ) : (
+              <SeqLegend breaks={paint.seq ?? []} digits={1} source={release} title="M-PESA activity index" />
+            )}
+            <section className="unit-pick" aria-labelledby="place-detail-title">
+              <h2 id="place-detail-title" className="unit-pick__title">{county !== null ? "County details" : "Details"}</h2>
+              {panel ?? <EconomicFigures mpesa={mpesa} code={KENYA} week={week} compact />}
+            </section>
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 

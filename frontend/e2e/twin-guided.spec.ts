@@ -9,7 +9,7 @@ test("Twin opens on Turkana; the example sites run under normal and drought cond
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/twin");
   await expect(page.getByRole("heading", { level: 2, name: "Choose a county" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Clinic placement" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Site placement" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".twin-map[data-ready]")).toBeVisible({ timeout: 30_000 });
 
   const example = page.getByRole("button", { name: "Example: three sites" });

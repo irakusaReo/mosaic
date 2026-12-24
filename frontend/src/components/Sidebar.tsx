@@ -6,7 +6,6 @@ import {
   FlaskConicalIcon,
   InfoIcon,
   LibraryIcon,
-  LockIcon,
   MapIcon,
   MessageCircleQuestionMarkIcon,
   MoonIcon,
@@ -41,9 +40,6 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   "/report": FileTextIcon,
   "/about": InfoIcon,
 };
-
-/** Routes whose data is restricted in this demo carry a lock and say so in their accessible name. */
-const RESTRICTED = new Set(["/economic"]);
 
 export const LLM_MODE_LABEL: Record<string, string> = { extractive: "Extractive", ollama: "Local LLM" };
 const LLM_MODE_TIP: Record<string, string> = {
@@ -113,21 +109,18 @@ export function Sidebar({ id, mode, expanded, onToggle, onClose, onNavigate, tog
                 </span>
                 <ul aria-labelledby={`nav-${g.id}`}>
                   {items.map((r) => {
-                    const restricted = RESTRICTED.has(r.path);
-                    const name = restricted ? `${r.label} (restricted)` : r.label;
                     const glyph = NAV_ICONS[r.path];
                     return (
                       <li key={r.path}>
-                        <Tooltip label={name} disabled={!rail}>
+                        <Tooltip label={r.label} disabled={!rail}>
                           <NavLink
                             to={r.path}
-                            aria-label={name}
+                            aria-label={r.label}
                             onClick={onNavigate}
                             className={({ isActive }) => (isActive ? "sidebar__link sidebar__link--active" : "sidebar__link")}
                           >
                             {glyph ? <Icon icon={glyph} /> : null}
                             <span className="sidebar__text">{r.label}</span>
-                            {restricted ? <Icon icon={LockIcon} className="sidebar__lock" /> : null}
                           </NavLink>
                         </Tooltip>
                       </li>

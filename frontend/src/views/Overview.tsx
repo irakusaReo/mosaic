@@ -1,9 +1,11 @@
-import { LockIcon } from "lucide-react";
 import { Link } from "react-router";
 
-import { useAlerts, useCalibration, useNationalReport } from "../api/hooks";
+import { useAlerts, useCalibration, useMpesa, useNationalReport } from "../api/hooks";
 import { Empty, ErrorState, Loading } from "../components/data/States";
-import { Badge, Icon } from "../components/ds";
+import { Badge } from "../components/ds";
+import { EconomicNotice } from "../components/economic/EconomicNotice";
+import { isEconomicAlert } from "../content/economic";
+import { cellAt, KENYA } from "../lib/economy";
 import { Figure } from "../components/Figure";
 import { nationalPeople, roundEstimate } from "../lib/calibration";
 import { alertTypeLabel, formatDay } from "../lib/format";
@@ -32,7 +34,7 @@ export const PRIVACY_STEPS = [
 export const START_HERE = [
   { to: "/map", title: "Explore the map", body: "See which areas were busier or quieter in any week, and how sure the numbers are." },
   { to: "/ask", title: "Ask a question", body: "Type a question in plain words and get an answer with its source." },
-  { to: "/twin?county=23&tab=clinic", title: "Plan a clinic", body: "Compare sites for a mobile clinic in Turkana, in normal times and in drought." },
+  { to: "/twin?county=23&tab=site", title: "Plan a clinic", body: "Compare sites for a mobile clinic in Turkana, in normal times and in drought." },
 ] as const;
 
 /** UX-01: why it is safe, in three plain lines (detail in "How privacy works" and on /trust). */
@@ -46,6 +48,8 @@ export function Overview({ route }: { route: RouteDef }) {
   const report = useNationalReport();
   const calibration = useCalibration();
   const r = report.data;
+  const mpesa = useMpesa();
+  const eco = mpesa.data ? cellAt(mpesa.data, KENYA, mpesa.data.periods.length - 1) : null;
   const people = calibration.data ? nationalPeople(calibration.data) : null;
 
   return (
@@ -138,18 +142,35 @@ export function Overview({ route }: { route: RouteDef }) {
           ) : null}
           <span className="tile__cta">See network layers</span>
         </Link>
-        <Link to="/economic" className="tile tile--restricted">
+        <Link to="/economic" className="tile">
           <p className="tile__kicker">Economic</p>
-          <p className="tile__title">
-            <Icon icon={LockIcon} className="lock-icon" /> Restricted
-          </p>
-          <p className="tile__meta">M-PESA activity signals are restricted in this demo.</p>
-          <span className="tile__cta">Why it is restricted</span>
+          <p className="tile__title">How busy M-PESA is</p>
+          {eco ? (
+            <>
+              <p className="tile__figure">
+                <Figure value={eco.index} digits={1} source={eco.release} ci={[eco.index - eco.indexCi, eco.index + eco.indexCi]} /> <span className="tile__unit">national activity index</span>
+              </p>
+              {eco.yoy !== null ? (
+                <p className="tile__meta">
+                  <Figure value={eco.yoy} digits={1} unit="%" signed source={eco.release} /> <span className="tile__unit">on a year ago</span>
+                </p>
+              ) : null}
+              <p className="tile__meta muted">
+                Week of <time dateTime={eco.week}>{formatDay(eco.week)}</time>, published late on purpose
+              </p>
+            </>
+          ) : mpesa.isPending ? (
+            <Loading label="Loading…" />
+          ) : (
+            <p className="tile__meta muted">The latest index could not be loaded.</p>
+          )}
+          <span className="tile__cta">See economic signals</span>
+          <EconomicNotice compact />
         </Link>
       </div>
 
       <h2 className="section-title">Latest alerts</h2>
-      <p className="muted">An alert marks a week when an area was unusually far from its forecast.</p>
+      <p className="muted">An alert marks a week when an area, or a county’s M-PESA activity, was unusually far from what was expected.</p>
       <LatestAlerts />
 
       <section aria-labelledby="privacy-title" className="block">
@@ -210,14 +231,17 @@ function LatestAlerts() {
   const list = [...alerts.data.alerts].sort((a, b) => b.peak_week.localeCompare(a.peak_week)).slice(0, 3);
   if (list.length === 0) return <Empty title="No alerts">No week stood out from its forecast.</Empty>;
   return (
+    <>
     <ul className="latest-alerts">
       {list.map((a) => (
         <li key={a.id}>
-          <Link to={`/forecasts?alert=${a.id}&unit=${a.peak_unit}`}>
+          <Link to={isEconomicAlert(a.type) ? `/forecasts?alert=${a.id}` : `/forecasts?alert=${a.id}&unit=${a.peak_unit}`}>
             <Badge tone="alert">{alertTypeLabel(a.type)}</Badge> {a.counties.join(", ")}, week of <time dateTime={a.peak_week}>{formatDay(a.peak_week)}</time>
           </Link>
         </li>
       ))}
     </ul>
+    {list.some((a) => isEconomicAlert(a.type)) ? <EconomicNotice compact /> : null}
+    </>
   );
 }

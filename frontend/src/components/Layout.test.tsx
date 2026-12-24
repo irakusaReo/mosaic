@@ -55,9 +55,9 @@ describe("sidebar on desktop (>= 1024 px)", () => {
     expect(within(nav()).getByRole("list", { name: "Explore" }).closest("li")).not.toHaveAttribute("data-active");
   });
 
-  it("labels Economic Signals as restricted", () => {
+  it("lists Economic Signals among the Explore pages, without a lock (ADR 0012)", () => {
     renderShell();
-    expect(within(nav()).getByRole("link", { name: "Economic Signals (restricted)" })).toBeInTheDocument();
+    expect(within(within(nav()).getByRole("list", { name: "Explore" })).getByRole("link", { name: "Economic Signals" })).toHaveAttribute("href", "/economic");
   });
 
   it("collapses and expands with the toggle and remembers the choice", () => {

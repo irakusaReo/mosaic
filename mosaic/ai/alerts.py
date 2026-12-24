@@ -210,6 +210,8 @@ def evaluate(
     adjacency: dict[int, set[int]],
     weeks_evaluated: Sequence[dt.date],
     return_weeks: dict[str, int],
+    expected_type: dict[str, str] = EXPECTED_TYPE,
+    target_false: float = TARGET_FALSE_PER_10_WEEKS,
 ) -> dict[str, Any]:
     """Recall on the public event list and false alerts per 10 evaluated weeks.
 
@@ -238,9 +240,9 @@ def evaluate(
                 "counties": list(ev.counties),
                 "start_week": ev.start_week.isoformat(),
                 "window_end": end.isoformat(),
-                "expected_alert_type": EXPECTED_TYPE[ev.type],
+                "expected_alert_type": expected_type[ev.type],
                 "detected": bool(detecting),
-                "type_matched": any(a["type"] == EXPECTED_TYPE[ev.type] for a in detecting),
+                "type_matched": any(a["type"] == expected_type[ev.type] for a in detecting),
                 "alert_ids": [a["id"] for a in hits],
             }
         )
@@ -260,8 +262,8 @@ def evaluate(
         "events": rows,
         "targets": {
             "recall": f"{len(rows)}/{len(rows)}",
-            "false_alerts_per_10_weeks": TARGET_FALSE_PER_10_WEEKS,
-            "met": detected == len(rows) and per10 <= TARGET_FALSE_PER_10_WEEKS,
+            "false_alerts_per_10_weeks": target_false,
+            "met": detected == len(rows) and per10 <= target_false,
         },
     }
 
@@ -339,9 +341,9 @@ def build(
     z_weeks = [weeks[t] for t in range(len(weeks)) if np.isfinite(z[t]).any()]
     if county_codes is None:
         county_codes = {str(n): int(str(c)) for c, n in names.items()}
-    evaluation = evaluate(
-        alerts, cfg.synth.events, county_codes, adjacency, z_weeks, ac.match_return_weeks
-    )
+    # the price shock changes M-PESA only, never presence: economic.py scores it (04 §2b)
+    events = [e for e in cfg.synth.events if e.type in EXPECTED_TYPE]
+    evaluation = evaluate(alerts, events, county_codes, adjacency, z_weeks, ac.match_return_weeks)
     doc: dict[str, Any] = {
         "meta": {
             "synthetic": True,

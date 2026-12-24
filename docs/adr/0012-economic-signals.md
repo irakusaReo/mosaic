@@ -1,6 +1,6 @@
 # ADR 0012: Unlock Economic Signals and join them to the twin
 
-**Status:** PROPOSED, 24 Dec 2026. Nothing is coded until Andre approves this and the matching edits in 00, 02, 03, 04, 05, 06, 07, 08 and 10. Every value marked ASSUMPTION is a synthetic-world choice, not a fact. Values move to `config/mosaic.yaml` in the first coding step.
+**Status:** ACCEPTED (Andre, 24 Dec 2026, as written), with the matching edits in 00, 02, 03, 04, 05, 06, 07, 08 and 10. Every value marked ASSUMPTION is a synthetic-world choice, not a fact. Values move to `config/mosaic.yaml` in the first coding step.
 
 ## 1. Decision
 Economic Signals is open in the demo and central to the pitch. The 403 gate and the preview toggle go. The data stays differentially private (DP), published once, charged to the ledger and lagged by 4 weeks. Every economic view carries this notice, word for word:

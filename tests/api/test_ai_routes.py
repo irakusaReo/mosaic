@@ -22,7 +22,9 @@ AI = REPO_ROOT / "data" / "artifacts" / "ai"
 def test_alerts_list_and_filters(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/ai/alerts"), True)
     stored = json.loads((AI / "alerts.json").read_text())
-    assert len(body["alerts"]) == len(stored["alerts"])
+    economic = json.loads((AI / "economic_alerts.json").read_text())
+    want = {a["id"] for a in stored["alerts"]} | {a["id"] for a in economic["alerts"]}
+    assert {a["id"] for a in body["alerts"]} == want
     a = body["alerts"][0]
     assert {
         "id",

@@ -74,7 +74,10 @@
        "displacement",
        "surge",
        "outage",
-       "unclassified"
+       "unclassified",
+       "econ_drop",
+       "econ_rise",
+       "cash_out_spike"
       ],
       "title": "Type",
       "type": "string"
@@ -137,6 +140,10 @@
       "title": "Alerts",
       "type": "array"
      },
+     "economic_notice": {
+      "title": "Economic Notice",
+      "type": "string"
+     },
      "meta": {
       "$ref": "#/components/schemas/Meta"
      },
@@ -155,6 +162,7 @@
      "alerts",
      "method",
      "network_alerts",
+     "economic_notice",
      "meta"
     ],
     "title": "Alerts",
@@ -558,6 +566,8 @@
        "presence_weekly",
        "od_monthly",
        "mpesa_index_weekly",
+       "mpesa_category_weekly",
+       "mpesa_bands_monthly",
        "network_weekly"
       ],
       "title": "Dataset",
@@ -764,6 +774,53 @@
     "title": "Destination",
     "type": "object"
    },
+   "DisplacementEconomy": {
+    "properties": {
+     "hosts": {
+      "items": {
+       "$ref": "#/components/schemas/HostPressure"
+      },
+      "title": "Hosts",
+      "type": "array"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "origins": {
+      "items": {
+       "$ref": "#/components/schemas/OriginLoss"
+      },
+      "title": "Origins",
+      "type": "array"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "week": {
+      "title": "Week",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "release_ids",
+     "week",
+     "origins",
+     "hosts"
+    ],
+    "title": "DisplacementEconomy",
+    "type": "object"
+   },
    "DisplacementResult": {
     "properties": {
      "assumptions": {
@@ -801,6 +858,9 @@
      "duration_ms": {
       "title": "Duration Ms",
       "type": "integer"
+     },
+     "economic": {
+      "$ref": "#/components/schemas/DisplacementEconomy"
      },
      "horizon_weeks": {
       "title": "Horizon Weeks",
@@ -871,7 +931,8 @@
      "meta",
      "type",
      "displacement_type",
-     "weeks"
+     "weeks",
+     "economic"
     ],
     "title": "DisplacementResult",
     "type": "object"
@@ -912,6 +973,185 @@
      "suppressed_destinations"
     ],
     "title": "DisplacementWeek",
+    "type": "object"
+   },
+   "EconomicShockResult": {
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "beyond_history": {
+      "title": "Beyond History",
+      "type": "boolean"
+     },
+     "calibrated_at": {
+      "title": "Calibrated At",
+      "type": "string"
+     },
+     "counties": {
+      "items": {
+       "$ref": "#/components/schemas/ShockCounty"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+     },
+     "elasticity": {
+      "additionalProperties": true,
+      "title": "Elasticity",
+      "type": "object"
+     },
+     "horizon_weeks": {
+      "title": "Horizon Weeks",
+      "type": "integer"
+     },
+     "index_base": {
+      "title": "Index Base",
+      "type": "string"
+     },
+     "label": {
+      "const": "Scenario, not prediction",
+      "title": "Label",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "params_sha256": {
+      "title": "Params Sha256",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "replications": {
+      "title": "Replications",
+      "type": "integer"
+     },
+     "shock": {
+      "enum": [
+       "drought",
+       "flood",
+       "price_supply",
+       "event"
+      ],
+      "title": "Shock",
+      "type": "string"
+     },
+     "type": {
+      "const": "economic_shock",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "label",
+     "params",
+     "params_sha256",
+     "replications",
+     "horizon_weeks",
+     "assumptions",
+     "notes",
+     "release_ids",
+     "calibrated_at",
+     "backtest",
+     "duration_ms",
+     "meta",
+     "type",
+     "notice",
+     "lag_weeks",
+     "shock",
+     "index_base",
+     "counties",
+     "elasticity",
+     "beyond_history"
+    ],
+    "title": "EconomicShockResult",
+    "type": "object"
+   },
+   "FacilityEconomy": {
+    "properties": {
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "index_base": {
+      "title": "Index Base",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "release_ids",
+     "categories",
+     "index_base"
+    ],
+    "title": "FacilityEconomy",
     "type": "object"
    },
    "FacilityResult": {
@@ -966,6 +1206,9 @@
       "title": "Duration Ms",
       "type": "integer"
      },
+     "economic": {
+      "$ref": "#/components/schemas/FacilityEconomy"
+     },
      "horizon_weeks": {
       "title": "Horizon Weeks",
       "type": "integer"
@@ -1009,6 +1252,18 @@
       "title": "Replications",
       "type": "integer"
      },
+     "site_type": {
+      "enum": [
+       "clinic",
+       "school",
+       "depot",
+       "retail_outlet",
+       "agent_outlet",
+       "tower"
+      ],
+      "title": "Site Type",
+      "type": "string"
+     },
      "sites": {
       "items": {
        "$ref": "#/components/schemas/FacilitySite"
@@ -1038,17 +1293,23 @@
      "duration_ms",
      "meta",
      "type",
+     "site_type",
      "condition",
      "radius_km",
      "sites",
      "combined",
-     "best_site"
+     "best_site",
+     "economic"
     ],
     "title": "FacilityResult",
     "type": "object"
    },
    "FacilitySite": {
     "properties": {
+     "activity_index": {
+      "$ref": "#/components/schemas/Band",
+      "description": "100 = an average sub-county of the county"
+     },
      "marginal_gain": {
       "$ref": "#/components/schemas/Band"
      },
@@ -1073,7 +1334,8 @@
      "point",
      "population",
      "suppressed",
-     "marginal_gain"
+     "marginal_gain",
+     "activity_index"
     ],
     "title": "FacilitySite",
     "type": "object"
@@ -1352,6 +1614,41 @@
     "title": "Health",
     "type": "object"
    },
+   "HostPressure": {
+    "properties": {
+     "added_activity_pct": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "arrivals_pct": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "destination": {
+      "title": "Destination",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "unit",
+       "county"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "destination",
+     "kind",
+     "name",
+     "arrivals_pct",
+     "added_activity_pct"
+    ],
+    "title": "HostPressure",
+    "type": "object"
+   },
    "IntervalPoint": {
     "properties": {
      "hi80": {
@@ -1505,8 +1802,16 @@
    },
    "Mpesa": {
     "properties": {
+     "counties": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaSeries"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
      "index_base": {
-      "title": "Index Base"
+      "title": "Index Base",
+      "type": "string"
      },
      "lag_weeks": {
       "title": "Lag Weeks",
@@ -1515,41 +1820,446 @@
      "meta": {
       "$ref": "#/components/schemas/Meta"
      },
+     "national": {
+      "$ref": "#/components/schemas/MpesaSeries"
+     },
      "note": {
       "title": "Note",
       "type": "string"
      },
-     "restricted": {
-      "const": true,
-      "title": "Restricted",
-      "type": "boolean"
+     "notice": {
+      "title": "Notice",
+      "type": "string"
      },
-     "rows": {
+     "periods": {
       "items": {
-       "$ref": "#/components/schemas/MpesaRow"
+       "$ref": "#/components/schemas/MpesaPeriod"
       },
-      "title": "Rows",
+      "title": "Periods",
       "type": "array"
      }
     },
     "required": [
-     "restricted",
+     "notice",
      "lag_weeks",
      "index_base",
      "note",
-     "rows",
+     "periods",
+     "national",
+     "counties",
      "meta"
     ],
     "title": "Mpesa",
     "type": "object"
    },
-   "MpesaRow": {
+   "MpesaBand": {
     "properties": {
+     "band": {
+      "title": "Band",
+      "type": "string"
+     },
+     "ci95_halfwidth": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Ci95 Halfwidth",
+      "type": "array"
+     },
+     "share_pct": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Share Pct",
+      "type": "array"
+     }
+    },
+    "required": [
+     "band",
+     "share_pct",
+     "ci95_halfwidth"
+    ],
+    "title": "MpesaBand",
+    "type": "object"
+   },
+   "MpesaBands": {
+    "properties": {
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaBand"
+      },
+      "title": "Bands",
+      "type": "array"
+     },
+     "county_code": {
+      "description": "0 = Kenya",
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "periods": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaPeriod"
+      },
+      "title": "Periods",
+      "type": "array"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "county_code",
+     "county_name",
+     "periods",
+     "bands",
+     "meta"
+    ],
+    "title": "MpesaBands",
+    "type": "object"
+   },
+   "MpesaCategories": {
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaCategory"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "county_code": {
+      "description": "0 = Kenya",
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "index_base": {
+      "title": "Index Base",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "periods": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaPeriod"
+      },
+      "title": "Periods",
+      "type": "array"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "county_code",
+     "county_name",
+     "index_base",
+     "periods",
+     "categories",
+     "meta"
+    ],
+    "title": "MpesaCategories",
+    "type": "object"
+   },
+   "MpesaCategory": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
      "ci95_halfwidth": {
       "title": "Ci95 Halfwidth",
       "type": "number"
      },
+     "index_value": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Index Value",
+      "type": "array"
+     },
+     "low_precision": {
+      "description": "95% margin above 10% of the latest value (02 \u00a74)",
+      "title": "Low Precision",
+      "type": "boolean"
+     },
+     "share_pct": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Share Pct",
+      "type": "array"
+     },
+     "yoy_pct": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Yoy Pct",
+      "type": "array"
+     }
+    },
+    "required": [
+     "category",
+     "index_value",
+     "ci95_halfwidth",
+     "share_pct",
+     "yoy_pct",
+     "low_precision"
+    ],
+    "title": "MpesaCategory",
+    "type": "object"
+   },
+   "MpesaEvent": {
+    "properties": {
+     "counties": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Counties",
+      "type": "array"
+     },
+     "county_codes": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "County Codes",
+      "type": "array"
+     },
+     "end_week": {
+      "description": "Monday of the last week of the event",
+      "title": "End Week",
+      "type": "string"
+     },
+     "start_week": {
+      "title": "Start Week",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "drought",
+       "flood",
+       "surge",
+       "price_shock"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "counties",
+     "county_codes",
+     "start_week",
+     "end_week"
+    ],
+    "title": "MpesaEvent",
+    "type": "object"
+   },
+   "MpesaEvents": {
+    "properties": {
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaEvent"
+      },
+      "title": "Events",
+      "type": "array"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "notice",
+     "source",
+     "events",
+     "meta"
+    ],
+    "title": "MpesaEvents",
+    "type": "object"
+   },
+   "MpesaForecast": {
+    "properties": {
+     "across_counties": {
+      "additionalProperties": true,
+      "title": "Across Counties",
+      "type": "object"
+     },
      "county_code": {
+      "description": "0 = Kenya",
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "honesty_note": {
+      "title": "Honesty Note",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/MpesaForecastPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "scorecard": {
+      "additionalProperties": true,
+      "title": "Scorecard",
+      "type": "object"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object"
+     },
+     "target": {
+      "additionalProperties": true,
+      "title": "Target",
+      "type": "object"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "county_code",
+     "county_name",
+     "honesty_note",
+     "settings",
+     "scorecard",
+     "across_counties",
+     "target",
+     "points",
+     "meta"
+    ],
+    "title": "MpesaForecast",
+    "type": "object"
+   },
+   "MpesaForecastPoint": {
+    "properties": {
+     "hi80": {
+      "title": "Hi80",
+      "type": "number"
+     },
+     "kind": {
+      "enum": [
+       "nowcast",
+       "forecast"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lo80": {
+      "title": "Lo80",
+      "type": "number"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "step": {
+      "title": "Step",
+      "type": "integer"
+     },
+     "week": {
+      "title": "Week",
+      "type": "string"
+     },
+     "yhat": {
+      "title": "Yhat",
+      "type": "number"
+     }
+    },
+    "required": [
+     "week",
+     "step",
+     "kind",
+     "yhat",
+     "lo80",
+     "hi80",
+     "model"
+    ],
+    "title": "MpesaForecastPoint",
+    "type": "object"
+   },
+   "MpesaPeriod": {
+    "properties": {
+     "release_id": {
+      "title": "Release Id",
+      "type": "string"
+     },
+     "start": {
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "release_id"
+    ],
+    "title": "MpesaPeriod",
+    "type": "object"
+   },
+   "MpesaSeries": {
+    "description": "One index series; every list runs over `periods`.",
+    "properties": {
+     "ci95_halfwidth": {
+      "description": "index points, the same every week",
+      "title": "Ci95 Halfwidth",
+      "type": "number"
+     },
+     "county_code": {
+      "description": "0 = Kenya, the sum of the 47 noisy county sums",
       "title": "County Code",
       "type": "integer"
      },
@@ -1558,27 +2268,52 @@
       "type": "string"
      },
      "index_value": {
+      "items": {
+       "type": "number"
+      },
       "title": "Index Value",
-      "type": "number"
+      "type": "array"
      },
-     "release_id": {
-      "title": "Release Id",
-      "type": "string"
+     "yoy_ci95": {
+      "description": "approx. 95% margin, percentage points",
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Yoy Ci95",
+      "type": "array"
      },
-     "week": {
-      "title": "Week",
-      "type": "string"
+     "yoy_pct": {
+      "description": "change on the week a year earlier",
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Yoy Pct",
+      "type": "array"
      }
     },
     "required": [
-     "week",
-     "release_id",
      "county_code",
      "county_name",
      "index_value",
-     "ci95_halfwidth"
+     "ci95_halfwidth",
+     "yoy_pct",
+     "yoy_ci95"
     ],
-    "title": "MpesaRow",
+    "title": "MpesaSeries",
     "type": "object"
    },
    "NationalNetwork": {
@@ -1916,6 +2651,33 @@
     "title": "OD",
     "type": "object"
    },
+   "OriginLoss": {
+    "properties": {
+     "activity_lost_pct": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "suppressed": {
+      "title": "Suppressed",
+      "type": "boolean"
+     },
+     "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+     },
+     "unit_name": {
+      "title": "Unit Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "unit_id",
+     "unit_name",
+     "activity_lost_pct",
+     "suppressed"
+    ],
+    "title": "OriginLoss",
+    "type": "object"
+   },
    "Presence": {
     "properties": {
      "meta": {
@@ -2174,6 +2936,8 @@
        "presence_weekly",
        "od_monthly",
        "mpesa_index_weekly",
+       "mpesa_category_weekly",
+       "mpesa_bands_monthly",
        "network_weekly"
       ],
       "title": "Dataset",
@@ -2199,10 +2963,6 @@
       "title": "Release Id",
       "type": "string"
      },
-     "restricted": {
-      "title": "Restricted",
-      "type": "boolean"
-     },
      "rows": {
       "title": "Rows",
       "type": "integer"
@@ -2215,7 +2975,6 @@
      "period_end",
      "epsilon",
      "rows",
-     "restricted",
      "file_sha256"
     ],
     "title": "ReleaseSummary",
@@ -2414,6 +3173,144 @@
     "title": "SeriesPoint",
     "type": "object"
    },
+   "ShockCounty": {
+    "properties": {
+     "baseline_index": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "published index the 100 stands for",
+      "title": "Baseline Index"
+     },
+     "baseline_mix": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Baseline Mix",
+      "type": "object"
+     },
+     "county_code": {
+      "title": "County Code",
+      "type": "integer"
+     },
+     "county_name": {
+      "title": "County Name",
+      "type": "string"
+     },
+     "suppressed": {
+      "title": "Suppressed",
+      "type": "boolean"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/ShockWeek"
+      },
+      "title": "Weeks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "county_code",
+     "county_name",
+     "suppressed",
+     "baseline_index",
+     "weeks"
+    ],
+    "title": "ShockCounty",
+    "type": "object"
+   },
+   "ShockWeek": {
+    "properties": {
+     "categories": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Band"
+      },
+      "title": "Categories",
+      "type": "object"
+     },
+     "mix": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Band"
+      },
+      "title": "Mix",
+      "type": "object"
+     },
+     "shock_active": {
+      "title": "Shock Active",
+      "type": "boolean"
+     },
+     "total": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "week": {
+      "title": "Week",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "week",
+     "shock_active",
+     "total",
+     "categories",
+     "mix"
+    ],
+    "title": "ShockWeek",
+    "type": "object"
+   },
+   "SurgeEconomy": {
+    "properties": {
+     "based_on_one_event": {
+      "title": "Based On One Event",
+      "type": "boolean"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "merchant_uplift_pct": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "release_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Release Ids",
+      "type": "array"
+     },
+     "severity": {
+      "title": "Severity",
+      "type": "number"
+     },
+     "total_uplift_pct": {
+      "$ref": "#/components/schemas/Band"
+     },
+     "weeks": {
+      "title": "Weeks",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "notice",
+     "lag_weeks",
+     "release_ids",
+     "merchant_uplift_pct",
+     "total_uplift_pct",
+     "weeks",
+     "severity",
+     "based_on_one_event"
+    ],
+    "title": "SurgeEconomy",
+    "type": "object"
+   },
    "SurgeOrigin": {
     "properties": {
      "county_code": {
@@ -2466,6 +3363,9 @@
      "duration_ms": {
       "title": "Duration Ms",
       "type": "integer"
+     },
+     "economic": {
+      "$ref": "#/components/schemas/SurgeEconomy"
      },
      "horizon_weeks": {
       "title": "Horizon Weeks",
@@ -2543,7 +3443,8 @@
      "meta",
      "type",
      "units",
-     "origins"
+     "origins",
+     "economic"
     ],
     "title": "SurgeResult",
     "type": "object"
@@ -2912,6 +3813,56 @@
     "title": "TwinCountyRow",
     "type": "object"
    },
+   "TwinEconomic": {
+    "properties": {
+     "backtest": {
+      "additionalProperties": true,
+      "title": "Backtest",
+      "type": "object"
+     },
+     "events": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Events",
+      "type": "object"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "lag_weeks": {
+      "title": "Lag Weeks",
+      "type": "integer"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "method": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Method",
+      "type": "object"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "notice",
+     "lag_weeks",
+     "method",
+     "events",
+     "backtest",
+     "meta"
+    ],
+    "title": "TwinEconomic",
+    "type": "object"
+   },
    "TwinScenarioRequest": {
     "properties": {
      "params": {
@@ -3012,6 +3963,8 @@
        "presence_weekly",
        "od_monthly",
        "mpesa_index_weekly",
+       "mpesa_category_weekly",
+       "mpesa_bands_monthly",
        "network_weekly"
       ],
       "title": "Dataset",
@@ -3106,7 +4059,7 @@
  "paths": {
   "/api/v1/ai/alerts": {
    "get": {
-    "description": "Anomaly alerts from presence and network releases (04 \u00a72); filter by week range and type.",
+    "description": "Anomaly alerts from presence, network and M-PESA releases (04 \u00a72, \u00a72b); filter by week\nrange and type.",
     "operationId": "ai_alerts_api_v1_ai_alerts_get",
     "parameters": [
      {
@@ -3154,7 +4107,10 @@
           "displacement",
           "surge",
           "outage",
-          "unclassified"
+          "unclassified",
+          "econ_drop",
+          "econ_rise",
+          "cash_out_spike"
          ],
          "type": "string"
         },
@@ -3369,20 +4325,8 @@
   },
   "/api/v1/mpesa": {
    "get": {
-    "description": "403 unless preview=true; then the lagged SYNTHETIC M-PESA activity index (restricted).",
+    "description": "Weekly M-PESA activity index by county and for Kenya, with year-on-year change.",
     "operationId": "mpesa_api_v1_mpesa_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "preview",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Preview",
-       "type": "boolean"
-      }
-     }
-    ],
     "responses": {
      "200": {
       "content": {
@@ -3394,7 +4338,7 @@
       },
       "description": "Successful Response"
      },
-     "403": {
+     "503": {
       "content": {
        "application/json": {
         "schema": {
@@ -3402,7 +4346,42 @@
         }
        }
       },
-      "description": "Forbidden"
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Mpesa"
+   }
+  },
+  "/api/v1/mpesa/categories": {
+   "get": {
+    "description": "Weekly index and share of each transaction category, for one county or Kenya.",
+    "operationId": "mpesa_categories_api_v1_mpesa_categories_get",
+    "parameters": [
+     {
+      "description": "0 = Kenya",
+      "in": "query",
+      "name": "county_code",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "description": "0 = Kenya",
+       "maximum": 47,
+       "minimum": 0,
+       "title": "County Code",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MpesaCategories"
+        }
+       }
+      },
+      "description": "Successful Response"
      },
      "422": {
       "content": {
@@ -3413,9 +4392,148 @@
        }
       },
       "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
      }
     },
-    "summary": "Mpesa"
+    "summary": "Mpesa Categories"
+   }
+  },
+  "/api/v1/mpesa/events": {
+   "get": {
+    "description": "Injected synthetic events with an M-PESA effect, for chart overlays (public config).",
+    "operationId": "mpesa_events_list_api_v1_mpesa_events_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MpesaEvents"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Mpesa Events List"
+   }
+  },
+  "/api/v1/mpesa/forecast": {
+   "get": {
+    "description": "Nowcast and forecast of the index with its back-test scores (04 \u00a71b). Model output.",
+    "operationId": "mpesa_forecast_api_v1_mpesa_forecast_get",
+    "parameters": [
+     {
+      "description": "0 = Kenya",
+      "in": "query",
+      "name": "county_code",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "description": "0 = Kenya",
+       "maximum": 47,
+       "minimum": 0,
+       "title": "County Code",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MpesaForecast"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Mpesa Forecast"
+   }
+  },
+  "/api/v1/mpesa/value-bands": {
+   "get": {
+    "description": "Monthly share of transactions by size, for one county or Kenya.",
+    "operationId": "mpesa_value_bands_api_v1_mpesa_value_bands_get",
+    "parameters": [
+     {
+      "description": "0 = Kenya",
+      "in": "query",
+      "name": "county_code",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "description": "0 = Kenya",
+       "maximum": 47,
+       "minimum": 0,
+       "title": "County Code",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MpesaBands"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Mpesa Value Bands"
    }
   },
   "/api/v1/network": {
@@ -3705,6 +4823,8 @@
           "presence_weekly",
           "od_monthly",
           "mpesa_index_weekly",
+          "mpesa_category_weekly",
+          "mpesa_bands_monthly",
           "network_weekly"
          ],
          "type": "string"
@@ -3799,16 +4919,6 @@
        "title": "Release Id",
        "type": "string"
       }
-     },
-     {
-      "in": "query",
-      "name": "preview",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Preview",
-       "type": "boolean"
-      }
      }
     ],
     "responses": {
@@ -3862,16 +4972,6 @@
        ],
        "title": "Format",
        "type": "string"
-      }
-     },
-     {
-      "in": "query",
-      "name": "preview",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Preview",
-       "type": "boolean"
       }
      }
     ],
@@ -4004,6 +5104,35 @@
     "summary": "Twin Counties"
    }
   },
+  "/api/v1/twin/economic": {
+   "get": {
+    "description": "Elasticities with their uncertainty, and the economic back-test (05 \u00a71b, \u00a75).",
+    "operationId": "twin_economic_api_v1_twin_economic_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinEconomic"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Twin Economic"
+   }
+  },
   "/api/v1/twin/{county_code}": {
    "get": {
     "description": "Cohort summary for one county: weighted unit totals (small ones suppressed), kernel meta.",
@@ -4087,6 +5216,7 @@
          "discriminator": {
           "mapping": {
            "displacement": "#/components/schemas/DisplacementResult",
+           "economic_shock": "#/components/schemas/EconomicShockResult",
            "event_surge": "#/components/schemas/SurgeResult",
            "facility_placement": "#/components/schemas/FacilityResult",
            "network_capacity": "#/components/schemas/NetworkResult",
@@ -4109,6 +5239,9 @@
           },
           {
            "$ref": "#/components/schemas/NetworkResult"
+          },
+          {
+           "$ref": "#/components/schemas/EconomicShockResult"
           }
          ],
          "title": "Response Twin Scenario Api V1 Twin  County Code  Scenario Post"

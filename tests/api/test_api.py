@@ -23,6 +23,7 @@ SNAPSHOT = REPO_ROOT / "tests" / "snapshots" / "openapi.json"
 RELEASES = REPO_ROOT / "data" / "releases"
 PEAK = "2025-08-04"
 N_UNITS = len(pd.read_parquet(REPO_ROOT / "data" / "geo" / "release_units.parquet"))  # 290
+N_RELEASES = 104 + 24 + 100 + 100 + 23 + 104  # PRS, ODM, MPX, MPC, MPV, NET
 SCALE_N = get_config().synth.scale_n  # ADR 0011: 1 synthetic line = N real lines
 
 
@@ -97,7 +98,7 @@ def test_geo_bboxes(client: TestClient) -> None:
 
 def test_releases_catalogue(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/releases"))
-    assert body["total"] == 332 and len(body["items"]) == get_config().api.page_size
+    assert body["total"] == N_RELEASES and len(body["items"]) == get_config().api.page_size
     item = body["items"][0]
     assert {"release_id", "dataset", "period_start", "period_end", "epsilon", "rows"} <= set(item)
     body = _ok(
@@ -108,7 +109,7 @@ def test_releases_catalogue(client: TestClient) -> None:
     )
     assert body["total"] == 12 and all(i["dataset"] == "od_monthly" for i in body["items"])
     body = _ok(client.get(f"{BASE}/releases", params={"page": 7}))
-    assert len(body["items"]) == 332 - 6 * 50
+    assert len(body["items"]) == 50
     _problem(client.get(f"{BASE}/releases", params={"dataset": "sims"}), 422)
 
 
@@ -142,14 +143,20 @@ def test_download_writes_access_audit_event(client: TestClient, settings: Settin
     assert event["event"] == "access" and event["subject"] == m["release_id"]
     body = _ok(client.post(f"{BASE}/privacy/audit/verify"))
     assert body["ok"] is True and body["first_bad_seq"] is None
-    assert body["checked"] == 332 + 1  # the verify event is written after checking
+    assert body["checked"] == N_RELEASES + 1  # the verify event is written after checking
 
 
-def test_restricted_release_needs_preview(client: TestClient) -> None:
-    m = _manifests("mpesa_index_weekly")[0]
-    _problem(client.get(f"{BASE}/releases/{m['release_id']}"), 403)
-    _problem(client.get(f"{BASE}/releases/{m['release_id']}/download"), 403)
-    _ok(client.get(f"{BASE}/releases/{m['release_id']}", params={"preview": "true"}))
+@pytest.mark.parametrize(
+    "dataset", ["mpesa_index_weekly", "mpesa_category_weekly", "mpesa_bands_monthly"]
+)
+def test_mpesa_releases_are_open_and_carry_the_notice(client: TestClient, dataset: str) -> None:
+    m = _manifests(dataset)[0]  # ADR 0012: no gate and no preview flag
+    body = _ok(client.get(f"{BASE}/releases/{m['release_id']}"), True)
+    assert body["manifest"]["demo_notice"] == get_config().economic.notice
+    assert "Market-trading use" in body["manifest"]["prohibited_uses"]
+    r = client.get(f"{BASE}/releases/{m['release_id']}/download")
+    assert r.status_code == 200
+    assert hashlib.sha256(r.content).hexdigest() == m["csv_sha256"]
 
 
 def test_presence_week(client: TestClient) -> None:
@@ -206,26 +213,21 @@ def test_network(client: TestClient) -> None:
     )
 
 
-def test_mpesa_gate(client: TestClient) -> None:
-    _problem(client.get(f"{BASE}/mpesa"), 403)
-    _problem(client.get(f"{BASE}/mpesa", params={"preview": "false"}), 403)
-    body = _ok(client.get(f"{BASE}/mpesa", params={"preview": "true"}), True)
-    assert body["restricted"] is True and body["lag_weeks"] == 4
-    assert len(body["rows"]) == 100 * 47
-
-
 def test_privacy_budget(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/privacy/budget"))
     spent = {(d["dataset"], y["year"]): y["spent"] for d in body["datasets"] for y in d["years"]}
     assert spent[("presence_weekly", 2025)] == 13.0
     assert spent[("od_monthly", 2025)] == 6.0
-    assert spent[("mpesa_index_weekly", 2025)] == 13.0
+    assert spent[("mpesa_index_weekly", 2025)] == 2.6
+    assert spent[("mpesa_category_weekly", 2025)] == 5.2
+    assert spent[("mpesa_bands_monthly", 2025)] == 1.2
+    assert sum(v for (_, y), v in spent.items() if y == 2025) == pytest.approx(28.0)
     assert body["uncapped"] == [{"dataset": "network_weekly", "releases": 104}]
 
 
 def test_privacy_audit_pages(client: TestClient) -> None:
     body = _ok(client.get(f"{BASE}/privacy/audit", params={"limit": 5, "offset": 10}))
-    assert body["total"] == 332 and [e["seq"] for e in body["items"]] == list(range(10, 15))
+    assert body["total"] == N_RELEASES and [e["seq"] for e in body["items"]] == list(range(10, 15))
     _problem(client.get(f"{BASE}/privacy/audit", params={"limit": 100000}), 422)
 
 

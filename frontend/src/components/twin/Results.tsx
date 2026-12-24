@@ -3,13 +3,15 @@ import { useMemo, useState } from "react";
 import type { Schemas } from "../../api/client";
 import { Figure } from "../Figure";
 import { BandBar, BandFigures, SCENARIO_SOURCE, type Band } from "./BandBar";
+import { DisplacementEconomy, SurgeEconomy } from "./Economic";
+import { EconomicNotice } from "../economic/EconomicNotice";
 import { Badge } from "../ds";
 
 type Facility = Schemas["FacilityResult"];
 const COND_TOKEN = { normal: "--seq-3", drought: "--div-pos-2" } as const;
 const p95 = (b: Band) => b.p95 ?? 0;
 
-/** Clinic placement: one row per site, normal and drought side by side when both have run. */
+/** Site placement: one row per site, normal and drought side by side when both have run. */
 export function FacilityTable({ normal, drought, condition }: { normal?: Facility | undefined; drought?: Facility | undefined; condition: "normal" | "drought" }) {
   const shown = condition === "drought" ? (drought ?? normal) : (normal ?? drought);
   if (!shown) return null;
@@ -27,6 +29,7 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
             {normal ? <th scope="col">Normal conditions</th> : null}
             {drought ? <th scope="col">Drought conditions</th> : null}
             <th scope="col">Extra people reached by this site ({shown.condition})</th>
+            <th scope="col">M-PESA activity nearby ({shown.condition})</th>
           </tr>
         </thead>
         <tbody>
@@ -58,6 +61,9 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
                 <td>
                   <BandFigures band={s.marginal_gain} />
                 </td>
+                <td data-testid="activity-index">
+                  <BandFigures band={s.activity_index} />
+                </td>
               </tr>
             );
           })}
@@ -68,6 +74,7 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
             {normal ? <td><BandFigures band={normal.combined} /></td> : null}
             {drought ? <td><BandFigures band={drought.combined} /></td> : null}
             <td />
+            <td />
           </tr>
         </tfoot>
       </table>
@@ -76,6 +83,10 @@ export function FacilityTable({ normal, drought, condition }: { normal?: Facilit
         <span><span className="chart-legend__swatch chart-legend__swatch--band" style={{ background: `var(${COND_TOKEN.drought})` }} /> Drought</span>
         <span className="muted">Bar: 5th to 95th percentile; tick: median.</span>
       </p>
+      <p className="muted">
+        M-PESA activity nearby is an index: <span data-source="scenario">100</span> is an average sub-county of this county. It is modelled from the county’s published total and where people are, not measured at the site.
+      </p>
+      <EconomicNotice compact />
     </div>
   );
 }
@@ -129,6 +140,7 @@ export function DisplacementResults({ result }: { result: Displacement }) {
           "No destination is suppressed this week."
         )}
       </p>
+      <DisplacementEconomy result={result} />
     </div>
   );
 }
@@ -163,6 +175,7 @@ export function SurgeResults({ result }: { result: Surge }) {
         ))}
         .
       </p>
+      <SurgeEconomy result={result} />
     </div>
   );
 }

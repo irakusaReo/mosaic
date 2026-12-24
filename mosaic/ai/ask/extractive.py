@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from mosaic.ai.ask import economy
 from mosaic.ai.ask.index import Index
 from mosaic.ai.ask.intent import COUNTIES, Intent
 from mosaic.ai.ask.numbers import tokenize
@@ -46,6 +47,8 @@ def _num(s: str) -> float:
 
 
 def route(it: Intent) -> str:
+    if it.has("economic"):
+        return "economic"
     if it.has("forecast"):
         return "forecast"
     if it.has("alerts"):
@@ -79,10 +82,12 @@ def _day(it: Intent, dataset: str) -> str | None:
     return it.day
 
 
-def intent_docs(it: Intent, index: Index) -> tuple[str, list[Doc]]:
+def intent_docs(question: str, it: Intent, index: Index) -> tuple[str, list[Doc]]:
     kind = route(it)
     docs: list[Doc] = []
-    if kind == "forecast":
+    if kind == "economic":
+        docs += economy.retrieve(question, it, index)
+    elif kind == "forecast":
         docs.append(index.by_id["artifact:forecast_scorecard"])
         docs += [index.by_id[f"artifact:forecast_scorecard#c{c:02d}"] for c in it.counties[:1]]
     elif kind == "alerts":
@@ -117,7 +122,7 @@ def intent_docs(it: Intent, index: Index) -> tuple[str, list[Doc]]:
 
 
 def retrieve(question: str, it: Intent, index: Index, top_k: int) -> tuple[str, list[Doc]]:
-    kind, docs = intent_docs(it, index)
+    kind, docs = intent_docs(question, it, index)
     seen = {d.doc_id for d in docs}
     if kind in ("search", "method"):
         docs += [d for d in index.search(question, 3, kinds={"method"}) if d.doc_id not in seen]
@@ -140,6 +145,9 @@ def _best_sentences(question: str, doc: Doc, n: int = 2) -> str:
 def answer(question: str, it: Intent, kind: str, docs: list[Doc]) -> dict[str, Any]:
     if not docs:
         return _ans(NOT_PUBLISHED, [], conf="low")
+    if kind == "economic":
+        found = economy.answer(question, it, docs)
+        return _ans(*found) if found else _ans(NOT_PUBLISHED, [], conf="low")
     d0 = docs[0]
     f = _f(d0)
     if kind == "forecast":

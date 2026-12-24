@@ -150,7 +150,9 @@ def build_sims(cfg: MosaicConfig, units: pd.DataFrame, sites: pd.DataFrame) -> p
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Streamed: the M-PESA truth file is over 1 GB, too large to hold in memory (03 §4)."""
+    with path.open("rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
 def write_manifest(

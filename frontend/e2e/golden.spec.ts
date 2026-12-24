@@ -94,7 +94,7 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
     await page.keyboard.press("ArrowDown"); // the county's first area
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/county=23&unit=U-\d+/);
-    const detail = page.locator(".map-side .unit-detail");
+    const detail = page.locator(".map-side .unit-detail").first();
     await expect(detail).toContainText("Turkana");
     await expect(detail).toContainText("MOS-PRS-20250804-");
     await expect(detail).toContainText("This week");
@@ -111,7 +111,7 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(new RegExp(`alert=${DROUGHT_ALERT}`));
     await expect(page.getByRole("group", { name: new RegExp(`units of alert ${DROUGHT_ALERT} are highlighted`) })).toBeVisible();
-    await expect(page.locator(".mini-map .map-note")).toContainText("Wajir");
+    await expect(page.locator(".mini-map .map-note").last()).toContainText("Wajir");
   });
 
   await test.step("4. Ask Mosaic: grounded answer with a citation, then a refusal", async () => {
@@ -131,7 +131,7 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
     await expect(refusal.getByText("Refused: individual-level question")).toBeVisible();
   });
 
-  await test.step("5. Twin: Turkana → clinic placement → 3 pins → normal vs drought → best site with bands", async () => {
+  await test.step("5. Twin: Turkana → site placement → 3 pins → normal vs drought → best site with bands", async () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Twin" }).click();
     const county = page.getByRole("combobox", { name: "County", exact: true });
     await expect(county).toHaveValue("Turkana", { timeout: 30_000 }); // D3: opens on Turkana
@@ -168,7 +168,7 @@ test("golden demo path: overview, map change, drought alert, Ask, twin, trust", 
   expect(errors).toEqual([]);
 });
 
-const ROUTES = ["/", "/map", "/flows", "/catalogue", "/trust", "/forecasts", "/ask", "/twin", "/twin?county=23", "/twin/backtest", "/economic", "/report", "/about"];
+const ROUTES = ["/", "/map", "/flows", "/catalogue", "/trust", "/forecasts", "/ask", "/twin", "/twin?county=23", "/twin?county=23&tab=economic", "/twin/backtest", "/economic", "/economic?county=23&compare=42,47", "/map?layer=economic", "/report", "/about"];
 
 for (const theme of ["light", "dark"] as const) {
   for (const route of ROUTES) {

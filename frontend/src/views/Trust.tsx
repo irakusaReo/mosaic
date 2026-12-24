@@ -20,6 +20,9 @@ export const PROHIBITED_USES = [
   "Tracking or singling out individuals",
   "Attempts to re-identify anyone",
   "Onward sale of releases",
+  "Credit scoring or lending decisions about individuals",
+  "Market-trading use",
+  "Singling out a business, merchant or agent",
 ];
 
 export function Trust({ route }: { route: RouteDef }) {

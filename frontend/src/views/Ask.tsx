@@ -11,7 +11,7 @@ import { Button } from "../components/ds";
 export const DISCLAIMER = "Answers come only from published synthetic releases.";
 
 const MAX_CHARS = 500; // config.ai.ask.max_question_chars, also enforced by the API (422)
-const HELP = `Up to ${String(MAX_CHARS)} characters. Questions about individual people, law enforcement, protests or raw data are refused.`;
+const HELP = `Up to ${String(MAX_CHARS)} characters. Questions about individual people, specific businesses, law enforcement, protests, credit scoring, trading or raw data are refused.`;
 
 type Turn = { question: string; result: AskResult };
 

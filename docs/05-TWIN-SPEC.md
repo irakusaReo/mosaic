@@ -60,6 +60,8 @@ For the drought counties, calibrate using only releases **before** `2025-07-21`.
 
 **Economic back-test (ADR 0012 §5).** Leave one county out: for each of the four drought counties, elasticities come from the other three and the baseline from releases before 2025-07-21. The `economic_shock` prediction (drought, severity 1, 10 weeks for this test) is compared with that county's MPX and MPC releases. Write `econ_backtest.json`: band coverage over county-category-weeks, mean absolute error, and the error of assuming no shock. **Targets: coverage ≥ 70% and an error below the no-shock error.** No tuning on the window. The report states that all four counties share one synthetic event, so this checks the method, not real-world skill.
 
+Result: targets met. Categories: 96.5% coverage, mean absolute error 2.4 index points against 20.2 for assuming no shock. Total index: 82.5% and 1.25 against 8.44. Measured on the 24 Dec 2026 development build; the signed rebuild draws new noise, so its numbers will differ slightly. The presence back-test above still misses its targets, and ADR 0012 does not change that.
+
 ## 6. Performance
 A single scenario takes ≤ `max_scenario_seconds_local` (3 s) on a laptop and ≤ 15 s on Render free, with memory under 150 MB. Cache calibration JSON in an LRU (≤ 10 counties). Measure and record the timings in `docs/perf.md`.
 

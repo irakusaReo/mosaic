@@ -8,8 +8,16 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, Field
 
 from mosaic.config import get_config
+from mosaic.twin.params import SiteType
 
-Dataset = Literal["presence_weekly", "od_monthly", "mpesa_index_weekly", "network_weekly"]
+Dataset = Literal[
+    "presence_weekly",
+    "od_monthly",
+    "mpesa_index_weekly",
+    "mpesa_category_weekly",
+    "mpesa_bands_monthly",
+    "network_weekly",
+]
 
 
 def scale_note(n: int) -> str:
@@ -95,7 +103,6 @@ class ReleaseSummary(BaseModel):
     period_end: str
     epsilon: float
     rows: int
-    restricted: bool
     file_sha256: str
 
 
@@ -164,7 +171,15 @@ class PresenceSeries(BaseModel):
     meta: Meta
 
 
-AlertType = Literal["displacement", "surge", "outage", "unclassified"]
+AlertType = Literal[
+    "displacement",
+    "surge",
+    "outage",
+    "unclassified",
+    "econ_drop",
+    "econ_rise",
+    "cash_out_spike",
+]
 
 
 class Alert(BaseModel):
@@ -192,6 +207,7 @@ class Alerts(BaseModel):
     alerts: list[Alert]
     method: dict[str, Any]
     network_alerts: dict[str, Any]
+    economic_notice: str
     meta: Meta
 
 
@@ -253,21 +269,37 @@ class LatLon(BaseModel):
     lon: float
 
 
+class EconomicBlock(BaseModel):
+    """Economic output of a movement scenario (05 §3): notice, lag and the releases it uses."""
+
+    notice: str
+    lag_weeks: int
+    release_ids: list[str]
+
+
+class FacilityEconomy(EconomicBlock):
+    categories: list[str]
+    index_base: str
+
+
 class FacilitySite(BaseModel):
     site: int
     point: LatLon = Field(description="the caller's pin, rounded to 3 dp")
     population: Band
     suppressed: bool
     marginal_gain: Band
+    activity_index: Band = Field(description="100 = an average sub-county of the county")
 
 
 class FacilityResult(_ScenarioBase):
     type: Literal["facility_placement"]
+    site_type: SiteType
     condition: Literal["normal", "drought"]
     radius_km: float
     sites: list[FacilitySite]
     combined: Band
     best_site: int | None
+    economic: FacilityEconomy
 
 
 class Destination(Band):
@@ -283,10 +315,32 @@ class DisplacementWeek(BaseModel):
     suppressed_destinations: int
 
 
+class OriginLoss(BaseModel):
+    unit_id: str
+    unit_name: str
+    activity_lost_pct: Band
+    suppressed: bool
+
+
+class HostPressure(BaseModel):
+    destination: str
+    kind: Literal["unit", "county"]
+    name: str
+    arrivals_pct: Band
+    added_activity_pct: Band
+
+
+class DisplacementEconomy(EconomicBlock):
+    week: int
+    origins: list[OriginLoss]
+    hosts: list[HostPressure]
+
+
 class DisplacementResult(_ScenarioBase):
     type: Literal["displacement"]
     displacement_type: Literal["drought", "flood"]
     weeks: list[DisplacementWeek]
+    economic: DisplacementEconomy
 
 
 class SurgeUnit(BaseModel):
@@ -303,10 +357,19 @@ class SurgeOrigin(BaseModel):
     share: float
 
 
+class SurgeEconomy(EconomicBlock):
+    merchant_uplift_pct: Band
+    total_uplift_pct: Band
+    weeks: int
+    severity: float
+    based_on_one_event: bool
+
+
 class SurgeResult(_ScenarioBase):
     type: Literal["event_surge"]
     units: list[SurgeUnit]
     origins: list[SurgeOrigin]
+    economic: SurgeEconomy
 
 
 class FlowPair(BaseModel):
@@ -347,8 +410,41 @@ class NetworkResult(_ScenarioBase):
     units_over_threshold: list[LoadUnit]
 
 
+class ShockWeek(BaseModel):
+    week: int
+    shock_active: bool
+    total: Band
+    categories: dict[str, Band]
+    mix: dict[str, Band]
+
+
+class ShockCounty(BaseModel):
+    county_code: int
+    county_name: str
+    suppressed: bool
+    baseline_index: float | None = Field(description="published index the 100 stands for")
+    baseline_mix: dict[str, float] = Field(default_factory=dict)
+    weeks: list[ShockWeek]
+
+
+class EconomicShockResult(_ScenarioBase):
+    type: Literal["economic_shock"]
+    notice: str
+    lag_weeks: int
+    shock: Literal["drought", "flood", "price_supply", "event"]
+    index_base: str
+    counties: list[ShockCounty]
+    elasticity: dict[str, Any]
+    beyond_history: bool
+
+
 TwinScenarioResult = Annotated[
-    FacilityResult | DisplacementResult | SurgeResult | RoadResult | NetworkResult,
+    FacilityResult
+    | DisplacementResult
+    | SurgeResult
+    | RoadResult
+    | NetworkResult
+    | EconomicShockResult,
     Field(discriminator="type"),
 ]
 
@@ -482,21 +578,112 @@ class Network(BaseModel):
     meta: Meta
 
 
-class MpesaRow(BaseModel):
-    week: str
-    release_id: str
-    county_code: int
+class EconomicBase(BaseModel):
+    """Every economic response carries the notice and the publication lag (ADR 0012)."""
+
+    notice: str
+    lag_weeks: int
+    county_code: int = Field(description="0 = Kenya")
     county_name: str
-    index_value: float
-    ci95_halfwidth: float
+
+
+class MpesaPeriod(BaseModel):
+    start: str
+    release_id: str
+
+
+class MpesaSeries(BaseModel):
+    """One index series; every list runs over `periods`."""
+
+    county_code: int = Field(description="0 = Kenya, the sum of the 47 noisy county sums")
+    county_name: str
+    index_value: list[float]
+    ci95_halfwidth: float = Field(description="index points, the same every week")
+    yoy_pct: list[float | None] = Field(description="change on the week a year earlier")
+    yoy_ci95: list[float | None] = Field(description="approx. 95% margin, percentage points")
 
 
 class Mpesa(BaseModel):
-    restricted: Literal[True]
+    notice: str
     lag_weeks: int
-    index_base: Any
+    index_base: str
     note: str
-    rows: list[MpesaRow]
+    periods: list[MpesaPeriod]
+    national: MpesaSeries
+    counties: list[MpesaSeries]
+    meta: Meta
+
+
+class MpesaCategory(BaseModel):
+    category: str
+    index_value: list[float]
+    ci95_halfwidth: float
+    share_pct: list[float]
+    yoy_pct: list[float | None]
+    low_precision: bool = Field(description="95% margin above 10% of the latest value (02 §4)")
+
+
+class MpesaCategories(EconomicBase):
+    index_base: str
+    periods: list[MpesaPeriod]
+    categories: list[MpesaCategory]
+    meta: Meta
+
+
+class MpesaBand(BaseModel):
+    band: str
+    share_pct: list[float]
+    ci95_halfwidth: list[float]
+
+
+class MpesaBands(EconomicBase):
+    periods: list[MpesaPeriod]
+    bands: list[MpesaBand]
+    meta: Meta
+
+
+class MpesaEvent(BaseModel):
+    type: Literal["drought", "flood", "surge", "price_shock"]
+    counties: list[str]
+    county_codes: list[int]
+    start_week: str
+    end_week: str = Field(description="Monday of the last week of the event")
+
+
+class MpesaEvents(BaseModel):
+    notice: str
+    source: str
+    events: list[MpesaEvent]
+    meta: Meta
+
+
+class MpesaForecastPoint(BaseModel):
+    week: str
+    step: int
+    kind: Literal["nowcast", "forecast"]
+    yhat: float
+    lo80: float
+    hi80: float
+    model: str
+
+
+class MpesaForecast(EconomicBase):
+    honesty_note: str
+    settings: dict[str, Any]
+    scorecard: dict[str, Any]
+    across_counties: dict[str, Any]
+    target: dict[str, Any]
+    points: list[MpesaForecastPoint]
+    meta: Meta
+
+
+class TwinEconomic(BaseModel):
+    label: str
+    notice: str
+    lag_weeks: int
+    method: dict[str, str]
+    events: dict[str, dict[str, Any]]
+    backtest: dict[str, Any]
     meta: Meta
 
 
